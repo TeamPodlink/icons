@@ -8240,6 +8240,45 @@ snapshot's `materialOff` entry is removed (a materialised flat has no
 material-off reference). Badge untouched. validate ✓ 76/76, icons
 tests 291 ✓. Sheet: /tmp/facet-drift-work/sheets/xiaoyuzhou.png.
 
+### overcast: the shadows it was never weighed for (2026-09-24)
+
+Left alone on 2026-09-19 — "T .1, weights ≤ 0.03" — at 10.99 with the
+material off at 2.92. The 8 the material is worth, by ablation: no
+specular **4.40** (the waves' specular 3.8 → 7.20, the circle-and-
+tower's 1.6 → 9.40), no shadow 9.97 (the waves' .9, the circle's .1),
+no translucency 10.38 (.6); one part alone over the bare 2.92:
+specular 9.53, shadow 3.59, translucency 3.53. The bundle in light:
+group 0's "Negative Circle" layers at opacity 0, the waves (glass,
+T 0, shadow .25), the tower + background circle (glass, T .1, shadow
+.5, group opacity .9 — the flat's `<g opacity=".9">`), the dark canvas
+at opacity 0; specular on all of them.
+
+**Measured.** The circle group's fade, rows 102–920: .002 .005 .005
+.005 .006 .011 .012 .016 .023 .029 — T .1, tiny and real. Shadows per
+group: waves **dy 32 σ 26 a .055** (rms .24/255 — the shadow lands on
+the white circle, which is why the joint fit, reading only outside
+every footprint, gave it a = 0), circle + tower **dy 32 σ 20 a .078**
+(rms .61; darkening below the circle 18.8 → 18.8 → 16.0 → 13.1 → 5.4
+→ 3.0 at 6–56 px; the joint fit had read dy 32 σ 16 a .030).
+
+**Applied**: the circle and the tower ring → `overcast-material-1`
+(fade mask + shadow), lifted out of the flat's `<g opacity=".9">`
+under a replica of it; the waves → `-material-2` (shadow). Candidate
+ablation against the master: fade alone 10.45, shadows alone 10.15,
+both **9.57**; against the no-specular render 4.40 → **3.28**. The
+grid check against that render prefers the circle's shadow at half
+opacity (3.08) for the same reason as xiaoyuzhou's — the circle's
+bottom is at row 920 and the crop ends at 819, so the score never
+sees the shadow where it lives; measured kept.
+
+Audit: **10.99 → 9.57** against the glass master (Chrome; signed
++1.0/−0.1/−1.2, 2% over 40), **17.68 → 17.15** against the store
+raster. Diagnosis stays `material`: 6.3 of the 9.57 is the specular —
+the rim highlights on the three orange waves and the circle's edge —
+which the vector cannot carry. `materialOff` entry removed. Badge
+untouched. validate ✓ 76/76, icons tests 291 ✓. Sheet:
+/tmp/facet-drift-work/sheets/overcast.png.
+
 ## Comparison pairs and sorting (October 2026)
 
 The Liquid Glass directory offers **Visual difference** (the full vector versus
