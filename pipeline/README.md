@@ -8319,6 +8319,13 @@ gaussian-of-silhouette shape being wider at the flanks than ictool's
 (the 2026-09-19 note; apple and icatcher read the same way). Left as
 measured. Nothing to apply.
 
+### apple: specular on three groups, confirmed by ablation (2026-09-24)
+
+5.72 since 2026-09-19. Against the render with specular off **2.73** —
+3.0 stays as the specular on the person and the two rings; with
+translucency out 9.34, with the shadow out 5.14 (the flank overshoot,
+as podcastrepublic's). Nothing to apply.
+
 ## Comparison pairs and sorting (October 2026)
 
 The Liquid Glass directory offers **Visual difference** (the full vector versus
