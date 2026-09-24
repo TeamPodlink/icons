@@ -8308,6 +8308,17 @@ and the M; with translucency out of the render 40.49 (the fade the
 flat now carries, read back), with the shadow out 7.88 (its dy 48 σ 32
 a .084 is doing its job). Nothing to apply; the lens entry stands.
 
+### podcastrepublic: specular, confirmed by ablation (2026-09-24)
+
+6.52 since 2026-09-19. Against the render with specular off **4.21** —
+2.3 stays as the specular on the ring and the play mark; with
+translucency out 15.05 (the fade read back), with the shadow out 6.23.
+That last figure is below the full 6.52: the flat's dy 40 σ 32 a .041
+shadow reads slightly worse than none inside the crop, the
+gaussian-of-silhouette shape being wider at the flanks than ictool's
+(the 2026-09-19 note; apple and icatcher read the same way). Left as
+measured. Nothing to apply.
+
 ## Comparison pairs and sorting (October 2026)
 
 The Liquid Glass directory offers **Visual difference** (the full vector versus
