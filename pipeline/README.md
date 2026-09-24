@@ -8326,6 +8326,15 @@ measured. Nothing to apply.
 translucency out 9.34, with the shadow out 5.14 (the flank overshoot,
 as podcastrepublic's). Nothing to apply.
 
+### icatcher: the seventh pair, specular since the bundle turned it on (2026-09-24)
+
+The 2026-09-19 treatment took icatcher to 2.56; the same afternoon the
+bundle's specular was turned on ("iCatcher: specular on", 13:20, master
+re-rendered 13:16) and the audit reads **5.26** — against the render
+with specular off it still reads **2.56**, so the 2.7 is the specular
+and nothing else; translucency out 26.81, shadow out 4.79 (the flank
+overshoot again). Nothing to apply; it stays in the lens.
+
 ## Comparison pairs and sorting (October 2026)
 
 The Liquid Glass directory offers **Visual difference** (the full vector versus
