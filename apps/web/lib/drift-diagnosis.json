@@ -38,9 +38,9 @@
       "materialOff": null
     },
     "podcastparrot": {
-      "primary": "material",
+      "primary": "shading",
       "causes": [
-        "material"
+        "shading"
       ],
       "central": 9.12,
       "glassLayers": 0,
@@ -53,17 +53,17 @@
       ],
       "lumaShare": 0.92,
       "edgeShare": 0.46,
-      "plateShare": 0.48,
+      "plateShare": 0.2,
       "plateSigned": [
-        2.9,
-        0.5,
-        -2.4
+        0.1,
+        0,
+        0
       ],
-      "plateRmse": 8.43,
+      "plateRmse": 1.1,
       "glyphSigned": [
-        0.3,
-        4,
-        -4.7
+        2.7,
+        2.3,
+        -4.4
       ],
       "filter": false,
       "fit": null,

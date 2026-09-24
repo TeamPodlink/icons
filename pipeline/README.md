@@ -8279,6 +8279,27 @@ which the vector cannot carry. `materialOff` entry removed. Badge
 untouched. validate ✓ 76/76, icons tests 291 ✓. Sheet:
 /tmp/facet-drift-work/sheets/overcast.png.
 
+### podcastparrot: the material is worth nothing; the lens lets it go (2026-09-24)
+
+Every ablation reads **9.12** — translucency, shadow, specular, glass
+off, all off: the 2026-09-18 note ("specular on a non-glass group does
+nothing measurable") holds for the decanted PNG, and the residual is
+the painterly raster's shading against the QuiverAI vector (the sheet:
+the wing's highlights and the feathered edges).
+The diagnosis filed it `material` because the bundle declares specular;
+with the gate requiring the material to measure it is classified on
+its own figures — and the plate gate then misfired (plateRmse 8.43,
+plateShare .48): the bird runs off the left and bottom edges, its
+colours entered the plate palette from the inset ring, and its own
+pixels were read as plate. The plate measured by distance from the
+bird reads rmse 1.1–1.2 everywhere beyond 2 px, signed within ±1. With
+palette colours required on three of the ring's four sides: plateRmse
+**1.10**, plateShare .20, glyph signed +2.7/+2.3/−4.4 (under the colour
+gate's 8), edge share .46 (under .5) — diagnosis **`shading`**, the
+verdict the sheet gives by eye. Figures unchanged (9.12 glass, 9.25
+store, 9.12 material off); the entry moves to `drift: shading`.
+Nothing to apply: a flat carries no shading law.
+
 ## Comparison pairs and sorting (October 2026)
 
 The Liquid Glass directory offers **Visual difference** (the full vector versus
