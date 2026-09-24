@@ -8175,6 +8175,71 @@ scoring above), `shadowfit.mjs` (the per-group fit, before it went into
 the tool), `grid.mjs` (fade-gain × shadow-opacity scored checks),
 `patch-snapshots.mjs`.
 
+### xiaoyuzhou: translucency and shadows into the flat (2026-09-24)
+
+The obvious candidate: five glass layers with specular, 12.66 against
+the glass master and 1.12 with the material off (2026-09-23), the
+2026-09-19 treatment never applied. The bundle in light: `line1.svg`
+(the ring's front, glass, T 0, shadow .5), `theme.svg` (the globe,
+glass, T .4, shadow .5), `line2.svg` (the ring's back, glass, T .5,
+beneath the globe — its visible footprint is 6 px) and `bg.png` (a
+full-canvas near-white glass slab, T 0), every group specular.
+Ablation of the flat as shipped (central, one part removed / one part
+alone with the others off): translucency 9.16 / 9.97, shadow 11.78 /
+6.05, specular 10.52 / 6.27, glass with all three off 1.48. Per group
+the specular is worth 0.6 (ring) and 1.4 (globe) inside the crop; the
+slab's specular is its rim, outside the central 60%, and reads 0.
+
+**Measured.** The globe's fade (against the render with its group
+hidden, per row-decile, rows 221–802): .003 .011 .025 .047 .076 .111
+.155 .211 .265 .319 — T .4, the law. The ring and the slab carry no
+fade (T 0). Shadows per group (the revised `measure`): ring **dy 32
+σ 26 a .126** (rms .57/255; darkening below the ring 23.0 → 19.9 →
+15.5 → 10.6 → 5.4 → 2.1 at 6–56 px), globe **dy 40 σ 32 a .069** (rms
+.48; 9.5 → 11.4 → 12.6 → 12.4 → 9.3 → 5.2 — the plateau at 20–28 px
+below, then gone by 80). Hand fits with Chrome-rasterized layer
+silhouettes read a .153 / .083 (σ 40, dy 32): the render-based
+silhouette is fatter by the antialiasing ramp, so its a reads lower;
+both are within the gaussian-of-silhouette model's own slack, and the
+tool's ship so that `measure` + `apply` reproduces the flat.
+
+**What lies beneath glass is blurred, not blended.** The flat's
+`line2` path inherited the root's `fill="none"` and was invisible. The
+master does show the ring through the globe — hiding `line2` changes
+44k px of the render by −6.7/255 (rows 250–697) — so the first
+candidate painted it black beneath the masked globe, where the fade
+lets it through at the fade weight (up to .32 → ~60/255): 7.45 against
+the master (3.97 against the no-specular render), 7.36 with its own
+shadow, **7.26 (3.49) unpainted**. The translucency law is a law for a
+smooth backdrop; a sharp feature beneath Liquid Glass reaches the
+surface as a faint blur (~7/255 here), which a vector would only fake.
+The path stays, with an explicit `fill="none"` and a comment.
+
+**Applied** (`apply`, the measure JSON with the slab's group dropped —
+a group with no vector-expressible part is skipped by leaving it out):
+globe → `xiaoyuzhou-material-1` (fade mask + shadow), ring →
+`-material-2` (shadow; its mask is all ones, as audible's). Ablation
+of the candidate against the master: fade alone 9.54, shadows alone
+11.62, both 7.26; against the no-specular render 6.67 / 9.59 / **3.49**
+(the untreated flat reads 10.52 there). Scored check on a fade-gain ×
+shadow-opacity grid against the no-specular render: the measured
+constants are within 0.1 of the grid's best except the globe's shadow
+opacity, which scores 0.36 better at half — but the crop ends at row
+819 and the globe at 802, so the score reads the shadow's flanks, where
+a gaussian of the silhouette is too wide (the 2026-09-19 shape note);
+the measurement stands.
+
+Audit: **12.66 → 7.26** against the glass master (Chrome; signed
++0.4/+0.2/+0.1, 1% of crop pixels over 40), **26.90 → 28.30** against
+the store raster — the App Store's own rendition is the opaque stack,
+no fade, no shadow, no rim, so the treatment moves the flat away from
+it. Diagnosis stays `material`: what is left is the specular — the
+rim light along the black ring (+7.5/255 mean over the ring's pixels,
+rmse 14.7 there, on the hand candidate) and the globe's edge. The
+snapshot's `materialOff` entry is removed (a materialised flat has no
+material-off reference). Badge untouched. validate ✓ 76/76, icons
+tests 291 ✓. Sheet: /tmp/facet-drift-work/sheets/xiaoyuzhou.png.
+
 ## Comparison pairs and sorting (October 2026)
 
 The Liquid Glass directory offers **Visual difference** (the full vector versus

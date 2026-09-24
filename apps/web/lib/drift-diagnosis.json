@@ -1730,44 +1730,32 @@
       "causes": [
         "material"
       ],
-      "central": 12.66,
+      "central": 7.26,
       "glassLayers": 5,
       "specular": true,
-      "struct": 0.014,
+      "struct": 0.007,
       "signed": [
-        7.6,
-        0.5,
-        -1.2
+        0.4,
+        0.2,
+        0.1
       ],
-      "lumaShare": 0.77,
-      "edgeShare": 0.51,
+      "lumaShare": 1,
+      "edgeShare": 0.84,
       "plateShare": 0.17,
       "plateSigned": [
-        -4.5,
-        -4.5,
-        -4.8
+        0,
+        -0.2,
+        -0.5
       ],
-      "plateRmse": 8.2,
+      "plateRmse": 2.13,
       "glyphSigned": [
-        13.6,
-        3.2,
-        0.8
+        0.6,
+        0.2,
+        0.2
       ],
       "filter": false,
       "fit": null,
-      "materialOff": {
-        "central": 1.12,
-        "struct": 0,
-        "signed": [
-          0,
-          0.2,
-          0.3
-        ],
-        "plateSigned": null,
-        "plateRmse": null,
-        "glyphSigned": null,
-        "edgeShare": null
-      }
+      "materialOff": null
     },
     "downcast": {
       "primary": "floor",
