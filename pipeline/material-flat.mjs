@@ -17,8 +17,10 @@
 //     no-shadow / each glass layer hidden (cached under --work), and for
 //     every glass layer reads: its row extent, the translucency weight
 //     per row-decile against the EXACT backdrop (the render with the
-//     layer hidden), and a shadow fit (offset dy, blur σ, opacity a) of
-//     luma(noShadow − full) to the layer's blurred silhouette.
+//     layer hidden), and per group a shadow fit (offset dy, blur σ,
+//     opacity a) of the fractional darkening the group's own shadow
+//     causes (the render with that group's shadow off, against full)
+//     outside the group's silhouette.
 //   node pipeline/material-flat.mjs apply --only <slug> --measure <json>
 //        --map "<layer-file>=<css selector>" [--map ...]
 //     Rewrites platforms/<id>/icon.svg: the elements each selector
@@ -168,39 +170,54 @@ async function measure() {
     g.alpha = alpha;
   }
   collected.length = 0; collected.push(...groups);
-  // Shadow, fitted JOINTLY: luma(noShadow − full) outside every footprint ≈
-  // Σ_k a_k · blur_σ(silhouette_k shifted down by dy), one (dy, σ) for the
-  // bundle (ictool's shadow is one light) and an opacity per layer. Fitting
-  // each layer alone against the summed field overstates every a_k.
-  const D = new Float32Array(N * N); const anyMask = new Uint8Array(N * N);
-  for (const c of collected) for (let i = 0; i < N * N; i++) if (c.mask[i]) anyMask[i] = 1;
-  let anyShadow = false;
-  for (let i = 0; i < N * N; i++) { if (anyMask[i]) continue; const q = i * 4; const v = ((noS[q] + noS[q + 1] + noS[q + 2]) - (full[q] + full[q + 1] + full[q + 2])) / 3; D[i] = v; if (v > 2) anyShadow = true; }
-  let fit = null;
-  if (anyShadow && collected.length) {
-    const sils = collected.map((c) => Buffer.from(c.mask.map((v) => (v ? 255 : 0))));
-    const yA = Math.max(0, Math.min(...collected.map((c) => c.y0)) - 100), yB = Math.min(N, Math.max(...collected.map((c) => c.y1)) + 160);
-    for (const sigma of [8, 12, 16, 20, 26, 32, 40, 48, 56]) {
-      const bls = []; for (const sil of sils) bls.push(await blurred(sil, sigma));
-      for (const dy of [0, 6, 12, 18, 24, 32, 40, 48, 56, 64, 72]) {
-        const K = bls.length; const M = Array.from({ length: K }, () => new Float64Array(K)); const v = new Float64Array(K);
-        for (let y = yA; y < yB; y += 2) for (let x = 0; x < N; x += 2) { const i = y * N + x; if (anyMask[i]) continue; const ys = y - dy; if (ys < 0) continue; const m = bls.map((b) => b[ys * N + x] / 255); for (let a = 0; a < K; a++) { v[a] += m[a] * D[i]; for (let b = 0; b < K; b++) M[a][b] += m[a] * m[b]; } }
-        // solve M a = v (Gaussian elimination, K ≤ 4)
-        const A = M.map((r, i) => [...r, v[i]]); for (let c = 0; c < K; c++) { let p = c; for (let r = c + 1; r < K; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r; [A[c], A[p]] = [A[p], A[c]]; if (Math.abs(A[c][c]) < 1e-9) continue; for (let r = 0; r < K; r++) { if (r === c) continue; const fct = A[r][c] / A[c][c]; for (let k = c; k <= K; k++) A[r][k] -= fct * A[c][k]; } }
-        const coef = A.map((r, i) => (Math.abs(r[i]) < 1e-9 ? 0 : Math.max(0, r[K] / r[i])));
-        let e = 0; for (let y = yA; y < yB; y += 2) for (let x = 0; x < N; x += 2) { const i = y * N + x; if (anyMask[i]) continue; const ys = y - dy; let m = 0; if (ys >= 0) for (let k = 0; k < K; k++) m += coef[k] * bls[k][ys * N + x] / 255; const d = D[i] - m; e += d * d; }
-        if (!fit || e < fit.e) fit = { sigma, dy, coef, e };
+  // Shadow, fitted PER GROUP (2026-09-24; the castamatic method of
+  // 2026-09-22). Each group's shadow is isolated exactly by rendering the
+  // bundle with THAT group's shadow off: fractional darkening
+  // (lum(noShadow_g) − lum(full)) / lum(noShadow_g) outside the group's own
+  // silhouette ≈ a · blur_σ(silhouette shifted down by dy), (dy, σ, a) on a
+  // grid. The silhouette is the group's whole alpha — rendered with every
+  // group above it hidden, so a layer beneath another (overcast's circle
+  // under its waves) is not read with holes. The earlier joint fit read
+  // luma(noShadow − full) outside EVERY footprint, which is nothing on a
+  // bundle with a full-canvas glass layer (xiaoyuzhou's bg: it printed
+  // dy 0 σ 8) and misses a shadow cast onto another layer (overcast's
+  // waves on its circle read a = 0). Each group keeps its own (dy, σ).
+  const lum = (b, q) => 0.2126 * b[q] + 0.7152 * b[q + 1] + 0.0722 * b[q + 2];
+  for (const c of collected) {
+    const gi = c.gi;
+    const above = (j) => { for (let k = 0; k < gi; k++) j.groups[k].hidden = true; for (const g of j.groups) { g.translucency = { enabled: false, value: 0 }; delete g["translucency-specializations"]; } };
+    const aboveHid = await load(renderVariant(`aboveHidNoT-${gi}`, above));
+    const selfHid = await load(renderVariant(`aboveSelfHidNoT-${gi}`, (j) => { above(j); j.groups[gi].hidden = true; }));
+    const sil = Buffer.alloc(N * N); let y1 = 0;
+    for (let i = 0; i < N * N; i++) { const q = i * 4; if (Math.max(Math.abs(aboveHid[q] - selfHid[q]), Math.abs(aboveHid[q + 1] - selfHid[q + 1]), Math.abs(aboveHid[q + 2] - selfHid[q + 2]), Math.abs(aboveHid[q + 3] - selfHid[q + 3])) > 24) { sil[i] = 255; y1 = Math.max(y1, (i / N) | 0); } }
+    const noSg = await load(renderVariant(`noShadow-${gi}`, (j) => { j.groups[gi].shadow = { kind: "none", opacity: 0 }; }));
+    // own silhouette dilated 4 px: the edge ramp is not shadow
+    const own = new Uint8Array(N * N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { if (!sil[y * N + x]) continue; for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const yy = y + dy, xx = x + dx; if (yy >= 0 && yy < N && xx >= 0 && xx < N) own[yy * N + xx] = 1; } }
+    const D = new Float32Array(N * N); const use = new Uint8Array(N * N); let any = false;
+    for (let i = 0; i < N * N; i++) { const q = i * 4; if (own[i] || full[q + 3] < 250) continue; const ln = lum(noSg, q); if (ln < 8) continue; D[i] = (ln - lum(full, q)) / ln; use[i] = 1; if (D[i] > 2 / 255) any = true; }
+    c.shadow = null; c.silY1 = y1;
+    if (!any || c.L.shadowOpacity === 0) continue;
+    let best = null;
+    for (const sigma of [4, 6, 8, 12, 16, 20, 26, 32, 40, 48, 56]) {
+      const B = await blurred(sil, sigma);
+      for (const dy of [0, 4, 8, 12, 16, 24, 32, 40, 48, 56]) {
+        let sBB = 0, sDB = 0;
+        for (let y = dy; y < N; y += 2) for (let x = 0; x < N; x += 2) { const i = y * N + x; if (!use[i]) continue; const b = B[(y - dy) * N + x] / 255; sBB += b * b; sDB += b * D[i]; }
+        const a = sBB ? Math.max(0, sDB / sBB) : 0;
+        let e = 0, m = 0; for (let y = 0; y < N; y += 2) for (let x = 0; x < N; x += 2) { const i = y * N + x; if (!use[i]) continue; const b = y >= dy ? B[(y - dy) * N + x] / 255 : 0; const r = D[i] - a * b; e += r * r; m++; }
+        const rms = Math.sqrt(e / m) * 255;
+        if (!best || rms < best.rms) best = { sigma, dy, a, rms };
       }
     }
-    // diagnostic at the lowest footprint's bottom edge
-    const low = collected.reduce((p, c) => (c.y1 > p.y1 ? c : p)); let cx = 0, cn = 0; for (let x = 0; x < N; x++) if (low.mask[low.y1 * N + x]) { cx += x; cn++; } cx = cn ? Math.round(cx / cn) : 512;
-    let peakD = 0; for (let d = 1; d < 90 && low.y1 + d < N; d++) peakD = Math.max(peakD, D[(low.y1 + d) * N + cx]);
-    const bls = []; for (const sil of sils) bls.push(await blurred(sil, fit.sigma));
-    let peakM = 0; for (let d = 1; d < 90 && low.y1 + d < N; d++) { const ys = low.y1 + d - fit.dy; if (ys < 0) continue; let m = 0; for (let k = 0; k < bls.length; k++) m += fit.coef[k] * bls[k][ys * N + cx] / 255; peakM = Math.max(peakM, m); }
-    console.log(`shadow: dy ${fit.dy} σ ${fit.sigma} opacities ${fit.coef.map((c) => (c / 255).toFixed(3)).join(" ")} (peak below the lowest layer: measured ${peakD.toFixed(1)}, model ${peakM.toFixed(1)})`);
+    if (best.a > 0.002) c.shadow = { dy: best.dy, sigma: best.sigma, opacity: +best.a.toFixed(3), rms: +best.rms.toFixed(2) };
+    // diagnostic: the darkening below the silhouette's lowest row at its centre column
+    let cx = 0, cn = 0; for (let x = 0; x < N; x++) if (sil[y1 * N + x]) { cx += x; cn++; } cx = cn ? Math.round(cx / cn) : 512;
+    const prof = [6, 12, 20, 28, 40, 56].map((d) => { const i = (y1 + d) * N + cx; return `${d}:${y1 + d < N && use[i] ? (D[i] * 255).toFixed(1) : "·"}`; });
+    console.log(`shadow ${c.files.join("+")}: ${c.shadow ? `dy ${c.shadow.dy} σ ${c.shadow.sigma} a ${c.shadow.opacity} (rms ${c.shadow.rms}/255)` : "none"}; darkening below row ${y1} at x ${cx}: ${prof.join(" ")}`);
   }
   collected.forEach((c, k) => {
-    const shadow = fit && fit.coef[k] > 0.002 * 255 ? { dy: fit.dy, sigma: fit.sigma, opacity: +(fit.coef[k] / 255).toFixed(3) } : null;
+    const shadow = c.shadow ? { dy: c.shadow.dy, sigma: c.shadow.sigma, opacity: c.shadow.opacity } : null;
     out.push({ group: c.gi, files: c.files, rows: [c.y0, c.y1], translucency: c.L.translucency, shadowOpacity: c.L.shadowOpacity, alpha: c.alpha.map((v) => +v.toFixed(3)), shadow });
     console.log(`${c.files.join("+").padEnd(20)} rows ${c.y0}-${c.y1} area ${(c.area / (N * N) * 100).toFixed(1)}%  T ${c.L.translucency}  α ${c.alpha.map((v) => v.toFixed(2)).join(" ")}  shadow ${shadow ? `dy ${shadow.dy} σ ${shadow.sigma} a ${shadow.opacity}` : "none"}`);
   });

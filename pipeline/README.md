@@ -8110,6 +8110,71 @@ the first grade scrambled every colour — the six hex digits were
 sliced from 1, 3, 5 instead of 0, 2, 4 — and read 58 before the
 header's map was checked against a stop by hand.
 
+## The material lens, worked: what the glass is worth, pair by pair (2026-09-24)
+
+The dev-only `drift: material` lens held seven pairs (the brief named
+six; icatcher 5.26 was the seventh). For each, the material was
+measured by ablation — the flat as it stood, scored the audit's way
+(central RMSE at 256, Chrome raster of the static icon) against the
+bundle rendered through ictool with one part of the material removed,
+every render squashed P3→sRGB first (the castamatic trap; each `full`
+reads 0.00 against the shipped master, and every master's mtime was
+checked against its bundle's last commit — overcast's, rendered before
+its bundle's last commit, re-rendered byte-identical):
+
+| pair | full | no translucency | no shadow | no specular | all off |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| xiaoyuzhou | 12.66 | 9.16 | 11.78 | 10.52 | 1.12 |
+| overcast | 10.99 | 10.38 | 9.97 | 4.40 | 2.92 |
+| podcastparrot | 9.12 | 9.12 | 9.12 | 9.12 | 9.12 |
+| moonfm | 6.80 | 40.49 | 7.88 | 3.54 | 40.74 |
+| podcastrepublic | 6.52 | 15.05 | 6.23 | 4.21 | 14.48 |
+| apple | 5.72 | 9.34 | 5.14 | 2.73 | 9.74 |
+| icatcher | 5.26 | 26.81 | 4.79 | 2.56 | 26.70 |
+
+How to read it. A flat that already carries the material (moonfm,
+podcastrepublic, apple, icatcher — 2026-09-19) reads its own fade when
+translucency is taken OUT of the render; its "no specular" column is
+the figure it would reach if the vector could carry the sheen, so
+full − no-specular is what stays as specular: moonfm 3.3,
+podcastrepublic 2.3, apple 3.0, icatcher 2.7 — nothing more to apply,
+and they stay in the lens as the record says. Two flats had never had
+the treatment: xiaoyuzhou (the material is 11.5 of its 12.66) and
+overcast (left alone on 2026-09-19 because its translucency weights are
+≤ 0.03 — but its shadows were never weighed, and 6.6 of its 8 is the
+specular on the waves and the circle). podcastparrot's row is flat:
+the material is worth 0.00 there and it leaves the lens. Each pair has
+its entry below; the treated flats' ablations and scored checks are in
+them.
+
+**The instrument, adjusted twice.** (1) `material-flat.mjs measure`
+fitted the shadow JOINTLY: luma(noShadow − full) outside EVERY
+footprint, one (dy, σ) per bundle. On xiaoyuzhou that region is the
+four corners (its `bg.png` is a full-canvas glass slab) and the fit
+printed dy 0 σ 8 a .157; on overcast the waves' shadow lands on the
+circle — inside another footprint — and read a = 0. It now fits PER
+GROUP the castamatic way (2026-09-22): the render with that group's
+shadow off against full, fractional darkening outside the group's own
+silhouette (the group's alpha rendered with every group above it
+hidden, so a layer under another is not read with holes), a ·
+blur_σ(silhouette shifted dy) on the σ 4–56 × dy 0–56 grid, each group
+keeping its own (dy, σ); it prints the darkening profile below the
+silhouette. The 2026-09-19 flats keep the shadows they carry; `measure`
+now prints different numbers for them (per-group, not joint), which is
+not a reason to re-apply. (2) `audit-drift-diagnosis.mjs`: the material
+gate now requires the material to MEASURE — a pair whose material-off
+figure equals its central figure (podcastparrot, 9.12 → 9.12) is
+classified on its own figures — and the plate palette takes only ring
+colours present on at least three of the ring's four sides, so artwork
+that bleeds off the canvas (the parrot, off the left and bottom) no
+longer enters the palette and gets read as plate. `--json <out>` writes
+the classified entries for a targeted snapshot patch after an `--only`
+audit (several sessions edit this checkout; never a whole-file
+`--write`). Session scratch: `ablate.mjs` (the variant renders and the
+scoring above), `shadowfit.mjs` (the per-group fit, before it went into
+the tool), `grid.mjs` (fade-gain × shadow-opacity scored checks),
+`patch-snapshots.mjs`.
+
 ## Comparison pairs and sorting (October 2026)
 
 The Liquid Glass directory offers **Visual difference** (the full vector versus

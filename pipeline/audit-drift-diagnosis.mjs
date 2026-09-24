@@ -54,7 +54,9 @@
 //   node pipeline/fit-flat-glyph.mjs > <fit.txt>
 // Usage:
 //   node pipeline/audit-drift-diagnosis.mjs --audit <audit.json> --fit <fit.txt>
-//       [--sheets /tmp/facet-drift-work/sheets] [--write]
+//       [--sheets /tmp/facet-drift-work/sheets] [--write] [--json <out>]
+// --json writes the classified entries (the snapshot's `bundles` shape) for
+// a targeted patch of the snapshot when the audit ran with --only.
 // --write refreshes apps/web/lib/drift-diagnosis.json (a committed snapshot,
 // like facet-drift.json; build-data.mjs merges it into platforms.gen.json).
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -102,14 +104,24 @@ async function sheetSignals(slug, dir = sheets) {
       if (g > 48) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) edge[(y + dy) * SIZE + x + dx] = 1;
     }
   // plate palette from the flat panel's inset ring
-  const palette = [];
+  // A plate colour is one the ring shows on at least THREE of its four
+  // sides (2026-09-24): a full-bleed plate, gradient or not, reaches every
+  // side (a vertical ramp's every colour is on the left and right runs),
+  // where artwork that bleeds off the canvas — podcastparrot's bird runs
+  // off the left and bottom — touches at most two, and used to enter the
+  // palette, so the bird's own pixels were read as plate (plateRmse 8.43
+  // on a plate that measures 1.1 away from the bird).
+  const cand = [];
   for (let y = 0; y < SIZE; y++)
     for (let x = 0; x < SIZE; x++) {
       const d = Math.min(x, SIZE - 1 - x, y, SIZE - 1 - y) / SIZE;
       if (d < 0.06 || d > 0.10) continue;
+      const side = x / SIZE < 0.1 ? 0 : x / SIZE > 0.9 ? 1 : y / SIZE < 0.1 ? 2 : 3;
       const c = [px(0, x, y, 0), px(0, x, y, 1), px(0, x, y, 2)];
-      if (!palette.some((q) => Math.abs(q[0] - c[0]) + Math.abs(q[1] - c[1]) + Math.abs(q[2] - c[2]) <= 12)) palette.push(c);
+      const hit = cand.find((q) => Math.abs(q[0] - c[0]) + Math.abs(q[1] - c[1]) + Math.abs(q[2] - c[2]) <= 12);
+      if (hit) hit.sides.add(side); else cand.push(Object.assign(c, { sides: new Set([side]) }));
     }
+  const palette = cand.filter((q) => q.sides.size >= 3);
   const isPlate = (x, y) => palette.some((q) => Math.abs(q[0] - px(0, x, y, 0)) <= 24 && Math.abs(q[1] - px(0, x, y, 1)) <= 24 && Math.abs(q[2] - px(0, x, y, 2)) <= 24);
   let onEdge = 0, total = 0, plateN = 0, cropN = 0, plateSq = 0, glyphN = 0; const plateSum = [0, 0, 0], glyphSum = [0, 0, 0];
   for (let y = OFF; y < OFF + W; y++)
@@ -189,7 +201,15 @@ for (const r of audit.rows) {
     // has no glass layer but specular + translucency 0.5 lift its white
     // glyph by 10/255 (measured 2026-09-18, ledger "pocketcasts: the
     // plate's 4/255") — the plate gate would have filed it as plate.
-    const material = glassLayers > 0 || signals.specular;
+    // …and the material must MEASURE: a pair whose material-off figure
+    // equals its central figure has no material in its residual, whatever
+    // the bundle declares (podcastparrot 9.12 → 9.12, 2026-09-24: specular
+    // on a non-glass PNG layer does nothing, and the residual is the
+    // painterly raster's shading). Such a pair is classified on its own
+    // figures like a material-free one.
+    const mo = r.materialOff;
+    const materialWorth = mo ? r.central - mo.central : null;
+    const material = (glassLayers > 0 || signals.specular) && !(materialWorth !== null && materialWorth < 0.05);
     if (material) {
       causes.push("material");
       // Second pass on the material-off pair, when the audit ran with
@@ -216,6 +236,8 @@ for (const k of order) {
   const list = Object.entries(out).filter(([, v]) => v.primary === k).sort((a, b) => b[1].central - a[1].central);
   if (list.length) console.log(`${k.padEnd(13)} ${String(list.length).padStart(2)}  ${list.map(([s, v]) => `${s} ${v.central}${v.causes.length > 1 ? " (+" + v.causes.slice(1).join(",") + ")" : ""}`).join(", ")}`);
 }
+const jsonOut = flag("--json");
+if (jsonOut) writeFileSync(jsonOut, JSON.stringify(out, null, 2) + "\n");
 if (write) {
   const snap = { generated: new Date().toISOString().slice(0, 10), thresholds: { FLOOR, ARTWORK, COLOUR, PLATE, PLATE_RMSE, REG_T, REG_S, EDGE }, bundles: out };
   writeFileSync(join(root, "apps/web/lib/drift-diagnosis.json"), JSON.stringify(snap, null, 2) + "\n");
