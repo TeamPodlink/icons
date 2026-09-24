@@ -8300,6 +8300,14 @@ verdict the sheet gives by eye. Figures unchanged (9.12 glass, 9.25
 store, 9.12 material off); the entry moves to `drift: shading`.
 Nothing to apply: a flat carries no shading law.
 
+### moonfm: specular, confirmed by ablation (2026-09-24)
+
+6.80 since 2026-09-19. Against the render with specular off the flat
+reads **3.54** — the 3.3 that stays is the specular on the two chevrons
+and the M; with translucency out of the render 40.49 (the fade the
+flat now carries, read back), with the shadow out 7.88 (its dy 48 σ 32
+a .084 is doing its job). Nothing to apply; the lens entry stands.
+
 ## Comparison pairs and sorting (October 2026)
 
 The Liquid Glass directory offers **Visual difference** (the full vector versus
