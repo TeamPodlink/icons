@@ -87,7 +87,7 @@ function main() {
   const platformsJson = {
     platforms: metaIds.map((id) => {
       const meta = JSON.parse(readFileSync(join(SOURCE_DIR, id, 'meta.json'), 'utf-8'))
-      const { name, active, aliases, guidelinesUrl, badgeLabel } = meta
+      const { name, active, aliases, guidelinesUrl, badgeLabel, deprecated } = meta
       return {
         name,
         id,
@@ -95,6 +95,7 @@ function main() {
         ...(aliases && { aliases }),
         ...(guidelinesUrl && { guidelinesUrl }),
         ...(badgeLabel && { badgeLabel }),
+        ...(deprecated && { deprecated }),
       }
     }),
   }
