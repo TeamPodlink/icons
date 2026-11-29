@@ -47,6 +47,14 @@ for (const { id, dir, meta } of platforms) {
     err(`${id}: flatSource must be "official" or "drawn", got ${JSON.stringify(meta.flatSource)}`);
   if (meta.categories && !Array.isArray(meta.categories))
     err(`${id}: categories must be an array`);
+  // deprecated: scheduled for removal in the next major @podlink/icons
+  // release (issue #14). A deprecated platform is never offered as live.
+  if (meta.deprecated !== undefined) {
+    const d = meta.deprecated;
+    if (!d || typeof d !== "object" || !/^\d+\.\d+\.\d+$/.test(d.since ?? "") || !d.reason)
+      err(`${id}: deprecated must be { since: "x.y.z", reason: "..." }`);
+    if (meta.active !== false) err(`${id}: a deprecated platform must be active: false`);
+  }
 
   for (const b of meta.liquidGlass?.bundles ?? []) {
     bundleCount++;

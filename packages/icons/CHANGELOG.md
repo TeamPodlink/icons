@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+
+- Deprecate 23 legacy platforms whose services have shut down or stopped distributing podcasts: apollo, breaker, breez, bullhorn, deepcast, fathom, google, instacast, itunes, jam, lnbeats, luminary, mixerbox, podhero, podknife, podvine, podyssey, radiopublic, resso, samsungfree, stenofm, stitcher and wondery. Each is now `active: false` and carries `deprecated: { since: '0.7.0', reason }` (new `PlatformDeprecation` type). Their IDs, aliases and artwork keep resolving; they will be removed in the next major release (#14). Stop offering them for new links and migrate stored references.
+- Flat icons and badges now come from the refraction catalog: most shared platforms are redrawn, and `platforms` is sorted by ID.
+- Add `rootFill`, `shapeVariants`, `hasBadgeArtwork` and `resolveBadgeRootFill`. Badge artwork keeps its own clipping, so `shape` on `<PlatformBadge>` applies only to platforms without badge artwork.
+
 ## 0.6.0
 
 - Add NPR (the official logo on white) and BBC Sounds (the BBC blocks over the orange SOUNDS wordmark on black) through the existing core, React, typed platform IDs, static icon, and “Listen on” badge APIs.

@@ -8,6 +8,18 @@ export interface Platform {
   guidelinesUrl?: string
   /** Default badge text; omitted platforms retain "Listen on". */
   badgeLabel?: string
+  /**
+   * Set on platforms scheduled for removal in the next major release. Their
+   * IDs, aliases and artwork keep resolving until then; stop offering them
+   * for new links and migrate stored references.
+   */
+  deprecated?: PlatformDeprecation
+}
+
+export interface PlatformDeprecation {
+  /** Package version that deprecated the platform. */
+  since: string
+  reason: string
 }
 
 export interface IconArtwork {
