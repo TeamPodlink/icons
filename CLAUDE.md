@@ -34,7 +34,7 @@ packages/refraction        @podlink/refraction (private) — render staging +
                            release-tag holder. assets/ + manifest.json
                            generated, gitignored; releases upload to R2 via
                            pipeline/upload-assets.mjs and serve from
-                           https://assets.icons.podlink.com/<version>/
+                           https://icon-assets.podlink.com/<version>/
                            (immutable prefixes; version = the release).
 packages/engine            refraction-engine (private) — procedural engine +
                            recipes keyed by bundle slug, plus the glass-to-LUT
@@ -74,5 +74,5 @@ pipeline/                  lib.mjs (readPlatforms/readBundles) + generators.
 - Distribution: `npm i @podlink/icons` is the one programmatic consumer
   path (flat icons + badges); Liquid Glass icons are downloaded per
   icon from the live site. Asset URLs pin the immutable R2 release
-  prefix `https://assets.icons.podlink.com/<version>` (version =
+  prefix `https://icon-assets.podlink.com/<version>` (version =
   packages/refraction/package.json; upload with `pnpm release:assets`).

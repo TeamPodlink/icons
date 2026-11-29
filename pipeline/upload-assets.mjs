@@ -8,7 +8,7 @@
 // (render first with `node pipeline/build-assets.mjs` — macOS only).
 // Target: s3://$R2_BUCKET/<version>/<file> where <version> is the version
 // in packages/refraction/package.json. Served publicly at
-// https://assets.icons.podlink.com/<version>/<file>.
+// https://icon-assets.podlink.com/<version>/<file>.
 //
 // Release prefixes are IMMUTABLE: a prefix that already contains objects
 // refuses to upload. Bump the version in packages/refraction/package.json
@@ -50,7 +50,7 @@ const { version } = JSON.parse(
   readFileSync(join(pkgDir, "package.json"), "utf8")
 );
 const PREFIX = `${version}/`;
-const PUBLIC_BASE = `https://assets.icons.podlink.com/${version}`;
+const PUBLIC_BASE = `https://icon-assets.podlink.com/${version}`;
 const BUCKET = process.env.R2_BUCKET ?? "refraction-assets";
 
 const CONTENT_TYPES = {

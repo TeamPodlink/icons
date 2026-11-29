@@ -302,7 +302,7 @@ export const visibleCards = cards.filter((c) => c.platform.active);
 /**
  * Where liquid glass raster assets are served from. Production builds set
  * VITE_ASSET_BASE to the immutable R2 release prefix
- * (https://assets.icons.podlink.com/<version>); locally the pipeline syncs
+ * (https://icon-assets.podlink.com/<version>); locally the pipeline syncs
  * rendered assets into public/library.
  */
 export const ASSET_BASE = import.meta.env.VITE_ASSET_BASE ?? "/library";

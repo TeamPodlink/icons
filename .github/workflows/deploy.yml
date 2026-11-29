@@ -56,7 +56,7 @@ jobs:
       - name: Build site
         run: pnpm --filter web build
         env:
-          VITE_ASSET_BASE: https://assets.icons.podlink.com/${{ steps.release.outputs.version }}
+          VITE_ASSET_BASE: https://icon-assets.podlink.com/${{ steps.release.outputs.version }}
 
       - name: Deploy to Cloudflare
         uses: cloudflare/wrangler-action@v3

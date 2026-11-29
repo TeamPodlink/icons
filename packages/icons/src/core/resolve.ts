@@ -21,14 +21,20 @@ export function resolveBadgeContent(data: IconData, variant: 'light' | 'dark'): 
  * the icon's viewBox scales it down and offsets it. Each fallback step must
  * therefore carry its own viewBox, and the last one falls through to the
  * icon's because that step really is the icon.
+ *
+ * Like resolveBadgeContent, presence is nullish: an empty string counts as
+ * artwork. `variant` defaults to light for one-argument callers (0.4.1 API).
  */
-export function resolveBadgeViewBox(data: IconData, variant: 'light' | 'dark'): string {
+export function resolveBadgeViewBox(
+  data: IconData,
+  variant: 'light' | 'dark' = 'light',
+): string {
   if (variant === 'dark') {
-    if (data.badgeDark) return data.badgeDarkViewBox ?? data.viewBox
-    if (data.badge) return data.badgeViewBox ?? data.viewBox
+    if (data.badgeDark != null) return data.badgeDarkViewBox ?? data.viewBox
+    if (data.badge != null) return data.badgeViewBox ?? data.viewBox
     return data.viewBox
   }
-  if (data.badge) return data.badgeViewBox ?? data.viewBox
+  if (data.badge != null) return data.badgeViewBox ?? data.viewBox
   return data.viewBox
 }
 
@@ -42,8 +48,8 @@ export function resolveBadgeViewBox(data: IconData, variant: 'light' | 'dark'): 
  * fallback needs a shape applied to it.
  */
 export function hasBadgeArtwork(data: IconData, variant: 'light' | 'dark'): boolean {
-  if (variant === 'dark') return Boolean(data.badgeDark ?? data.badge)
-  return Boolean(data.badge)
+  if (variant === 'dark') return (data.badgeDark ?? data.badge) != null
+  return data.badge != null
 }
 
 /**
@@ -62,10 +68,10 @@ export function resolveBadgeRootFill(
   variant: 'light' | 'dark',
 ): string | undefined {
   if (variant === 'dark') {
-    if (data.badgeDark) return data.badgeDarkRootFill
-    if (data.badge) return data.badgeRootFill
+    if (data.badgeDark != null) return data.badgeDarkRootFill
+    if (data.badge != null) return data.badgeRootFill
     return data.rootFill
   }
-  if (data.badge) return data.badgeRootFill
+  if (data.badge != null) return data.badgeRootFill
   return data.rootFill
 }

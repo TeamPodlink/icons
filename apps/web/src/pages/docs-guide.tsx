@@ -86,8 +86,8 @@ Badge         /badges   "Listen on …" badges, light + dark — served
           is safe and cache-friendly. A 32px-CSS icon costs ~2 KB as AVIF.
         </P>
         <P>URL anatomy, if you'd rather assemble your own:</P>
-        <Code>{`https://assets.icons.podlink.com/<release>/<slug>[-dark]-<size>.avif|.webp
-https://assets.icons.podlink.com/<release>/<slug>.png   ← 1024px PNG
+        <Code>{`https://icon-assets.podlink.com/<release>/<slug>[-dark]-<size>.avif|.webp
+https://icon-assets.podlink.com/<release>/<slug>.png   ← 1024px PNG
 
 <release> e.g. 0.2.0 · <slug> platform id, e.g. overcast
 <size> 32 | 64 | 128 | 256 | 512 · -dark where a dark rendition exists`}</Code>

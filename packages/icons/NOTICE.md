@@ -1,0 +1,188 @@
+# Platform artwork
+
+The code is MIT-licensed; see LICENSE. Platform names, marks, and artwork remain
+the property of their respective owners. They are reproduced for identification;
+the code license does not grant trademark rights or ownership of platform artwork.
+
+The new Twitch, Rumble, Facebook, Instagram, LinkedIn, TikTok, and X artwork is
+from `TeamPodlink/podlink-v3/public/images/platforms/<id>.svg` at commit
+`bd447f04ee80d8c6542bd2534488362b49ce4882`. Paths and colors are unchanged;
+Rumble adds a white background plate. The immediate source directory does not
+include the original acquisition/license records, so no new upstream license is
+asserted here.
+
+Kick retains the first K glyph of the official wordmark, uniformly scaled and
+centered on a black plate. The source, https://static.kick.com/kick-logo.svg,
+is linked by https://about.kick.com/brand and was retrieved 2026-10-24. Its green
+and black treatment matches the official site's favicon.
+
+Substack uses the unmodified orange logo paths embedded on its official brand
+page, https://substack.com/brand. Patreon uses the unmodified symbol path
+embedded on https://www.patreon.com/brand, resolving its inherited color to the
+official black treatment. Both were retrieved 2026-10-24, uniformly scaled and
+centered with whitespace on a white plate. Their marks are not redrawn, distorted,
+or cropped. The existing package applies its outer shape only to the plate.
+
+Substack's guidelines permit accurate references where allowed by law and do
+not themselves grant a trademark license. Patreon's guidelines permit digital
+identification of a creator's Patreon presence and prohibit sublicensing its
+marks. These marks are not offered under the code's MIT license; consumers must
+follow each brand's guidelines. No separate permission from either owner has
+been obtained or claimed.
+
+See `docs/live-platform-compatibility.md` in the repository for provenance,
+compatibility evidence, and the local-only candidate's verification procedure.
+
+## Threads, Bluesky and Mastodon
+
+These three marks are reproduced to identify their respective services. They
+are not licensed under this package's MIT code license. No affiliation,
+endorsement, additional permission, or sublicense is claimed.
+
+- **Threads**: the white symbol from Meta's official Threads Brand Resource
+  Center logo pack (May 2026 artwork), retrieved 2026-10-25. Paths are unchanged;
+  the mark is uniformly scaled and centered on black, with at least one-quarter
+  of its width in clear space. Follow
+  https://www.meta.com/brand/resources/threads/; its listed broadcast, radio,
+  outdoor advertising and large-print uses require separate permission.
+- **Bluesky**: the official white butterfly from
+  https://bsky.social/about/support/icons, retrieved 2026-10-25. The original
+  vector is uniformly scaled on the current approved Blue500 (#0560FF) plate.
+  © 2026 Bluesky Social, PBC. All rights reserved. The butterfly is expressly
+  excluded from the source repository's MIT license by its ASSETS.md.
+  Follow https://bsky.social/about/support/branding and
+  https://bsky.social/about/support/trademarks. Social icon use should link to a
+  Bluesky profile (or accompany its handle). Other uses must satisfy the policy
+  or obtain permission. @podlink/icons is not affiliated with, endorsed by, or
+  officially connected to Bluesky Social PBC.
+- **Mastodon**: the symbol geometry from
+  https://joinmastodon.org/logos/logo-purple.svg, retrieved 2026-10-25. Paths and placement are unchanged; the glyph is
+  white on the official #6364FF accent plate, with its interior in that same
+  accent color. The Brand Toolkit recommends its white treatment on a brand
+  color background; the official logo-white.svg was checked as a reference.
+  Mastodon names and marks belong to Mastodon GmbH. Follow
+  https://joinmastodon.org/branding and https://joinmastodon.org/trademark;
+  identify the service accurately and do not imply endorsement.
+
+The small icons do not enforce surrounding page layout. Consumers must provide
+context, accessible names, and the clear space required by each brand (including
+Mastodon's published 36px guidance and Bluesky's external clear-space guidance).
+See docs/social-platform-icons.md for source hashes and placement measurements.
+
+## Discord, Reddit, WhatsApp and supporter services
+
+The following official vectors were retrieved 2026-10-25 and uniformly scaled
+without redrawing. Platform marks retain their owners' rights and are excluded
+from this package's MIT code license. These assets identify destinations; they
+are not payment buttons, proof of integration, sponsorship or endorsement.
+
+- **Discord**: `Discord-Symbol-White.svg` from the white-symbol download linked
+  by https://discord.com/branding, on the official #5865F2 background. Follow
+  its logo, context, clear-space and legal brand rules; the standalone symbol
+  requires established Discord context.
+- **Reddit**: `Reddit_Icon_FullColor_Bleed.svg` from the official Brand System's
+  Social / Share icons section, linked from https://redditinc.com/brand.
+  All paths, gradients and colors are preserved. Reddit recommends this
+  full-color asset for social sharing. Follow its brand guidelines and
+  https://redditinc.com/policies/trademark-use-policy. Its brand page directs
+  commercial licensing inquiries to Reddit; no such permission is claimed.
+- **WhatsApp**: `Digital_Glyph_White_RGB_2026.svg` from Meta's official logo pack,
+  with the #25D366 color supplied by its green variant. Follow
+  https://www.meta.com/brand/resources/whatsapp/whatsapp-brand/; no modification
+  to glyph design or color, misleading endorsement, or merchandise use is
+  authorized. Listed film, television and other restricted uses need permission.
+- **Ko-fi**: `kofi_symbol.svg` from the creator kit linked by
+  https://more.ko-fi.com/brand-assets. The cup and heart colors are unchanged,
+  on the official #72A5F2 blue plate. Ko-fi permits its assets to promote a creator's Ko-fi page,
+  subject to its content guidelines; avoid stretching or distorting the mark.
+- **PayPal**: the current monogram SVG linked by https://www.paypal.com/us/home,
+  https://www.paypalobjects.com/marketing/web/logos/paypal-mark-color_new.svg.
+  Original geometry is retained with the current Android icon palette: #0E319F
+  plate, #B9C6EA rear P, #FFFFFF front P and #EAEEF9 overlap. PayPal owns its
+  marks. No general redistribution license or authorization to present an
+  operational payment integration is inferred from its public availability.
+- **Buy Me a Coffee**: `SVG Files/bmc-logo.svg` from the brand kit linked by
+  https://buymeacoffee.com/brand. Exact supplied colors and geometry, centered
+  on the supplied #FFDD00 yellow. Its brand page provides assets to promote a
+  creator's page; no broader trademark license is asserted.
+- **Venmo**: `Venmo_Monogram.ai` and the logo guidelines from the official
+  PayPal newsroom kit. Converted directly from its PDF-compatible vector to
+  SVG with Poppler, not traced. White monogram on the specified #008CFF blue.
+  The guide requires symbol width of at least 10px and external clear space
+  of half its width: use this plated icon at 20px or larger in production.
+  Marketing/merchant uses must follow Venmo's applicable approval rules;
+  this package does not provide payment acceptance or permission for marketing.
+- **Cash App**: `SVG (RGB)/RGB_CashApp_Symbol.svg` from the official press kit
+  linked by https://cash.app/press/assets. White symbol and original #00E013
+  accent; exact vector paths retained. Follow Cash App's brand terms and
+  applicable merchant guidelines for payment integrations. This is a service
+  identifier, not a Cash App Pay integration or an authorization mark.
+
+No additional brand-owner permission has been requested or obtained. Consumers
+must follow current owner guidelines and obtain approval where their use
+requires it. See docs/social-platform-icons.md for precise source provenance.
+
+### PayPal and Ko-fi colored-background treatments
+
+Ko-fi's unchanged supplied cup uses #72A5F2 from its official
+[brand palette](https://more.ko-fi.com/brand-assets) and blue supporter badge.
+PayPal's unchanged official vector monogram uses the colors observed in PayPal
+Mobile's [current Android app listing](https://play.google.com/store/apps/details?id=com.paypal.android.p2pmobile&hl=en_US&gl=US)
+on 2026-10-25: #0E319F plate, #B9C6EA rear P, #FFFFFF front P and #EAEEF9 overlap.
+The US and UK listings supplied the same image. Its pixels were inspected only
+as a color reference; no raster logo is embedded or redistributed in the icons.
+Trademark rights remain with the owners. These are destination-link assets,
+not official login or payment buttons.
+
+## Nostr
+
+Nostr uses Andrea Nicolini (Bembureda)'s community icon from
+https://github.com/mbarulli/nostr-logo, released by its author under
+Creative Commons Zero v1.0 Universal (CC0-1.0). Retrieved 2026-10-30 from
+commit `234544f9308c48afe0f4be7c19f1406c7fe9e37c`,
+`SVG/nostr-icon-white-on-purple.svg`. The white glyph's path is unchanged,
+uniformly scaled and centered on a full-bleed plate using the supplied
+#662482 purple. The package's existing outer masks shape the plate.
+This is a community mark, not a claim of an official protocol logo or endorsement.
+Source license: https://github.com/mbarulli/nostr-logo/blob/234544f9308c48afe0f4be7c19f1406c7fe9e37c/LICENSE
+
+## PeerTube
+
+The Sepia / PeerTube mobile app icon is by David Revoy, framasoft.org,
+licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
+Source: [Sepia-vector, 2025-04-15](https://www.peppercarrot.com/en/viewer/framasoft__2025-04-15_Sepia-vector_by-David-Revoy.html),
+retrieved 2026-10-30. Framasoft's [app-v1 announcement](https://joinpeertube.org/news/app-v1)
+credits David Revoy and expressly identifies this app icon's CC BY 4.0 license.
+
+Changes: extracted the existing app-icon composition from the source sheet,
+uniformly scaled and centered it on an opaque white 32×32 canvas, and removed
+editor metadata. Original mascot paths, colors and gradient shadow are retained;
+the source gradient's linked stops are resolved directly. No tracing, redrawing
+or generative artwork was used.
+
+This artwork remains CC BY 4.0, separately from the package's MIT code.
+Attribution, source and license links and a change notice are preserved in the
+generated core, React and static SVG artwork. Retain these notices and indicate
+further modifications when redistributing. PeerTube and Framasoft names and
+marks do not imply endorsement or affiliation.
+
+## NPR and BBC Sounds
+
+National Public Radio, NPR and the NPR logo are trademarks of National Public
+Radio, Inc. BBC, the BBC blocks, BBC Sounds and the BBC Sounds logo are trade
+marks of the British Broadcasting Corporation. They are used here only to
+identify each service. No endorsement or affiliation is implied, and they are
+not covered by this package's MIT code license.
+
+- **NPR**: the logo from
+  https://prod-eks-static-assets.npr.org/chrome_svg/npr-logo-2025.svg, the file
+  npr.org serves in its site header, retrieved 2026-11-26. Paths and colors are
+  unchanged; the logo is uniformly scaled and centered on a white plate, as on
+  the NPR app icon.
+- **BBC Sounds**: the BBC blocks and the SOUNDS wordmark, both served inline on
+  https://www.bbc.co.uk/sounds and retrieved 2026-11-26. Paths are unchanged.
+  They are stacked as in the service's own artwork
+  (https://ichef.bbci.co.uk/images/ic/raw/p0bwmc67.jpg): white blocks over the
+  wordmark in the site's accent orange (#FA6400) on black.
+
+See docs/npr-bbcsounds-icons.md for source hashes and placement.

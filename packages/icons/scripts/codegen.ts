@@ -87,8 +87,15 @@ function main() {
   const platformsJson = {
     platforms: metaIds.map((id) => {
       const meta = JSON.parse(readFileSync(join(SOURCE_DIR, id, 'meta.json'), 'utf-8'))
-      const { name, active, aliases, guidelinesUrl } = meta
-    return { name, id, active, ...(aliases && { aliases }), ...(guidelinesUrl && { guidelinesUrl }) }
+      const { name, active, aliases, guidelinesUrl, badgeLabel } = meta
+      return {
+        name,
+        id,
+        active,
+        ...(aliases && { aliases }),
+        ...(guidelinesUrl && { guidelinesUrl }),
+        ...(badgeLabel && { badgeLabel }),
+      }
     }),
   }
   mkdirSync(join(ROOT, 'src/data'), { recursive: true })
