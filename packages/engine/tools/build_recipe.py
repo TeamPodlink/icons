@@ -165,6 +165,33 @@ def path_coverage(path):
     return cov
 
 
+def pack_background_paths(recipe):
+    paths = [layer for layer in recipe["bg"] if layer["t"] == "path"]
+    # The three stroke-stack recipes have over 72,000 coordinates each.
+    # The next largest painted stack has fewer than 4,000.
+    if sum(len(path["seg"]) for path in paths) < 8192:
+        return
+    history = {}
+    encoded = []
+    for path in paths:
+        fixed = np.rint(np.asarray(path["seg"]) * 1000)
+        if np.any(np.abs(fixed) >= 2**31):
+            return
+        coords = fixed.astype(np.int64)
+        # Successive offsets of the same contour are often evenly spaced.
+        previous, older = history.get(len(coords), (None, None))
+        residual = coords - previous if previous is not None else coords
+        if older is not None:
+            residual -= previous - older
+        history[len(coords)] = (coords, previous)
+        # Delta-code each axis separately in the interleaved x/y stream.
+        deltas = np.diff(residual.reshape(-1, 2), axis=0, prepend=[[0, 0]])
+        encoded.append(deltas.ravel().tolist())
+    recipe["bgPathDeltas"] = b64z(json.dumps(encoded, separators=(",", ":")).encode())
+    for path in paths:
+        del path["seg"]
+
+
 # ---------------- build ----------------
 GT = read_ictool_render(a.gt)
 
@@ -482,6 +509,7 @@ if a.reuse_recipe:
         recipe = json.loads(previous.read().split("export const recipe = ", 1)[1].strip().removesuffix(";"))
 else:
     recipe = build_recipe()
+    pack_background_paths(recipe)
 
 # ------------- optional lightmap (generic: pooled luma + white-restore) ----
 if a.lightmap:

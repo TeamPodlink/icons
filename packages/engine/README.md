@@ -93,9 +93,10 @@ tools/
   score.py          RMSE against ground truth (+ side-by-side diff image)
 ```
 
-The December 2026 analytic body-light table intentionally establishes a
-new byte-stability baseline for `engine.mjs`. The regeneration check and
-the recalibration scores are in the [pipeline README](../../pipeline/README.md#engine-regeneration).
+The December 2026 packed-path decoder establishes the current
+byte-stability baseline for `engine.mjs`. It restores the original
+coordinates before rasterization. The regeneration command is in the
+[pipeline README](../../pipeline/README.md#engine-regeneration).
 
 The [Metal research renderer](tools/metal/README.md) uses the Apple
 Podcasts shader from July 2026 with the December 2026 lighting tables.

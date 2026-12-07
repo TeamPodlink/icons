@@ -105,6 +105,20 @@ async function deflate(u8) {
   return new Uint8Array(buf);
 }
 
+// Packed background paths preserve the builder's 0.001 canvas-unit grid.
+async function decodeBackgroundPaths(z) {
+  const encoded = JSON.parse(new TextDecoder().decode(await inflate(b64(z))));
+  const history = new Map();
+  return encoded.map((deltas) => {
+    const [previous, older] = history.get(deltas.length) ?? [];
+    for (let i = 2; i < deltas.length; i++) deltas[i] += deltas[i-2];
+    const coords = deltas.map((v, i) => v + (previous ? previous[i] : 0)
+      + (older ? previous[i] - older[i] : 0));
+    history.set(coords.length, [coords, previous]);
+    return coords.map((v) => v/1000);
+  });
+}
+
 // ---------- scanline rasterizer over cubic segments ----------
 // seg = flat [x0,y0,c1x,c1y,c2x,c2y,x1,y1]* ; fillRule "nonzero"|"evenodd"
 function rasterizeMask(seg, N, fillRule = "evenodd") {
@@ -363,14 +377,15 @@ async function bodyLightLut() {
 // ---------- the renderer ----------
 export function createLiquidRenderer(recipe) {
   const _fieldsByN = new Map();
+  let _backgroundPaths;
   async function fields(N) {
     if (_fieldsByN.has(N)) return _fieldsByN.get(N);
     const S = 1024/N;
     const covs = [];
     const imgs = [];
     const clipCache = new Map();
-    function pathCoverage(path) {
-      const cov = rasterizeMask(path.seg, N, path.rule);
+    function pathCoverage(path, seg = path.seg) {
+      const cov = rasterizeMask(seg, N, path.rule);
       for (const shapes of path.clips || []) {
         const key = JSON.stringify(shapes);
         let mask = clipCache.get(key);
@@ -386,8 +401,12 @@ export function createLiquidRenderer(recipe) {
       }
       return cov;
     }
+    const bgPaths = recipe.bgPathDeltas
+      ? await (_backgroundPaths ??= decodeBackgroundPaths(recipe.bgPathDeltas))
+      : null;
+    let bgPathIndex = 0;
     for (const L2 of recipe.bg) {
-      covs.push(L2.t === "path" ? pathCoverage(L2) : null);
+      covs.push(L2.t === "path" ? pathCoverage(L2, bgPaths?.[bgPathIndex++]) : null);
       imgs.push(L2.t === "img" ? await inflate(b64(L2.z)) : null);
     }
     const dluts = [];

@@ -37,9 +37,9 @@ folded into this repo). Compression is a single code path: the standard
 edge runtimes) — there is no `node:zlib` branch, so bundlers see no
 Node-builtin import and need no ignore comments. The
 [2026-12-07 body-light recalibration](#liquid-glass-lighting-recalibration-2026-12-07)
-and [recipe builder v2](#svg-paint-in-recipe-builder-v2-2026-12-07) each
-established a new baseline. Regeneration matches the committed file byte
-for byte.
+and [recipe builder v2](#svg-paint-in-recipe-builder-v2-2026-12-07) preceded
+the current [packed-path baseline](#lossless-packing-for-stroke-heavy-recipes-2026-12-07).
+Regeneration matches the committed file byte for byte.
 
 ```sh
 $PYTHON packages/engine/tools/build_engine.py --outdir /tmp/engine-regen
@@ -9089,3 +9089,65 @@ from 4.28 to 4.13, Radio Thmanyah from 3.00 to 2.63, TuneIn from
 from 4.45 to 4.46. The existing recipe files and recorded scores
 were retained. With the shipped recipes, the regenerated engine
 also reproduced their previous pixel hashes at 64 px and 1024 px.
+
+## Lossless packing for stroke-heavy recipes (2026-12-07)
+
+AntennaPod and gPodder approximate blur with stacks of offset strokes.
+Podbean builds its glow with nine stroke widths over three contours.
+The SVG reader samples each stroke into a polygon and stores every
+straight edge as a cubic with repeated endpoint coordinates. Those
+arrays account for 98.5–99.3% of each original recipe.
+
+| Recipe | Painted paths | Straight / total segments | Path bytes | Gradient stop bytes | Lightmap bytes | Coverage bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| AntennaPod | 74 | 14,412 / 15,012 | 948,642 | 86 | 2,613 | 0 |
+| gPodder | 58 | 8,760 / 9,008 | 567,345 | 521 | 1,763 | 0 |
+| Podbean | 32 | 9,565 / 9,591 | 604,422 | 151 | 969 | 0 |
+
+Path coordinates use up to three decimal places in 1024 px canvas units.
+Each path gets its own coverage mask at render time. The table counts
+the serialized coordinate arrays, gradient stop arrays (including the
+canvas ramp endpoints), and the lightmap object.
+
+The builder packs painted backgrounds with at least 8,192 coordinates.
+The three outliers each have more than 72,000. Podurama has the next
+largest painted background at 3,656 coordinates. RSSRadio's 40,276-byte
+recipe is mostly glass geometry and gzips to 5,572 bytes.
+
+The packed geometry retains the 0.001-unit grid as integers. For each
+array length, the builder predicts a path from the previous two paths
+of that length, using their difference as the next step. It then
+delta-encodes successive x and y coordinates within the residual,
+deflates the JSON arrays, and stores the compressed bytes as base64.
+The engine decodes the arrays once per renderer before rasterizing them.
+The other 98 recipe files are byte-identical.
+
+| Recipe | Raw bytes before → after | Gzip bytes before → after | 1024 px RMSE before → after | Gate |
+| --- | ---: | ---: | ---: | ---: |
+| AntennaPod | 958,228 → 39,586 | 127,985 → 25,682 | 2.95 → 2.95 | 2.97 |
+| gPodder | 575,925 → 51,960 | 77,157 → 35,743 | 3.00 → 3.00 | 3.02 |
+| Podbean | 608,715 → 28,827 | 83,538 → 20,077 | 1.79 → 1.79 | 1.81 |
+| **All 101 recipes** | **2,775,347 → 752,852** | **555,484 → 348,306** | | |
+
+Gzip totals sum the size of each file compressed individually at level 9.
+Each `build-recipes.mjs --rebake --only <slug> --work <scratch>` run
+used the ictool 27.2 (143) Default macOS render. The 1024 px pass-one
+and final images match the original recipe renders byte for byte. The
+rebakes also passed side-by-side review against ictool.
+
+Vite's 500 kB warning covered four chunks before packing and one
+afterward. The app entry still measures 566.34 kB. The shared minified
+engine grew from 17.88 to 18.27 kB.
+
+| Recipe chunk | Minified kB before → after | Gzip kB before → after |
+| --- | ---: | ---: |
+| AntennaPod | 956.31 → 38.03 | 125.00 → 25.46 |
+| gPodder | 574.23 → 50.52 | 75.38 → 35.42 |
+| Podbean | 607.83 → 28.19 | 81.88 → 19.85 |
+
+Rounding coordinates to one decimal saved about 24% of raw path bytes
+and still left AntennaPod above 700 kB. Exact path deduplication saved
+0–6.5% of raw geometry because each stroke width produces a different
+outline. Deflating the original recipe JSON before base64 encoding
+mainly moved compression from HTTP to the engine. AntennaPod's
+payload was still about 129 kB after gzip in that trial.
