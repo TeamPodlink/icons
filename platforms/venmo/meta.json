@@ -15,7 +15,9 @@
         "file": "Venmo.icon",
         "source": "flat-svg",
         "hasDark": false,
-        "renderHash": "1b72460075df"
+        "renderHash": "1b72460075df",
+        "recipe": true,
+        "rmse": 1.32
       }
     ]
   }

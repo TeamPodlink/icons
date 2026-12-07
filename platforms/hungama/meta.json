@@ -20,7 +20,9 @@
         "appStoreCountry": "in",
         "hasDark": true,
         "hasCircleDark": false,
-        "renderHash": "c8485c8a7071"
+        "renderHash": "c8485c8a7071",
+        "recipe": true,
+        "rmse": 2.07
       }
     ]
   }

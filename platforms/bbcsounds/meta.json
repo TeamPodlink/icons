@@ -17,7 +17,9 @@
         "appStoreCountry": "gb",
         "hasDark": true,
         "hasCircleDark": false,
-        "renderHash": "cb0c86a7d9a4"
+        "renderHash": "cb0c86a7d9a4",
+        "recipe": true,
+        "rmse": 2.42
       }
     ]
   },

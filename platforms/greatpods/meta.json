@@ -13,7 +13,9 @@
         "source": "flat-svg",
         "hasDark": false,
         "darkStatus": "native",
-        "renderHash": "101bb36fedad"
+        "renderHash": "101bb36fedad",
+        "recipe": true,
+        "rmse": 2.46
       }
     ]
   }

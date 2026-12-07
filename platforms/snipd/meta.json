@@ -15,7 +15,9 @@
         "appStoreId": 1557206126,
         "hasDark": true,
         "hasCircleDark": false,
-        "renderHash": "47d00cb3fe11"
+        "renderHash": "47d00cb3fe11",
+        "recipe": true,
+        "rmse": 3.84
       }
     ]
   }

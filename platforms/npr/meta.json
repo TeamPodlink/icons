@@ -14,7 +14,9 @@
         "file": "NPR.icon",
         "source": "flat-svg",
         "hasDark": false,
-        "renderHash": "502ff5405869"
+        "renderHash": "502ff5405869",
+        "recipe": true,
+        "rmse": 2.16
       }
     ]
   }

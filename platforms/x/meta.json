@@ -15,7 +15,9 @@
         "file": "X.icon",
         "source": "flat-svg",
         "hasDark": false,
-        "renderHash": "833160c80346"
+        "renderHash": "833160c80346",
+        "recipe": true,
+        "rmse": 2.7
       }
     ]
   }

@@ -15,7 +15,9 @@
         "file": "Reddit.icon",
         "source": "flat-svg",
         "hasDark": false,
-        "renderHash": "c964139a3030"
+        "renderHash": "c964139a3030",
+        "recipe": true,
+        "rmse": 2.16
       }
     ]
   }

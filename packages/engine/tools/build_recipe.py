@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-# Build a Liquid Glass recipe for a decanted .icon bundle (non-glass, SVG-art
-# icons — v1 of the generic pipeline; Spotify-class). Consumes:
+# Build a calibrated Liquid Glass recipe for an SVG-art .icon bundle. Consumes:
 #   - the .icon bundle (icon.json + Assets/*.svg)
 #   - its ictool ground-truth render (previews/<Name>-1024.png)
-# Emits recipes/<id>.mjs for the engine from build_node_module.py.
+# Emits recipes/<id>.mjs for the engine from build_engine.py.
 #
 # Two-phase like every bake in this project:
 #   python3 tools/build_recipe.py --bundle X.icon --gt X-1024.png --id x --outdir D
 #   node render (pass 1) -> PNG
 #   python3 tools/build_recipe.py ... --lightmap pass1.png
-import numpy as np, base64, json, argparse, os, re, zlib, math
+import numpy as np, base64, json, argparse, os, re, zlib
+import shutil, subprocess, tempfile
 from PIL import Image
+
+from recipe_color import read_ictool_render
+from svg_geometry import parse_path, parse_transform
+from svg_paint import SvgArtwork, canvas_transform, transform_cubics, with_opacity
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--bundle", required=True)
@@ -18,6 +22,7 @@ ap.add_argument("--gt", required=True)
 ap.add_argument("--id", required=True)
 ap.add_argument("--outdir", required=True)
 ap.add_argument("--lightmap", default=None)
+ap.add_argument("--reuse-recipe", action="store_true", help="Bake from the pass-one recipe in outdir")
 # Lightmap resolution. The engine's sampler is scale-aware (ds), so this is
 # a pure size/fidelity dial: 512 maximizes 1024-render fidelity; 128
 # (default) is ~9x smaller and indistinguishable at display sizes <=256.
@@ -44,146 +49,6 @@ def b64z(u8bytes):
     return base64.b64encode(zlib.compress(u8bytes, 9)).decode()
 
 # ---------------- full SVG path parser -> cubics ----------------
-NUM = r"[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?"
-
-def arc_to_cubics(cur, rx, ry, rot, laf, swf, end):
-    # SVG endpoint arc -> center parameterization -> cubic segments
-    x1, y1 = cur; x2, y2 = end
-    if rx == 0 or ry == 0 or (x1 == x2 and y1 == y2):
-        return [(cur, cur, end, end)]
-    phi = math.radians(rot)
-    cp, sp = math.cos(phi), math.sin(phi)
-    dx, dy = (x1-x2)/2, (y1-y2)/2
-    x1p = cp*dx + sp*dy; y1p = -sp*dx + cp*dy
-    rx, ry = abs(rx), abs(ry)
-    lam = x1p*x1p/(rx*rx) + y1p*y1p/(ry*ry)
-    if lam > 1:
-        s = math.sqrt(lam); rx *= s; ry *= s
-    num = rx*rx*ry*ry - rx*rx*y1p*y1p - ry*ry*x1p*x1p
-    den = rx*rx*y1p*y1p + ry*ry*x1p*x1p
-    co = math.sqrt(max(num, 0)/max(den, 1e-12))
-    if laf == swf: co = -co
-    cxp = co*rx*y1p/ry; cyp = -co*ry*x1p/rx
-    cx = cp*cxp - sp*cyp + (x1+x2)/2
-    cy = sp*cxp + cp*cyp + (y1+y2)/2
-    def ang(ux, uy, vx, vy):
-        d = math.hypot(ux, uy)*math.hypot(vx, vy)
-        c = max(-1, min(1, (ux*vx + uy*vy)/max(d, 1e-12)))
-        s2 = 1 if ux*vy - uy*vx >= 0 else -1
-        return s2*math.acos(c)
-    th1 = ang(1, 0, (x1p-cxp)/rx, (y1p-cyp)/ry)
-    dth = ang((x1p-cxp)/rx, (y1p-cyp)/ry, (-x1p-cxp)/rx, (-y1p-cyp)/ry)
-    if not swf and dth > 0: dth -= 2*math.pi
-    if swf and dth < 0: dth += 2*math.pi
-    nseg = max(1, int(math.ceil(abs(dth)/(math.pi/2))))
-    out = []
-    for i in range(nseg):
-        t0 = th1 + dth*i/nseg; t1 = th1 + dth*(i+1)/nseg
-        dt = t1 - t0
-        alpha = math.sin(dt)*(math.sqrt(4 + 3*math.tan(dt/2)**2) - 1)/3
-        def pt(t):
-            return (cx + rx*math.cos(t)*cp - ry*math.sin(t)*sp,
-                    cy + rx*math.cos(t)*sp + ry*math.sin(t)*cp)
-        def dpt(t):
-            return (-rx*math.sin(t)*cp - ry*math.cos(t)*sp,
-                    -rx*math.sin(t)*sp + ry*math.cos(t)*cp)
-        p0 = pt(t0); p3 = pt(t1); d0 = dpt(t0); d1 = dpt(t1)
-        out.append((p0, (p0[0]+alpha*d0[0], p0[1]+alpha*d0[1]),
-                    (p3[0]-alpha*d1[0], p3[1]-alpha*d1[1]), p3))
-    return out
-
-def parse_path(d):
-    toks = re.findall(r"[MmLlHhVvCcSsQqTtAaZz]|" + NUM, d)
-    i = 0; cubics = []; cur = (0.0, 0.0); start = cur
-    last_c = None; last_q = None; last_cmd = ""
-    def num():
-        nonlocal i
-        v = float(toks[i]); i += 1; return v
-    def more():
-        return i < len(toks) and not re.match(r"[MmLlHhVvCcSsQqTtAaZz]", toks[i])
-    def line_to(p):
-        nonlocal cur
-        if p != cur: cubics.append((cur, cur, p, p))
-        cur = p
-    while i < len(toks):
-        cmd = toks[i]; i += 1
-        rel = cmd.islower()
-        C = cmd.upper()
-        first = True
-        while True:
-            if C == "Z":
-                if cur != start: line_to(start)
-                cur = start; last_c = last_q = None
-                break
-            if not (first or more()): break
-            first = False
-            if C == "M":
-                p = (num(), num())
-                if rel: p = (cur[0]+p[0], cur[1]+p[1])
-                cur = p; start = p; last_c = last_q = None
-                C = "L"  # subsequent pairs are implicit lineto
-                if not more(): break
-                continue
-            if C == "L":
-                p = (num(), num())
-                if rel: p = (cur[0]+p[0], cur[1]+p[1])
-                line_to(p); last_c = last_q = None
-            elif C == "H":
-                x = num(); x = cur[0]+x if rel else x
-                line_to((x, cur[1])); last_c = last_q = None
-            elif C == "V":
-                y = num(); y = cur[1]+y if rel else y
-                line_to((cur[0], y)); last_c = last_q = None
-            elif C == "C":
-                c1 = (num(), num()); c2 = (num(), num()); p = (num(), num())
-                if rel:
-                    c1 = (cur[0]+c1[0], cur[1]+c1[1]); c2 = (cur[0]+c2[0], cur[1]+c2[1]); p = (cur[0]+p[0], cur[1]+p[1])
-                cubics.append((cur, c1, c2, p)); last_c = c2; last_q = None; cur = p
-            elif C == "S":
-                c1 = (2*cur[0]-last_c[0], 2*cur[1]-last_c[1]) if last_c else cur
-                c2 = (num(), num()); p = (num(), num())
-                if rel:
-                    c2 = (cur[0]+c2[0], cur[1]+c2[1]); p = (cur[0]+p[0], cur[1]+p[1])
-                cubics.append((cur, c1, c2, p)); last_c = c2; last_q = None; cur = p
-            elif C == "Q":
-                q = (num(), num()); p = (num(), num())
-                if rel:
-                    q = (cur[0]+q[0], cur[1]+q[1]); p = (cur[0]+p[0], cur[1]+p[1])
-                c1 = (cur[0]+2/3*(q[0]-cur[0]), cur[1]+2/3*(q[1]-cur[1]))
-                c2 = (p[0]+2/3*(q[0]-p[0]), p[1]+2/3*(q[1]-p[1]))
-                cubics.append((cur, c1, c2, p)); last_q = q; last_c = None; cur = p
-            elif C == "T":
-                q = (2*cur[0]-last_q[0], 2*cur[1]-last_q[1]) if last_q else cur
-                p = (num(), num())
-                if rel: p = (cur[0]+p[0], cur[1]+p[1])
-                c1 = (cur[0]+2/3*(q[0]-cur[0]), cur[1]+2/3*(q[1]-cur[1]))
-                c2 = (p[0]+2/3*(q[0]-p[0]), p[1]+2/3*(q[1]-p[1]))
-                cubics.append((cur, c1, c2, p)); last_q = q; last_c = None; cur = p
-            elif C == "A":
-                rx = num(); ry = num(); rot = num(); laf = int(num()); swf = int(num())
-                p = (num(), num())
-                if rel: p = (cur[0]+p[0], cur[1]+p[1])
-                cubics.extend(arc_to_cubics(cur, rx, ry, rot, laf, swf, p))
-                cur = p; last_c = last_q = None
-        last_cmd = C
-    return cubics
-
-def parse_transform(t):
-    # supports matrix/translate/scale (sufficient for CoreSVG output)
-    M = np.eye(3)
-    for name, args in re.findall(r"(\w+)\(([^)]*)\)", t or ""):
-        v = [float(x) for x in re.findall(NUM, args)]
-        if name == "matrix":
-            A = np.array([[v[0], v[2], v[4]], [v[1], v[3], v[5]], [0, 0, 1]])
-        elif name == "translate":
-            A = np.eye(3); A[0, 2] = v[0]; A[1, 2] = v[1] if len(v) > 1 else 0
-        elif name == "scale":
-            A = np.eye(3); A[0, 0] = v[0]; A[1, 1] = v[1] if len(v) > 1 else v[0]
-        else:
-            A = np.eye(3)
-        M = M @ A
-    return M
-
 def svg_to_cubics(path):
     s = open(path).read()
     vb = [float(v) for v in re.findall(r'viewBox="([^"]+)"', s)[0].split()]
@@ -266,8 +131,10 @@ def rasterize_cov(seg, rule, size=512):
         for j in range(len(P)-1):
             if P[j][1] != P[j+1][1]:
                 E.append((P[j][0], P[j][1], P[j+1][0], P[j+1][1]))
-    E = np.array(E)
     cov = np.zeros((size, size), np.float32)
+    if not E:
+        return cov
+    E = np.array(E)
     for row in range(size):
         yy = row + 0.5
         m = (np.minimum(E[:,1], E[:,3]) <= yy) & (np.maximum(E[:,1], E[:,3]) > yy)
@@ -288,229 +155,333 @@ def rasterize_cov(seg, rule, size=512):
                 if ia <= ib: cov[row, ia:ib+1] = 1
     return cov
 
+
+def path_coverage(path):
+    cov = rasterize_cov(path["seg"], path["rule"])
+    for shapes in path.get("clips", []):
+        if not shapes:
+            return np.zeros_like(cov)
+        cov *= np.maximum.reduce([path_coverage(shape) for shape in shapes])
+    return cov
+
+
 # ---------------- build ----------------
-GT = np.asarray(Image.open(a.gt).convert("RGBA")).astype(np.float64)
-vis = GT[..., 3] > 0
-doc = json.load(open(os.path.join(a.bundle, "icon.json")))
+GT = read_ictool_render(a.gt)
 
-bg_layers = []
-art_cov = np.zeros((1024, 1024), bool)   # union bbox of artwork, for bg fitting
-layer_masks = []
+out = os.path.join(a.outdir, "recipes", f"{a.id}.mjs")
 
-glass_layers = []
-groups = doc.get("groups", [])
-# icon.json lists topmost group first; render bottom-up = reversed
-for g in reversed(groups):
-    if light_value(g, "hidden"): continue
-    for l in reversed(g.get("layers", [])):
-        if light_value(l, "hidden"): continue
-        gl = light_value(l, "glass")
-        op = light_value(l, "opacity")
-        if op == 0: continue
-        name = layer_image(l)
-        assert name.lower().endswith(".svg"), f"non-SVG layer {name} not supported by v1"
-        cubics, vb, rule = svg_to_cubics(os.path.join(a.bundle, "Assets", name))
-        pos = l.get("position", {})
-        # position-less layers render at scale 1, centered, canvas-clipped
-        # (measured: see translate_icon.py; prior 1024/natural default was
-        # benign only because all validated bundles have 1024 viewBoxes)
-        sc = pos.get("scale", 1.0)
-        tr = pos.get("translation-in-points", [0.0, 0.0])
-        # layer anchored centered on the canvas at natural*scale, plus offset
-        ox = (1024.0 - vb[2]*sc)/2 + tr[0]
-        oy = (1024.0 - vb[3]*sc)/2 + tr[1]
-        seg = []
-        for cu in cubics:
-            for (x, y) in cu:
-                seg.append(round((x - vb[0])*sc + ox, 3))
-                seg.append(round((y - vb[1])*sc + oy, 3))
-        if gl is True:
-            gopts = {"shadowOp": (g.get("shadow") or {}).get("opacity", 0.5) if g.get("shadow") else None,
-                     "transl": (light_value(g, "translucency") or {}).get("value", 0.5)}
-            glass_layers.append({"seg": seg, "rule": rule, "group": gopts,
-                                 "_cov": rasterize_cov(seg, rule)})
+
+def build_recipe():
+    vis = GT[..., 3] > 0
+    doc = json.load(open(os.path.join(a.bundle, "icon.json")))
+
+    bg_layers = []
+    glass_layers = []
+    groups = doc.get("groups", [])
+    uses_svg_paint = False
+    # icon.json lists topmost group first; SVG elements list bottommost first.
+    for gi in reversed(range(len(groups))):
+        g = groups[gi]
+        g_op = light_value(g, "opacity")
+        if light_value(g, "hidden") or g_op == 0:
             continue
-        fill = light_value(l, "fill")
-        if fill and "solid" in fill:
-            fdesc = {"t": "solid", "c": parse_color(fill["solid"])}
-        elif fill and "linear-gradient" in fill:
-            o = fill.get("orientation", {"start": {"x": 0.5, "y": 0}, "stop": {"x": 0.5, "y": 1}})
-            fdesc = {"t": "lin", "c0": parse_color(fill["linear-gradient"][0]),
-                     "c1": parse_color(fill["linear-gradient"][1]),
-                     "x0": o["start"]["x"]*1024, "y0": o["start"]["y"]*1024,
-                     "x1": o["stop"]["x"]*1024, "y1": o["stop"]["y"]*1024}
-        else:
-            raise ValueError(f"layer {name}: unsupported fill {fill} (v1 needs an icon.json fill override)")
-        lay = {"t": "path", "seg": seg, "rule": rule, "fill": fdesc}
-        if op is not None and op != 1: lay["op"] = op
-        lay["_cov"] = rasterize_cov(seg, rule)
-        bg_layers.append(lay)
+        group_paths = []
+        layers = g.get("layers", [])
+        for li in reversed(range(len(layers))):
+            l = layers[li]
+            op = light_value(l, "opacity")
+            if light_value(l, "hidden") or op == 0:
+                continue
+            op = 1 if op is None else op
+            gl = light_value(l, "glass") is True
+            name = layer_image(l)
+            assert name.lower().endswith(".svg"), f"non-SVG layer {name} is unsupported"
+            path = os.path.join(a.bundle, "Assets", name)
+            pos = light_value(l, "position") or {}
+            fill = light_value(l, "fill")
+            if gl or not fill:
+                art = SvgArtwork.read(path)
+                paths = art.layers(pos, geometry_only=gl)
+                for warning in sorted(art.warnings):
+                    print(f"{name}: {warning}")
+                if gl:
+                    shape_paths = [p for p in paths if p["t"] == "path"]
+                    if not shape_paths:
+                        print(f"{name}: glass layer has no filled or stroked geometry")
+                        continue
+                    seg = [v for p in shape_paths for v in p["seg"]]
+                    rules = {p["rule"] for p in shape_paths}
+                    rule = "evenodd" if rules == {"evenodd"} else "nonzero"
+                    cov = np.maximum.reduce([path_coverage(p) for p in shape_paths])
+                    if not cov.any():
+                        print(f"{name}: glass geometry is outside the canvas")
+                        continue
+                    shadow = light_value(g, "shadow") or {}
+                    shadow_op = shadow.get("opacity", 0.5) if shadow.get("kind") == "neutral" else 0
+                    glay = {"seg": seg, "rule": rule, "shadow": shadow_op, "_cov": cov,
+                            "index": (gi, li), "name": name}
+                    if len(shape_paths) > 1 or "clips" in shape_paths[0]:
+                        glay["parts"] = [
+                            {k: v for k, v in p.items() if k in ("seg", "rule", "clips")} for p in shape_paths
+                        ]
+                    glass_layers.append(glay)
+                else:
+                    uses_svg_paint = True
+                    for p in paths:
+                        if p["t"] == "path":
+                            p["_svg"] = True
+                    group_paths.extend(with_opacity(paths, op))
+                continue
+            cubics, vb, rule = svg_to_cubics(path)
+            if not cubics:
+                continue
+            seg = transform_cubics(cubics, canvas_transform(vb, pos)).round(3).ravel().tolist()
+            if "solid" in fill:
+                fdesc = {"t": "solid", "c": parse_color(fill["solid"])}
+            elif "linear-gradient" in fill:
+                o = fill.get("orientation", {"start": {"x": 0.5, "y": 0}, "stop": {"x": 0.5, "y": 1}})
+                fdesc = {"t": "lin", "c0": parse_color(fill["linear-gradient"][0]),
+                         "c1": parse_color(fill["linear-gradient"][1]),
+                         "x0": o["start"]["x"]*1024, "y0": o["start"]["y"]*1024,
+                         "x1": o["stop"]["x"]*1024, "y1": o["stop"]["y"]*1024}
+            else:
+                raise ValueError(f"layer {name}: unsupported icon.json fill {fill}")
+            group_paths.extend(with_opacity([{"t": "path", "seg": seg, "rule": rule, "fill": fdesc}], op))
+        bg_layers.extend(with_opacity(group_paths, 1 if g_op is None else g_op))
 
-# fills: CALIBRATE from GT over each layer's eroded coverage (declared icon
-# colors are Display-P3 and ictool's gamut mapping is not plain clipping —
-# measuring sidesteps the color management entirely). Interior = coverage
-# eroded 6px, minus any layer above.
-for li, lay in enumerate(bg_layers):
-    cov = lay.pop("_cov")
-    er = cov.copy()
-    for _ in range(3):
-        er = np.minimum.reduce([er, np.roll(er, 2, 0), np.roll(er, -2, 0), np.roll(er, 2, 1), np.roll(er, -2, 1)])
-    for lay2 in bg_layers[li+1:]:
-        er = np.minimum(er, 1 - lay2["_cov"] if "_cov" in lay2 else er*0+1)
-    m = er > 0.5
-    if m.sum() < 200:
-        print(f"layer {li}: too little interior to measure fill, keeping declared color")
-        continue
-    ys2, xs2 = np.where(m)
-    gt_px = GT[ys2*2, xs2*2, :3]
-    f = lay["fill"]
-    if f["t"] == "solid":
-        med = np.median(gt_px, axis=0)
-        print(f"layer {li}: declared {f['c']} -> measured {med.round(1).tolist()}")
-        f["c"] = [round(float(v), 1) for v in med]
-    else:
-        ax = np.stack([np.ones(len(ys2)), (( (xs2*2 - f["x0"])*(f["x1"]-f["x0"]) + (ys2*2 - f["y0"])*(f["y1"]-f["y0"]) )
-                       / max((f["x1"]-f["x0"])**2 + (f["y1"]-f["y0"])**2, 1e-9)).clip(0, 1)], 1)
-        coef2, *_ = np.linalg.lstsq(ax, gt_px, rcond=None)
-        f["c0"] = [round(float(v), 1) for v in coef2[0]]
-        f["c1"] = [round(float(v), 1) for v in (coef2[0] + coef2[1])]
-        print(f"layer {li}: gradient measured c0={f['c0']} c1={f['c1']}")
+    # Foreground geometry helps both color calibration and the canvas fit.
+    paint_layers = [lay for lay in bg_layers if lay["t"] == "path"]
+    for lay in paint_layers:
+        lay["_cov"] = path_coverage(lay)
 
-# background canvas fill fit. With glass layers present, render a
-# glass-hidden variant via ictool (the calibration playbook's person-hidden
-# trick) and fit from that; otherwise fit from GT rows outside the artwork.
-ICTOOL = os.environ.get("ICTOOL") or next((p for p in (
-    "/Applications/Icon Composer.app/Contents/Executables/ictool",
-    "/Applications/Xcode.app/Contents/Applications/Icon Composer.app/Contents/Executables/ictool",
-) if os.path.isfile(p)), None)
-bgGT = None
-if glass_layers:
-    if ICTOOL is None:
-        ap.error("Install Icon Composer or set ICTOOL to measure glass layers")
-    import shutil, subprocess, tempfile
-    tmp = tempfile.mkdtemp()
-    vb2 = os.path.join(tmp, "v.icon")
-    shutil.copytree(a.bundle, vb2)
-    doc2 = json.load(open(os.path.join(vb2, "icon.json")))
-    for g in doc2.get("groups", []):
-        if any(light_value(l, "glass") is True for l in g.get("layers", [])):
-            g["hidden"] = True
-    json.dump(doc2, open(os.path.join(vb2, "icon.json"), "w"))
-    outp = os.path.join(tmp, "bg.png")
-    r = subprocess.run([ICTOOL, vb2, "--export-image", "--output-file", outp,
-                        "--platform", "macOS", "--rendition", "Default",
-                        "--width", "1024", "--height", "1024", "--scale", "1"],
-                       capture_output=True, text=True)
-    assert os.path.exists(outp), f"ictool failed: {r.stderr[:300]}"
-    bgGT = np.asarray(Image.open(outp).convert("RGBA")).astype(np.float64)
-    print("rendered glass-hidden bg variant via ictool")
+    ICTOOL = next((p for p in (
+        os.environ.get("ICTOOL", ""),
+        "/Applications/Icon Composer.app/Contents/Executables/ictool",
+        "/Applications/Xcode.app/Contents/Applications/Icon Composer.app/Contents/Executables/ictool",
+    ) if os.path.isfile(p)), None)
 
-fit_src = bgGT if bgGT is not None else GT
-if bgGT is not None:
-    covered = np.zeros((512, 512), bool)
+
+    def render_variant(change, mode="RGBA"):
+        if ICTOOL is None:
+            ap.error("Install Icon Composer or set ICTOOL to render calibration variants")
+        with tempfile.TemporaryDirectory(prefix="recipe-probe-") as tmp:
+            bundle = os.path.join(tmp, "variant.icon")
+            shutil.copytree(a.bundle, bundle)
+            with open(os.path.join(bundle, "icon.json")) as spec:
+                variant_doc = json.load(spec)
+            change(variant_doc)
+            with open(os.path.join(bundle, "icon.json"), "w") as spec:
+                json.dump(variant_doc, spec)
+            png = os.path.join(tmp, "variant.png")
+            result = subprocess.run([ICTOOL, bundle, "--export-image", "--output-file", png,
+                                     "--platform", "macOS", "--rendition", "Default",
+                                     "--width", "1024", "--height", "1024", "--scale", "1"],
+                                    capture_output=True, text=True)
+            if not os.path.exists(png):
+                raise ValueError(f"ictool calibration render failed: {result.stderr.strip()}")
+            return read_ictool_render(png, mode)
+
+
+    def hide_glass(variant_doc):
+        for group in variant_doc.get("groups", []):
+            for layer in group.get("layers", []):
+                if light_value(layer, "glass") is True:
+                    layer["hidden"] = True
+
+
+    def hide_artwork(variant_doc):
+        for group in variant_doc.get("groups", []):
+            group["hidden"] = True
+
+
+    def erode(cov, steps):
+        er = cov.copy()
+        for _ in range(steps):
+            er = np.minimum.reduce([er, np.roll(er, 2, 0), np.roll(er, -2, 0),
+                                    np.roll(er, 2, 1), np.roll(er, -2, 1)])
+        return er
+
+
+    bgGT = render_variant(hide_glass) if glass_layers else None
+    # fills: CALIBRATE from GT over each layer's eroded coverage (declared icon
+    # colors are Display-P3 and ictool's gamut mapping is not plain clipping —
+    # measuring sidesteps the color management entirely). Interior = coverage
+    # eroded 6px, minus any layer above.
+    depth = 0
     for lay in bg_layers:
-        covered |= lay.get("_cov", np.zeros((512, 512))) > 0.01
+        if lay["t"] == "begin":
+            depth += 1
+        elif lay["t"] == "end":
+            depth -= 1
+        elif depth:
+            lay["_in_group"] = True
+
+    for li, lay in enumerate(paint_layers):
+        is_svg = lay.pop("_svg", False)
+        nested = lay.pop("_in_group", False)
+        f = lay["fill"]
+        if is_svg and (nested or lay.get("op", 1) != 1 or "as" in f):
+            continue  # The measured pixel already includes underlying paint.
+        er = erode(lay["_cov"], 3)
+        for higher in paint_layers[li+1:]:
+            er = np.minimum(er, 1 - higher["_cov"])
+        m = (er > 0.5) & vis[::2, ::2]
+        if m.sum() < 200:
+            print(f"layer {li}: too little interior to measure fill, keeping resolved color")
+            continue
+        ys2, xs2 = np.where(m)
+        source = bgGT if is_svg and bgGT is not None else GT
+        gt_px = source[ys2*2, xs2*2, :3]
+        if f["t"] == "solid":
+            med = np.median(gt_px, axis=0)
+            if not is_svg or np.percentile(np.max(np.abs(gt_px - med), axis=1), 75) <= 5:
+                print(f"layer {li}: resolved {f['c']} -> measured {med.round(1).tolist()}")
+                f["c"] = med.round(1).tolist()
+        elif not is_svg:
+            ax = np.stack([np.ones(len(ys2)), (((xs2*2 - f["x0"])*(f["x1"]-f["x0"]) +
+                          (ys2*2 - f["y0"])*(f["y1"]-f["y0"])) /
+                          max((f["x1"]-f["x0"])**2 + (f["y1"]-f["y0"])**2, 1e-9)).clip(0, 1)], 1)
+            coef2, *_ = np.linalg.lstsq(ax, gt_px, rcond=None)
+            f["c0"] = [round(float(v), 1) for v in coef2[0]]
+            f["c1"] = [round(float(v), 1) for v in (coef2[0] + coef2[1])]
+            print(f"layer {li}: gradient measured c0={f['c0']} c1={f['c1']}")
+
+    # Probe the bare canvas when SVG paint obscures or blends with it. Keep the
+    # historical canvas fit for declared-only recipes.
+    fit_src = bgGT if bgGT is not None else GT
     rows = []
-    for y in range(80, 945, 4):
-        xs = [x for x in range(20, 1004, 4) if fit_src[y, x, 3] > 200 and not covered[y//2, x//2]]
-        if len(xs) > 20:
-            rows.append((y, fit_src[y, xs, :3].mean(axis=0)))
+    if uses_svg_paint:
+        fit_src = render_variant(hide_artwork)
+        for y in range(80, 945, 4):
+            xs = np.flatnonzero(fit_src[y, :, 3] > 250)
+            xs = xs[(xs > 180) & (xs < 844)]
+            if len(xs) > 20:
+                rows.append((y, fit_src[y, xs, :3].mean(axis=0)))
+    elif bgGT is not None:
+        covered = np.zeros((512, 512), bool)
+        for lay in paint_layers:
+            covered |= lay["_cov"] > 0.01
+        for y in range(80, 945, 4):
+            xs = [x for x in range(20, 1004, 4) if fit_src[y, x, 3] > 200 and not covered[y//2, x//2]]
+            if len(xs) > 20:
+                rows.append((y, fit_src[y, xs, :3].mean(axis=0)))
+    else:
+        minx = min(min(l["seg"][0::2]) for l in paint_layers) if paint_layers else 400
+        for y in range(120, 905, 8):
+            xs = [x for x in range(30, 1024, 4) if (x < minx - 8 or x > 1024 - (minx - 8)) and vis[y, x]]
+            if len(xs) > 20:
+                rows.append((y, fit_src[y, xs, :3].mean(axis=0)))
+    for lay in paint_layers:
+        del lay["_cov"]
+    if not rows:
+        c = fit_src[512, 480:545, :3].mean(axis=0)
+        rows = [(80, c), (944, c)]
+    ys = np.array([r[0] for r in rows], dtype=float)
+    cs = np.stack([r[1] for r in rows])
+    A_ = np.stack([np.ones_like(ys), ys/1024.0], 1)
+    coef, *_ = np.linalg.lstsq(A_, cs, rcond=None)
+    c0 = [round(float(v), 1) for v in coef[0]]
+    c1 = [round(float(v), 1) for v in (coef[0] + coef[1])]
+    print(f"bg vgrad fit: c0={c0} c1={c1} (residual rms {np.sqrt(((A_@coef - cs)**2).mean()):.2f})")
+
+    # glass materials: the TWO-GRAY instrument, automated through ictool.
+    # Render the bundle with the canvas fill overridden to two flat grays,
+    # glass shown and glass hidden (4 renders); the per-pixel affine response
+    # composite = k*bg + c falls out exactly (the disk-LUT methodology).
+    prof_j = json.load(open(os.path.join(os.path.dirname(__file__), "..", "calibration", "refraction-profile.json")))
+    glass_entries = []
+    # stacked glass: measure each layer INCREMENTALLY — R_j = render with only
+    # the bottom j glass layers shown, at two gray canvas fills; layer i's
+    # affine response falls out of R_{i+1} vs R_i. Layers are identified in the
+    # variant bundle by (group index, layer index) so per-layer hiding works.
+    if glass_layers:
+        def variant(gray, nshow, isolated=None):
+            def prepare(variant_doc):
+                variant_doc["fill"] = {"solid": f"srgb:{gray:.5f},{gray:.5f},{gray:.5f},1.00000"}
+                variant_doc.pop("fill-specializations", None)
+                hidden = glass_layers[nshow:] if isolated is None else [
+                    layer for i, layer in enumerate(glass_layers) if i != isolated
+                ]
+                for layer in hidden:
+                    gi, li = layer["index"]
+                    variant_doc["groups"][gi]["layers"][li]["hidden"] = True
+            return render_variant(prepare, "RGB")
+
+        Rj1 = [variant(0.25, j) for j in range(len(glass_layers)+1)]
+        Rj2 = [variant(0.75, j) for j in range(len(glass_layers)+1)]
+    for gi, glay in enumerate(glass_layers):
+        cov = glay.pop("_cov")
+        m = erode(cov, 6) > 0.5
+        if m.sum() < 32:
+            m = cov > 0.5
+        ys2, xs2 = np.where(m)
+        s1 = Rj1[gi+1][ys2*2, xs2*2]; s2 = Rj2[gi+1][ys2*2, xs2*2]
+        h1 = Rj1[gi][ys2*2, xs2*2]; h2 = Rj2[gi][ys2*2, xs2*2]
+        refract_below = gi
+        den = h2 - h1
+        ok = np.abs(den).min(axis=1) > 25
+        if ok.sum() < 100:
+            print(f"glass {gi}: WARN weak base contrast ({ok.sum()} px), widening")
+            ok = np.abs(den).min(axis=1) > 10
+        if ok.any():
+            ks = np.median((s2[ok] - s1[ok])/den[ok], axis=0)
+        else:
+            # An opaque layer beneath this one can remove all gray contrast.
+            # Use the measured stage composite as the opaque fallback.
+            ks = np.zeros(3)
+            print(f"glass {gi}: opaque fallback, gray probes have no usable contrast")
+        if gi > 0 and (not ok.any() or np.mean(ks) > 0.85):
+            # Stacked glass can replace a colored base with a refracted
+            # sample elsewhere. A local two-gray slope then measures the
+            # change of base, too. Probe this material over clean grays.
+            flat1 = Rj1[0][ys2*2, xs2*2]
+            flat2 = Rj2[0][ys2*2, xs2*2]
+            flat_den = flat2 - flat1
+            usable = np.abs(flat_den).min(axis=1) > 25
+            if usable.any():
+                s1 = variant(0.25, 0, isolated=gi)[ys2*2, xs2*2]
+                s2 = variant(0.75, 0, isolated=gi)[ys2*2, xs2*2]
+                ks = np.median((s2[usable] - s1[usable])/flat_den[usable], axis=0)
+                h1, h2 = flat1, flat2
+                # The isolated color belongs to the group's surface. Taps
+                # still see lower groups, but including sibling material
+                # would tint the surface again where their shapes overlap.
+                refract_below = next(
+                    i for i, layer in enumerate(glass_layers) if layer["index"][0] == glay["index"][0]
+                )
+                print(f"glass {gi}: measured over the isolated gray base")
+        k = float(np.clip(np.mean(ks), 0.0, 0.999))
+        cvec = ((s1 - k*h1).mean(axis=0) + (s2 - k*h2).mean(axis=0))/2
+        al = 1.0 - k
+        gc = [round(float(min(max(v/max(al, 1e-3), 0), 255)), 1) for v in cvec]
+        print(f"glass {gi}: k per-ch {[round(float(v),3) for v in ks]} -> alpha={al:.3f} gc={gc}")
+        alpha_b = base64.b64encode(bytes([int(round(al*255))]*96)).decode()
+        sh = glay["shadow"]
+        entry = {"path": [round(v, 3) for v in glay["seg"]],
+                 "law": {"A0": prof_j["A0"], "R0": prof_j["R0"], "pw": prof_j["pw"],
+                         "sr": prof_j.get("smooth_r", 3), "sn": prof_j.get("smooth_n", 2)},
+                 "alpha": alpha_b, "gc": gc,
+                 "shadow": ({"dy": 29, "r": 23, "n": 3, "amp": round(17.385*sh/0.5, 3)} if sh else None),
+                 "lm": None}
+        if "parts" in glay:
+            entry["parts"] = glay["parts"]
+        elif glay["rule"] != "evenodd":
+            entry["rule"] = glay["rule"]
+        if refract_below != gi:
+            entry["refractBelow"] = refract_below
+        glass_entries.append(entry)
+
+    return {"bg": [{"t": "vgrad", "c0": c0, "c1": c1}] + bg_layers,
+              "dluts": [], "glass": glass_entries, "bodyLight": True, "lm": None}
+
+
+if a.reuse_recipe:
+    if not a.lightmap:
+        ap.error("--reuse-recipe requires --lightmap")
+    with open(out) as previous:
+        recipe = json.loads(previous.read().split("export const recipe = ", 1)[1].strip().removesuffix(";"))
 else:
-    minx = min(min(l["seg"][0::2]) for l in bg_layers) if bg_layers else 400
-    rows = []
-    for y in range(120, 905, 8):
-        xs = [x for x in range(30, 1024, 4) if (x < minx - 8 or x > 1024 - (minx - 8)) and vis[y, x]]
-        if len(xs) > 20:
-            rows.append((y, fit_src[y, xs, :3].mean(axis=0)))
-if not rows:
-    # Fully-covered canvas: the layer stack hides the background
-    # entirely, so no uncovered samples exist and any flat color is
-    # visually correct. Emit a flat gradient from a center sample.
-    c = fit_src[512, 480:545, :3].mean(axis=0)
-    rows = [(80, c), (944, c)]
-ys = np.array([r[0] for r in rows], dtype=float)
-cs = np.stack([r[1] for r in rows])
-A_ = np.stack([np.ones_like(ys), ys/1024.0], 1)
-coef, *_ = np.linalg.lstsq(A_, cs, rcond=None)
-c0 = [round(float(v), 1) for v in coef[0]]
-c1 = [round(float(v), 1) for v in (coef[0] + coef[1])]
-print(f"bg vgrad fit: c0={c0} c1={c1} (residual rms {np.sqrt(((A_@coef - cs)**2).mean()):.2f})")
-
-# glass materials: the TWO-GRAY instrument, automated through ictool.
-# Render the bundle with the canvas fill overridden to two flat grays,
-# glass shown and glass hidden (4 renders); the per-pixel affine response
-# composite = k*bg + c falls out exactly (the disk-LUT methodology).
-prof_j = json.load(open(os.path.join(os.path.dirname(__file__), "..", "calibration", "refraction-profile.json")))
-glass_entries = []
-# stacked glass: measure each layer INCREMENTALLY — R_j = render with only
-# the bottom j glass layers shown, at two gray canvas fills; layer i's
-# affine response falls out of R_{i+1} vs R_i. Layers are identified in the
-# variant bundle by (group index, layer index) so per-layer hiding works.
-if glass_layers:
-    import shutil, subprocess, tempfile
-    tg = tempfile.mkdtemp()
-    # map glass layer order (bottom-up) to (group, layer) indices
-    gpos = []
-    for gi2 in reversed(range(len(groups))):
-        g = groups[gi2]
-        if light_value(g, "hidden"): continue
-        for li2 in reversed(range(len(g.get("layers", [])))):
-            l = g["layers"][li2]
-            if light_value(l, "hidden"): continue
-            if light_value(l, "glass") is True and light_value(l, "opacity") != 0:
-                gpos.append((gi2, li2))
-    def variant(gray, nshow, tag):
-        vb3 = os.path.join(tg, f"{tag}.icon")
-        shutil.copytree(a.bundle, vb3)
-        d3 = json.load(open(os.path.join(vb3, "icon.json")))
-        d3["fill"] = {"solid": f"srgb:{gray:.5f},{gray:.5f},{gray:.5f},1.00000"}
-        d3.pop("fill-specializations", None)
-        for idx, (gi2, li2) in enumerate(gpos):
-            if idx >= nshow:
-                d3["groups"][gi2]["layers"][li2]["hidden"] = True
-        json.dump(d3, open(os.path.join(vb3, "icon.json"), "w"))
-        outp = os.path.join(tg, f"{tag}.png")
-        r = subprocess.run([ICTOOL, vb3, "--export-image", "--output-file", outp,
-                            "--platform", "macOS", "--rendition", "Default",
-                            "--width", "1024", "--height", "1024", "--scale", "1"],
-                           capture_output=True, text=True)
-        assert os.path.exists(outp), f"ictool failed ({tag}): {r.stderr[:300]}"
-        return np.asarray(Image.open(outp).convert("RGB")).astype(np.float64)
-    Rj1 = [variant(0.25, j, f"a{j}") for j in range(len(glass_layers)+1)]
-    Rj2 = [variant(0.75, j, f"b{j}") for j in range(len(glass_layers)+1)]
-for gi, glay in enumerate(glass_layers):
-    cov = glay.pop("_cov")
-    er = cov.copy()
-    for _ in range(6):
-        er = np.minimum.reduce([er, np.roll(er, 2, 0), np.roll(er, -2, 0), np.roll(er, 2, 1), np.roll(er, -2, 1)])
-    m = er > 0.5
-    ys2, xs2 = np.where(m)
-    s1 = Rj1[gi+1][ys2*2, xs2*2]; s2 = Rj2[gi+1][ys2*2, xs2*2]
-    h1 = Rj1[gi][ys2*2, xs2*2]; h2 = Rj2[gi][ys2*2, xs2*2]
-    den = h2 - h1
-    ok = np.abs(den).min(axis=1) > 25
-    if ok.sum() < 100:
-        print(f"glass {gi}: WARN weak base contrast ({ok.sum()} px), widening")
-        ok = np.abs(den).min(axis=1) > 10
-    kpix = (s2[ok] - s1[ok])/den[ok]
-    ks = np.median(kpix, axis=0)
-    k = float(np.clip(np.mean(ks), 0.0, 0.999))
-    cvec = ((s1 - k*h1).mean(axis=0) + (s2 - k*h2).mean(axis=0))/2
-    al = 1.0 - k
-    gc = [round(float(min(max(v/max(al, 1e-3), 0), 255)), 1) for v in cvec]
-    print(f"glass {gi}: k per-ch {[round(float(v),3) for v in ks]} -> alpha={al:.3f} gc={gc}")
-    alpha_b = base64.b64encode(bytes([int(round(al*255))]*96)).decode()
-    sh = glay["group"]["shadowOp"]
-    entry = {"path": [round(v, 3) for v in glay["seg"]],
-             "law": {"A0": prof_j["A0"], "R0": prof_j["R0"], "pw": prof_j["pw"],
-                     "sr": prof_j.get("smooth_r", 3), "sn": prof_j.get("smooth_n", 2)},
-             "alpha": alpha_b, "gc": gc,
-             "shadow": ({"dy": 29, "r": 23, "n": 3, "amp": round(17.385*sh/0.5, 3)} if sh else None),
-             "lm": None}
-    glass_entries.append(entry)
-
-recipe = {"bg": [{"t": "vgrad", "c0": c0, "c1": c1}] + bg_layers,
-          "dluts": [], "glass": glass_entries, "bodyLight": True, "lm": None}
+    recipe = build_recipe()
 
 # ------------- optional lightmap (generic: pooled luma + white-restore) ----
 if a.lightmap:
@@ -539,10 +510,9 @@ if a.lightmap:
     recipe["lm"] = {"y": lz, "q": Q, "b": round(bfit, 3), "x0": x0, "y0": y0, "ds": DS, "w": w2, "h": h2}
 
 os.makedirs(os.path.join(a.outdir, "recipes"), exist_ok=True)
-out = os.path.join(a.outdir, "recipes", f"{a.id}.mjs")
 open(out, "w").write(
     f"// recipes/{a.id}.mjs — Liquid Glass recipe (data only).\n"
     f"// GENERATED by packages/engine/tools/build_recipe.py from {os.path.basename(a.bundle)}\n"
     f"// — do not edit by hand.\n"
-    "export const recipe = " + json.dumps(recipe, separators=(",", ":")) + ";\n")
+    "export const recipe = " + json.dumps(recipe, separators=(",", ":"), allow_nan=False) + ";\n")
 print(f"wrote {out}: {os.path.getsize(out)} bytes")

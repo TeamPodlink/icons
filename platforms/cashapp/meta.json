@@ -15,7 +15,9 @@
         "file": "CashApp.icon",
         "source": "flat-svg",
         "hasDark": false,
-        "renderHash": "ec1059bb0715"
+        "renderHash": "ec1059bb0715",
+        "recipe": true,
+        "rmse": 1.79
       }
     ]
   }

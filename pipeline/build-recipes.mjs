@@ -140,15 +140,13 @@ for (const b of candidates) {
     const recipe = join(outdir, "recipes", `${b.slug}.mjs`);
     const pass1 = join(WORK, `${b.slug}-pass1.png`);
     const final = join(WORK, `${b.slug}-final.png`);
-    // --p3: the calibration loop lives in Display-P3-coded space (ictool
-    // ground truth decodes to P3 numbers) — the residual lightmap bake and
-    // the RMSE score must both compare in that space, not the engine's
-    // default sRGB-converted output.
+    // The calibration loop uses Display P3. The builder and scorer convert
+    // tagged sRGB masters into that space before comparing recipe pixels.
     build();
     execFileSync("node", ["tools/render.mjs", outdir, recipe, pass1, "--p3"], { cwd: GL });
-    build("--lightmap", pass1);
+    build("--lightmap", pass1, "--reuse-recipe");
     execFileSync("node", ["tools/render.mjs", outdir, recipe, final, "--p3"], { cwd: GL });
-    const out = execFileSync(PY, ["tools/score.py", final, gt], { cwd: GL, encoding: "utf8" });
+    const out = execFileSync(PY, ["tools/score.py", final, gt, "--p3"], { cwd: GL, encoding: "utf8" });
     const rmse = Number(out.match(/RMSE:\s*([\d.]+)/)?.[1]);
     report.push({ slug: b.slug, rmse });
     console.log(`ok ${b.slug}: RMSE ${rmse}`);

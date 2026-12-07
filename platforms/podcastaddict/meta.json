@@ -15,7 +15,9 @@
         "playStoreId": "com.bambuna.podcastaddict",
         "hasDark": true,
         "hasCircleDark": false,
-        "renderHash": "981b84deb406"
+        "renderHash": "981b84deb406",
+        "recipe": true,
+        "rmse": 1.89
       }
     ]
   }

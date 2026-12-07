@@ -15,7 +15,9 @@
         "playStoreId": "com.sonnet.app",
         "hasDark": true,
         "hasCircleDark": false,
-        "renderHash": "56e15c9a6da4"
+        "renderHash": "56e15c9a6da4",
+        "recipe": true,
+        "rmse": 2.18
       }
     ]
   }

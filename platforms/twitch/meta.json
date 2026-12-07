@@ -13,7 +13,9 @@
         "file": "Twitch.icon",
         "source": "flat-svg",
         "hasDark": false,
-        "renderHash": "b9812a606d28"
+        "renderHash": "b9812a606d28",
+        "recipe": true,
+        "rmse": 2.34
       }
     ]
   }

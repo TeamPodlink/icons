@@ -15,7 +15,9 @@
         "file": "BuyMeaCoffee.icon",
         "source": "flat-svg",
         "hasDark": false,
-        "renderHash": "9b3663a10c20"
+        "renderHash": "9b3663a10c20",
+        "recipe": true,
+        "rmse": 2.49
       }
     ]
   }

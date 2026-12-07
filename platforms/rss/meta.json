@@ -19,7 +19,9 @@
         "source": "official-svg",
         "hasDark": true,
         "hasCircleDark": false,
-        "renderHash": "22bf1eb4bf17"
+        "renderHash": "22bf1eb4bf17",
+        "recipe": true,
+        "rmse": 4.91
       }
     ]
   }

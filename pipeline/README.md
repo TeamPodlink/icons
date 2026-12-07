@@ -37,8 +37,9 @@ folded into this repo). Compression is a single code path: the standard
 edge runtimes) — there is no `node:zlib` branch, so bundlers see no
 Node-builtin import and need no ignore comments. The
 [2026-12-07 body-light recalibration](#liquid-glass-lighting-recalibration-2026-12-07)
-intentionally changes the byte-stability baseline. Regeneration matches
-the new committed file byte for byte.
+and [recipe builder v2](#svg-paint-in-recipe-builder-v2-2026-12-07) each
+established a new baseline. Regeneration matches the committed file byte
+for byte.
 
 ```sh
 $PYTHON packages/engine/tools/build_engine.py --outdir /tmp/engine-regen
@@ -64,16 +65,15 @@ emits 16-bit/channel; the masters were 98% of the package bytes).
 ships — consumers should reference renditions from it rather than
 assuming (browsers do not fall back across `<picture>` sources on 404).
 
-**Color management:** ictool masters are Display-P3-tagged, but their
-content is sRGB-gamut color expressed in P3 coordinates (measured by
-`probe-gamut.mjs` — ictool composites in sRGB with colorimetric clipping,
-then encodes as P3). sharp neither converts nor keeps ICC profiles by
+**Color management:** ictool exports masters tagged Display P3 or sRGB.
+Display P3 masters commonly encode sRGB-gamut content in P3 coordinates
+(measured by `probe-gamut.mjs`). sharp neither converts nor keeps ICC profiles by
 default, so every emitted tier and the squashed masters pass through
 `withIccProfile("srgb", { attach: false })`: a lossless-for-this-content
 P3→sRGB conversion, cheaper than tagging each tiny file with the 536B
 profile. The engine's `finalize` applies the same conversion to live
-renders (`colorSpace: "display-p3"` opts out; the recipe calibration and
-scoring loop uses it, since ictool ground truth decodes to P3 numbers).
+renders. The recipe calibration and scoring loop uses
+`colorSpace: "display-p3"` and normalizes tagged sRGB ground truth to P3.
 
 The site's class-theme preview mounts both renditions; `loading="lazy"`
 keeps the hidden one from being fetched (verified: a boxless lazy
@@ -8938,3 +8938,134 @@ byte. On the checkerboard instrument, the archived refraction profile
 scored 37.32 within the opaque person mask versus 69.04 with zero
 displacement. The profile stays in use. `specular-flat.mjs` uses its
 own December constants and reads none of these tables.
+
+## SVG paint in recipe builder v2 (2026-12-07)
+
+The measured builder reads paint from the Default macOS SVG asset when
+`icon.json` supplies no fill override. It composites each painted shape
+in SVG document order. Independent paths keep their own winding rules
+and coverage, including when consecutive paths use the same color.
+
+| Paint or geometry | Builder support |
+| --- | --- |
+| Solids | Presentation attributes, inline style, inherited fill and fill rule, `currentColor`, color alpha, fill opacity, and isolated group opacity |
+| Gradients | Linear and radial, both gradient units, affine transforms, local `href`/XLink inheritance, focal circles, multiple stops, stop opacity, and pad/repeat/reflect spreading |
+| SVG geometry | Paths and basic shapes, local `use`, user-space clip paths and opaque alpha masks, and sampled stroke outlines |
+| Declared fills | The existing solid and linear-gradient calibration from eroded interior samples |
+| Glass | Measured glass coverage and two-gray material fitting, with an isolated probe when overlapping glass would make the incremental fit unreliable |
+
+The gradient ramp applies the measured CoreSVG stop law in extended
+encoded sRGB and resamples it into the engine's piecewise Display P3
+ramp. Adaptive subdivision targets a 0.4-channel midpoint error in
+8-bit units. Radial and multi-stop gradients use the existing engine
+primitives. The engine composites partial coverage and opacity in its
+Display P3 working space, which approximates CoreSVG's encoded-sRGB
+compositing. CSS stylesheets, luminance masks, filters, and general blend
+modes are outside this pass. Glass uses one measured material color per
+layer, with SVG paint composited beneath the glass stack.
+
+ictool 27.2 (143) exported both Display P3 and sRGB PNGs in this sweep.
+The builder and the batch scorer convert tagged sRGB masters and
+calibration probes to Display P3 before comparing channels. Solid paint
+starts in the SVG's declared space, usually sRGB, and visible opaque
+interiors can refine that estimate. Deezer's `#A238FF` measured
+`(162, 56, 255)` in its sRGB master and converts to `(150, 63, 246)` in
+recipe space. At (300, 350), Castbox's orange ramp measured
+`(239, 145, 87)` in Display P3 and rendered as `(240, 144, 87)`.
+
+SiriusXM's old geometry included the rectangle from its clip definition
+in the glass mask. RSSRadio lost its stroked arcs and dot. iCatcher's
+Default position specialization specified a scale of 32. The old parser
+used a scale of 1, which left the glass fit with no interior samples.
+The builder now uses un-eroded coverage when erosion removes a thin
+glass interior and falls back to a finite opaque fit when gray probes
+carry no contrast. Netflix's masked gradient shadow now has paint and
+coverage. MoonFM's incremental upper layer measured nearly unit
+transmission because its samples crossed the differently colored glass
+beneath it. The isolated probe recovered the blue surface, and limiting
+its refraction taps to lower groups removed the visible overlap seam.
+The engine's neutral shadow and refraction approximations still affect
+the MoonFM material.
+
+Regenerating `engine.mjs` from `build_engine.py` reproduces the v2
+baseline byte for byte.
+
+### Sweep and adoption
+
+The sweep rendered all 81 remaining all-SVG bundles at 1024 px.
+All scored at or below 7.6. The color-managed contact sheet review
+held back two candidates before `--adopt 7.6` copied the other 79.
+The paint categories count resolved paints across each bundle's SVG
+assets, including alternate renditions. The glass row covers iCatcher,
+MoonFM, RSSRadio, SiriusXM, and Xiaoyuzhou.
+
+| SVG paint | Scored | Adopted | Failed to score | Held on visual review |
+| --- | ---: | ---: | ---: | ---: |
+| Single solid | 23 | 23 | 0 | 0 |
+| Multiple solids | 23 | 23 | 0 | 0 |
+| Gradient | 13 | 13 | 0 | 0 |
+| Gradient and single solid | 11 | 11 | 0 | 0 |
+| Multiple solids and single solid | 4 | 4 | 0 | 0 |
+| Gradient and multiple solids | 2 | 1 | 0 | 1 |
+| Glass investigations | 5 | 4 | 0 | 1 |
+| **Total** | **81** | **79** | **0** | **2** |
+
+| Investigation | Previous result | v2 RMSE |
+| --- | --- | ---: |
+| `icatcher` | No interior samples | 2.45 |
+| `netflix` | Unsupported shadow paint and non-finite glass fit | 3.37 |
+| `siriusxm` | 28.94 | 4.29 |
+| `moonfm` | 38.22 | 4.43 |
+| `rssradio` | 9.53 | 4.28 |
+| `xiaoyuzhou` | Unsupported paint or non-finite glass fit | 5.74 |
+
+### Remaining candidates
+
+- `jiosaavn` at 5.37. The single-color glass fit softens the white glyph. Its edges are recovered mostly by the low-resolution lightmap.
+- `xiaoyuzhou` at 5.74. The far orbit appears as two sharp edges through the blue disc. ictool diffuses that orbit through the glass material blur.
+
+### Adopted recipes
+
+| Bundle | RMSE | Bundle | RMSE | Bundle | RMSE |
+| --- | ---: | --- | ---: | --- | ---: |
+| `amazonmusic` | 2.51 | `anghami` | 3.82 | `antennapod` | 2.95 |
+| `audible` | 3.16 | `bbcsounds` | 2.42 | `bluesky` | 1.62 |
+| `buymeacoffee` | 2.49 | `cashapp` | 1.79 | `castamatic` | 4.88 |
+| `castbox` | 3.65 | `claromusica` | 2.93 | `curiocaster` | 3.28 |
+| `deezer` | 1.85 | `discord` | 1.47 | `disctopia` | 2.12 |
+| `downcast` | 2.90 | `facebook` | 1.43 | `fountain` | 1.95 |
+| `globalplayer` | 1.55 | `goodpods` | 2.31 | `gpodder` | 3.00 |
+| `greatpods` | 2.46 | `hark` | 1.08 | `hungama` | 2.07 |
+| `icatcher` | 2.45 | `iheartradio` | 2.81 | `kick` | 1.76 |
+| `kofi` | 2.53 | `linkedin` | 1.80 | `listennotes` | 3.50 |
+| `mastodon` | 1.55 | `metacast` | 1.84 | `mixcloud` | 1.78 |
+| `moonfm` | 4.43 | `netflix` | 3.37 | `neuecast` | 1.98 |
+| `nostr` | 1.84 | `npr` | 2.16 | `parasocial` | 1.74 |
+| `patreon` | 1.77 | `paypal` | 1.50 | `peertube` | 1.56 |
+| `playapod` | 3.10 | `pocketcasts` | 3.88 | `podbean` | 1.79 |
+| `podcastaddict` | 1.89 | `podcastguru` | 3.33 | `podcastindex` | 2.82 |
+| `podchaser` | 2.60 | `podengine` | 2.72 | `podfriend` | 2.76 |
+| `podkicker` | 2.59 | `podlp` | 3.41 | `podnews` | 2.07 |
+| `podstation` | 2.69 | `podurama` | 1.98 | `podverse` | 2.04 |
+| `reddit` | 2.16 | `rephonic` | 1.40 | `rss` | 4.91 |
+| `rssradio` | 4.28 | `rumble` | 1.16 | `siriusxm` | 4.29 |
+| `snipd` | 3.84 | `sonnet` | 2.18 | `soundcloud` | 1.86 |
+| `spreaker` | 1.23 | `subscribebyemail` | 2.31 | `subscribeonandroid` | 1.55 |
+| `substack` | 1.78 | `threads` | 3.31 | `tiktok` | 2.44 |
+| `truefans` | 2.17 | `twitch` | 2.34 | `venmo` | 1.32 |
+| `whatsapp` | 1.81 | `x` | 2.70 | `yoto` | 3.63 |
+| `zvuk` | 1.84 |  |  |  |  |
+
+The web build emits separate recipe chunks. AntennaPod, gPodder, and
+Podbean exceed Vite's 500 kB minified chunk warning threshold and
+compress to about 125, 75, and 82 kB respectively.
+
+### Existing recipes
+
+All 22 rebakes met their recorded RMSE plus 0.02. Sixteen matched
+their recorded scores. Castro improved from 5.77 to 3.66, Listnr
+from 4.28 to 4.13, Radio Thmanyah from 3.00 to 2.63, TuneIn from
+2.33 to 2.15, and Wavlake from 2.30 to 2.17. Podcast Republic moved
+from 4.45 to 4.46. The existing recipe files and recorded scores
+were retained. With the shipped recipes, the regenerated engine
+also reproduced their previous pixel hashes at 64 px and 1024 px.

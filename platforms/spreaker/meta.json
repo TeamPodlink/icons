@@ -15,7 +15,9 @@
         "source": "adaptive-icon",
         "appStoreId": 388449677,
         "hasCircleDark": false,
-        "renderHash": "f56fe1a65f48"
+        "renderHash": "f56fe1a65f48",
+        "recipe": true,
+        "rmse": 1.23
       }
     ]
   }

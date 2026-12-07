@@ -12,7 +12,9 @@
         "file": "TikTok.icon",
         "source": "flat-svg",
         "hasDark": false,
-        "renderHash": "02eaeb35f481"
+        "renderHash": "02eaeb35f481",
+        "recipe": true,
+        "rmse": 2.44
       }
     ]
   }

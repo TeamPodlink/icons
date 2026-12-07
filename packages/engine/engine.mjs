@@ -302,8 +302,26 @@ export function createLiquidRenderer(recipe) {
     const S = 1024/N;
     const covs = [];
     const imgs = [];
+    const clipCache = new Map();
+    function pathCoverage(path) {
+      const cov = rasterizeMask(path.seg, N, path.rule);
+      for (const shapes of path.clips || []) {
+        const key = JSON.stringify(shapes);
+        let mask = clipCache.get(key);
+        if (!mask) {
+          mask = new Float32Array(N*N);
+          for (const shape of shapes) {
+            const part = pathCoverage(shape);
+            for (let i = 0; i < mask.length; i++) mask[i] = Math.max(mask[i], part[i]);
+          }
+          clipCache.set(key, mask);
+        }
+        for (let i = 0; i < cov.length; i++) cov[i] *= mask[i];
+      }
+      return cov;
+    }
     for (const L2 of recipe.bg) {
-      covs.push(L2.t === "path" ? rasterizeMask(L2.seg, N, L2.rule || "evenodd") : null);
+      covs.push(L2.t === "path" ? pathCoverage(L2) : null);
       imgs.push(L2.t === "img" ? await inflate(b64(L2.z)) : null);
     }
     const dluts = [];
@@ -319,7 +337,11 @@ export function createLiquidRenderer(recipe) {
     }
     const glass = [];
     for (const g of recipe.glass) {
-      const pmask = rasterizeMask(g.path, N);
+      const pmask = g.parts ? new Float32Array(N*N) : pathCoverage({ seg: g.path, rule: g.rule });
+      for (const part of g.parts || []) {
+        const coverage = pathCoverage(part);
+        for (let i = 0; i < pmask.length; i++) pmask[i] = Math.max(pmask[i], coverage[i]);
+      }
       const D = edt(pmask, N);
       const { A0, R0, pw, sr, sn } = g.law;
       let H = new Float32Array(N*N);
@@ -407,11 +429,19 @@ export function createLiquidRenderer(recipe) {
       return (BLd[a2]*(1-fc) + BLd[a2+1]*fc)*(1-fr) + (BLd[b2]*(1-fc) + BLd[b2+1]*fc)*fr;
     }
     const bgL = recipe.bg;
+    const groups = [];
     function bg(px, py, o2) {
       let r = 0, g = 0, b = 0;
+      let depth = 0;
       for (let li = 0; li < bgL.length; li++) {
         const L2 = bgL[li];
-        if (L2.t === "path") {
+        if (L2.t === "begin") {
+          groups[depth++] = r; groups[depth++] = g; groups[depth++] = b; groups[depth++] = L2.op;
+        } else if (L2.t === "end") {
+          const op = groups[--depth];
+          const bb = groups[--depth], gg = groups[--depth], rr = groups[--depth];
+          r = rr + (r - rr)*op; g = gg + (g - gg)*op; b = bb + (b - bb)*op;
+        } else if (L2.t === "path") {
           let a2 = bil(F.covs[li], px/S, py/S)*(L2.op === undefined ? 1 : L2.op);
           if (a2 <= 0) continue;
           let cr, cg, cb2;
@@ -422,11 +452,25 @@ export function createLiquidRenderer(recipe) {
             if (f.t === "rad") {
               const gx = f.m[0]*px + f.m[1]*py + f.m[2];
               const gy = f.m[3]*px + f.m[4]*py + f.m[5];
-              t = Math.min(Math.sqrt(gx*gx + gy*gy), 1);
+              if (f.focal) {
+                // Solve for the circle containing the sample along the
+                // interpolation from the focal circle to the unit circle.
+                const [fx, fy, fr] = f.focal;
+                const x = gx - fx, y = gy - fy, dr = 1 - fr;
+                const a = dr*dr - fx*fx - fy*fy;
+                const b = x*fx + y*fy + fr*dr;
+                const c = x*x + y*y - fr*fr;
+                t = c <= 0 ? 0 : (Math.sqrt(b*b + a*c) - b)/a;
+              } else {
+                t = Math.sqrt(gx*gx + gy*gy);
+              }
             } else {
-              t = Math.min(Math.max(((px-f.x0)*(f.x1-f.x0) + (py-f.y0)*(f.y1-f.y0)) /
-                  Math.max((f.x1-f.x0)**2 + (f.y1-f.y0)**2, 1e-9), 0), 1);
+              t = ((px-f.x0)*(f.x1-f.x0) + (py-f.y0)*(f.y1-f.y0)) /
+                  Math.max((f.x1-f.x0)**2 + (f.y1-f.y0)**2, 1e-9);
             }
+            if (f.spread === "repeat") t -= Math.floor(t);
+            else if (f.spread === "reflect") t = 1 - Math.abs(t - 2*Math.floor(t/2) - 1);
+            else t = Math.min(Math.max(t, 0), 1);
             if (f.cs) {   // multi-stop: st = offsets, cs = colors per stop
               const st = f.st; let k = 1;
               while (k < st.length - 1 && t > st[k]) k++;
@@ -517,7 +561,7 @@ export function createLiquidRenderer(recipe) {
                 bg(tx, ty, gb);
                 // lower glass layers' material composite at the tap (their
                 // own refraction ignored — it is sub-tap-scale)
-                for (let gj = 0; gj < gi; gj++) {
+                for (let gj = 0; gj < (GL.g.refractBelow ?? gi); gj++) {
                   const GJ = F.glass[gj];
                   let covj = bil(GJ.pmask, tx/S, ty/S), moj = -1;
                   const MJ = GJ.g.mi;

@@ -21,7 +21,9 @@
         "playStoreId": "com.zvooq.openplay",
         "hasDark": true,
         "hasCircleDark": false,
-        "renderHash": "05fd08dc7091"
+        "renderHash": "05fd08dc7091",
+        "recipe": true,
+        "rmse": 1.84
       }
     ]
   }

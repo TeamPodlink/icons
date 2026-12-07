@@ -15,7 +15,9 @@
         "file": "PeerTube.icon",
         "source": "flat-svg",
         "hasDark": false,
-        "renderHash": "a5d46d9a7367"
+        "renderHash": "a5d46d9a7367",
+        "recipe": true,
+        "rmse": 1.56
       }
     ]
   }
