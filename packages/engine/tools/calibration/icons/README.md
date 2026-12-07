@@ -3,10 +3,10 @@ Archived icon.json specs of the calibration instruments (bundles deleted
 reconstitute an instrument:
 
   mkdir -p <name>.icon/Assets
-  cp tools/calibration/icons/<name>.json <name>.icon/icon.json
-  cp Podcasts-decant.icon/Assets/{1_person,2_circle2,3_circle1}.svg <name>.icon/Assets/
+  cp packages/engine/tools/calibration/icons/<name>.json <name>.icon/icon.json
+  cp platforms/apple/ApplePodcasts.icon/Assets/{1_person,2_circle2,3_circle1}.svg <name>.icon/Assets/
   # checkerboard variants additionally need their pattern SVG:
-  cp tools/calibration/icons/<name>-checkerboard*.svg <name>.icon/Assets/<pattern-name>.svg
+  cp packages/engine/tools/calibration/icons/<pattern-file>.svg <name>.icon/Assets/<pattern-name>.svg
 
 (Each icon references only the assets its layers name; extra copies are
 harmless. The diskcal-* shadow/two-gray instruments are generated

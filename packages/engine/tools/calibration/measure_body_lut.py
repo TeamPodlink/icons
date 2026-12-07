@@ -15,19 +15,24 @@
 #   - d<0 LUT bins are garbage (premultiplied transparent fringe) — the
 #     shader clamps its lookup to d>=0
 #
-# Usage: run from the repo root after reconstituting squircle-exploration.icon
+# Run after reconstituting squircle-exploration.icon
 # (spec: tools/calibration/icons/, see its README) and rendering it at 4096
-# (ictool) to <scratch>/squircle-4096.png. Writes
-# calibration/body-light-lut.npy (180 angle bins x 208 depth bins,
+# (ictool) to <scratch>/squircle-4096.png. Writes the EDT and analytic
+# body-light LUTs (180 angle bins x 208 depth bins,
 # d = -4..48 px @0.25, row = (phi+pi)/2pi*180).
-import numpy as np, argparse, os
+import argparse
+from pathlib import Path
+
+import numpy as np
 from PIL import Image
 
+CAL = Path(__file__).resolve().parents[2] / "calibration"
 ap = argparse.ArgumentParser()
-ap.add_argument("--scratch", required=True)
+ap.add_argument("--scratch", required=True, type=Path)
+ap.add_argument("--outdir", type=Path, default=CAL)
 a = ap.parse_args()
 
-img4 = np.asarray(Image.open(os.path.join(a.scratch, "squircle-4096.png")).convert("RGBA")).astype(np.float32)
+img4 = np.asarray(Image.open(a.scratch / "squircle-4096.png").convert("RGBA")).astype(np.float32)
 A4 = img4[..., 3]/255.0
 N = 4098
 INF = 1e7; S2 = 2**0.5
@@ -67,15 +72,63 @@ bs = boxblur(boxblur(bsd4.astype(np.float64), 6), 6)
 gy, gx = np.gradient(bs)
 phi4 = np.arctan2(-gy, -gx).astype(np.float32)
 
-F = img4[..., :3].mean(axis=2) - 128.0
+np.save(a.scratch / "bsd4_padded.npy", bsd4)
+np.save(a.scratch / "phi4_padded.npy", phi4)
+
+F = img4[..., :3].mean(axis=2)
+F -= F[1536:2560, 1536:2560].mean()
 NB = 180; D0, D1, DS = -4.0, 48.0, 0.25
 ND = int((D1-D0)/DS)
-sel = (bsd4 > D0) & (bsd4 < D1)
-pi_idx = ((phi4[sel]+np.pi)/(2*np.pi)*NB).astype(int) % NB
-d_idx = np.clip(((bsd4[sel]-D0)/DS).astype(int), 0, ND-1)
-H = np.zeros((NB, ND)); C = np.zeros((NB, ND))
-np.add.at(H, (pi_idx, d_idx), F[sel]); np.add.at(C, (pi_idx, d_idx), 1)
-P = H/np.maximum(C, 1)
-P = (np.roll(P, 1, 0) + 2*P + np.roll(P, -1, 0))/4
-np.save("calibration/body-light-lut.npy", P.astype(np.float32))
-print(f"wrote calibration/body-light-lut.npy ({NB}x{ND}, range {P.min():.1f}..{P.max():.1f})")
+a.outdir.mkdir(parents=True, exist_ok=True)
+
+
+def write_lut(name, depth, angle, delta, visible):
+    # The consumers clamp at the rim. Replicate its first opaque depth
+    # into the fringe bins and interpolate empty bins between samples.
+    depth_bin = np.clip(((np.maximum(depth, 0) - D0) / DS).astype(int), 0, ND - 1)
+    angle_bin = np.rint((angle + np.pi) / (2 * np.pi) * NB).astype(int) % NB
+    ids = angle_bin[visible] * ND + depth_bin[visible]
+    sums = np.bincount(ids, weights=delta[visible], minlength=NB * ND).reshape(NB, ND)
+    counts = np.bincount(ids, minlength=NB * ND).reshape(NB, ND)
+    lut = sums / np.maximum(counts, 1)
+    for d in range(int(-D0 / DS), ND):
+        sampled = np.flatnonzero(counts[:, d])
+        lut[:, d] = np.interp(np.arange(NB), sampled, lut[sampled, d], period=NB)
+    lut[:, :int(-D0 / DS)] = lut[:, int(-D0 / DS), None]
+    np.save(a.outdir / name, lut.astype(np.float32))
+    print(f"wrote {a.outdir / name} (range {lut.min():.1f}..{lut.max():.1f})")
+
+
+ys, xs = np.nonzero((bsd4 > -1) & (bsd4 < D1 + 2))
+delta = F[ys, xs]
+visible = A4[ys, xs] > 0.98
+write_lut("body-light-lut.npy", bsd4[ys, xs], phi4[ys, xs], delta,
+          visible & (bsd4[ys, xs] < D1))
+
+# The engine and Metal use the polynomial's Newton foot point and
+# outward normal. Evaluate them at the 4096 render's pixel centers.
+smax, *coef = np.load(CAL / "body-corner-poly.npy")
+poly = np.zeros(2 * len(coef) - 1)
+poly[::2] = coef
+corner = np.polynomial.Polynomial(poly)
+slope = corner.deriv()
+x = (xs + 0.5) / 4
+y = (ys + 0.5) / 4
+dx, dy = np.minimum(x, 1024 - x), np.minimum(y, 1024 - y)
+jx, jy = np.where(x < 512, 1, -1), np.where(y < 512, 1, -1)
+root2 = np.sqrt(2)
+s, q = (dx - dy) / root2, (dx + dy) / root2
+t = np.clip(s, -smax, smax)
+for _ in range(3):
+    f = corner(t / smax)
+    df = slope(t / smax) / smax
+    t = np.clip(t - ((t - s) + (f - q) * df) / (1 + df**2), -smax, smax)
+df = slope(t / smax) / smax
+corner_depth = ((q - corner(t / smax)) - (s - t) * df) / np.sqrt(1 + df**2)
+flat_depth = np.minimum(dx, dy)
+use_corner = corner_depth < flat_depth
+nx = np.where(use_corner, (df - 1) * jx, np.where(dx < dy, -jx, 0))
+ny = np.where(use_corner, (-df - 1) * jy, np.where(dx < dy, 0, -jy))
+depth = np.minimum(corner_depth, flat_depth)
+write_lut("body-light-lut-analytic.npy", depth, np.arctan2(ny, nx), delta,
+          visible & (depth < D1))

@@ -35,22 +35,38 @@ Deliverable-tuning additions (2026-07-05):
   original `Podcasts-Liquid.svg` with `--svg`, its ictool reference with
   `--ground-truth`, and an output directory with `--scratch`.
 
-Body-lighting LUT (2026-07-05):
-- `measure_body_lut.py` — measures the body Liquid Glass lighting field
-  from a 4096 ictool render of `squircle-exploration.icon` as a
-  (normal-angle x depth) LUT -> `calibration/body-light-lut.npy`.
-  Run from the repo root; see the script header for the traps
-  (canvas-border padding, d<0 fringe bins, additive-with-clamp transfer).
+Body-lighting LUTs (remeasured 2026-12-07):
+- `measure_body_lut.py` reads `<scratch>/squircle-4096.png`, a 4096 px
+  Default macOS ictool render of the bare gray `squircle-exploration.icon`.
+  It writes the analytic and EDT tables to `--outdir`, and the padded
+  depth and angle arrays for disk fitting to `--scratch`.
 
-Disk material LUTs (2026-07-05):
+Disk material LUTs (remeasured 2026-12-07):
 - `measure_disk_luts.py` — builds/renders per-disk calibration icons (real
   circle-layer params over gray 0.25 AND 0.75; two backgrounds solve the
   per-pixel AFFINE response out = k*bg + fill + c) and writes
   `calibration/disk-lut-d{1,2}.npy`. Covers spec rims, dark contour, and
   drop shadow in one lookup. Requires the padded 4096 body EDT + body LUT
-  (run measure_body_lut.py first, keep bsd4_padded.npy/phi4_padded.npy in
-  the scratch dir). Keep the plain fill analytic in the shader — baking it
-  into the LUT double-softens the edge AA.
+  (run `measure_body_lut.py` first and keep the arrays in scratch).
+  The December disk fit uses the committed July EDT body-light table.
+  To reproduce the fit in scratch, seed the disk output directory with
+  that table. The shader applies the plain fill analytically to keep
+  the edge antialiasing sharp.
+
+```sh
+calibration=packages/engine/calibration
+tools=packages/engine/tools/calibration
+ictool="/Applications/Xcode.app/Contents/Applications/Icon Composer.app/Contents/Executables/ictool"
+scratch="$(mktemp -d)"
+mkdir -p "$scratch/squircle-exploration.icon/Assets" "$scratch/disks"
+cp "$tools/icons/squircle-exploration.json" "$scratch/squircle-exploration.icon/icon.json"
+"$ictool" "$scratch/squircle-exploration.icon" --export-image \
+  --output-file "$scratch/squircle-4096.png" --platform macOS \
+  --rendition Default --width 4096 --height 4096 --scale 1
+python3 "$tools/measure_body_lut.py" --scratch "$scratch" --outdir "$scratch/body"
+cp "$calibration/body-light-lut.npy" "$scratch/disks/"
+python3 "$tools/measure_disk_luts.py" --scratch "$scratch" --outdir "$scratch/disks" --ictool "$ictool"
+```
 
 Shadow calibration (2026-07-05):
 - shadows-exploration.icon A/B variants (shadows-{off,person,c2,c1}) isolate

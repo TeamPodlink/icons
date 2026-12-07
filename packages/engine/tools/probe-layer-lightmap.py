@@ -50,13 +50,12 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENGDIR = os.path.join(HERE, "..")
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-ICTOOL = "/Applications/Icon Composer.app/Contents/Executables/ictool"
+ICTOOL = os.environ.get("ICTOOL", "/Applications/Icon Composer.app/Contents/Executables/ictool")
 PY = sys.executable
 
 REAL = {
     "apple": "platforms/apple/ApplePodcasts.icon",
     "overcast": "platforms/overcast/Overcast.icon",
-    "overcast-premiumblue": "platforms/overcast/Overcast-PremiumBlue.icon",
     "podcastrepublic": "platforms/podcastrepublic/PodcastRepublic.icon",
 }
 INSTRUMENTS = ["disk", "ring24", "ring56", "ring120", "barh", "barv", "wedge",

@@ -1192,7 +1192,7 @@ def light_value(spec, key):
     sp = spec.get(key + "-specializations")
     if sp:
         for e in sp:
-            if "appearance" not in e:
+            if "appearance" not in e and "idiom" not in e:
                 return e["value"]
     return None
 
@@ -1397,11 +1397,13 @@ def raster_dark_verdict(doc, bundle_dir):
     xs, ys = _ring_points()
     col, al = _canvas_ring(light_value(doc, "fill"), xs, ys)
     for g2 in reversed(doc.get("groups", [])):
-        if g2.get("hidden"):
+        if light_value(g2, "hidden"):
             continue
         g_op2 = light_value(g2, "opacity")
         g_op2 = 1.0 if g_op2 is None else g_op2
         for l2 in reversed(g2.get("layers", [])):
+            if light_value(l2, "hidden"):
+                continue
             op2 = light_value(l2, "opacity")
             if op2 == 0:
                 continue
@@ -1480,7 +1482,7 @@ if canvas_fill:
                "rule": "nonzero", "fill": fill_desc_from_icon(canvas_fill)})
 
 for g in reversed(doc.get("groups", [])):
-    if g.get("hidden"):
+    if light_value(g, "hidden"):
         continue
     g_op = light_value(g, "opacity")
     g_op = 1.0 if g_op is None else g_op
@@ -1489,6 +1491,8 @@ for g in reversed(doc.get("groups", [])):
         warn(f"group blend-mode '{bm}' unsupported, treated as normal")
     sheet_items = []  # this group's raster glass layers, bottom-first
     for l in reversed(g.get("layers", [])):
+        if light_value(l, "hidden"):
+            continue
         op = light_value(l, "opacity")
         if op == 0:
             continue

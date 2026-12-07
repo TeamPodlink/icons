@@ -35,8 +35,10 @@ request time.
 folded into this repo). Compression is a single code path: the standard
 `DecompressionStream`/`CompressionStream` APIs (Node >= 18, browsers,
 edge runtimes) — there is no `node:zlib` branch, so bundlers see no
-Node-builtin import and need no ignore comments. Regeneration is
-byte-stable against the committed file. Verify with:
+Node-builtin import and need no ignore comments. The
+[2026-12-07 body-light recalibration](#liquid-glass-lighting-recalibration-2026-12-07)
+intentionally changes the byte-stability baseline. Regeneration matches
+the new committed file byte for byte.
 
 ```sh
 $PYTHON packages/engine/tools/build_engine.py --outdir /tmp/engine-regen
@@ -8809,3 +8811,130 @@ Re-applying: the tool refuses a flat that already carries a rim, so the
 recorded commands (each platform's VectorMaterial.json) take the
 pre-rim file with `--src` (`git show e538925~1:platforms/<id>/<file>`).
 Snapshots patched for the seventeen bundles only.
+
+## Liquid Glass lighting recalibration (2026-12-07)
+
+Measurements used ictool **27.2 (143)** from Xcode **27.2 (27B52)**.
+The calibration instruments were rendered in scratch space. The
+original platform ground truths came from saved 1024 px Default macOS
+Display P3 masters. Applying the pipeline's ICC conversion to the four
+adopted masters reproduced the staged sRGB pixels exactly. The recipe
+builder rendered its two-gray and glass-hidden instruments in scratch.
+
+### Measured tables
+
+Offsets and peaks use 8-bit Display P3 channel units. Disk side gain
+and offset are means over both horizontal normals, 1.25–3 px outside
+the edge. Disk peaks give the added top light at gray 128 after
+subtracting the analytic fill. Clipping affects the affine fit at the
+highlight, so the peak depends on the comparison gray. Body and
+glass-edge tables are additive with `k = 1`.
+
+| Table | Side `k`, `c` before → candidate | Top peak before → candidate | Decision |
+| --- | --- | ---: | --- |
+| Analytic body light | 1, −10.15 → 1, −13.01 | +123.48 → +126.41 | Adopted |
+| EDT body light | 1, −9.18 → 1, −15.06 | +124.93 → +126.83 | July table retained |
+| Outer disk | .595, −38.00 → .860, −34.63 | +94.98 → +67.48 | Adopted |
+| Inner disk | .578, −36.90 → .845, −34.61 | +95.27 → +68.84 | Adopted |
+| Glass edge, instruments | 1, −46.47 → 1, −50.10 | +49.62 → +61.84 | August table retained |
+| Glass edge, instruments and catalog | 1, −46.47 → 1, −50.53 | +49.62 → +50.61 | August table retained |
+
+The [material family](../packages/engine/calibration/glass-material-family.json)
+is an interior affine response. Its gains and offsets vary by row. At
+translucency .5 with specular off, top/middle/bottom gain changed from
+.0118/.1596/.4274 to .0117/.1596/.4274 and the offsets changed from
+250.51/215.01/146.41 to 251.26/215.01/146.41. The opaque row still reads
+`k = 0, c = 255`. The supplemental white .1 row's bottom gain moved
+from .0208 to .0230 with a measured offset of 249.57. The new family
+was adopted.
+
+### Metal renderer
+
+Each trial includes a fresh person lightmap. Visible RGB RMSE on the
+full saved Apple Podcasts master was **5.50 → 2.80**. The first pass
+improved from 7.74 to 6.11. The 8 px disk-edge bands outside the person
+and its halo dropped from 85% to 48% of squared error.
+
+| Table swap | Full shader RMSE |
+| --- | ---: |
+| July tables | 5.49667 |
+| Analytic body only | 5.47643 |
+| Outer disk only | 4.04279 |
+| Inner disk only | 4.68438 |
+| Analytic body and both disks, fit using July EDT | **2.80206** |
+| Analytic body and both disks, fit using December EDT | 2.80216 |
+
+The December EDT affected the outer disk's farthest bins and left the
+inner disk table byte-identical. The fitted disks use the July EDT
+because it gave the lower full-icon score.
+
+### Engine and recipes
+
+`build-recipes.mjs --rebake --masters <dir> --work <dir>` scores each
+fresh bake with its matching engine. The adopted recipes use the
+measured builder and its per-bundle lightmaps. Both passes now honor
+default visibility, so Spotify's watchOS-only group stays out of its
+macOS recipe. The shipped column uses the December masters with the
+pre-update engine and recipe. The metadata column contains the
+previously recorded scores.
+
+| Recipe | Previous metadata | Shipped on saved master | Fresh bake, July body | Fresh bake, December body |
+| --- | ---: | ---: | ---: | ---: |
+| Apple Podcasts | 4.97 | 5.01 | 4.96 | **4.95** |
+| Overcast | 7.12 | 6.99 | 7.05 | **7.04** |
+| Podcast Republic | 4.44 | 11.71 | 4.46 | **4.45** |
+| Spotify | 2.18 | 5.17 | 2.20 | **2.18** |
+
+All four improved against the July-body rebake and were adopted.
+Overcast's new bake adds 0.05 RMSE compared with its shipped recipe on
+the saved master. Podcast Republic adds 0.01 compared with its
+historical metadata figure. Across all four, the sum fell from 18.67
+to 18.62 against the July-body rebake. Spotify's metadata stays at 2.18.
+
+Using the historical 7.6 ceiling, 18 additional recipes qualify for
+review. None were adopted. YouTube and YouTube Music became buildable
+with the visibility fix and already meet the ceiling with the July
+body table. The other 16 also meet it with the July table.
+
+| Candidate | RMSE | Candidate | RMSE |
+| --- | ---: | --- | ---: |
+| Wavlake | 2.30 | Audacy | 3.56 |
+| TuneIn | 2.33 | YouTube | 3.66 |
+| Podhome | 2.63 | Ivoox | 3.71 |
+| Sodes | 2.90 | Player FM | 3.97 |
+| Radio Thmanyah | 3.00 | Listnr | 4.28 |
+| Gaana | 3.03 | Podcast App | 4.37 |
+| Audiomack | 3.18 | YouTube Music | 4.59 |
+| Tidal | 3.20 | KKBox | 4.90 |
+| Podimo | 3.43 | Castro | 5.77 |
+
+The sweep scored 25 of 103 all-SVG bundles. Of the 78 without a score,
+23 lacked saved masters and also lack Default fill overrides required
+by the builder. The other 55 hit builder limitations such as missing
+fill overrides or insufficient two-gray contrast.
+
+### Zero-measurement translator
+
+The translator uses the material-family and glass-edge tables. Both
+edge refits held out the four adopted bundles. The wider fit added
+Audacy, Castro, KKBox, Listnr, Podcast App, Radio Thmanyah, Tidal, and
+Wavlake to the ten instruments. All scores below use the same December
+engine and macOS visibility rules.
+
+| Tables | Apple Podcasts | Overcast | Podcast Republic | Spotify | Sum |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| August family and edge | 17.494 | 7.757 | 3.883 | 2.364 | 31.498 |
+| December family, August edge | **17.482** | 7.757 | 3.882 | 2.364 | **31.484** |
+| December family and instrument edge fit | 18.177 | 9.079 | **3.704** | 2.364 | 33.324 |
+| December family and expanded edge fit | 18.388 | 8.210 | 3.984 | 2.364 | 32.945 |
+
+The family update reduced the sum by 0.014. The instrument-only edge
+fit with the August family also regressed (sum 33.330). Both edge
+candidates were rejected. The retired Overcast Premium Blue bundle
+from the August training set was unavailable in the current catalog.
+
+The 4096 px corner fit reproduced `body-corner-poly.npy` byte for
+byte. On the checkerboard instrument, the archived refraction profile
+scored 37.32 within the opaque person mask versus 69.04 with zero
+displacement. The profile stays in use. `specular-flat.mjs` uses its
+own December constants and reads none of these tables.

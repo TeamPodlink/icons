@@ -241,12 +241,13 @@ def parse_color(cstr):
     raise ValueError(cstr)
 
 def light_value(spec, key):
-    # icon.json "-specializations" resolution for the LIGHT appearance
+    # The recipe builder targets Default macOS. An idiom-only entry for
+    # watchOS belongs to the circle rendition.
     if key in spec: return spec[key]
     sp = spec.get(key + "-specializations")
     if sp:
         for e in sp:
-            if "appearance" not in e: return e["value"]
+            if "appearance" not in e and "idiom" not in e: return e["value"]
     return None
 
 # ---------------- python coverage rasterizer (for GT fill measurement) ----
@@ -300,8 +301,9 @@ glass_layers = []
 groups = doc.get("groups", [])
 # icon.json lists topmost group first; render bottom-up = reversed
 for g in reversed(groups):
-    if g.get("hidden"): continue
+    if light_value(g, "hidden"): continue
     for l in reversed(g.get("layers", [])):
+        if light_value(l, "hidden"): continue
         gl = light_value(l, "glass")
         op = light_value(l, "opacity")
         if op == 0: continue
@@ -377,9 +379,14 @@ for li, lay in enumerate(bg_layers):
 # background canvas fill fit. With glass layers present, render a
 # glass-hidden variant via ictool (the calibration playbook's person-hidden
 # trick) and fit from that; otherwise fit from GT rows outside the artwork.
-ICTOOL = "/Applications/Icon Composer.app/Contents/Executables/ictool"
+ICTOOL = os.environ.get("ICTOOL") or next((p for p in (
+    "/Applications/Icon Composer.app/Contents/Executables/ictool",
+    "/Applications/Xcode.app/Contents/Applications/Icon Composer.app/Contents/Executables/ictool",
+) if os.path.isfile(p)), None)
 bgGT = None
 if glass_layers:
+    if ICTOOL is None:
+        ap.error("Install Icon Composer or set ICTOOL to measure glass layers")
     import shutil, subprocess, tempfile
     tmp = tempfile.mkdtemp()
     vb2 = os.path.join(tmp, "v.icon")
@@ -446,9 +453,10 @@ if glass_layers:
     gpos = []
     for gi2 in reversed(range(len(groups))):
         g = groups[gi2]
-        if g.get("hidden"): continue
+        if light_value(g, "hidden"): continue
         for li2 in reversed(range(len(g.get("layers", [])))):
             l = g["layers"][li2]
+            if light_value(l, "hidden"): continue
             if light_value(l, "glass") is True and light_value(l, "opacity") != 0:
                 gpos.append((gi2, li2))
     def variant(gray, nshow, tag):

@@ -49,7 +49,7 @@ and select `nolightmap`.
 | `alpha_real.f32` | `person-overlay-alpha-realicon.f32` |
 | `person_shadow.f32` | Person mask shifted and blurred with the July shader's fit |
 | `body_lut.f32` | `body-light-lut-analytic.npy` with the angle wrap row appended |
-| `disk_lut_d{1,2}.rg32f` | Archived disk LUTs with interleaved gain and offset and an angle wrap row |
+| `disk_lut_d{1,2}.rg32f` | Disk LUTs with interleaved gain and offset and an angle wrap row |
 | `lightmap.rgba32f` | Residual baked from the specified ictool master |
 | `bodyA.u8`, `body_sd.f32` | Analytic squircle from `body-corner-poly.npy` (SMAX and corner coefficients) |
 
@@ -63,16 +63,15 @@ command and pass the scratch directory, output PNG, and optional
 
 ## Verification
 
-The full renderer scored **5.50 visible RGB RMSE** against the saved
-macOS 27 Display P3 master corresponding to the staged `apple.png`
-(`score.py`, 1024×1024). The first pass scored **7.74**. The July
-recomposer report recorded **3.21** against its original reference,
-which is absent from the archive. In the current comparison, the
-8 px bands on either side of both disk edges, excluding the person
-and its halo, account for **85%** of the total squared RGB error. The December
-ictool remeasurements found different disk lighting amplitudes from
-the July LUTs. See the
-[pipeline measurements](../../../../pipeline/README.md#the-shader-read-against-todays-ictool-2026-12-07-second-pass).
+The 2026-12-07 body and disk tables score **2.80 visible RGB RMSE**
+against the saved macOS 27 Display P3 master corresponding to the staged
+`apple.png` (`score.py`, 1024×1024). The July tables score **5.50**
+against the same master. The first pass scores 6.11 with the new tables
+and 7.74 with the July tables. The disk-edge bands outside the person and
+its halo now account for 48% of squared RGB error, down from 85%.
+The July recomposer report recorded 3.21 against its original reference,
+which is absent from the archive. See the
+[recalibration scores](../../../../pipeline/README.md#liquid-glass-lighting-recalibration-2026-12-07).
 
 ## Shadow constants
 

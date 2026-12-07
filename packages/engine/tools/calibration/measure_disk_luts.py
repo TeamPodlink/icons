@@ -18,13 +18,17 @@
 #   python3 tools/calibration/measure_disk_luts.py --scratch <dir>
 # Writes calibration/disk-lut-d{1,2}.npy (2 x 180 x 440: k, c).
 import numpy as np, json, os, shutil, subprocess, argparse
+from pathlib import Path
 from PIL import Image
 
+ROOT = Path(__file__).resolve().parents[4]
+CAL = ROOT / "packages/engine/calibration"
 ap = argparse.ArgumentParser()
 ap.add_argument("--scratch", required=True)
 ap.add_argument("--ictool", default="/Applications/Icon Composer.app/Contents/Executables/ictool")
+ap.add_argument("--outdir", type=Path, default=CAL, help="output directory containing the EDT body LUT")
 a = ap.parse_args()
-S = a.scratch
+S = os.path.abspath(a.scratch)
 
 CONFIGS = {
     "d1": dict(asset="3_circle1.svg", ctr=(512.0, 474.0), R=372.0,
@@ -51,7 +55,8 @@ for dk, cfg in CONFIGS.items():
     for bg in (0.25, 0.75):
         name = f"{S}/diskcal-{dk}-{int(bg*100)}.icon"
         os.makedirs(f"{name}/Assets", exist_ok=True)
-        shutil.copy(f"Podcasts-decant.icon/Assets/{cfg['asset']}", f"{name}/Assets/{cfg['asset']}")
+        shutil.copy(ROOT / "platforms/apple/ApplePodcasts.icon/Assets" / cfg["asset"],
+                    f"{name}/Assets/{cfg['asset']}")
         g = dict(cfg["group"]); g["layers"] = [cfg["layer"]]
         json.dump({"fill": {"solid": f"extended-gray:{bg:.5f},1.00000"}, "groups": [g],
                    "supported-platforms": {"circles": ["watchOS"], "squares": "shared"}},
@@ -66,7 +71,7 @@ for dk, cfg in CONFIGS.items():
 
 # 2. body-lit background field B at 4096 (from the body LUT + padded EDT)
 bsd4 = np.load(f"{S}/bsd4_padded.npy"); phi4 = np.load(f"{S}/phi4_padded.npy")
-P = np.load("calibration/body-light-lut.npy")
+P = np.load(a.outdir / "body-light-lut.npy")
 NB, D0, DS, ND = 180, -4.0, 0.25, 208
 pf = (phi4+np.pi)/(2*np.pi)*NB
 di = np.clip((bsd4-D0)/DS, 16.0, ND-1.001)
@@ -106,7 +111,8 @@ for dk, cfg in CONFIGS.items():
     KL = KL/np.maximum(CNT, 1); CL = CL/np.maximum(CNT, 1)
     KL = (np.roll(KL, 1, 0)+2*KL+np.roll(KL, -1, 0))/4
     CL = (np.roll(CL, 1, 0)+2*CL+np.roll(CL, -1, 0))/4
-    np.save(f"calibration/disk-lut-{dk}.npy", np.stack([KL, CL]).astype(np.float32))
+    lut_path = a.outdir / f"disk-lut-{dk}.npy"
+    np.save(lut_path, np.stack([KL, CL]).astype(np.float32))
     pred = KL[ai, ddi]*(g25 + B)[sel] + CL[ai, ddi] + fillterm[sel]
-    print(f"{dk}: wrote calibration/disk-lut-{dk}.npy  band recon rms "
+    print(f"{dk}: wrote {lut_path}  band recon rms "
           f"{np.sqrt(((pred - I25.mean(axis=2)[sel])**2).mean()):.2f}")

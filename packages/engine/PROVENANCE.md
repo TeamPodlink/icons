@@ -2,8 +2,13 @@
 
 The files in `calibration/` are measured constants, produced by
 instrumenting Apple's Liquid Glass renderer (ictool / Icon Composer) with
-purpose-built calibration icons (2026-07 research sessions). The engine
-consumes three universal constants (`body-corner-poly.npy`,
+purpose-built calibration icons. The initial measurements span July and
+August 2026. On 2026-12-07, ictool **27.2 (143)** from Xcode **27.2
+(27B52)** was used to remeasure the lighting and material tables. The
+analytic body-light table, both disk tables, and the material family
+were adopted. See the [recalibration scores](../../pipeline/README.md#liquid-glass-lighting-recalibration-2026-12-07).
+
+The engine consumes three universal constants (`body-corner-poly.npy`,
 `body-light-lut-analytic.npy`, `refraction-profile.json`). The Metal
 research renderer also uses Apple Podcasts measurements.
 
@@ -17,9 +22,8 @@ The refraction law's canonical field implementation is
 scripts consume (`ring_calib14.json`, `checker_calib.json`,
 `checker45_calib.json`, `person-mask-1024.png`,
 `person-overlay-alpha*.f32`) are archived alongside the engine's
-constants in `calibration/`. The archived body and disk LUTs below
-preserve the July measurements. Padded body EDTs are intermediate
-outputs of the measurement scripts.
+constants in `calibration/`. Padded body EDTs are intermediate outputs
+of the measurement scripts.
 
 ## `body-corner-poly.npy`
 
@@ -32,9 +36,10 @@ a boundary rms of **0.035 px**. The engine evaluates a signed distance via
 
 ## `body-light-lut-analytic.npy`
 
-The body's Liquid Glass edge lighting, measured on a *bare gray body*
-(an icon with no layers) as a (outward-normal-angle × signed-depth) lookup
-table: 180 angle bins × 208 depth bins, depth −4..48 px at 0.25 px steps.
+The body's Liquid Glass edge lighting was remeasured on 2026-12-07 using
+a bare gray icon with no layers. The table indexes outward normal angle
+and signed depth with 180 angle bins and 208 depth bins spanning −4 to
+48 px in 0.25 px steps.
 Key measured facts:
 
 - the field is fully parameterized by (normal angle, body distance) — for a
@@ -42,8 +47,9 @@ Key measured facts:
   captured with no special-case "corner glow" elements;
 - it is **neutral** (max chroma deviation ~1/255) and plain **additive
   with clamp** over any fill;
-- depth bins < 0.125 px were measured on the premultiplied transparent
-  fringe and are bogus — samplers must clamp to d ≥ 0.125 (the engine does).
+- samples with alpha ≤ 0.98 are excluded from the fit. The first
+  interior depth bin fills the negative-depth bins and consumers clamp
+  their lookup to d ≥ 0.125 px.
 
 It must be sampled in analytic-SDF coordinates; approximate distance
 transforms bias the angle-dependent lookup visibly.
@@ -56,15 +62,17 @@ bins the neutral RGB delta from a 4096 px ictool render of the bare gray
 `squircle-exploration.icon` by outward-normal angle and signed depth.
 The array is float32 with shape `(180, 208)`, covering depths
 −4 to 48 px in 0.25 px steps. The disk measurement script uses this
-table to remove body lighting from its calibration backgrounds. The
-Metal renderer loads the analytic table above.
+table to remove body lighting from its calibration backgrounds. The 2026-12-07
+candidate raised full-icon Metal RMSE by 0.00010 when used to refit the
+disks, so the disk fits use the July EDT table. The Metal renderer loads
+the analytic table above.
 
 ## `disk-lut-d1.npy` and `disk-lut-d2.npy`
 
 - `disk-lut-d1.npy` measures Apple Podcasts' outer disk (372 px radius).
 - `disk-lut-d2.npy` measures Apple Podcasts' inner disk (232 px radius).
 
-Both are July 2026 float32 arrays with shape `(2, 180, 440)`. The planes
+Both are 2026-12-07 float32 arrays with shape `(2, 180, 440)`. The planes
 contain the gain `k` and offset `c` for `out = k × background + fill + c`.
 Rows cover 180 angles and columns bin signed radial distance from −40 to
 70 px in 0.25 px steps. [`measure_disk_luts.py`](tools/calibration/measure_disk_luts.py)
@@ -99,14 +107,17 @@ converted — see the glass-to-LUT skill.
 
 ## `glass-material-family.json`
 
-The glass material response measured across the DECLARED parameter grid
-(probe-material.py, 2026-08-17): per-row affine solves over two-gray
-canvases for translucency ∈ {0, .25, .5, .75, 1} and the three specular
-modes. Findings: the response is neutral (k chroma ≤ 0.017 — one luma
-alpha ramp suffices), the overlay is white (c ≈ 255·alpha throughout),
-alpha varies smoothly in both y and translucency (interpolable family),
-and specular has zero effect on the interior material — it is purely an
-edge/lighting phenomenon, cleanly separated from the material model.
-Open cell: whether the ramp anchors to canvas y or glass-bounds y
-(one small-circle render decides; required before the translator can
-synthesize glass layers).
+The 2026-12-07 repeat of the August two-gray affine measurements by row
+uses `probe-material.py` for translucency {0, .25, .5, .75, 1} and the
+specular modes, and `probe-colored-glass.py` for the white .1 row. The
+neutral overlay remains close to `c = 255·alpha`, with the largest
+differences near the top. The translator interpolates alpha over the
+glass bounds and uses the family with the August edge LUT.
+
+## `glass-edge-lut.json`
+
+The August 2026 per-contour additive field from `build_glass_lut.py`.
+The December refits used fresh disk, ring, bar, and wedge instruments.
+A second fit also used eight catalog bundles with saved masters.
+Both candidates raised total translator RMSE across the four adopted
+icons. The August table remains in use.

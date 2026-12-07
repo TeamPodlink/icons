@@ -12,6 +12,7 @@
 #
 #   $PYTHON packages/engine/tools/probe-material.py
 
+import argparse
 import json
 import os
 import shutil
@@ -20,10 +21,13 @@ import subprocess
 import numpy as np
 from PIL import Image
 
-WORK = "/tmp/probe-material"
-shutil.rmtree(WORK, ignore_errors=True)
-os.makedirs(WORK)
-ICTOOL = "/Applications/Icon Composer.app/Contents/Executables/ictool"
+ap = argparse.ArgumentParser()
+ap.add_argument("--work", default="/tmp/probe-material")
+ap.add_argument("--ictool", default="/Applications/Icon Composer.app/Contents/Executables/ictool")
+a = ap.parse_args()
+WORK = os.path.abspath(a.work)
+os.makedirs(WORK, exist_ok=True)
+ICTOOL = a.ictool
 
 CIRCLE_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
               '<circle cx="16" cy="16" r="10.5" fill="#fff"/></svg>')

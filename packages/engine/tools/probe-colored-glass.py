@@ -22,7 +22,7 @@ from PIL import Image
 
 WORK = os.environ.get("PROBE_WORK", "/tmp/probe-colored-glass")
 os.makedirs(WORK, exist_ok=True)
-ICTOOL = "/Applications/Icon Composer.app/Contents/Executables/ictool"
+ICTOOL = os.environ.get("ICTOOL", "/Applications/Icon Composer.app/Contents/Executables/ictool")
 
 CIRCLE_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
               '<circle cx="16" cy="16" r="10.5" fill="#fff"/></svg>')

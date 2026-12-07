@@ -93,8 +93,12 @@ tools/
   score.py          RMSE against ground truth (+ side-by-side diff image)
 ```
 
-The [Metal research renderer](tools/metal/README.md) reproduces the July
-2026 Apple Podcasts shader and its calibration workflow.
+The December 2026 analytic body-light table intentionally establishes a
+new byte-stability baseline for `engine.mjs`. The regeneration check and
+the recalibration scores are in the [pipeline README](../../pipeline/README.md#engine-regeneration).
+
+The [Metal research renderer](tools/metal/README.md) uses the Apple
+Podcasts shader from July 2026 with the December 2026 lighting tables.
 
 ## Note on icon artwork
 

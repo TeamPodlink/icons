@@ -14,9 +14,11 @@
 // Usage:
 //   node pipeline/build-recipes.mjs [--only <slug>]        # measure + report
 //   node pipeline/build-recipes.mjs --rebake [--only <s>]  # include recipe-backed bundles
-//   node pipeline/build-recipes.mjs --adopt <maxRmse>      # adopt from last run
+//   node pipeline/build-recipes.mjs --masters <dir>       # use saved <slug>-Default.png masters
+//   node pipeline/build-recipes.mjs --adopt <maxRmse> [--only <slug>]
+//   --work <dir> overrides the scratch and report directory for either mode.
 
-import { execFileSync, execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import {
   cpSync,
   existsSync,
@@ -30,17 +32,17 @@ import { readBundles, root } from "./lib.mjs";
 
 const GL = resolve(root, "packages/engine");
 // Standalone Icon Composer, else the copy bundled inside Xcode.
-const ICTOOL = [
+const ICTOOL = process.env.ICTOOL ?? [
   "/Applications/Icon Composer.app/Contents/Executables/ictool",
   "/Applications/Xcode.app/Contents/Applications/Icon Composer.app/Contents/Executables/ictool",
 ].find(existsSync);
 if (!ICTOOL) throw new Error("Install Icon Composer or Xcode to render icon bundles");
 const PY = process.env.PYTHON ?? "python3";
-const WORK = "/tmp/recipe-sweep";
-const REPORT = join(WORK, "report.json");
-
 const args = process.argv.slice(2);
 const only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null;
+const masters = args.includes("--masters") ? resolve(args[args.indexOf("--masters") + 1]) : null;
+const WORK = args.includes("--work") ? resolve(args[args.indexOf("--work") + 1]) : "/tmp/recipe-sweep";
+const REPORT = join(WORK, "report.json");
 const rebake = args.includes("--rebake");
 const adopt = args.includes("--adopt")
   ? Number(args[args.indexOf("--adopt") + 1])
@@ -63,7 +65,7 @@ const candidates = readBundles().filter(
 // ------------------------------------------------------------- adopt
 if (adopt != null) {
   const report = JSON.parse(readFileSync(REPORT, "utf8"));
-  const winners = report.filter((r) => r.rmse != null && r.rmse <= adopt);
+  const winners = report.filter((r) => (!only || r.slug === only) && r.rmse != null && r.rmse <= adopt);
   const engineRecipes = join(root, "packages/engine/recipes");
   for (const w of winners) {
     cpSync(join(WORK, `out/recipes/${w.slug}.mjs`), join(engineRecipes, `${w.slug}.mjs`));
@@ -109,52 +111,55 @@ console.log(`${candidates.length} all-SVG bundles to measure\n`);
 
 // engine build once (into WORK/out; the shipped patched engine in
 // packages/engine is untouched — recipes are pure data)
-execSync(`cd "${GL}" && "${PY}" tools/build_engine.py --outdir "${WORK}/out"`, {
+const outdir = join(WORK, "out");
+execFileSync(PY, ["tools/build_engine.py", "--outdir", outdir], {
+  cwd: GL,
   stdio: "ignore",
 });
 
 const report = [];
 for (const b of candidates) {
-  const gt = join(WORK, `${b.slug}-gt.png`);
+  const gt = masters
+    ? join(masters, `${b.slug}-Default.png`)
+    : join(WORK, `${b.slug}-gt.png`);
   try {
-    execFileSync(ICTOOL, [
-      b.bundlePath, "--export-image", "--output-file", gt, "--platform",
-      "macOS", "--rendition", "Default", "--width", "1024", "--height",
-      "1024", "--scale", "1",
-    ]);
-    const run = (extra) =>
-      execSync(
-        `cd "${GL}" && "${PY}" tools/build_recipe.py --bundle "${b.bundlePath}" --gt "${gt}" --id "${b.slug}" --outdir "${WORK}/out" ${extra}`,
-        { stdio: "pipe" }
-      );
+    if (masters) {
+      if (!existsSync(gt)) throw new Error(`Missing saved master for ${b.slug}`);
+    } else {
+      execFileSync(ICTOOL, [
+        b.bundlePath, "--export-image", "--output-file", gt, "--platform",
+        "macOS", "--rendition", "Default", "--width", "1024", "--height",
+        "1024", "--scale", "1",
+      ]);
+    }
+    const build = (...extra) =>
+      execFileSync(PY, [
+        "tools/build_recipe.py", "--bundle", b.bundlePath, "--gt", gt,
+        "--id", b.slug, "--outdir", outdir, ...extra,
+      ], { cwd: GL, env: { ...process.env, ICTOOL } });
+    const recipe = join(outdir, "recipes", `${b.slug}.mjs`);
+    const pass1 = join(WORK, `${b.slug}-pass1.png`);
+    const final = join(WORK, `${b.slug}-final.png`);
     // --p3: the calibration loop lives in Display-P3-coded space (ictool
     // ground truth decodes to P3 numbers) — the residual lightmap bake and
     // the RMSE score must both compare in that space, not the engine's
     // default sRGB-converted output.
-    run("");
-    execSync(
-      `cd "${GL}" && node tools/render.mjs "${WORK}/out" "${WORK}/out/recipes/${b.slug}.mjs" "${WORK}/${b.slug}-pass1.png" --p3`,
-      { stdio: "pipe" }
-    );
-    run(`--lightmap "${WORK}/${b.slug}-pass1.png"`);
-    execSync(
-      `cd "${GL}" && node tools/render.mjs "${WORK}/out" "${WORK}/out/recipes/${b.slug}.mjs" "${WORK}/${b.slug}-final.png" --p3`,
-      { stdio: "pipe" }
-    );
-    const out = execSync(
-      `cd "${GL}" && "${PY}" tools/score.py "${WORK}/${b.slug}-final.png" "${gt}"`,
-      { stdio: "pipe" }
-    ).toString();
+    build();
+    execFileSync("node", ["tools/render.mjs", outdir, recipe, pass1, "--p3"], { cwd: GL });
+    build("--lightmap", pass1);
+    execFileSync("node", ["tools/render.mjs", outdir, recipe, final, "--p3"], { cwd: GL });
+    const out = execFileSync(PY, ["tools/score.py", final, gt], { cwd: GL, encoding: "utf8" });
     const rmse = Number(out.match(/RMSE:\s*([\d.]+)/)?.[1]);
     report.push({ slug: b.slug, rmse });
     console.log(`ok ${b.slug}: RMSE ${rmse}`);
   } catch (e) {
-    report.push({ slug: b.slug, rmse: null, error: String(e.message).slice(0, 120) });
-    console.error(`FAIL ${b.slug}: ${String(e.message).slice(0, 120)}`);
+    const error = (String(e.stderr ?? "").trim() || e.message).split("\n").at(-1);
+    report.push({ slug: b.slug, rmse: null, error });
+    console.error(`FAIL ${b.slug}: ${error}`);
   }
-  writeFileSync(REPORT, JSON.stringify(report, null, 2));
 }
 
+writeFileSync(REPORT, JSON.stringify(report, null, 2));
 console.log(`\nreport: ${REPORT}`);
 const scored = report.filter((r) => r.rmse != null).sort((a, b) => a.rmse - b.rmse);
 for (const r of scored) console.log(`  ${r.rmse.toFixed(2).padStart(7)}  ${r.slug}`);
