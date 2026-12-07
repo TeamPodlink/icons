@@ -27,7 +27,11 @@
         0.116,
         0.139
       ],
-      "shadow": null
+      "shadow": {
+        "dy": 32,
+        "sigma": 24,
+        "opacity": 0.097
+      }
     }
   ],
   "implementation": {
@@ -54,6 +58,42 @@
     "circleVsGlass": {
       "before": 11.107950324397732,
       "after": 4.201136444139216
+    },
+    "specular": {
+      "vectorVsGlass": {
+        "before": 4.08,
+        "after": 1.96
+      },
+      "circleVsGlass": {
+        "before": 4.18,
+        "after": 2.15
+      }
+    }
+  },
+  "specular": {
+    "date": "2026-12-07",
+    "method": "pipeline/specular-flat.mjs \u2014 the specular rim as plain paths, boolean differences of the glass silhouette and shifted copies of itself (no filter, no mask). Ledger: pipeline/README.md, \"The specular rim in the flats (2026-12-07)\".",
+    "law": {
+      "band": 0.125,
+      "crossExclusion": 0.0625,
+      "light": "#fff at fill-opacity 0.28, inside up- and down-facing edges",
+      "shade": "outside left- and right-facing edges: the backdrop minus 58/255 per channel (a channel 50\u2013162 above the mean of the other two keeps up to 75% of that), none over pure white or black",
+      "units": "32-unit canvas"
+    },
+    "lawFit": "held out \u2014 constants frozen before this platform was scored",
+    "commands": [
+      "node pipeline/specular-flat.mjs apply --only audacy --file icon.svg --layer \"#audacy-material-translucency\" --shadow \"32,24,0.097,#000\"",
+      "node pipeline/specular-flat.mjs apply --only audacy --file icon-circle.svg --layer \"#audacy-material-translucency\" --shadow \"32,24,0.097,#000\""
+    ],
+    "ids": "audacy-specular-<n> (rim paths; -shade gradient when the plate is a gradient)",
+    "shadow": {
+      "dy": 32,
+      "sigma": 24,
+      "opacity": 0.097,
+      "colour": "#000",
+      "units": "1024-px render",
+      "measured": "full vs shadow-off ictool renders outside the silhouette, alpha blend of one colour: a\u00b7gaussian_sigma(silhouette shifted dy)\u00b7(colour \u2212 backdrop); the colour is kept only when it beats black by 20% rms (the layer-color shadows)",
+      "ids": "audacy-material-1-(layer|shadow)"
     }
   }
 }

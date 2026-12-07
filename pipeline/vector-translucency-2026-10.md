@@ -39,3 +39,5 @@ Existing treatments on Apple Podcasts, Castamatic, RSS, Moon FM, Podcast Republi
 Castro and YouTube Music native shadow experiments and appearance verification are recorded in each `.icon` bundle’s `ShadowRefinement.json` and `Materials.md`. Castro’s baked shadow artwork was removed from the Default layer in favor of one native shadow; its App Store RMSE improved from 10.02 to 3.13. YouTube Music’s chromatic shadow opacity changed from 0.75 to 0.45 and translucency from 0.30 to 0.28, improving App Store RMSE from 6.21 to 4.02. Dark and tinted renders were pixel-identical.
 
 Overcast and Xiaoyuzhou have since gained per-group shadows as well (2026-12-06: 9.53 and 7.49); see "Carried onto refraction" in pipeline/README.md.
+
+Sixteen of these flats gained the specular rim on 2026-12-07, fourteen of them their group shadows too (Castbox, outside this list, took the rim as well) (`pipeline/specular-flat.mjs`); see "The specular rim in the flats" in pipeline/README.md.

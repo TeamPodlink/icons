@@ -91,6 +91,33 @@
       "translucencyOnly": 10.508,
       "after": 7.723
     },
-    "method": "2026-12-06: translucency plus per-group shadows, reimplemented from Nyx's 2026-09-24 pass (branch nyx/refraction-2026-09-24) on the current bundles."
+    "method": "2026-12-06: translucency plus per-group shadows, reimplemented from Nyx's 2026-09-24 pass (branch nyx/refraction-2026-09-24) on the current bundles.",
+    "specular": {
+      "vectorVsGlass": {
+        "before": 7.49,
+        "after": 5.79
+      },
+      "circleVsGlass": {
+        "before": 7.72,
+        "after": 5.72
+      }
+    }
+  },
+  "specular": {
+    "date": "2026-12-07",
+    "method": "pipeline/specular-flat.mjs \u2014 the specular rim as plain paths, boolean differences of the glass silhouette and shifted copies of itself (no filter, no mask). Ledger: pipeline/README.md, \"The specular rim in the flats (2026-12-07)\".",
+    "law": {
+      "band": 0.125,
+      "crossExclusion": 0.0625,
+      "light": "#fff at fill-opacity 0.28, inside up- and down-facing edges",
+      "shade": "outside left- and right-facing edges: the backdrop minus 58/255 per channel (a channel 50\u2013162 above the mean of the other two keeps up to 75% of that), none over pure white or black",
+      "units": "32-unit canvas"
+    },
+    "lawFit": "applied per layer (multi-layer bundle)",
+    "commands": [
+      "node pipeline/specular-flat.mjs apply --only xiaoyuzhou --file icon.svg --layer \"#xiaoyuzhou-material-1-layer\" --layer \"#xiaoyuzhou-material-2-layer\"",
+      "node pipeline/specular-flat.mjs apply --only xiaoyuzhou --file icon-circle.svg --layer \"#xiaoyuzhou-material-1-layer\" --layer \"#xiaoyuzhou-material-2-layer\""
+    ],
+    "ids": "xiaoyuzhou-specular-<n> (rim paths; -shade gradient when the plate is a gradient)"
   }
 }

@@ -15,6 +15,9 @@ Glass — plus the directory website.
 - `node pipeline/vectorize-quiver.mjs --only <slug>` — QuiverAI Image-to-SVG
   trace of a platform's raster (key: QUIVERAI_API_KEY in .env); `--adopt`
   writes the facets. Method: the icon-to-flat-svg skill.
+- `node pipeline/specular-flat.mjs apply --only <id> --layer "<selector>"` —
+  the Liquid Glass specular rim (and a group shadow) into a flat as plain
+  paths; law and constants: pipeline/README.md, "The specular rim in the flats"
 
 ## Architecture
 

@@ -8451,3 +8451,178 @@ facet toolkit. Measured gaps and what closed them:
 - `--split-existing` regenerates icon.json from scratch: it erased
   hungama's watchOS circle layout and mixcloud/zvuk's dark
   specializations. Restore those files when swapping a glyph.
+
+## The specular rim in the flats (measured 2026-12-07, `specular-flat.mjs`)
+
+The material lens closed on 2026-09-24 with "what is left is the
+specular, which the vector cannot carry". It can. Isolated by ablation
+(the bundle through ictool with specular on, minus the same with it
+off; every other part of the material untouched), the specular is not a
+sheen over the layer but two thin bands along each glass layer's
+silhouette, and both are boolean differences of the silhouette with a
+shifted copy of itself — ordinary paths.
+
+**What the Metal replica already said.** `calibration/glass-edge-lut.json`
+(the per-contour K(thickness, signed distance, normal angle) LUT behind
+the translator) holds the same structure once printed as a table: +30…+52
+luma in the first 4 px inside an edge whose inward normal points up or
+down, −30…−46 in the 4–6 px outside an edge whose normal points left or
+right, a few units elsewhere. The ablation below is the same field read
+straight off ictool, with colour.
+
+**The law** (1024-px figures; signed distance s from the silhouette,
+positive inside; per edge orientation; `pipeline/specular-flat/prof.py`):
+
+| s | youtube TOP | BOTTOM | side | listnr TOP | side | castbox side |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| −3…0 (outside) | 0 | 0 | 0 | −3 | **−56** | **−39…−21** |
+| 1 | +39 | +37 | −17 | +48 | −12 | −4 |
+| 2 | **+61** | **+53** | −8 | **+55** | +4 | 0 |
+| 3 | +47 | +39 | −7 | +41 | +3 | 0 |
+| 4 | +34 | +27 | −5 | +27 | +2 | 0 |
+| 5 | +12 | +11 | 0 | +10 | 0 | 0 |
+
+(luma of full − no-specular; diagonals read 35–45% of the top figure.)
+
+1. **Light, inside.** A band 4 px (0.125 of the 32-unit canvas) deep
+   inside every edge that faces up or down: white added, ~+50 over the
+   band on a dark or saturated layer (youtube's red 255,0,50 → 255,62,104;
+   listnr's 52,51,53 → 96,96,98; overcast's ring 29,10,0 → 62,41,26),
+   nothing visible on a white layer (it clips). Top and bottom edges
+   alike — it is not a light from above.
+2. **Shade, outside.** A band 3.5 px wide just outside every edge that
+   faces left or right, in which the BACKDROP is darkened. Not black at
+   an opacity and not a multiply: about 58/255 off every channel on a
+   neutral or pale backdrop (overcast's cream 250,235,224 → 191,174,159),
+   with the dominant channel of a saturated backdrop keeping most of its
+   value (gaana 220,42,45 → 207,0,0; castbox 255,123,61 → 227,65,2;
+   kkbox 42,202,234 → 0,152,191). Fifteen backdrops:
+   `specular-flat/collect.py`. Fitted response, per channel v:
+   v − 58·w, w falling 1 → .25 as v stands 50…162 above the mean of the
+   other two channels.
+3. **Pure white is the exception.** Over a white canvas there is no
+   outside band; the darkening falls inside the glass instead (youtube:
+   red 253,11,58 → 252,0,37, a few units of luma). Checked by
+   experiment (`specular-flat/exp.mjs`): youtube on a cream canvas grows
+   the outside band (244,212,206 → 186,146,138), castbox on a white
+   canvas loses it and greys the first 4 px of its white bars instead
+   (255 → 205…247). The shadow kind (neutral vs layer-color) changes
+   nothing. Why white is special is not known; the tool draws no shade
+   over pure white or pure black.
+4. The interior is otherwise untouched (overcast's tower, 35,28,28 with
+   and without specular). A second-order glow (+2…+10 over 5–12 px
+   inside bottom edges) is not carried.
+
+**The SVG form** (`pipeline/specular-flat.mjs apply`; CanvasKit PathOps
+on the group's painted silhouette S, the union of its fills and outlined
+strokes under their transforms):
+
+- light = (S ∩ S→e ∩ S←e) − (S↓d ∩ S↑d), `fill="#fff"
+  fill-opacity=".28"`: within d of an up/down-facing edge, less a
+  margin e = d/2 from the side-facing ones. The crescent S − S↓d alone
+  is d·|n_y| wide — 71% at a diagonal where ictool shows ~40%; the
+  margin brings it to 35%.
+- shade = (S→d ∪ S←d) − (S ∪ S↓e ∪ S↑e), filled with the darkened
+  backdrop — a colour, or a clone of the plate's linearGradient with
+  every stop darkened (`<id>-specular-<n>-shade`).
+- d = 0.125, both drawn after the group's masked wrapper as
+  `<g id="<id>-specular-<n>">`. No filter, no mask, no stroke, no
+  blend mode; the official paths are untouched. `--hole` subtracts
+  artwork the flat paints over a cutout of the glass (youtube's play
+  mark); `--backdrop`/`--parts` name what lies under a layer that sits
+  on another layer (overcast's waves and tower on the cream circle).
+- `--shadow dy,σ,a[,colour]` adds the group shadow to the 22 flats
+  that took October's translucency-only pass, the material-flat way (the
+  same four-primitive filter the Figma importer recognises). Fitted from
+  full vs shadow-off renders as an alpha blend of ONE colour
+  (`specular-flat/shadowfit.py`); thirteen bundles land on dy 32–40,
+  σ 16–28, a .05–.12 — the calibration README's "σ 23, dy +33,
+  α .1014" again. The two layer-color shadows (youtube, youtubemusic)
+  fit dark red (#8d0000 at .075: rms 1.5 against black's 3.0).
+
+**Constants were fitted on four pairs and frozen** (youtube, listnr,
+kkbox, castbox, each scored against its shadow-off render so only the
+specular is read): d .10/.125/.15/.18 → sum 10.6/8.8/9.1/11.5; light
+.16/.22/.30/.36/.42 → 10.0/8.8/8.5/9.3/10.8; the optimum is flat. The
+eleven pairs marked held out were scored once, after.
+
+**Results** (audit, glass master, central RMSE; "floor" = the flat as it
+stood against the render with specular AND shadow off — what is left
+when both are perfect):
+
+| pair | before | rim only | rim + shadow | floor | circle |
+| --- | ---: | ---: | ---: | ---: | --- |
+| overcast | 9.53 | **3.83** | (had shadows) | 3.03 | 9.96 → 4.42 |
+| xiaoyuzhou | 7.49 | **5.79** | (had shadows) | 3.94 | 7.72 → 5.72 |
+| youtube · train | 7.40 | 6.03 | **4.41** | 0.89 | |
+| kkbox · train | 7.02 | 5.46 | **2.68** | 1.55 | |
+| listnr · train | 6.26 | 2.39 | **1.76** | 0.90 | 6.92 → 2.09 |
+| castbox · train | 6.33 | **1.59** | (no shadow) | 0.50 | |
+| youtubemusic · held out | 7.53 | 7.07 | **6.71** | 1.26 | (separate artwork, untouched) |
+| yoto · held out | 7.04 | 5.46 | **4.05** | 2.68 | |
+| podcastapp · held out | 6.78 | 4.32 | **2.27** | 1.36 | |
+| podimo · held out | 5.83 | 3.03 | **2.03** | 0.95 | |
+| rssradio · held out | 5.69 | 5.30 | **2.05** | 1.13 | |
+| radiothmanyah · held out | 5.24 | 2.81 | **1.91** | 1.01 | |
+| gaana · held out | 5.15 | 2.99 | **2.36** | 1.09 | |
+| playerfm · held out | 4.60 | 3.39 | **2.02** | 1.19 | |
+| ivoox · held out | 4.28 | 3.26 | **2.00** | 1.02 | 4.59 → 2.26 |
+| audacy · held out | 4.08 | 3.02 | **1.96** | 0.93 | 4.18 → 2.15 |
+| siriusxm · held out | 3.59 | 3.29 | **2.49** | 1.00 | 4.01 → 2.95 |
+
+(rim-only figures for the held-out rows were taken with the first shade
+response, γ 2.4 — see below; the last column and the bold figures are
+the shipped files.) Overcast leaves the material lens for the floor;
+its remaining 3.8 is the dark fills' colour (the flat's 0→.08/.12/.2
+ramp against the master's 35,28,28), there before this pass.
+
+**Tried and dropped.**
+
+- *Black at an opacity for the shade* (.16): it greys a white canvas
+  that ictool leaves alone and under-saturates every coloured plate.
+  Replaced before scoring beyond youtube.
+- *The backdrop "linearised"* (v → v^2.4, i.e. the plate squared): fits
+  the saturated plates (castbox 255,44,8 predicted against 227,65,2) and
+  leaves white alone for free, so it looked like the law — until the
+  cream backdrop (250,235,224 predicts 243,210,187; ictool shows
+  191,174,159). Against the shipped response on the four training pairs:
+  listnr 1.78 → 1.57, kkbox 2.76 → 2.40, castbox 2.40 → 1.59 (specular
+  only). A flat subtraction in Display-P3 coded space was the other
+  candidate: right on cream, mint and cyan, 40–60 too dark on every
+  saturated plate's dominant channel (mean abs error 12.5 at best).
+- *Plain crescents* (S − S↓d, no cross margin): the margin is worth
+  0.1–0.4 per pair; at exactly e = 0 PathOps returned a degenerate
+  result on listnr (15.1), so e never goes below .03.
+- *One rim around a whole multi-layer group*: overcast 9.53 → 9.39. The
+  rim belongs to each glass LAYER and its shade to what is under THAT
+  layer: tower and waves over the cream circle, the circle over the
+  plate — 3.83.
+- *A two-term shadow* (tight + wide gaussian) for the "denser near the
+  edge" note of 2026-09-19: the tight term fits NEGATIVE (youtube σ 6
+  a −.057, kkbox σ 8 a −.074) — the real kernel is flatter at the edge
+  than a gaussian of the silhouette, not denser; nothing an alpha blend
+  can add.
+- *Shadow inside a cutout*: youtubemusic stops at 6.71 and youtube at
+  4.41 because the bundle's glass plate has real holes (the ring, the
+  play mark) and its shadow falls INTO them; the flats paint those marks
+  white on top of the plate, over the shadow. Fixing it means cutting
+  the official artwork; not done.
+- Refraction fringes and body-lighting falloff: nothing to carry.
+  Refraction reads 0 at 256 (2026-09-19, again here: no interior change
+  with specular off, and the canvas rim is outside the central crop).
+
+**Not re-measured:** the six 2026-09-19 flats still in the lens (moonfm
+7.64, podcastrepublic 6.73, apple 5.96, …; their no-specular ablations
+read 5.30, 4.61, 3.03) and pocketcasts, pandora, castro — the same
+command applies. `store` figures in facet-drift.json are as they were
+(the store rasters are not in this checkout). Snapshots patched for the
+seventeen bundles only (`central`, the diagnosis entries; castbox's
+`materialOff` removed, as for every materialised flat). Measurement
+scripts: `pipeline/specular-flat/` (ablate.mjs renders the variants,
+prof.py/collect.py/bands.py read the bands, shadowfit.py the shadows,
+score.mjs the audit's central figure for one SVG).
+
+**The cost.** The rim is path data: the seventeen icon.svg files grew
+from 49.8 KB to 197.1 KB together (castbox 1.4 → 20.8 KB — PathOps
+hands every arc back as a run of quadratics, at three decimals). Not
+reduced here; two decimals or arc refitting would be the place to start.

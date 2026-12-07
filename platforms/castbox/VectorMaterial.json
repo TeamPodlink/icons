@@ -1,0 +1,29 @@
+{
+  "source": "Liquid Glass Default rendition",
+  "designGeneration": 27,
+  "specular": {
+    "date": "2026-12-07",
+    "method": "pipeline/specular-flat.mjs \u2014 the specular rim as plain paths, boolean differences of the glass silhouette and shifted copies of itself (no filter, no mask). Ledger: pipeline/README.md, \"The specular rim in the flats (2026-12-07)\".",
+    "law": {
+      "band": 0.125,
+      "crossExclusion": 0.0625,
+      "light": "#fff at fill-opacity 0.28, inside up- and down-facing edges",
+      "shade": "outside left- and right-facing edges: the backdrop minus 58/255 per channel (a channel 50\u2013162 above the mean of the other two keeps up to 75% of that), none over pure white or black",
+      "units": "32-unit canvas"
+    },
+    "lawFit": "training",
+    "commands": [
+      "node pipeline/specular-flat.mjs apply --only castbox --layer \"svg > g\""
+    ],
+    "ids": "castbox-specular-<n> (rim paths; -shade gradient when the plate is a gradient)"
+  },
+  "verification": {
+    "metric": "central 60% RGB RMSE at 256px, both sides rendered at 1024px in sRGB",
+    "specular": {
+      "vectorVsGlass": {
+        "before": 6.33,
+        "after": 1.59
+      }
+    }
+  }
+}
