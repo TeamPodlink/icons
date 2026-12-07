@@ -8626,3 +8626,186 @@ score.mjs the audit's central figure for one SVG).
 from 49.8 KB to 197.1 KB together (castbox 1.4 → 20.8 KB — PathOps
 hands every arc back as a run of quadratics, at three decimals). Not
 reduced here; two decimals or arc refitting would be the place to start.
+(Reduced the same day, below: 115.6 KB.)
+
+### The shader read against today's ictool (2026-12-07, second pass)
+
+The July Metal replica of Apple Podcasts (`.metal-src/`, untracked:
+`tools/MetalPodcastsFull.swift`, its README, the two disk LUTs
+`calibration/disk-lut-d{1,2}.npy`) was read for what it says about the
+rim and the shadow, and every claim re-measured on today's ictool. The
+shader was the hypothesis; the instruments are the evidence.
+
+**What the shader confirms.** The structure. Its disk LUT is K(signed
+distance, angle) → (k, c) with the layer drawn as `k·col + fill + c`:
+outside a side-facing edge it darkens what is beneath over 4 px, inside
+an up- or down-facing edge it adds light over 4 px, and it does nothing
+else at 256. Two bands, 4 px each, the shade an affine map of the
+BACKDROP rather than a black: the two-band law, and the reason the
+shade follows the plate's colour.
+
+**What it does not.** Its numbers, on today's ictool
+(`instruments/disk-lut.py`: the Podcasts disk-1 group alone on gray
+.25/.75, the LUT's own instrument): side shade k .60, c −38 in the LUT
+against k .865, c −34 measured (the same at 1024 and at 4096, with and
+without `--design-generation 27`); top light +110…+140 in the LUT
+against a +69 peak. The amplitudes moved between the July beta and
+this build, so no constant is taken from the shader. Its per-channel
+affine also cannot hold colour — Podcasts' purple plate never showed
+that the shade mixes channels.
+
+**The shade, measured** (`instruments/canvas-sweep.mjs` +
+`canvas-read.py` + `laws.py`: castbox on 41 canvas fills, shadows off,
+specular on minus off, 1.2–2.8 px outside the side-facing edges). One
+colour matrix in sRGB-coded 8-bit space, clipped in Display P3 (ictool's
+output space) before the P3→sRGB conversion:
+
+    v′ = 1.225·v − 0.357·Y(v) − 34.8,   Y = Rec.709 luma of the coded values
+
+37 colours, rms 0.39/255, max 2.0. The 2026-12-07 fit (v − 58·w) reads
+rms 11.19, max 33.6 on the same set. Left free, the three luma weights
+come back (.212, .713, .075); fitted in P3-coded space the form fails
+(rms 11). On grays it is .868·g − 34.8. It predicts what the fit needed
+exceptions for: black stays black (the clip), pure red and pure blue
+are left alone, siriusxm's blue plate gets slightly BRIGHTER (+8 B).
+
+**White is a switch, and the shader has none.** A canvas of luma ≥ 254
+takes no shade at all: gray 253.2 → 184.8 as the law says, (255, 255,
+250.4) at luma 254.6 and gray 254.8 untouched. The switch reads the
+canvas FILL, not the pixel under the band: youtube's shadow-tinted
+(249, 230, 234) over a white fill is unshaded, the same pixel over a
+cream fill is shaded in full. Over white the darkening falls inside
+the glass instead (castbox's white bars: −52, −29, −16, −8 over the
+first four pixels); on youtube that is a few units of blue, not
+carried. Why white is special is still not known.
+
+**The shade under a shadow.** The band is painted on top, so it
+overwrites the group's shadow where the two meet. It is now the law of
+the plate under HALF the shadow's opacity (a side edge sits on the
+blurred shadow's half-level contour): sum of the 23 files 66.89 → 66.09.
+The full opacity scores 67.86; moving the band beneath the shadow was
+mixed (castbox +.12, overcast +.36).
+
+**The light, measured** (`instruments/disk.py` + `disk-light.py`: one
+glass disk in 23 colours on gray 128; band mean over the first 3 px).
+The same form on the layer's own colour: v′ = 1.271·v − 0.273·Y(v) +
+51.2, rms 1.25 — +52 on every neutral, independent of the canvas,
++69/+62/+45/+30 over the four pixels and a 12…5 tail. What that buys
+the flats is one rule: a layer the law takes to white IS white in the
+band. A translucent white glyph is never further from white than the
+light adds (its fade mask stays above .8), and the ablations agree
+(rssradio's dot, 253,228,220 without specular, 255,255,255 with). So
+white and near-white layers take `fill="#fff"` opaque instead of .28 —
+the largest gain here (gaana 2.36 → 1.47, yoto 4.05 → 3.17, siriusxm
+2.49 → 1.89). Every other layer keeps .28: the law's own opacity for
+the layer colour (.20–.25 on dark and saturated layers, .72 on
+xiaoyuzhou's cream gradient) is no better (listnr −.02/+.06, youtube
++.02, youtubemusic −.08) and worse on xiaoyuzhou (+.47, +.30); the
+layer's paint through the law, opaque, is worse on every coloured layer
+but youtubemusic (+.19…+.99; youtubemusic −.03). The opaque-disk law does not transfer to translucent
+coloured layers as it stands.
+
+**The angular profile** (`instruments/disk-angle.py`): the shade keeps
+its 4 px width and fades (1, .95, .8, .62, .45, .32, .2, .12, .05) per
+10° off horizontal; the light under a bottom edge is gone by ~62°, the
+light under a top edge only at 90°. The margin e = d/2 matches the
+shade and the bottom light. A top margin of d/4, as the profile asks,
+was applied and scored: sum +0.86 (rssradio +.51, xiaoyuzhou +.31,
+listnr's circle −.20) — not adopted.
+
+**The shadow constants.** Three sources disagreed: the Swift header
+(σ 23, dy 33), the shader body and `build_displacement_field.py`
+(dy +29, additive 17.385/255), the calibration README's first pass
+(multiplicative, α .1014). Measured two ways. (1) `instruments/
+disk-shadow.py`, a dark disk with a neutral shadow at opacity .5 on
+nine canvases: the darkening is proportional to the backdrop in every
+channel (gray 32/64/128/191/235/255 → −1.9/−4.0/−7.8/−11.7/−14.3/−15.0
+at the peak; orange per channel), so the shadow is black at an alpha,
+peak α = .122 × the declared opacity — .102 at Podcasts' .84, the
+README's .1014. An additive constant is refuted outright. (2)
+`instruments/shadow-ab.mjs` + `shadow-ab.py`, Apple Podcasts with the
+person's shadow on and off, the field outside the silhouette fitted
+both ways over σ 15–25 × dy 29–49:
+
+| model | σ | dy | amplitude | rms (sRGB) |
+|---|---|---|---|---|
+| multiplicative, best | 21–23 | 37 | α .132 | .457 |
+| multiplicative, header | 23 | 33 | α .140 | .470 |
+| multiplicative, shader's offset | 23 | 29 | — | .504 |
+| additive, best | 23 | 33 | 21.8/255 | .889 |
+
+**The header is right about σ 23 / dy 33 and the first-pass README
+about the form; the shader body's additive 17.385/255 at dy +29 does
+not reproduce** (twice the residual, and neither its amplitude nor its
+offset is the additive optimum). The .1014 is the peak darkening, not
+the coefficient of an offset gaussian (that is .13–.14); the kernel is
+not a pure offset gaussian either (peak ~20 px below the edge, thinner
+at contact, .78 of the peak at the sides). `Podcasts-LiquidCompact.svg`
+already draws it the right way — the person at y +29, black at .109
+through σ 23. The flats' per-bundle shadows (alpha black, dy 32–40,
+σ 16–28) are the same form with their own fits: unchanged.
+
+**Other terms.** The 13-tap gather blur acts only inside the refracting
+person (nothing in these flats refracts at 256). The body LUT's rim is
+on the canvas edge, outside the central crop. `Podcasts-LiquidCompact.
+svg` carries its shading as sampled gradients (616 stops) — a render
+baked per icon, not a law; its rims are stroked circles, which is what
+the bands are on a circle. Nothing further to carry.
+
+**PathOps is not reliable here, so every band is checked.** A shape
+against its own shifted copy has coincident edges; on gaana S ∩ S→e
+came back wrong and the light filled a foot of the glyph — invisible
+at .28, a white block when opaque. The tool now rasterises S at 64 px
+per unit (the shifts are whole pixels), does the same booleans on the
+bitmaps, and for each band takes the first of several algebraically
+equal formulations whose result has no 3×3-solid disagreement with the
+bitmap; it refuses to write otherwise. All 23 files pass with zero.
+Paths are written even-odd as PathOps returns them (`makeAsWinding`
+filled holes in these thin bands).
+
+**Size.** `specular-flat/compact.mjs` refits each rim subpath with the
+fewest lines, circular arcs, quadratics and cubics between the original
+joints (never across a corner), within .001 units and with zero net
+area drift per piece, relative commands, three decimals; the tool
+writes through it (`--raw` bypasses it). The seventeen icon.svg: 197.1
+→ 115.6 KB (all 23 files 263.2 → 163.1 KB); worst cost against the
+uncompacted paths +.043 (listnr's circle), sum −.02. Two decimals was
+measured and refused (castbox +.075). A rim edge moving .001 units
+already moves the score by up to .02 — the floor of this instrument.
+
+**Result** (central RMSE against glass, audit figure; e538925 → now):
+
+| | icon | circle |
+|---|---|---|
+| audacy | 1.96 → 1.51 | 2.15 → 2.11 |
+| castbox | 1.59 → 0.98 | |
+| gaana | 2.36 → 1.47 | |
+| ivoox | 2.00 → 1.78 | 2.26 → 1.98 |
+| kkbox | 2.68 → 2.29 | |
+| listnr | 1.76 → 1.60 | 2.09 → 1.94 |
+| overcast | 3.83 → 3.68 | 4.42 → 4.09 |
+| playerfm | 2.02 → 1.67 | |
+| podcastapp | 2.27 → 1.79 | |
+| podimo | 2.03 → 1.65 | |
+| radiothmanyah | 1.91 → 1.68 | |
+| rssradio | 2.05 → 1.98 | |
+| siriusxm | 2.49 → 1.89 | 2.95 → 2.24 |
+| xiaoyuzhou | 5.79 → 5.63 | 5.72 → 5.54 |
+| yoto | 4.05 → 3.17 | |
+| youtube | 4.41 → 4.41 | |
+| youtubemusic | 6.71 → 6.70 | |
+
+Sum of the 23 files 69.50 → 61.78; none worse. youtube is unchanged by
+construction (white canvas: no shade; red layer: .28). rssradio is the
+one pinned value (`--light 0.28`): ictool does light its glyph to
+white, but the drawn strokes sit about half a pixel outside the
+bundle's along the top arc and opaque white there costs more than it
+gains (2.10 against 1.98) — a registration fault of that flat, not of
+the law. Painting the white through the translucency mask instead of
+over the glyph (no doubled edge coverage) fixes rssradio (1.81) and
+loses elsewhere (siriusxm +.12/+.40, yoto +.27; sum +.45): not adopted.
+
+Re-applying: the tool refuses a flat that already carries a rim, so the
+recorded commands (each platform's VectorMaterial.json) take the
+pre-rim file with `--src` (`git show e538925~1:platforms/<id>/<file>`).
+Snapshots patched for the seventeen bundles only.
