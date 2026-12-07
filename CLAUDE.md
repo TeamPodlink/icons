@@ -64,7 +64,7 @@ pipeline/                  lib.mjs (readPlatforms/readBundles) + generators.
   slugs: platform id, `-variant` suffix for alternates (none today).
 - Aliases for old/alternate spellings live in meta.json `aliases`.
 - Generated files are NEVER committed: web public/{library,flat,badges,api},
-  lib/platforms.gen.json, packages/refraction/{assets,manifest.json},
+  lib/{platforms,lenses,asset-revisions}.gen.json, packages/refraction/{assets,manifest.json},
   packages/icons/{src/generated,src/data/platforms.json,static,dist}.
 - Rendering runs ONLY on a maintainer Mac (ictool). CI validates
   structure and builds; it never renders.

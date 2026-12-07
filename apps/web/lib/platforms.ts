@@ -1,5 +1,6 @@
 import type { GlassShape, VectorShape } from "./vector-shape";
 import raw from "./platforms.gen.json";
+import { lensData } from "@/lib/dev-data";
 
 export interface GlassBundle {
   slug: string;
@@ -105,7 +106,38 @@ export interface Platform {
   bundles: GlassBundle[];
 }
 
-export const platforms: Platform[] = raw as Platform[];
+/** Bundle fields only maintainer views use. platforms.gen.json omits
+ *  them; they come from @/lib/dev-data, which production builds stub
+ *  out, so every one is null on the released site. */
+export type LensFields = Pick<
+  GlassBundle,
+  | "appStoreId"
+  | "playStoreId"
+  | "drift"
+  | "driftMaterialOff"
+  | "driftStore"
+  | "driftGlassStore"
+  | "diagnosis"
+>;
+
+const NO_LENS: LensFields = {
+  appStoreId: null,
+  playStoreId: null,
+  drift: null,
+  driftMaterialOff: null,
+  driftStore: null,
+  driftGlassStore: null,
+  diagnosis: null,
+};
+
+type RawPlatform = Omit<Platform, "bundles"> & {
+  bundles: Omit<GlassBundle, keyof LensFields>[];
+};
+
+export const platforms: Platform[] = (raw as RawPlatform[]).map((p) => ({
+  ...p,
+  bundles: p.bundles.map((b) => ({ ...b, ...NO_LENS, ...lensData[b.slug] })),
+}));
 
 /** Same flat-lowercase normalization @podlink/icons uses for
  *  resolvePlatformId: trim, lowercase, strip everything non-alphanumeric

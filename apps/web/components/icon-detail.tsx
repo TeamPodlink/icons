@@ -30,7 +30,7 @@ import { useParallax } from "@/lib/use-parallax";
 import { cn } from "@/lib/cn";
 import { LiveChip } from "@/components/live-chip";
 import { iconTransitionName } from "@/lib/view-transition";
-import assetRevisions from "@/lib/asset-revisions.gen.json";
+import { assetRevisions } from "@/lib/dev-data";
 
 /**
  * Morph-lock milestone: the detail is stripped to the card's own
@@ -240,7 +240,7 @@ export function BadgeArtwork({
 
 /** Version local comparison inputs by content, leaving immutable CDN URLs alone. */
 function comparisonSource(src: string): string {
-  const revision = (assetRevisions as Record<string, string>)[src];
+  const revision = assetRevisions[src];
   return revision ? `${src}?v=${revision}` : src;
 }
 

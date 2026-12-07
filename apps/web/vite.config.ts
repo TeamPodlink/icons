@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 
 const webRoot = fileURLToPath(new URL(".", import.meta.url)).slice(0, -1);
 const platformsDir = resolve(webRoot, "../../platforms");
@@ -55,12 +55,37 @@ function revealInFinder(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), revealInFinder()],
-  resolve: {
-    // Matches tsconfig "@/*": ["./*"] — components/ and lib/ live at the
-    // package root (ported verbatim from the Next app).
-    alias: { "@": webRoot },
-  },
-  server: { port: 4173, strictPort: true },
+export default defineConfig(({ mode }) => {
+  // Same switch as lensesEnabled in lib/platforms.ts: the dev server
+  // (and `--mode development`) or VITE_SHOW_LENSES=1. Anything else is a
+  // released build, which gets the dev-data stub (lib/dev-data.ts).
+  const lenses =
+    mode !== "production" || loadEnv(mode, webRoot, "VITE_").VITE_SHOW_LENSES === "1";
+  return {
+    plugins: [react(), tailwindcss(), revealInFinder()],
+    resolve: {
+      alias: [
+        {
+          find: /^@\/lib\/dev-data$/,
+          replacement: resolve(webRoot, lenses ? "lib/dev-data.ts" : "lib/dev-data.stub.ts"),
+        },
+        // Matches tsconfig "@/*": ["./*"] — components/ and lib/ live at the
+        // package root (ported verbatim from the Next app).
+        { find: "@", replacement: webRoot },
+      ],
+    },
+    build: {
+      rollupOptions: {
+        output: {
+          // React, its DOM renderer and the router change far less often
+          // than the app: their own chunk stays cached across deploys.
+          manualChunks(id) {
+            if (/[\\/]node_modules[\\/](react|react-dom|scheduler|react-router)[\\/]/.test(id))
+              return "vendor";
+          },
+        },
+      },
+    },
+    server: { port: 4173, strictPort: true },
+  };
 });

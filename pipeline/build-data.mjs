@@ -1,5 +1,7 @@
 // Emit the merged platform dataset the website consumes:
-// apps/web/lib/platforms.gen.json (gitignored). Run before web dev/build.
+// apps/web/lib/platforms.gen.json, plus the maintainer-only per-bundle
+// fields in apps/web/lib/lenses.gen.json (both gitignored). Run before
+// web dev/build.
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -94,22 +96,42 @@ const out = readPlatforms().map(({ id, dir, meta }) => ({
     hasCircleDark: b.hasCircleDark ?? b.hasDark ?? false,
     darkStatus: b.darkStatus ?? null,
     source: b.source ?? null,
-    // App Store id (meta) — drives the dev-only Raster facet (pipeline/fetch-appstore-artwork.mjs)
-    appStoreId: b.appStoreId ?? null,
-    // Google Play package name, for Android-only platforms (same facet)
-    playStoreId: b.playStoreId ?? null,
-    drift: drift[b.slug] ?? null,
-    driftMaterialOff: driftMaterialOff[b.slug] ?? null,
-    driftStore: driftStore[b.slug] ?? null,
-    driftGlassStore: driftSnap.glassStore?.[b.slug] ?? null,
-    diagnosis: diagnosis[b.slug] ? { primary: diagnosis[b.slug].primary, causes: diagnosis[b.slug].causes } : null,
   })),
 }));
+
+// Maintainer-only fields, per bundle slug, in their own file: the dev
+// server and VITE_SHOW_LENSES builds read it through @/lib/dev-data;
+// a production build aliases that module to an empty stub, so none of
+// this ships to visitors (apps/web/vite.config.ts).
+const lenses = Object.fromEntries(
+  readPlatforms().flatMap(({ meta }) =>
+    (meta.liquidGlass?.bundles ?? []).map((b) => [
+      b.slug,
+      {
+        // App Store id (meta) — drives the dev-only Raster facet (pipeline/fetch-appstore-artwork.mjs)
+        appStoreId: b.appStoreId ?? null,
+        // Google Play package name, for Android-only platforms (same facet)
+        playStoreId: b.playStoreId ?? null,
+        drift: drift[b.slug] ?? null,
+        driftMaterialOff: driftMaterialOff[b.slug] ?? null,
+        driftStore: driftStore[b.slug] ?? null,
+        driftGlassStore: driftSnap.glassStore?.[b.slug] ?? null,
+        diagnosis: diagnosis[b.slug]
+          ? { primary: diagnosis[b.slug].primary, causes: diagnosis[b.slug].causes }
+          : null,
+      },
+    ])
+  )
+);
 
 mkdirSync(join(root, "apps/web/lib"), { recursive: true });
 writeFileSync(
   join(root, "apps/web/lib/platforms.gen.json"),
   JSON.stringify(out, null, 2) + "\n"
+);
+writeFileSync(
+  join(root, "apps/web/lib/lenses.gen.json"),
+  JSON.stringify(lenses, null, 2) + "\n"
 );
 const glass = out.reduce((n, p) => n + p.bundles.length, 0);
 console.log(
