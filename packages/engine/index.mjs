@@ -5,9 +5,27 @@ export { createLiquidRenderer, encodePng } from "./engine.mjs";
 
 export const recipeSlugs = [
   "apple",
+  "audacy",
+  "audiomack",
+  "castro",
+  "gaana",
+  "ivoox",
+  "kkbox",
+  "listnr",
   "overcast",
+  "playerfm",
+  "podcastapp",
   "podcastrepublic",
+  "podhome",
+  "podimo",
+  "radiothmanyah",
+  "sodes",
   "spotify",
+  "tidal",
+  "tunein",
+  "wavlake",
+  "youtube",
+  "youtubemusic",
 ];
 
 export async function loadRecipe(slug) {

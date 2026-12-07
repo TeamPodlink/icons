@@ -16,7 +16,9 @@
         "appStoreCountry": "au",
         "hasDark": true,
         "hasCircleDark": false,
-        "renderHash": "7854fee27aab"
+        "renderHash": "7854fee27aab",
+        "recipe": true,
+        "rmse": 4.28
       }
     ]
   }
