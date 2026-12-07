@@ -8812,6 +8812,26 @@ recorded commands (each platform's VectorMaterial.json) take the
 pre-rim file with `--src` (`git show e538925~1:platforms/<id>/<file>`).
 Snapshots patched for the seventeen bundles only.
 
+### Moon FM, Podcast Republic, and Apple Podcasts (2026-12-07)
+
+Apply the rim to the September material flats at `63ec16c`, keeping
+their fitted translucency and group shadows. Moon FM's two chevrons
+share a fade over the white M. The M takes shade from the plate, and
+`--occluded-by` clips the pink chevron's rim where the blue chevron
+covers it. Podcast Republic's ring and play mark form one glass layer.
+Apple Podcasts has three glass layers, each with its own rim.
+
+| Platform | Glass RMSE | Store RMSE | Circle vs. Glass RMSE |
+| --- | ---: | ---: | ---: |
+| Moon FM | 7.64 → 6.97 | 7.48 → 7.10 | — |
+| Podcast Republic | 6.73 → 5.78 | 6.70 → 5.94 | 7.58 → 6.26 |
+| Apple Podcasts | 5.96 → 4.62 | 6.60 → 5.61 | 6.04 → 4.39 |
+
+All three improved against Glass and the App Store. Apple Podcasts
+moves from `material` to `floor`. Each `VectorMaterial.json` records
+the exact command for each variant. Replaying the existing commands
+reproduces all 23 rimmed SVGs across the original 17 platforms byte for byte.
+
 ## Liquid Glass lighting recalibration (2026-12-07)
 
 Measurements used ictool **27.2 (143)** from Xcode **27.2 (27B52)**.

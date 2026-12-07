@@ -1,0 +1,34 @@
+{
+  "source": "Liquid Glass Default rendition",
+  "designGeneration": 27,
+  "specular": {
+    "date": "2026-12-07",
+    "method": "pipeline/specular-flat.mjs applies the frozen rim law from “The shader read against today’s ictool” in pipeline/README.md.",
+    "appliedTo": "Pre-rim flats at 63ec16c with translucency masks and group shadows from the September material pass.",
+    "layers": [
+      "app_icon_512.svg (ring and play mark)"
+    ],
+    "composition": "Keep the existing fade and group shadow. The ring and play mark belong to the same glass layer over the blue plate. The circle uses the existing foreground scale.",
+    "commands": [
+      "node pipeline/specular-flat.mjs apply --only podcastrepublic --file icon.svg --src <(git show 63ec16c:platforms/podcastrepublic/icon.svg) --layer \"#podcastrepublic-material-1-layer\"",
+      "node pipeline/specular-flat.mjs apply --only podcastrepublic --file icon-circle.svg --src <(git show 63ec16c:platforms/podcastrepublic/icon-circle.svg) --layer \"#podcastrepublic-material-1-layer\""
+    ]
+  },
+  "verification": {
+    "metric": "Central 60% RGB RMSE at 256 px from 1024 px sRGB renders",
+    "specular": {
+      "vectorVsGlass": {
+        "before": 6.73,
+        "after": 5.78
+      },
+      "vectorVsStore": {
+        "before": 6.7,
+        "after": 5.94
+      },
+      "circleVsGlass": {
+        "before": 7.576,
+        "after": 6.26
+      }
+    }
+  }
+}

@@ -228,32 +228,30 @@
       "materialOff": null
     },
     "apple": {
-      "primary": "material",
-      "causes": [
-        "material"
-      ],
-      "central": 5.72,
+      "primary": "floor",
+      "causes": [],
+      "central": 4.62,
       "glassLayers": 3,
       "specular": true,
-      "struct": 0.006,
+      "struct": 0.002,
       "signed": [
-        -1.8,
-        -1.4,
+        -0.7,
+        -0.1,
+        0.4
+      ],
+      "lumaShare": 0.81,
+      "edgeShare": 0.77,
+      "plateShare": 0.18,
+      "plateSigned": [
+        -0.8,
+        -0.9,
         -0.9
       ],
-      "lumaShare": 1,
-      "edgeShare": 0.84,
-      "plateShare": 0.4,
-      "plateSigned": [
-        -1,
-        -0.7,
-        -0.8
-      ],
-      "plateRmse": 1.75,
+      "plateRmse": 1.51,
       "glyphSigned": [
-        -1.8,
-        -0.8,
-        -0.1
+        -1.3,
+        -0.3,
+        0.7
       ],
       "filter": false,
       "fit": null,

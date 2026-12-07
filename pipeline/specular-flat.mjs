@@ -15,6 +15,8 @@
 //        [--backdrop "<paint>|plate|none"]   per --layer, same order: what lies beneath the
 //                                            layer's side edges (default: the full-bleed plate)
 //        [--parts both|light|shade]          per --layer, same order
+//        [--occluded-by "<css selector>|none"]  per --layer, same order: clip both bands
+//                                            where an opaque higher layer covers them
 //        [--hole "<css selector>"]   artwork painted over a cutout of the glass, within a --layer
 //        [--shadow "<dy>,<sigma>,<opacity>[,<flood colour>]"]   (per --layer, same order; 1024-px units)
 //     Each selector names ONE glass group of the flat (the element whose
@@ -147,8 +149,14 @@ const shifted = (S, dx, dy) => xform(S, [1, 0, 0, 1, dx, dy]);
 const fmt = (q) => (args.includes("--raw") ? q.toSVGString().replace(/-?\d*\.?\d+(?:e-?\d+)?/g, (n) => String(+Number(n).toFixed(3))) : compactPath(q.toSVGString()));
 
 const layers = flags("--layer"); const shadows = flags("--shadow"); const backdrops = flags("--backdrop"); const parts = flags("--parts");
+const occluders = flags("--occluded-by");
 if (!layers.length) { console.error("need --layer"); process.exit(2); }
-const targets = layers.map((sel) => { const els = [...svg.querySelectorAll(sel)]; if (els.length !== 1) { console.error(`selector must match exactly one element (${els.length}): ${sel}`); process.exit(2); } return els[0]; });
+function selectOne(sel) {
+  const els = svg.querySelectorAll(sel);
+  if (els.length !== 1) { console.error(`selector must match exactly one element (${els.length}): ${sel}`); process.exit(2); }
+  return els[0];
+}
+const targets = layers.map(selectOne);
 let defs = svg.querySelector("defs");
 
 // ---- the shade law, measured on ictool instruments (ledger, "The shader
@@ -282,7 +290,7 @@ function bitmap(path, { x0, y0, w, h }) {
   return m;
 }
 /** The two bands of S, each from the first formulation the bitmaps confirm. */
-function bands(S, name) {
+function bands(S, name, occluder) {
   const b = S.getBounds(), pad = px(D) + 4;
   const box = { x0: Math.floor(b[0] * CHECK) - pad, y0: Math.floor(b[1] * CHECK) - pad }; box.w = Math.ceil(b[2] * CHECK) + pad - box.x0; box.h = Math.ceil(b[3] * CHECK) + pad - box.y0;
   const { w, h } = box, Sm = bitmap(S, box);
@@ -321,9 +329,14 @@ function bands(S, name) {
   const core = coreM(E);
   const top = pick("light under the top edges", zip((c, s) => c && !s, core, mv(0, px(D))), edge(D, E));
   const bottom = pick("light over the bottom edges", zip((c, s) => c && !s, core, mv(0, -px(D))), edge(-D, E));
+  const covered = occluder ? bitmap(occluder, box) : null;
+  // Clip the finished bands so a covered edge cannot create a rim along the overlap.
+  const visible = (what, m, cands) => covered
+    ? pick(what, zip((band, cover) => band && !cover, m, covered), cands.map((f) => () => op(f(), occluder, "Difference")))
+    : pick(what, m, cands);
   return {
-    light: pick("light band", want.light, [() => op(top, bottom, "Union"), () => op(bottom, top, "Union")]),
-    shade: pick("shade band", want.shade, [
+    light: visible("light band", want.light, [() => op(top, bottom, "Union"), () => op(bottom, top, "Union")]),
+    shade: visible("shade band", want.shade, [
       () => op(op(sh(D, 0), sh(-D, 0), "Union"), all("Union", S, sh(0, E), sh(0, -E)), "Difference"),
       () => op(op(sh(D, 0), sh(-D, 0), "Union"), all("Union", sh(0, E), sh(0, -E), S), "Difference"),
       () => all("Difference", op(op(sh(D, 0), S, "Difference"), op(sh(-D, 0), S, "Difference"), "Union"), sh(0, E), sh(0, -E)),
@@ -339,12 +352,17 @@ targets.forEach((el, k) => {
   const anchor = anchorOf(el);
   const paints = [];
   const S = silhouette(el, flags("--hole").flatMap((sel) => [...el.querySelectorAll(sel)]), anchor.parentNode, paints);
+  const cover = occluders[k] && occluders[k] !== "none" ? selectOne(occluders[k]) : null;
+  if (cover && (cover === anchor.parentNode || !anchor.parentNode.contains(cover))) {
+    throw new Error(`${layers[k]}: occluder must share the rim's parent or be nested within it`);
+  }
+  const occluder = cover ? silhouette(cover, [], anchor.parentNode) : null;
   const lightA = lightOpacity(paints);
   // LIGHT, inside: within D below an up-facing edge or above a down-facing
   // one, and not within E of a side-facing one — (S ∩ S→E ∩ S←E) − (S↓D ∩ S↑D)
   // SHADE, outside: within D of a left- or right-facing edge, and not within
   // E above or below the silhouette — (S→D ∪ S←D) − (S ∪ S↓E ∪ S↑E)
-  const { light, shade } = bands(S, layers[k]);
+  const { light, shade } = bands(S, layers[k], occluder);
   const g = d.createElementNS(NS, "g"); g.setAttribute("id", id);
   const mk = (p, attrs) => { const e = d.createElementNS(NS, "path"); for (const [a, v] of Object.entries(attrs)) e.setAttribute(a, v); if (p.getFillType() === ck.FillType.EvenOdd) e.setAttribute("fill-rule", "evenodd"); e.setAttribute("d", fmt(p)); g.appendChild(e); };
   if (!defs) { defs = d.createElementNS(NS, "defs"); svg.insertBefore(defs, svg.firstChild); }

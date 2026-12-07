@@ -1,0 +1,31 @@
+{
+  "source": "Liquid Glass Default rendition",
+  "designGeneration": 27,
+  "specular": {
+    "date": "2026-12-07",
+    "method": "pipeline/specular-flat.mjs applies the frozen rim law from “The shader read against today’s ictool” in pipeline/README.md.",
+    "appliedTo": "Pre-rim flats at 63ec16c with translucency masks and group shadows from the September material pass.",
+    "layers": [
+      "M.svg",
+      "Vector2.svg (pink)",
+      "Vector1.svg (blue)"
+    ],
+    "composition": "Keep the chevrons’ shared fade and shadow. The M takes shade from the plate. Both chevrons use the white M backdrop. Clip Vector2’s bands where Vector1 covers them within the shared fade. M-back.svg is outside the specular groups.",
+    "commands": [
+      "node pipeline/specular-flat.mjs apply --only moonfm --file icon.svg --src <(git show 63ec16c:platforms/moonfm/icon.svg) --layer \"svg > g[fill]\" --backdrop plate --occluded-by none --layer \"#moonfm-material-1-layer > g:first-child\" --backdrop \"#fff\" --occluded-by \"#moonfm-material-1-layer > g:last-child\" --layer \"#moonfm-material-1-layer > g:last-child\" --backdrop \"#fff\""
+    ]
+  },
+  "verification": {
+    "metric": "Central 60% RGB RMSE at 256 px from 1024 px sRGB renders",
+    "specular": {
+      "vectorVsGlass": {
+        "before": 7.64,
+        "after": 6.97
+      },
+      "vectorVsStore": {
+        "before": 7.48,
+        "after": 7.1
+      }
+    }
+  }
+}
