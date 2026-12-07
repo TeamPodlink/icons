@@ -93,6 +93,9 @@ tools/
   score.py          RMSE against ground truth (+ side-by-side diff image)
 ```
 
+The [Metal research renderer](tools/metal/README.md) reproduces the July
+2026 Apple Podcasts shader and its calibration workflow.
+
 ## Note on icon artwork
 
 Recipes generated from third-party `.icon` bundles reproduce those apps'

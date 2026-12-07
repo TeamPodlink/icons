@@ -31,8 +31,9 @@ Deliverable-tuning additions (2026-07-05):
   (L2 background through the calibrated field + fitted real overlay alpha);
   its residual vs ground truth is the lighting field. Produced
   `calibration/person-overlay-alpha-realicon.f32` (0.82 head -> 0.54 cap).
-- `svg_tune.py` — not archived here: it tuned the standalone-SVG
-  recreation deliverable, which stayed with that project.
+- `svg_tune.py` — tunes the standalone SVG's person block. Pass the
+  original `Podcasts-Liquid.svg` with `--svg`, its ictool reference with
+  `--ground-truth`, and an output directory with `--scratch`.
 
 Body-lighting LUT (2026-07-05):
 - `measure_body_lut.py` — measures the body Liquid Glass lighting field

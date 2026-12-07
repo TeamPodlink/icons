@@ -9,18 +9,21 @@
 #
 #   python3 tools/build_displacement_field.py --scratch <dir>
 import numpy as np, json, argparse, os
+from pathlib import Path
 from PIL import Image
+
+CALIBRATION = Path(__file__).resolve().parents[1] / "calibration"
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--scratch", required=True)
-ap.add_argument("--profile", default="calibration/refraction-profile.json")
+ap.add_argument("--profile", default=CALIBRATION / "refraction-profile.json")
 a = ap.parse_args()
 
 prof = json.load(open(a.profile))
 A0, R0, PW = prof["A0"], prof["R0"], prof["pw"]
 SR, SN = prof.get("smooth_r", 3), prof.get("smooth_n", 2)
 
-maskA = np.asarray(Image.open("calibration/person-mask-1024.png").convert("L")).astype(np.float32)/255.0
+maskA = np.asarray(Image.open(CALIBRATION / "person-mask-1024.png").convert("L")).astype(np.float32)/255.0
 inside = maskA > 0.5
 INF = 1e6; S2 = 2**0.5
 idx = np.arange(1024, dtype=np.float64)
@@ -59,15 +62,11 @@ h *= (dist > 0)
 os.makedirs(a.scratch, exist_ok=True)
 h.tofile(os.path.join(a.scratch, "hfield.f32"))
 (np.clip(maskA*255, 0, 255).astype(np.uint8)).tofile(os.path.join(a.scratch, "person.u8"))
-alpha = np.fromfile("calibration/person-overlay-alpha.f32", dtype=np.float32)
+alpha = np.fromfile(CALIBRATION / "person-overlay-alpha.f32", dtype=np.float32)
 alpha.tofile(os.path.join(a.scratch, "alpha.f32"))
 # real-icon overlay alpha (for MetalPodcastsFull)
-if os.path.exists("calibration/person-overlay-alpha-realicon.f32"):
-    np.fromfile("calibration/person-overlay-alpha-realicon.f32", dtype=np.float32).tofile(
-        os.path.join(a.scratch, "alpha_real.f32"))
-# bodyA: opaque squircle body alpha; approximate from the decant target's alpha
-body = np.asarray(Image.open("comparison/Podcasts-decant-ictool-1024.png").convert("RGBA"))[..., 3]
-body.astype(np.uint8).tofile(os.path.join(a.scratch, "bodyA.u8"))
+alpha_real = np.fromfile(CALIBRATION / "person-overlay-alpha-realicon.f32", dtype=np.float32)
+alpha_real.tofile(os.path.join(a.scratch, "alpha_real.f32"))
 
 # ---- extra inputs for the full-icon renderer (MetalPodcastsFull) ----
 def edt_of(mask):
@@ -78,39 +77,59 @@ def edt_of(mask):
     dd[bb2] = np.clip(mask[bb2]-0.5, 0.01, 1.0)
     dd = _scan(dd, True); dd = _scan(dd, False); dd = _scan(dd, True)
     return dd.astype(np.float32)
-# body signed distance: prefer the canonical high-res version (4096-native
-# padded EDT box-downsampled to 1024) — a 1024 chamfer EDT ripples +-0.5px
-# along the near-flat squircle sections, which pulses the rim LUT into
-# visible scallops at the corner-to-flat transitions
-if os.path.exists("calibration/body-sd-1024.npy"):
-    bsd = np.load("calibration/body-sd-1024.npy")
-else:
-    bodyF = body.astype(np.float32)/255.0
-    bodyP = bodyF.copy()   # canvas border = outside (body touches top/bottom)
-    bodyP[0, :] = 0; bodyP[-1, :] = 0; bodyP[:, 0] = 0; bodyP[:, -1] = 0
-    bsd = np.where(bodyP > 0.5, edt_of(bodyP), -edt_of(1.0-bodyP))
-bsd.astype(np.float32).tofile(os.path.join(a.scratch, "body_sd.f32"))
+# Analytic inside-positive corner distance, matching body_sdf in MetalPodcastsFull.
+smax, *coefficients = np.load(CALIBRATION / "body-corner-poly.npy")
+polynomial = np.zeros(2 * len(coefficients) - 1)
+polynomial[::2] = coefficients
+corner = np.polynomial.Polynomial(polynomial)
+corner_slope = corner.deriv()
+
+def body_distances(x, y):
+    dx = np.minimum(x, 1024 - x)
+    dy = np.minimum(y, 1024 - y)
+    sc = (dx - dy) / np.sqrt(2)
+    qc = (dx + dy) / np.sqrt(2)
+    t = np.clip(sc, -smax, smax)
+    for _ in range(3):
+        q = corner(t / smax)
+        slope = corner_slope(t / smax) / smax
+        t = np.clip(t - ((t - sc) + (q - qc) * slope) / (1 + slope**2), -smax, smax)
+    q = corner(t / smax)
+    slope = corner_slope(t / smax) / smax
+    dc = ((qc - q) - (sc - t) * slope) / np.sqrt(1 + slope**2)
+    return np.minimum(dx, dy), dc
+
+y = idx[:, None]
+x = idx[None, :]
+rect_distance, corner_distance = body_distances(x + 0.5, y + 0.5)
+body_sd = np.minimum(rect_distance, corner_distance)
+body_sd.astype(np.float32).tofile(os.path.join(a.scratch, "body_sd.f32"))
+# Keep the flat canvas edges opaque. At the corners, use the full shader's 2×2 AA.
+body_alpha = np.zeros((1024, 1024))
+for sy in (0.25, 0.75):
+    for sx in (0.25, 0.75):
+        _, corner_distance = body_distances(x + sx, y + sy)
+        body_alpha += np.clip(corner_distance + 0.5, 0, 1)
+np.rint(body_alpha * (255 / 4)).astype(np.uint8).tofile(os.path.join(a.scratch, "bodyA.u8"))
 # body lighting LUT (normal-angle x depth, measured on squircle-exploration.icon)
-lutP = np.load("calibration/body-light-lut-analytic.npy")
+lutP = np.load(CALIBRATION / "body-light-lut-analytic.npy")
 np.concatenate([lutP, lutP[:1]], axis=0).astype(np.float32).tofile(
     os.path.join(a.scratch, "body_lut.f32"))
 # disk affine-response LUTs (angle x radial-d, measured on the diskcal icons)
 for dk in ("d1", "d2"):
-    kc = np.load(f"calibration/disk-lut-{dk}.npy")  # (2, 180, 440): k, c
+    kc = np.load(CALIBRATION / f"disk-lut-{dk}.npy")  # (2, 180, 440): k, c
     kw = np.concatenate([kc[0], kc[0][:1]], axis=0)
     cw = np.concatenate([kc[1], kc[1][:1]], axis=0)
     np.stack([kw, cw], axis=2).astype(np.float32).tofile(
         os.path.join(a.scratch, f"disk_lut_{dk}.rg32f"))
-# person outside-distance (lightmap bake region) + drop shadow (offset 17, ~sigma 14)
+# Person outside-distance for the lightmap bake.
 edt_of(1.0-maskA).astype(np.float32).tofile(os.path.join(a.scratch, "person_dout.f32"))
-# person shadow kernel fit on the REAL icon (A/B shadow-off decant render):
-# gaussian sigma 23, offset +29, ADDITIVE-CONSTANT amplitude 17.385/255
-# (ictool shadows darken by a fixed amount, background-independent), OUTSIDE
-# the silhouette only (the translucency-0.4 glass does not show the shadow
-# beneath it, unlike the translucency-1.0 exploration icon)
+# Preserve the July shadow texture for MetalPodcastsFull's additive fit.
+# December ictool measurements support a multiplicative fit at dy +33.
 sh = np.roll(maskA, 29, axis=0)
 for _ in range(3):
     sh = boxblur(sh, 23)
 sh.astype(np.float32).tofile(os.path.join(a.scratch, "person_shadow.f32"))
 print(f"wrote hfield.f32 (A0={A0} R0={R0} pw={PW}), person.u8, alpha.f32, alpha_real.f32, "
-      f"bodyA.u8, body_sd.f32, person_dout.f32, person_shadow.f32 -> {a.scratch}")
+      f"bodyA.u8, body_sd.f32, body_lut.f32, disk_lut_d{{1,2}}.rg32f, "
+      f"person_dout.f32, person_shadow.f32 -> {a.scratch}")

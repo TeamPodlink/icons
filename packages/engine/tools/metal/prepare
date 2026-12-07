@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Prepare the input textures for MetalPodcastsFull."""
+
+import argparse
+from pathlib import Path
+import subprocess
+import sys
+
+TOOLS = Path(__file__).resolve().parents[1]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--scratch", required=True, type=Path)
+    parser.add_argument(
+        "--ground-truth", type=Path,
+        help="existing 1024×1024 Default macOS 27 Apple Podcasts ictool PNG in Display P3",
+    )
+    parser.add_argument("--renderer", type=Path, help="defaults to <scratch>/MetalPodcastsFull")
+    args = parser.parse_args()
+
+    if args.ground_truth is None or not args.ground_truth.is_file():
+        parser.error(
+            "lightmap.rgba32f requires an existing macOS 27 Apple Podcasts ictool render. "
+            "Pass the 1024×1024 Display P3 PNG with --ground-truth."
+        )
+    scratch = args.scratch.resolve()
+    renderer = args.renderer.resolve() if args.renderer else scratch / "MetalPodcastsFull"
+    if not renderer.is_file():
+        parser.error(f"compile MetalPodcastsFull to {renderer}, or pass its path with --renderer")
+
+    subprocess.run(
+        [sys.executable, TOOLS / "build_displacement_field.py", "--scratch", scratch], check=True,
+    )
+    subprocess.run(
+        [
+            sys.executable, TOOLS / "bake_person_lightmap.py", "--scratch", scratch,
+            "--renderer", renderer, "--ground-truth", args.ground_truth,
+        ],
+        check=True,
+    )
+
+
+if __name__ == "__main__":
+    main()
