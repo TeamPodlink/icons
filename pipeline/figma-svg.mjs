@@ -59,7 +59,22 @@ export async function importIconSVG(figma, source, report) {
     const flood = ops.find((e) => e.localName === "feFlood");
     const simpleShadow = tags.join() === "feGaussianBlur,feOffset,feFlood,feComposite";
     const simpleBlur = tags.every((t) => ["feGaussianBlur", "feOffset", "feFlood", "feBlend"].includes(t));
-    if (simpleShadow || simpleBlur) {
+    // A layer-colour shadow (specular-flat's --shadow "…,layer:<k>"): the
+    // blurred artwork itself, RGB × k, alpha × a.
+    const tint = tags.join() === "feGaussianBlur,feOffset,feColorMatrix" && blur.getAttribute("in") === "SourceGraphic"
+      ? (ops[2].getAttribute("values") || "").trim().split(/\s+/).map(Number) : null;
+    const tinted = tint?.length === 20 && tint[0] === tint[6] && tint[0] === tint[12] && tint.every((v, i) => [0, 6, 12, 18].includes(i) || v === 0);
+    if (tinted) {
+      const dim = (c) => ({ ...c, r: c.r * tint[0], g: c.g * tint[0], b: c.b * tint[0] });
+      for (const child of node.findAll((n) => n.type === "VECTOR")) {
+        child.fills = child.fills.map((f) => f.type === "SOLID" ? { ...f, color: dim(f.color) }
+          : f.gradientStops ? { ...f, gradientStops: f.gradientStops.map((st) => ({ ...st, color: dim(st.color) })) } : f);
+      }
+      node.opacity = tint[18];
+      node.effects = [{ type: "LAYER_BLUR", radius: number(blur, "stdDeviation") * 2 * scale, visible: true }];
+      node.x += number(offset, "dx") * scale;
+      node.y += number(offset, "dy") * scale;
+    } else if (simpleShadow || simpleBlur) {
       if (simpleShadow) {
         const color = (flood.getAttribute("flood-color") || "#000").toLowerCase();
         const parsed = parseColor(color);

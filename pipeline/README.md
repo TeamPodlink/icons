@@ -8954,6 +8954,182 @@ or variant. Byte growth is for the adopted squircle and circle, respectively.
 | x * | 0.67 → 0.67 | — | — | 0 | No rim (no Default specular layer) |
 | zvuk | 1.02 → 1.02 | 2.65 → 2.65 | — | 0 | No rim (no Default specular layer) |
 
+### The hardest flats against glass (2026-12-07)
+
+Nine flats, each diagnosed before it was touched. Central RMSE, audit
+figures (`audit-facet-drift.mjs --only <id> --reference glass|store`
+after an icons build; circle = the static `<id>-circle.svg` against
+`<id>-circle.png` through `specular-flat/score.mjs`):
+
+| Platform | Diagnosis | Glass | Store | Circle vs. Glass |
+| --- | --- | ---: | ---: | ---: |
+| Airshow | colour of the trace, region by region | 13.44 → 8.50 | 13.50 → 8.62 | 13.14 → 8.59 |
+| Castro | stale artwork, then material | 10.52 → 2.35 | 9.30 → 3.12 | 46.99 → 47.41 |
+| Podcast Parrot | colour of the trace (stops and axes) | 9.12 → 5.72 | 9.05 → 5.69 | 8.85 → 5.68 |
+| Pandora | material (rim, layer-colour shadow) | 6.57 → 3.92 | 8.03 → 5.90 | 53.50 → 52.68 |
+| Pocket Casts | material (rim, shadow) | 5.96 → 1.91 | 6.53 → 3.42 | 56.01 → 57.31 |
+| Snipd | material (rim, shadow, inside shade) | 3.31 → 2.64 | 7.09 → 6.68 | 3.33 → 2.71 |
+| iCatcher | none: already at the floor | 0.91 | 7.16 | 61.67 |
+| YouTube | shadow in the cutout, inside shade | 4.41 → 3.04 | 13.15 → 12.23 | 40.00 → 39.51 |
+| YouTube Music | shadow in the cutouts, inside shade | 6.70 → 3.15 | 7.66 → 4.58 | 2.02 (own artwork) |
+
+The snapshot's airshow 19.64 predated the September grade (13.44 is
+what that flat measured), and icatcher's 2.45 was its recipe's RMSE,
+not the flat's. Circle figures of 40–62 are registration, not
+material: those platforms have no `icon-circle.svg`, so the static
+circle is the squircle flat under a circle mask while the circle
+master enlarges the artwork. Material moves them by a unit either
+way (castro +.4, pocketcasts +1.3, pandora −.8, youtube −.5).
+
+**Ablation first.** Each pre-change flat against the bundle rendered
+with parts of its material off (`specular-flat/ablate.mjs`; full /
+no specular / no shadow / no translucency / no specular, no shadow /
+all off):
+
+| | full | −spec | −shadow | −transl | −spec −shadow | off |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| pocketcasts | 5.96 | 3.57 | 4.61 | 8.22 | 1.41 | 6.08 |
+| pandora | 6.57 | 5.06 | 4.67 | 6.57 | 2.42 | 2.42 |
+| snipd | 3.31 | 2.09 | 2.86 | 14.56 | 1.17 | 14.02 |
+| castro | 10.52 | 10.25 | 11.41 | 12.94 | 11.40 | 13.82 |
+| youtube | 4.41 | 6.25 | 3.78 | 11.77 | 5.48 | 12.80 |
+| youtubemusic | 6.70 | 7.99 | 2.84 | 13.29 | 4.75 | 12.86 |
+| icatcher | 0.91 | 0.91 | 0.91 | 7.57 | 0.91 | 7.57 |
+
+podcastparrot (9.12) and airshow (13.44) read the same on every
+variant: decanted PNG layers, no material to carry. So the
+`geometry` labels on pandora and snipd were wrong: their residual at
+the edges is the rim and the shadow (floors 2.42 and 1.17 once those
+are off; snipd's paths are the bundle's `material-glyph.svg`
+verbatim). castro moves on no variant: not material. The two
+YouTubes read BETTER against the shadow-off render: something about
+the shadow was missing, and it was the part inside the cutouts.
+
+**No canvas fill is the white switch too.** snipd's bundle declares
+no `fill`; ictool then draws no shade outside the glass, as over
+white. Checked by experiment: a scratch copy with a navy solid fill
+grows the outside band at (0, 0, 55), the law says (0, 0, 52). The
+tool's default (shade from the flat's plate) read 2.99; `--backdrop
+none` 2.85.
+
+**The inside shade (`--inside-shade`).** Where the canvas takes no
+shade, the darkening falls inside the side edges (castbox on white,
+above). It is the shade law on the layer's own colour, falling off
+over the 4 px at about .45 / .25 / .1 / .05 of the law, mean .25–.38
+on snipd, pandora and castbox. Drawn as the light band with its axes
+swapped, filled with the layer's paint through the law (a gradient
+clone per paint, `<id>-specular-<n>-inside[-k]`) at one frozen
+opacity, 0.3. snipd 2.85 → 2.64 (.2 / .4 / .5 read 2.69 / 2.60 /
+2.58: flat near the optimum, so .3 stays for all three); youtube
+3.10 → 3.04; youtubemusic 3.44 → 3.15. Not drawn on pandora: the
+gain measured negligible and its P is 40 gradients.
+
+**The shadow in the cutouts (`--hole-shadow`).** The official
+YouTube marks are a red plate with the play mark (and the ring) cut
+out, and the flats paint that artwork white over the plate. The
+bundle's shadow falls into the cutouts; the group shadow under the
+layer cannot show there because the white artwork covers it. Seen
+from the white artwork it is an inner shadow: a·(1 − gaussian_σ of
+the cutout, shifted dy), least squares inside the cutout on full −
+shadow-off (`specular-flat/holefit.py`): youtube σ 24, dy 40,
+a .144, #c20022 (rms in the hole 14.08 → 3.17 — the outer shadow's
+own kernel); youtubemusic σ 32, dy 32, a .135, #c10021. The tool
+wraps the `--hole` elements in `<g id="<id>-material-<n>-hole">`
+with Queue's inner-shadow chain (flood → out SourceAlpha → blur →
+offset → in SourceAlpha, merged over the source), which
+`figma-svg.mjs` already imports as INNER_SHADOW. **The official path
+data is untouched**: the wrapper is a parent, and the play mark's `d`
+is byte-identical. youtube 4.41 → 3.10, youtubemusic 6.70 → 3.44.
+
+**Layer-colour shadows, and what shadowfit's colour was.** The
+"dark red at .075" above is an artifact: shadowfit's four unknowns
+(a and a·colour) are degenerate over a white backdrop and the colour
+is clipped to [0, 1]. The bundle's layer-color shadow is the blurred
+layer itself, each channel × κ (`specular-flat/colourshadow.py`, two
+unknowns): youtube a .146, κ .77 (≡ #c30027); pandora a .169, κ .78,
+rms 1.04 against one black flood's 1.60 at .110. pandora's layer has
+many colours, so the tool learned `--shadow "dy,σ,a,layer:<k>"`:
+feGaussianBlur of SourceGraphic → feOffset → feColorMatrix (RGB × k,
+alpha × a), which `figma-svg.mjs` now imports as the dimmed, blurred
+duplicate. pandora: black shadow 4.17, layer-colour 3.92. On youtube
+the honest constants score WORSE in the central crop (3.27 against
+3.10: the crop sees only the contact strip, where a gaussian of the
+silhouette is too dark at the full-field alpha), so its recorded
+flood stays. Three kernel forms were fitted on youtube's field
+(gaussian of the shifted silhouette 1.68, a crescent 2.56, the
+gaussian occluded by the layer 1.42): the first stays, it is what
+the importer's four-primitive chain expresses.
+
+**pocketcasts.** The bundle's canvas fill is a blue automatic
+gradient hidden under the red plate layer. The shade around the
+glyph follows the plate, as the law on the plate's colour says:
+(245, 62, 55) → (229, 5, 0) measured. Rim alone 3.73; with the
+shadow (dy 40, σ 24, a .086) 1.91.
+
+**castro: the flat was the previous artwork.** It still carried the
+old App Store icon's baked effects: a blurred #A9FF9B glow under the
+mark and three baked drop shadows. The bundle's Default rendition is
+`light-material.svg` — the white mark alone on the declared fill,
+under native Liquid Glass — and the current App Store raster shows
+the same. Removed: the glow group, its under-plate, both
+`castro-baked-*` filters. The mark's path and circle are
+byte-identical to the bundle's. 10.52 → 5.50 (store 9.30 → 5.88);
+then the rim and the shadow (dy 40, σ 24, a .125; `--backdrop
+"url(#d)"` because the plate's path is not in the full-bleed form
+the tool recognises — without it no shade is drawn and the flat
+reads 3.78) → 2.35 (store 3.12). `badge.svg` still carries the old
+artwork: not touched here.
+
+**The traced flats: colour, not geometry or luma
+(`pipeline/regrade-flat/`).** podcastparrot and airshow are QuiverAI
+traces (`flatSource: drawn`), and the method measures colours off
+the master. Registration was already optimal on both (no rigid shift
+or scale gains). The September affine grade moves every colour by
+one map; the residual is per region.
+- `regrade.py` re-measures each paint against the master with the
+  geometry untouched: a Chrome id map says which paint shows where,
+  a t map (every gradient black → white) says where along it, and
+  each paint's stops are refit by least squares (`--stops`),
+  optionally with the linear axis re-measured (`--refit-axis`) and a
+  poorly fitting solid promoted to a linear gradient (`--promote
+  <rms>`). podcastparrot: 6 stops 6.71, 8 stops 6.48, 12 stops 6.47;
+  8 stops with axes and promotion 6.09. It refuses documents it
+  cannot read through (`<use>`, clip paths, group opacity): airshow.
+- `recolour.py` solves every colour at once. With geometry, axes,
+  offsets and opacities fixed, the render is linear in the colours,
+  so each colour's share of each pixel is measured (that colour
+  white, the rest black, three per render) and the colours are one
+  bounded least-squares solve per channel, with a ridge toward the
+  current value. It reads through stacks, so airshow's gores under
+  their translucent overlays are solved as drawn: 13.44 → 8.50, 127
+  colours, median move 44/255 (its balloon was drawn region by
+  region off-colour; denser stops gain under .3 and were not
+  taken). podcastparrot after `regrade.py`: 6.09 → 5.72 (alone:
+  6.65).
+Both circles are the flat plus the safe-area wrapper and were
+rewritten with it. What is left on both is the trace's geometry
+(edge share .82 and .76): the diagnosis now files podcastparrot
+under `geometry` too. Its body gradient keeps rms 8.87 over 155k px
+— two-dimensional shading that one linear gradient cannot carry —
+and that would take new geometry, which a regrade does not make.
+
+**icatcher: nothing to do.** 0.91 against glass is the floor: the
+bundle's light specular is off today and it has no shadow; only the
+translucency moves the figure (7.57 without) and the flat carries
+it. The snapshot's `material` 5.26 was stale.
+
+**Open.** snipd's light is hue-tinted (the light law on the faded
+layer colour: the lower lobe's (3, 100, 88) → (34, 157, 142)); white
+at .28 cannot carry the hue and more white reads worse (.4 → 3.16).
+A law-mapped light inside the fade mask would; not built.
+
+Records: each platform's `VectorMaterial.json` (commands with
+`--src <(git show <sha>:…)`; castro's rim applies to the flat at
+`e647a5c`, after the artwork fix), the two traced flats' header
+comments. Replaying all 32 recorded rim commands reproduces every
+rimmed SVG byte for byte. Snapshots patched for these nine only
+(pandora's `materialOff` removed: the flat is materialised).
+
 ## Liquid Glass lighting recalibration (2026-12-07)
 
 Measurements used ictool **27.2 (143)** from Xcode **27.2 (27B52)**.

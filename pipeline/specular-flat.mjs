@@ -18,7 +18,13 @@
 //        [--occluded-by "<css selector>|none"]  per --layer, same order: clip both bands
 //                                            where an opaque higher layer covers them
 //        [--hole "<css selector>"]   artwork painted over a cutout of the glass, within a --layer
-//        [--shadow "<dy>,<sigma>,<opacity>[,<flood colour>]"]   (per --layer, same order; 1024-px units)
+//        [--hole-shadow "<dy>,<sigma>,<opacity>,<flood colour>"]   the group's shadow where it falls INTO
+//                                            the cutouts: an inner shadow on the --hole artwork (1024-px units)
+//        [--inside-shade "<opacity>|none"]   per --layer, same order: the shade drawn INSIDE the side
+//                                            edges, on the layer's own paint through the shade law — where
+//                                            ictool puts it when the canvas takes none (a white fill, or no fill)
+//        [--clip]                    honour clip-path on the layer's descendants when reading its silhouette
+//        [--shadow "<dy>,<sigma>,<opacity>[,<flood colour>|,layer:<k>]"]   (per --layer, same order; 1024-px units)
 //     Each selector names ONE glass group of the flat (the element whose
 //     painted silhouette is the glass layer group's). The rim is inserted
 //     right after it (after its masked wrapper, when it has one) as
@@ -31,6 +37,15 @@
 //     shadow-only <use> beneath the group; same filter chain) to a flat
 //     that took the translucency-only pass; the group's children are
 //     wrapped in <g id="<id>-material-<n>-layer"> for the <use> to name.
+//     "layer:<k>" in place of the flood colour is the bundle's layer-color
+//     shadow for a layer of several colours (pandora): the blur is of the
+//     layer's own paint, each channel times k, instead of one flood colour.
+//     --hole-shadow: the glass has real holes where the flat paints white
+//     artwork over the plate, and the bundle's shadow falls into them. Seen
+//     from the artwork that fills a hole, that is an inner shadow, so the
+//     --hole elements are wrapped (path data untouched) in a <g> carrying the
+//     inner-shadow chain the Figma importer already reads (Queue's): flood →
+//     out SourceAlpha → blur → offset → in SourceAlpha, merged over the source.
 //     Re-running on a flat that already carries a specular group is refused.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -55,6 +70,7 @@ const MAX_MISS = Number(flag("--max-miss") ?? 12);
 // the shade is the law of the plate under this much of the group's shadow
 const PRESHADOW = 0.5;
 const SHADE = !args.includes("--no-shade");
+const CLIP = args.includes("--clip");
 const platform = readPlatforms().find((p) => p.id === only);
 if (!platform) { console.error(`no platform ${only}`); process.exit(2); }
 const file = flag("--out") ?? join(platform.dir, flag("--file") ?? "icon.svg");
@@ -102,7 +118,7 @@ function shapeD(el) {
   }
 }
 /** Union of everything `el` paints, in the coordinate system of `el`'s parent. */
-function silhouette(el, holes = [], base = el.parentNode, paints = []) {
+function silhouette(el, holes = [], base = el.parentNode, paints = [], leaves = null) {
   let S = new ck.Path();
   const add = (p) => { const u = ck.Path.MakeFromOp(S, p, ck.PathOp.Union); if (!u) throw new Error("path union failed"); S.delete(); p.delete(); S = u; };
   const walk = (node, m, inh) => {
@@ -112,8 +128,22 @@ function silhouette(el, holes = [], base = el.parentNode, paints = []) {
     const M = mul(m, parseTransform(node.getAttribute("transform")));
     if (holes.includes(node)) return;
     const dd = shapeD(node);
+    // --clip: a clipped subtree paints only inside its clipPath (pandora's
+    // waves run far past the P that clips them). Opt-in: an intersection
+    // that changes nothing still rewrites the path PathOps hands back.
+    const clipRef = CLIP && dd == null ? /^url\(#(.+)\)$/.exec(node.getAttribute("clip-path") ?? "")?.[1] : null;
+    if (clipRef) {
+      const cp = svg.querySelector(`[id="${clipRef}"]`);
+      if (!cp || cp.localName !== "clipPath" || cp.getAttribute("clipPathUnits") === "objectBoundingBox") throw new Error(`clip-path #${clipRef}: only a userSpaceOnUse clipPath is supported`);
+      const keep = S; S = new ck.Path();
+      for (const c of cp.children) { const cd = shapeD(c); if (cd == null) throw new Error(`clip-path #${clipRef}: unsupported child <${c.localName}>`); const p = ck.Path.MakeFromSVGString(cd); p.setFillType((c.getAttribute("clip-rule") ?? cp.getAttribute("clip-rule")) === "evenodd" ? ck.FillType.EvenOdd : ck.FillType.Winding); add(xform(p, mul(M, parseTransform(c.getAttribute("transform"))))); p.delete(); }
+      const C = S; S = new ck.Path();
+      for (const c of node.children) if (!["defs", "mask", "clipPath", "filter"].includes(c.localName)) walk(c, M, v);
+      const sub = ck.Path.MakeFromOp(S, C, ck.PathOp.Intersect); if (!sub) throw new Error("clip intersection failed");
+      S.delete(); C.delete(); S = keep; add(sub); return;
+    }
     if (dd == null) { for (const c of node.children) if (!["defs", "mask", "clipPath", "filter"].includes(c.localName)) walk(c, M, v); return; }
-    if ((v.fill ?? "#000") !== "none") { paints.push(v.fill ?? "#000"); const p = ck.Path.MakeFromSVGString(dd); p.setFillType(v["fill-rule"] === "evenodd" ? ck.FillType.EvenOdd : ck.FillType.Winding); add(xform(p, M)); p.delete(); }
+    if ((v.fill ?? "#000") !== "none") { paints.push(v.fill ?? "#000"); const p = ck.Path.MakeFromSVGString(dd); p.setFillType(v["fill-rule"] === "evenodd" ? ck.FillType.EvenOdd : ck.FillType.Winding); leaves?.push({ path: xform(p, M), paint: v.fill ?? "#000", m: M }); add(xform(p, M)); p.delete(); }
     if (v.stroke && v.stroke !== "none") {
       paints.push(v.stroke);
       const p = ck.Path.MakeFromSVGString(dd);
@@ -133,7 +163,7 @@ function silhouette(el, holes = [], base = el.parentNode, paints = []) {
   for (const h of holes) {
     let m = [1, 0, 0, 1, 0, 0]; const up = []; for (let a = h.parentNode; a && a !== base; a = a.parentNode) up.unshift(a);
     for (const a of up) m = mul(m, parseTransform(a.getAttribute("transform")));
-    const keep = S, n = paints.length; S = new ck.Path(); holes = []; walk(h, m, { ...inh, fill: "#000" }); paints.length = n; const H = S; S = keep;
+    const keep = S, n = paints.length, nl = leaves?.length; S = new ck.Path(); holes = []; walk(h, m, { ...inh, fill: "#000" }); paints.length = n; if (leaves) leaves.length = nl; const H = S; S = keep;
     const r = ck.Path.MakeFromOp(S, H, ck.PathOp.Difference); S.delete(); H.delete(); S = r;
   }
   return S;
@@ -149,7 +179,8 @@ const shifted = (S, dx, dy) => xform(S, [1, 0, 0, 1, dx, dy]);
 const fmt = (q) => (args.includes("--raw") ? q.toSVGString().replace(/-?\d*\.?\d+(?:e-?\d+)?/g, (n) => String(+Number(n).toFixed(3))) : compactPath(q.toSVGString()));
 
 const layers = flags("--layer"); const shadows = flags("--shadow"); const backdrops = flags("--backdrop"); const parts = flags("--parts");
-const occluders = flags("--occluded-by");
+const occluders = flags("--occluded-by"); const insides = flags("--inside-shade");
+const HOLE_SHADOW = flag("--hole-shadow");
 if (!layers.length) { console.error("need --layer"); process.exit(2); }
 function selectOne(sel) {
   const els = svg.querySelectorAll(sel);
@@ -198,17 +229,21 @@ const isFullBleed = (e) => (e.localName === "path" && /^M0[ ,]?0\s*h32\s*v32\s*H
 /** The fill the shade takes for a backdrop paint: a colour, or a clone of
  *  the plate's gradient with every stop through the law. null = this backdrop
  *  stays as it is (white, black), so no shade is drawn. */
-function shadePaint(paint, id, shadow = null) {
+function shadePaint(paint, id, shadow = null, inside = null) {
   // the band is the backdrop AS SHADOWED, filtered: a side edge sits on the
   // half-level contour of the group's blurred shadow
   const pre = (v) => (shadow ? v.map((x, k) => x + PRESHADOW * shadow.a * (shadow.c[k] - x)) : v);
   const ref = /^url\(#(.+)\)$/.exec(paint.trim())?.[1];
   // a white canvas takes no shade (the darkening falls inside the glass
   // instead: youtube; castbox on white); black is left black by the clip
+  // inside the glass (--inside-shade) the paint is the layer's own and the
+  // white switch does not apply: a white layer greys (castbox's bars on white)
+  if (!ref && inside) { const v = parseColour(paint), w = shadeRGB(v); return w.every((x, k) => x === v[k]) ? null : hex(w); }
   if (!ref) { const v0 = parseColour(paint); if (luma(v0) >= WHITE) return null; const v = pre(v0), w = shadeRGB(v); return luma(v) >= WHITE || w.every((x, k) => x === v[k]) ? null : hex(w); }
   const g = svg.querySelector(`[id="${ref}"]`);
   if (!g || g.localName !== "linearGradient") throw new Error(`backdrop ${paint}: only a linearGradient plate is supported`);
-  const c = g.cloneNode(true); c.setAttribute("id", `${id}-shade`);
+  const c = g.cloneNode(true); c.setAttribute("id", `${id}-${inside ?? "shade"}`);
+  if (inside && g.getAttribute("gradientUnits") !== "userSpaceOnUse") throw new Error(`--inside-shade: ${paint} must be a userSpaceOnUse gradient`);
   if (g.getAttribute("gradientUnits") !== "userSpaceOnUse") {
     // objectBoundingBox on the full-bleed plate = the 32-unit canvas
     c.setAttribute("gradientUnits", "userSpaceOnUse");
@@ -216,7 +251,7 @@ function shadePaint(paint, id, shadow = null) {
   }
   for (const st of c.querySelectorAll("stop")) st.setAttribute("stop-color", hex(shadeRGB(pre(parseColour(st.getAttribute("stop-color") ?? "#000")))));
   defs.appendChild(c);
-  return `url(#${id}-shade)`;
+  return `url(#${id}-${inside ?? "shade"})`;
 }
 /** Every colour a paint can show: itself, or its gradient's stops. null = not readable. */
 function paintColours(paint) {
@@ -290,7 +325,7 @@ function bitmap(path, { x0, y0, w, h }) {
   return m;
 }
 /** The two bands of S, each from the first formulation the bitmaps confirm. */
-function bands(S, name, occluder) {
+function bands(S, name, occluder, leaves = null) {
   const b = S.getBounds(), pad = px(D) + 4;
   const box = { x0: Math.floor(b[0] * CHECK) - pad, y0: Math.floor(b[1] * CHECK) - pad }; box.w = Math.ceil(b[2] * CHECK) + pad - box.x0; box.h = Math.ceil(b[3] * CHECK) + pad - box.y0;
   const { w, h } = box, Sm = bitmap(S, box);
@@ -334,7 +369,37 @@ function bands(S, name, occluder) {
   const visible = (what, m, cands) => covered
     ? pick(what, zip((band, cover) => band && !cover, m, covered), cands.map((f) => () => op(f(), occluder, "Difference")))
     : pick(what, m, cands);
+  // INSIDE SHADE (--inside-shade): the light's formula with the axes
+  // swapped — within D inside a left- or right-facing edge, not within E of
+  // an up- or down-facing one — cut per painted element, each piece to take
+  // that element's own paint through the shade law
+  let inside = null;
+  if (leaves) {
+    const coreV = zip((s, dn, up) => s && dn && up, Sm, mv(0, px(E)), mv(0, -px(E)));
+    const side = (dx) => [
+      () => op(all("Intersect", S, sh(0, E), sh(0, -E)), sh(dx, 0), "Difference"),
+      () => op(op(S, sh(dx, 0), "Difference"), op(sh(0, E), sh(0, -E), "Intersect"), "Intersect"),
+      () => all("Intersect", op(S, sh(dx, 0), "Difference"), sh(0, E), sh(0, -E)),
+      () => op(S, all("Union", sh(dx, 0), op(S, sh(0, E), "Difference"), op(S, sh(0, -E), "Difference")), "Difference"),
+    ];
+    const left = pick("shade inside the left edges", zip((c, s) => c && !s, coreV, mv(px(D), 0)), side(D));
+    const right = pick("shade inside the right edges", zip((c, s) => c && !s, coreV, mv(-px(D), 0)), side(-D));
+    const wantIn = zip((c, r, l) => c && !(r && l), coreV, mv(px(D), 0), mv(-px(D), 0));
+    const band = visible("inside shade band", wantIn, [() => op(left, right, "Union"), () => op(right, left, "Union")]);
+    const bandM = covered ? zip((b, c) => b && !c, wantIn, covered) : wantIn;
+    // one piece per paint: the band within what that element shows (itself, less everything painted after it)
+    const onePaint = leaves.every((l) => l.paint === leaves[0].paint);
+    inside = onePaint ? [{ path: band, paint: leaves[0].paint }] : leaves.map((l, i) => {
+      const later = leaves.slice(i + 1).map((q) => q.path);
+      const shown = () => later.reduce((a, b) => op(a, b, "Difference"), l.path);
+      const shownM = later.reduce((a, q) => zip((x, y) => x && !y, a, bitmap(q, box)), bitmap(l.path, box));
+      const m = zip((b, v) => b && v, bandM, shownM);
+      if (!m.some(Boolean)) return null;
+      return { path: pick(`inside shade on ${l.paint}`, m, [() => op(band, shown(), "Intersect"), () => op(shown(), band, "Intersect"), () => later.reduce((a, b) => op(a, b, "Difference"), op(band, l.path, "Intersect"))]), paint: l.paint };
+    }).filter(Boolean);
+  }
   return {
+    inside,
     light: visible("light band", want.light, [() => op(top, bottom, "Union"), () => op(bottom, top, "Union")]),
     shade: visible("shade band", want.shade, [
       () => op(op(sh(D, 0), sh(-D, 0), "Union"), all("Union", S, sh(0, E), sh(0, -E)), "Difference"),
@@ -351,7 +416,11 @@ targets.forEach((el, k) => {
   const n = k + 1; const id = `${only}-specular-${n}`;
   const anchor = anchorOf(el);
   const paints = [];
-  const S = silhouette(el, flags("--hole").flatMap((sel) => [...el.querySelectorAll(sel)]), anchor.parentNode, paints);
+  const holeEls = flags("--hole").flatMap((sel) => [...el.querySelectorAll(sel)]);
+  const insideA = insides[k] && insides[k] !== "none" ? Number(insides[k]) : 0;
+  const leaves = insideA > 0 ? [] : null;
+  const S = silhouette(el, holeEls, anchor.parentNode, paints, leaves);
+  if (leaves?.some((l) => l.m.some((x, i) => Math.abs(x - [1, 0, 0, 1, 0, 0][i]) > 1e-9) && /^url\(/.test(l.paint))) throw new Error(`${layers[k]}: --inside-shade needs gradient-painted elements in the rim's own coordinate system`);
   const cover = occluders[k] && occluders[k] !== "none" ? selectOne(occluders[k]) : null;
   if (cover && (cover === anchor.parentNode || !anchor.parentNode.contains(cover))) {
     throw new Error(`${layers[k]}: occluder must share the rim's parent or be nested within it`);
@@ -362,15 +431,23 @@ targets.forEach((el, k) => {
   // one, and not within E of a side-facing one — (S ∩ S→E ∩ S←E) − (S↓D ∩ S↑D)
   // SHADE, outside: within D of a left- or right-facing edge, and not within
   // E above or below the silhouette — (S→D ∪ S←D) − (S ∪ S↓E ∪ S↑E)
-  const { light, shade } = bands(S, layers[k], occluder);
+  const { light, shade, inside } = bands(S, layers[k], occluder, leaves);
   const g = d.createElementNS(NS, "g"); g.setAttribute("id", id);
   const mk = (p, attrs) => { const e = d.createElementNS(NS, "path"); for (const [a, v] of Object.entries(attrs)) e.setAttribute(a, v); if (p.getFillType() === ck.FillType.EvenOdd) e.setAttribute("fill-rule", "evenodd"); e.setAttribute("d", fmt(p)); g.appendChild(e); };
   if (!defs) { defs = d.createElementNS(NS, "defs"); svg.insertBefore(defs, svg.firstChild); }
   const backdrop = backdrops[k] === "plate" ? plate?.getAttribute("fill") : backdrops[k] ?? plate?.getAttribute("fill");
   const part = parts[k] ?? "both";
-  const shadowOf = shadows[k] ? ((q) => ({ a: +q[2], c: parseColour(q[3] ?? "#000") }))(shadows[k].split(",")) : null;
+  const tint = shadows[k] ? /^layer:([\d.]+)$/.exec(shadows[k].split(",")[3] ?? "")?.[1] : null;
+  // a layer-colour shadow has no one colour to pre-shadow a plate with: it is for the canvases that take no shade
+  if (tint && backdrop && backdrop !== "none" && shadePaint(backdrop, `${id}-probe`) !== null) throw new Error("--shadow layer:<k>: only over a backdrop that takes no shade (white, or --backdrop none)");
+  const shadowOf = shadows[k] && !tint ? ((q) => ({ a: +q[2], c: parseColour(q[3] ?? "#000") }))(shadows[k].split(",")) : null;
   const paint = SHADE && part !== "light" && backdrop && backdrop !== "none" ? shadePaint(backdrop, id, shadowOf) : null;
   if (paint) mk(shade, { fill: paint });
+  let insideN = 0;
+  for (const piece of inside ?? []) {
+    const q = shadePaint(piece.paint, id, null, `inside${inside.length > 1 ? `-${insideN + 1}` : ""}`);
+    if (q) { mk(piece.path, { fill: q, "fill-opacity": String(insideA) }); insideN++; }
+  }
   if (lightA > 0 && part !== "shade") mk(light, { fill: "#fff", ...(lightA < 1 ? { "fill-opacity": String(lightA) } : {}) });
   if (!g.firstChild) { console.log(`${layers[k]}: nothing to draw`); return; }
   // several layers of one group: rims in --layer order, after the wrapper
@@ -384,15 +461,45 @@ targets.forEach((el, k) => {
     if (!defs) { defs = d.createElementNS(NS, "defs"); svg.insertBefore(defs, svg.firstChild); }
     const fid = `${only}-material-${n}-shadow`;
     const f = d.createElementNS(NS, "filter"); f.setAttribute("id", fid); f.setAttribute("filterUnits", "userSpaceOnUse"); f.setAttribute("x", "-8"); f.setAttribute("y", "-8"); f.setAttribute("width", "48"); f.setAttribute("height", "48");
-    const blur = d.createElementNS(NS, "feGaussianBlur"); blur.setAttribute("in", "SourceAlpha"); blur.setAttribute("stdDeviation", (sigma / 32).toFixed(4)); blur.setAttribute("result", "b");
+    const blur = d.createElementNS(NS, "feGaussianBlur"); blur.setAttribute("in", tint ? "SourceGraphic" : "SourceAlpha"); blur.setAttribute("stdDeviation", (sigma / 32).toFixed(4)); blur.setAttribute("result", "b");
     const off = d.createElementNS(NS, "feOffset"); off.setAttribute("in", "b"); off.setAttribute("dy", (dy / 32).toFixed(4)); off.setAttribute("result", "o");
-    const flood = d.createElementNS(NS, "feFlood"); flood.setAttribute("flood-color", colour ?? "#000"); flood.setAttribute("flood-opacity", String(+opacity)); flood.setAttribute("result", "c");
-    const comp = d.createElementNS(NS, "feComposite"); comp.setAttribute("in", "c"); comp.setAttribute("in2", "o"); comp.setAttribute("operator", "in");
-    f.append(blur, off, flood, comp); defs.appendChild(f);
+    if (tint) {
+      // the blurred layer itself, darkened: RGB × k, alpha × opacity (sRGB, as the flats are painted)
+      f.setAttribute("color-interpolation-filters", "sRGB");
+      const cm = d.createElementNS(NS, "feColorMatrix"); cm.setAttribute("in", "o"); cm.setAttribute("type", "matrix"); cm.setAttribute("values", `${+tint} 0 0 0 0 0 ${+tint} 0 0 0 0 0 ${+tint} 0 0 0 0 0 ${+opacity} 0`);
+      f.append(blur, off, cm);
+    } else {
+      const flood = d.createElementNS(NS, "feFlood"); flood.setAttribute("flood-color", colour ?? "#000"); flood.setAttribute("flood-opacity", String(+opacity)); flood.setAttribute("result", "c");
+      const comp = d.createElementNS(NS, "feComposite"); comp.setAttribute("in", "c"); comp.setAttribute("in2", "o"); comp.setAttribute("operator", "in");
+      f.append(blur, off, flood, comp);
+    }
+    defs.appendChild(f);
     const use = d.createElementNS(NS, "use"); use.setAttribute("href", `#${layer.getAttribute("id")}`); use.setAttribute("filter", `url(#${fid})`);
     anchor.parentNode.insertBefore(use, anchor);
   }
-  console.log(`${layers[k]} → ${id}: light ${lightA > 0 && part !== "shade" ? `${fmt(light).length} B @${lightA}` : "none"}, shade ${paint ? `${fmt(shade).length} B ${paint}` : "none"}${shadows[k] ? `, shadow ${shadows[k]}` : ""}`);
+  if (HOLE_SHADOW && holeEls.length) {
+    // the shadow that falls into the glass's cutouts, as an inner shadow of the artwork painted there
+    const [dy, sigma, opacity, colour] = HOLE_SHADOW.split(",");
+    const parent = holeEls[0].parentNode, sibs = [...parent.children], i0 = sibs.indexOf(holeEls[0]);
+    if (holeEls.some((h, i) => sibs[i0 + i] !== h)) throw new Error("--hole-shadow: the --hole elements must be adjacent siblings");
+    let m = [1, 0, 0, 1, 0, 0]; { const up = []; for (let a = parent; a && a !== svg; a = a.parentNode) up.unshift(a); for (const a of up) m = mul(m, parseTransform(a.getAttribute("transform"))); }
+    if (Math.abs(m[1]) > 1e-9 || Math.abs(m[2]) > 1e-9 || Math.abs(m[0] - m[3]) > 1e-9) throw new Error("--hole-shadow: the cutout artwork must sit under a uniform scale");
+    const sc = m[0], fid = `${only}-material-${n}-hole-shadow`;
+    const f = d.createElementNS(NS, "filter"); f.setAttribute("id", fid); f.setAttribute("filterUnits", "userSpaceOnUse"); f.setAttribute("color-interpolation-filters", "sRGB");
+    for (const [a, v] of [["x", (-8 - m[4]) / sc], ["y", (-8 - m[5]) / sc], ["width", 48 / sc], ["height", 48 / sc]]) f.setAttribute(a, String(+v.toFixed(4)));
+    const mkf = (name, attrs) => { const e = d.createElementNS(NS, name); for (const [a, v] of Object.entries(attrs)) e.setAttribute(a, v); f.appendChild(e); return e; };
+    mkf("feFlood", { "flood-color": colour ?? "#000", "flood-opacity": String(+opacity), result: "f" });
+    mkf("feComposite", { in: "f", in2: "SourceAlpha", operator: "out", result: "inv" });
+    mkf("feGaussianBlur", { in: "inv", stdDeviation: (sigma / 32 / sc).toFixed(4), result: "b" });
+    mkf("feOffset", { in: "b", dy: (dy / 32 / sc).toFixed(4), result: "o" });
+    mkf("feComposite", { in: "o", in2: "SourceAlpha", operator: "in", result: "s" });
+    const merge = mkf("feMerge", {}); for (const src of ["SourceGraphic", "s"]) { const e = d.createElementNS(NS, "feMergeNode"); e.setAttribute("in", src); merge.appendChild(e); }
+    if (!defs) { defs = d.createElementNS(NS, "defs"); svg.insertBefore(defs, svg.firstChild); }
+    defs.appendChild(f);
+    const wrap = d.createElementNS(NS, "g"); wrap.setAttribute("id", `${only}-material-${n}-hole`); wrap.setAttribute("filter", `url(#${fid})`);
+    parent.insertBefore(wrap, holeEls[0]); for (const h of holeEls) wrap.appendChild(h);
+  }
+  console.log(`${layers[k]} → ${id}: ${insideN ? `inside shade ×${insideN} @${insideA}, ` : ""}${HOLE_SHADOW && holeEls.length ? `hole shadow ${HOLE_SHADOW}, ` : ""}light ${lightA > 0 && part !== "shade" ? `${fmt(light).length} B @${lightA}` : "none"}, shade ${paint ? `${fmt(shade).length} B ${paint}` : "none"}${shadows[k] ? `, shadow ${shadows[k]}` : ""}`);
 });
 const out = new dom.window.XMLSerializer().serializeToString(d);
 writeFileSync(file, out.endsWith("\n") ? out : out + "\n");

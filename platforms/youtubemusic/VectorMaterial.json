@@ -59,9 +59,28 @@
     },
     "specular": {
       "vectorVsGlass": {
-        "before": 7.53,
-        "after": 6.7
-      }
+        "before": 6.7,
+        "after": 3.15
+      },
+      "history": [
+        {
+          "pass": "rim and group shadow",
+          "vectorVsGlass": {
+            "before": 7.53,
+            "after": 6.7
+          }
+        }
+      ],
+      "vectorVsStore": {
+        "before": 7.66,
+        "after": 4.58
+      },
+      "circleVsGlass": {
+        "before": 2.022,
+        "after": 2.022
+      },
+      "pass": "hole shadow and inside shade, 2026-12-07",
+      "circleNote": "icon-circle.svg is separate artwork (the full-bleed brand disc) and was not touched"
     }
   },
   "specular": {
@@ -77,9 +96,9 @@
     },
     "lawFit": "held out \u2014 constants frozen before this platform was scored",
     "commands": [
-      "node pipeline/specular-flat.mjs apply --only youtubemusic --file icon.svg --layer \"#youtubemusic-material-translucency\" --shadow \"40,24,0.070,#8b0000\" --hole path\\[fill=\\\"#fff\\\"\\]"
+      "node pipeline/specular-flat.mjs apply --only youtubemusic --file icon.svg --layer \"#youtubemusic-material-translucency\" --shadow \"40,24,0.070,#8b0000\" --hole path\\[fill=\\\"#fff\\\"\\] --hole-shadow \"32,32,0.135,#c10021\" --inside-shade 0.3"
     ],
-    "ids": "youtubemusic-specular-<n> (rim paths; -shade gradient when the plate is a gradient)",
+    "ids": "youtubemusic-specular-<n> (rim paths; -shade / -inside gradients when the paint is a gradient)",
     "shadow": {
       "dy": 40,
       "sigma": 24,
@@ -89,6 +108,25 @@
       "measured": "full vs shadow-off ictool renders outside the silhouette, alpha blend of one colour: a\u00b7gaussian_sigma(silhouette shifted dy)\u00b7(colour \u2212 backdrop); the colour is kept only when it beats black by 20% rms (the layer-color shadows)",
       "ids": "youtubemusic-material-1-(layer|shadow)"
     },
-    "appliedTo": "the flat as it was before the rim (git show e538925~1:platforms/youtubemusic/<file>), passed with --src; the tool refuses a file that already carries one"
+    "appliedTo": "the flat as it was before the rim (git show e538925~1:platforms/youtubemusic/<file>), passed with --src; the tool refuses a file that already carries one",
+    "holeShadow": {
+      "date": "2026-12-07",
+      "dy": 32,
+      "sigma": 32,
+      "opacity": 0.135,
+      "colour": "#c10021",
+      "units": "1024-px render",
+      "what": "the bundle's shadow where it falls into the cutouts of the red plate: an inner shadow of the white artwork painted there. The --hole elements are wrapped, path data untouched, in <g id=\"youtubemusic-material-1-hole\"> carrying the inner-shadow chain pipeline/figma-svg.mjs already reads (Queue's)",
+      "measured": "least squares on the master inside the cutout over dy, sigma, alpha and colour of a\u00b7(1 \u2212 gaussian_sigma(cutout shifted dy))",
+      "ids": "youtubemusic-material-1-hole(-shadow)",
+      "ledger": "pipeline/README.md, \"The hardest flats against glass (2026-12-07)\""
+    },
+    "insideShade": {
+      "opacity": 0.3,
+      "paint": "the layer's own paint through the shade law",
+      "band": "within 0.125 inside left- and right-facing edges, not within 0.0625 of an up- or down-facing one (the light band with the axes swapped)",
+      "why": "a canvas that takes no shade (white, or no fill at all) moves the darkening inside the glass; ictool's falloff over the 4 px is about .45/.25/.1/.05 of the law, mean .25\u2013.38 on snipd, pandora and castbox, frozen at .3",
+      "ledger": "pipeline/README.md, \"The hardest flats against glass (2026-12-07)\""
+    }
   }
 }

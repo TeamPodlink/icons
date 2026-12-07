@@ -132,6 +132,14 @@ with these additions:
   the header. Check one stop by hand against the map before trusting
   the audit: a scrambled rewrite reads 58, not 13. Skip the grade only
   when the interior means are already under 3/255.
+- **Regrade when one map is not enough** (`pipeline/regrade-flat/`):
+  the affine grade moves every colour together; a trace that is
+  off-colour region by region needs each colour measured. `regrade.py`
+  refits each paint's stops (and, on request, linear axes) against the
+  master; `recolour.py` solves every colour of the glyph at once by
+  least squares and reads through translucent stacks. Neither touches
+  geometry. podcastparrot 9.12 → 5.72, airshow 13.44 → 8.50
+  (pipeline/README.md, "The hardest flats against glass").
 - **Sanitise before shipping**: refuse a document with `<script>`,
   `<image>`, `<foreignObject>`, or any `http(s)` reference in `href` /
   `url()`. The tool's output line lists the element counts; the SVG

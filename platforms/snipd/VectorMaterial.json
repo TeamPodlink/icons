@@ -53,6 +53,56 @@
     "circleVsGlass": {
       "before": 14.629568941049177,
       "after": 3.3323647887310544
+    },
+    "specular": {
+      "vectorVsGlass": {
+        "before": 3.31,
+        "after": 2.64
+      },
+      "vectorVsStore": {
+        "before": 7.09,
+        "after": 6.68
+      },
+      "circleVsGlass": {
+        "before": 3.33,
+        "after": 2.705
+      }
     }
+  },
+  "specular": {
+    "date": "2026-12-07",
+    "method": "pipeline/specular-flat.mjs \u2014 the specular rim as plain paths: booleans of the glass silhouette and shifted copies of itself (no filter, no mask), each band checked against the same boolean on bitmaps, path data refit by pipeline/specular-flat/compact.mjs. Ledger: pipeline/README.md, \"The specular rim in the flats (2026-12-07)\" and its subsection \"The shader read against today's ictool\".",
+    "law": {
+      "band": 0.125,
+      "crossExclusion": 0.0625,
+      "light": "#fff at fill-opacity 0.28, inside up- and down-facing edges (the four-pair fit; a layer the light law does not take to white keeps it)",
+      "shade": "outside left- and right-facing edges: the backdrop through v' = 1.225\u00b7v \u2212 0.357\u00b7Y709(v) \u2212 34.8 (8-bit sRGB-coded, clipped in Display P3), taken on the plate under half the group's shadow where --shadow is given; none over a canvas of luma \u2265 254",
+      "units": "32-unit canvas",
+      "revised": "2026-12-07, from ictool instruments after reading the Metal shader (37 canvas colours, rms 0.39/255; the first law, v \u2212 58\u00b7w, read rms 11.2 on the same set)"
+    },
+    "lawFit": "training",
+    "commands": [
+      "node pipeline/specular-flat.mjs apply --only snipd --file icon.svg --src <(git show e46f151:platforms/snipd/icon.svg) --layer \"#snipd-material-translucency\" --shadow \"40,20,0.143\" --backdrop none --inside-shade 0.3"
+    ],
+    "ids": "snipd-specular-<n> (rim paths; -shade / -inside gradients when the paint is a gradient)",
+    "backdrop": "none: the bundle declares no canvas fill, and ictool then draws no shade outside the glass (with a navy solid fill declared in a scratch copy the outside shade appears exactly as the law predicts: (0,0,55) measured, (0,0,52) predicted)",
+    "insideShade": {
+      "opacity": 0.3,
+      "paint": "the layer's own paint through the shade law",
+      "band": "within 0.125 inside left- and right-facing edges, not within 0.0625 of an up- or down-facing one (the light band with the axes swapped)",
+      "why": "a canvas that takes no shade (white, or no fill at all) moves the darkening inside the glass; ictool's falloff over the 4 px is about .45/.25/.1/.05 of the law, mean .25\u2013.38 on snipd, pandora and castbox, frozen at .3",
+      "ledger": "pipeline/README.md, \"The hardest flats against glass (2026-12-07)\""
+    },
+    "shadow": {
+      "dy": 40,
+      "sigma": 20,
+      "opacity": 0.143,
+      "colour": "#000",
+      "units": "1024-px render",
+      "measured": "full vs shadow-off ictool renders outside the silhouette, alpha blend of one colour: a\u00b7gaussian_sigma(silhouette shifted dy)\u00b7(colour \u2212 backdrop)",
+      "ids": "snipd-material-1-(layer|shadow)"
+    },
+    "open": "ictool's light on this glyph is hue-tinted (the light law on the faded layer colour, e.g. (3,100,88) \u2192 (34,157,142) on the lower lobe); white at .28 cannot carry the hue, and more white reads worse (.4 \u2192 3.16)",
+    "appliedTo": "the flat as it was before the rim (git show e46f151:platforms/snipd/icon.svg), passed with --src"
   }
 }

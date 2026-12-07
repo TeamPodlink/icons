@@ -53,11 +53,26 @@
     "circleVsGlass": {
       "before": 49.38493497454446,
       "after": 46.987492638962365
+    },
+    "specular": {
+      "vectorVsGlass": {
+        "before": 5.5,
+        "after": 2.35
+      },
+      "vectorVsStore": {
+        "before": 5.88,
+        "after": 3.12
+      },
+      "circleVsGlass": {
+        "before": 46.281,
+        "after": 47.405
+      },
+      "circleNote": "the static circle is this flat under a circle mask, while the circle master enlarges the artwork: the figure is registration, not material"
     }
   },
   "artwork": {
     "date": "2026-12-07",
-    "change": "The flat carried the previous App Store artwork's baked effects: a blurred #A9FF9B glow behind the mark (with its #00CCBF→#00B265 under-plate) and three baked drop shadows on the mark. The Default rendition of the bundle (light-material.svg: the white mark alone on the declared #0DAE71→#0D9376 fill, native Liquid Glass shadow and specular) and the current App Store raster both show the bare mark, so those were removed: linearGradient#c and its plate path, the glow group, both castro-baked-* filters and the mark's filter attribute.",
+    "change": "The flat carried the previous App Store artwork's baked effects: a blurred #A9FF9B glow behind the mark (with its #00CCBF\u2192#00B265 under-plate) and three baked drop shadows on the mark. The Default rendition of the bundle (light-material.svg: the white mark alone on the declared #0DAE71\u2192#0D9376 fill, native Liquid Glass shadow and specular) and the current App Store raster both show the bare mark, so those were removed: linearGradient#c and its plate path, the glow group, both castro-baked-* filters and the mark's filter attribute.",
     "preserved": "the mark's path and circle (byte-identical to light-material.svg's), the declared plate gradient, the translucency fade",
     "verification": {
       "vectorVsGlass": {
@@ -73,5 +88,33 @@
         "after": 46.281
       }
     }
+  },
+  "specular": {
+    "date": "2026-12-07",
+    "method": "pipeline/specular-flat.mjs \u2014 the specular rim as plain paths: booleans of the glass silhouette and shifted copies of itself (no filter, no mask), each band checked against the same boolean on bitmaps, path data refit by pipeline/specular-flat/compact.mjs. Ledger: pipeline/README.md, \"The specular rim in the flats (2026-12-07)\" and its subsection \"The shader read against today's ictool\".",
+    "law": {
+      "band": 0.125,
+      "crossExclusion": 0.0625,
+      "light": "#fff at fill-opacity 0.28, inside up- and down-facing edges (the four-pair fit; a layer the light law does not take to white keeps it)",
+      "shade": "outside left- and right-facing edges: the backdrop through v' = 1.225\u00b7v \u2212 0.357\u00b7Y709(v) \u2212 34.8 (8-bit sRGB-coded, clipped in Display P3), taken on the plate under half the group's shadow where --shadow is given; none over a canvas of luma \u2265 254",
+      "units": "32-unit canvas",
+      "revised": "2026-12-07, from ictool instruments after reading the Metal shader (37 canvas colours, rms 0.39/255; the first law, v \u2212 58\u00b7w, read rms 11.2 on the same set)"
+    },
+    "lawFit": "training",
+    "commands": [
+      "node pipeline/specular-flat.mjs apply --only castro --file icon.svg --src <(git show e647a5c:platforms/castro/icon.svg) --layer \"#castro-material-translucency\" --backdrop \"url(#d)\" --shadow \"40,24,0.125\""
+    ],
+    "ids": "castro-specular-<n> (rim paths; -shade / -inside gradients when the paint is a gradient)",
+    "backdrop": "url(#d), named because the plate's path (M32 0H0v32h32V0Z) is not the full-bleed form the tool recognises",
+    "shadow": {
+      "dy": 40,
+      "sigma": 24,
+      "opacity": 0.125,
+      "colour": "#000",
+      "units": "1024-px render",
+      "measured": "full vs shadow-off ictool renders outside the silhouette, alpha blend of one colour: a\u00b7gaussian_sigma(silhouette shifted dy)\u00b7(colour \u2212 backdrop)",
+      "ids": "castro-material-1-(layer|shadow)"
+    },
+    "appliedTo": "the flat after the baked glow and shadows were removed (git show e647a5c:platforms/castro/icon.svg), passed with --src; the tool refuses a file that already carries a rim"
   }
 }
