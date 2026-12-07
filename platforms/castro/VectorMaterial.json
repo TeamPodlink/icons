@@ -54,5 +54,24 @@
       "before": 49.38493497454446,
       "after": 46.987492638962365
     }
+  },
+  "artwork": {
+    "date": "2026-12-07",
+    "change": "The flat carried the previous App Store artwork's baked effects: a blurred #A9FF9B glow behind the mark (with its #00CCBF→#00B265 under-plate) and three baked drop shadows on the mark. The Default rendition of the bundle (light-material.svg: the white mark alone on the declared #0DAE71→#0D9376 fill, native Liquid Glass shadow and specular) and the current App Store raster both show the bare mark, so those were removed: linearGradient#c and its plate path, the glow group, both castro-baked-* filters and the mark's filter attribute.",
+    "preserved": "the mark's path and circle (byte-identical to light-material.svg's), the declared plate gradient, the translucency fade",
+    "verification": {
+      "vectorVsGlass": {
+        "before": 10.52,
+        "after": 5.5
+      },
+      "vectorVsStore": {
+        "before": 9.3,
+        "after": 5.88
+      },
+      "circleVsGlass": {
+        "before": 46.987,
+        "after": 46.281
+      }
+    }
   }
 }
