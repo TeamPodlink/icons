@@ -2,8 +2,37 @@
   "source": "Liquid Glass Default rendition",
   "designGeneration": 27,
   "sourceHash": "067312c56656",
-  "measurementCommand": "node pipeline/material-flat.mjs measure --only xiaoyuzhou --translucency-only --json /tmp/xiaoyuzhou-translucency.json",
+  "measurementCommand": "node pipeline/material-flat.mjs measure --only xiaoyuzhou --json /tmp/xiaoyuzhou-material.json",
   "groups": [
+    {
+      "group": 0,
+      "files": [
+        "line1.svg"
+      ],
+      "rows": [
+        203,
+        802
+      ],
+      "translucency": 0,
+      "shadowOpacity": 0.5,
+      "alpha": [
+        0,
+        0,
+        0.001,
+        0.001,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "shadow": {
+        "dy": 24,
+        "sigma": 20,
+        "opacity": 0.117
+      }
+    },
     {
       "group": 1,
       "files": [
@@ -27,7 +56,11 @@
         0.263,
         0.313
       ],
-      "shadow": null
+      "shadow": {
+        "dy": 40,
+        "sigma": 26,
+        "opacity": 0.077
+      }
     }
   ],
   "implementation": {
@@ -35,7 +68,6 @@
       "icon.svg",
       "icon-circle.svg"
     ],
-    "maskId": "xiaoyuzhou-material-translucency-mask",
     "gradientCoordinates": "userSpaceOnUse, mapped to the existing foreground bounds",
     "opacity": "1 minus measured backdrop weight, sampled at the centers of ten vertical bands",
     "preserved": [
@@ -43,17 +75,22 @@
       "glyph geometry",
       "circle scale and positioning"
     ],
-    "circle": "Same measured fade applied within the existing circle foreground bounds."
+    "circle": "icon-circle.svg is icon.svg with the foreground in the 94% safe-area group; the same masks and shadows apply.",
+    "ids": "xiaoyuzhou-material-<n>-(fade|mask|shadow|layer), one per measured group",
+    "shadow": "Per-group drop shadow measured from the render with that group's shadow off: feGaussianBlur(\u03c3) + feOffset(dy) + feFlood(a) of the group's own alpha, drawn beneath it via <use>.",
+    "skipped": "bg.svg: the full-canvas glass slab carries no fade or shadow a vector can express.",
+    "unpainted": "line2.svg (the ring behind the globe) keeps fill=\"none\": glass blurs what lies beneath it rather than blending at the fade weight."
   },
   "verification": {
     "metric": "central 60% RGB RMSE at 256px, both sides rendered at 1024px in sRGB",
     "vectorVsGlass": {
-      "before": 12.95620696958117,
-      "after": 10.09359764615183
+      "translucencyOnly": 10.094,
+      "after": 7.494
     },
     "circleVsGlass": {
-      "before": 12.873077601981837,
-      "after": 10.498997347229263
-    }
+      "translucencyOnly": 10.508,
+      "after": 7.723
+    },
+    "method": "2026-12-06: translucency plus per-group shadows, reimplemented from Nyx's 2026-09-24 pass (branch nyx/refraction-2026-09-24) on the current bundles."
   }
 }

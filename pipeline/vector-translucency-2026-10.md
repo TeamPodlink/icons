@@ -37,3 +37,5 @@ All 22 affected circular variants also improved against their existing native ci
 Existing treatments on Apple Podcasts, Castamatic, RSS, Moon FM, Podcast Republic, and ’sodes were retained after candidate remeasurement produced no improvement. TuneIn and Podcast Parrot have no eligible Default glass group to which this fade should be added.
 
 Castro and YouTube Music native shadow experiments and appearance verification are recorded in each `.icon` bundle’s `ShadowRefinement.json` and `Materials.md`. Castro’s baked shadow artwork was removed from the Default layer in favor of one native shadow; its App Store RMSE improved from 10.02 to 3.13. YouTube Music’s chromatic shadow opacity changed from 0.75 to 0.45 and translucency from 0.30 to 0.28, improving App Store RMSE from 6.21 to 4.02. Dark and tinted renders were pixel-identical.
+
+Overcast and Xiaoyuzhou have since gained per-group shadows as well (2026-12-06: 9.53 and 7.49); see "Carried onto refraction" in pipeline/README.md.

@@ -2,8 +2,37 @@
   "source": "Liquid Glass Default rendition",
   "designGeneration": 27,
   "sourceHash": "a24d243e7dea",
-  "measurementCommand": "node pipeline/material-flat.mjs measure --only overcast --translucency-only --json /tmp/overcast-translucency.json",
+  "measurementCommand": "node pipeline/material-flat.mjs measure --only overcast --json /tmp/overcast-material.json",
   "groups": [
+    {
+      "group": 1,
+      "files": [
+        "Waves.svg"
+      ],
+      "rows": [
+        324,
+        698
+      ],
+      "translucency": 0,
+      "shadowOpacity": 0.25,
+      "alpha": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": {
+        "dy": 32,
+        "sigma": 20,
+        "opacity": 0.056
+      }
+    },
     {
       "group": 2,
       "files": [
@@ -28,7 +57,11 @@
         0.02,
         0.024
       ],
-      "shadow": null
+      "shadow": {
+        "dy": 32,
+        "sigma": 16,
+        "opacity": 0.077
+      }
     }
   ],
   "implementation": {
@@ -36,7 +69,6 @@
       "icon.svg",
       "icon-circle.svg"
     ],
-    "maskId": "overcast-material-translucency-mask",
     "gradientCoordinates": "userSpaceOnUse, mapped to the existing foreground bounds",
     "opacity": "1 minus measured backdrop weight, sampled at the centers of ten vertical bands",
     "preserved": [
@@ -44,17 +76,20 @@
       "glyph geometry",
       "circle scale and positioning"
     ],
-    "circle": "Same measured fade applied within the existing circle foreground bounds."
+    "circle": "icon-circle.svg is icon.svg with the foreground in the 94% safe-area group; the same masks and shadows apply.",
+    "ids": "overcast-material-<n>-(fade|mask|shadow|layer), one per measured group",
+    "shadow": "Per-group drop shadow measured from the render with that group's shadow off: feGaussianBlur(\u03c3) + feOffset(dy) + feFlood(a) of the group's own alpha, drawn beneath it via <use>."
   },
   "verification": {
     "metric": "central 60% RGB RMSE at 256px, both sides rendered at 1024px in sRGB",
     "vectorVsGlass": {
-      "before": 10.906680057251807,
-      "after": 10.472425623103689
+      "translucencyOnly": 10.482,
+      "after": 9.531
     },
     "circleVsGlass": {
-      "before": 11.311061433616468,
-      "after": 10.845093538534389
-    }
+      "translucencyOnly": 10.876,
+      "after": 9.964
+    },
+    "method": "2026-12-06: translucency plus per-group shadows, reimplemented from Nyx's 2026-09-24 pass (branch nyx/refraction-2026-09-24) on the current bundles."
   }
 }

@@ -8335,6 +8335,31 @@ with specular off it still reads **2.56**, so the 2.7 is the specular
 and nothing else; translucency out 26.81, shadow out 4.79 (the flank
 overshoot again). Nothing to apply; it stays in the lens.
 
+### Carried onto refraction (2026-12-06)
+
+The eight commits above were made on Nyx and stayed unpushed until
+2026-12-06 (backup: `nyx/refraction-2026-09-24`); they were
+cherry-picked onto `refraction`, which had meanwhile taken a
+translucency-only pass of its own (pipeline/vector-translucency-2026-10.md)
+and rebuilt Xiaoyuzhou's slab as `bg.svg`. The tool merged cleanly; the
+two flats were re-derived on the current bundles rather than taken from
+Nyx: untreated base, `measure` (shadows included), `apply` with the
+slab's group dropped, line2's explicit `fill="none"` kept, then
+`icon-circle.svg` re-wrapped and `VectorMaterial.json`,
+facet-drift.json and drift-diagnosis.json patched for these two only.
+
+| | translucency only (Oct) | + shadows, now | Nyx 09-24 |
+| --- | ---: | ---: | ---: |
+| xiaoyuzhou vs glass | 10.09 | **7.49** | 7.26 |
+| xiaoyuzhou circle | 10.51 | **7.72** | — |
+| overcast vs glass | 10.47 | **9.53** | 9.57 |
+| overcast circle | 10.88 | **9.96** | — |
+
+Shadow fits on the current bundles: xiaoyuzhou ring dy 24 σ 20 a .117,
+globe dy 40 σ 26 a .077; overcast waves dy 32 σ 20 a .056, circle +
+tower dy 32 σ 16 a .077. Against the refreshed store rasters the flats
+now read 7.39 (xiaoyuzhou) and 10.10 (overcast).
+
 ## Comparison pairs and sorting (October 2026)
 
 The Liquid Glass directory offers **Visual difference** (the full vector versus
