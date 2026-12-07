@@ -8832,6 +8832,128 @@ moves from `material` to `floor`. Each `VectorMaterial.json` records
 the exact command for each variant. Replaying the existing commands
 reproduces all 23 rimmed SVGs across the original 17 platforms byte for byte.
 
+### Remaining flat platforms (2026-12-07)
+
+The audit scored 83 candidates against cached Default masters, excluding
+20 already rimmed platforms and seven reserved for the parallel pass.
+Seven candidates qualified for rim trials, including Castamatic’s
+two specular crescents, which showed a signal in the September ablation.
+The other 76 lacked an applicable rim in the Default rendition.
+
+The 24 pairs marked * first received bundles in the December 6 data-gap
+pass at `ef89365`. The October drift snapshot predated those bundles.
+All 24 have vector flats and light masters and now have central scores.
+The sweep had zero unscorable glass pairs. Store rasters were available
+for 43 candidates and 14 platforms had an authored circle variant.
+
+Each measurement pass followed `pnpm --filter @podlink/icons build`.
+Glass and store scores came from `audit-facet-drift.mjs --only <slug>
+--reference <glass|store>`. Circle scores used the built circle and the
+matching circle master with `specular-flat/score.mjs`. Both scorers use
+headless Chrome for SVGs. The Chrome contact sheet compares the original
+flat, the rim trial and the cached master for every attempted variant.
+
+All seven squircle trials cleared the 0.05 glass RMSE gate and passed
+visual review. Netflix and ’sodes also cleared the gate for their circles.
+The RSS circle’s existing artwork is larger than the glass master’s
+artwork. The rim raised its score by 0.50, so the circle was restored.
+Audible gained 0.58 against glass and lost 0.18 against the store raster.
+
+Summed glass RMSE across all 83 candidates fell from 108.11
+to 101.76. The seven adopted platforms account for 23.45 →
+17.10. The adopted SVGs grew by 21,632 bytes. Hungama’s
+refreshed 5.70 baseline classified as `geometry` (99% of residual energy
+within two pixels of the artwork edges).
+
+The table gives baseline → trial scores. A dash indicates an absent raster
+or variant. Byte growth is for the adopted squircle and circle, respectively.
+
+| Platform | Glass RMSE | Store RMSE | Circle vs. Glass RMSE | Added bytes | Verdict |
+| --- | ---: | ---: | ---: | ---: | --- |
+| amazonmusic | 1.38 → 1.38 | 4.27 → 4.27 | — | 0 | No rim (no Default specular layer) |
+| anghami | 1.46 → 1.46 | 4.76 → 4.76 | — | 0 | No rim (no Default specular layer) |
+| antennapod | 1.89 → 1.89 | 1.01 → 1.01 | — | 0 | No rim (no Default specular layer) |
+| anytimeplayer | 4.01 → 4.01 | 4.02 → 4.02 | — | 0 | No rim (no Default specular layer) |
+| audible | 3.42 → 2.84 | 18.47 → 18.65 | — | +3011 | Adopted |
+| audiomack | 2.78 → 2.03 | 3.68 → 3.13 | — | +8608 | Adopted |
+| bbcsounds | 1.40 → 1.40 | 2.51 → 2.51 | — | 0 | No rim (no Default specular layer) |
+| bluesky * | 0.92 → 0.92 | — | — | 0 | No rim (no Default specular layer) |
+| buymeacoffee * | 1.08 → 1.08 | — | — | 0 | No rim (no Default specular layer) |
+| cashapp * | 1.13 → 1.13 | — | — | 0 | No rim (no Default specular layer) |
+| castamatic | 4.64 → 3.34 | 4.91 → 4.22 | — | +2310 | Adopted |
+| claromusica | 1.24 → 1.24 | 3.93 → 3.93 | — | 0 | No rim (no Default specular layer) |
+| curiocaster | 1.68 → 1.68 | — | — | 0 | No rim (no Default specular layer) |
+| deezer | 0.97 → 0.97 | 105.95 → 105.95 | — | 0 | No rim (no Default specular layer) |
+| discord * | 0.69 → 0.69 | — | — | 0 | No rim (no Default specular layer) |
+| disctopia | 1.12 → 1.12 | 1.79 → 1.79 | — | 0 | No rim (no Default specular layer) |
+| downcast | 0.79 → 0.79 | 1.11 → 1.11 | — | 0 | No rim (no Default specular layer) |
+| facebook * | 0.68 → 0.68 | — | — | 0 | No rim (no Default specular layer) |
+| fountain | 1.01 → 1.01 | 5.58 → 5.58 | — | 0 | No rim (no Default specular layer) |
+| globalplayer | 0.78 → 0.78 | 5.04 → 5.04 | 20.84 → 20.84 | 0 | No rim (no Default specular layer) |
+| goodpods | 1.29 → 1.29 | 17.05 → 17.05 | 2.01 → 2.01 | 0 | No rim (no Default specular layer) |
+| gpodder | 1.30 → 1.30 | — | 1.90 → 1.90 | 0 | No rim (no Default specular layer) |
+| greatpods | 1.21 → 1.21 | — | — | 0 | No rim (no Default specular layer) |
+| hark | 1.12 → 1.12 | 5.22 → 5.22 | — | 0 | No rim (no Default specular layer) |
+| hungama | 5.70 → 5.70 | 125.96 → 125.96 | 42.62 → 42.62 | 0 | No rim (no Default specular layer) |
+| iheartradio | 1.21 → 1.21 | 3.84 → 3.84 | — | 0 | No rim (no Default specular layer) |
+| instagram * | 0.84 → 0.84 | — | — | 0 | No rim (no Default specular layer) |
+| jiosaavn | 1.02 → 1.02 | 5.93 → 5.93 | 101.23 → 101.23 | 0 | No rim (specular disabled, existing halo) |
+| kick * | 0.76 → 0.76 | — | — | 0 | No rim (no Default specular layer) |
+| kofi * | 1.31 → 1.31 | — | — | 0 | No rim (no Default specular layer) |
+| linkedin * | 0.77 → 0.77 | — | — | 0 | No rim (no Default specular layer) |
+| listennotes | 0.97 → 0.97 | — | — | 0 | No rim (no Default specular layer) |
+| mastodon * | 0.51 → 0.51 | — | — | 0 | No rim (no Default specular layer) |
+| metacast | 0.82 → 0.82 | 145.78 → 145.78 | — | 0 | No rim (no Default specular layer) |
+| mixcloud | 0.34 → 0.34 | 2.42 → 2.42 | — | 0 | No rim (no Default specular layer) |
+| netflix | 2.46 → 1.62 | 4.09 → 3.62 | 2.65 → 1.61 | +1139 / +1139 | Adopted |
+| neuecast | 0.41 → 0.41 | 0.59 → 0.59 | — | 0 | No rim (no Default specular layer) |
+| nostr * | 0.71 → 0.71 | — | — | 0 | No rim (no Default specular layer) |
+| npr * | 0.56 → 0.56 | — | — | 0 | No rim (no Default specular layer) |
+| parasocial | 0.85 → 0.85 | 0.65 → 0.65 | — | 0 | No rim (no Default specular layer) |
+| patreon * | 0.41 → 0.41 | — | — | 0 | No rim (no Default specular layer) |
+| paypal * | 0.59 → 0.59 | — | — | 0 | No rim (no Default specular layer) |
+| peertube * | 0.70 → 0.70 | — | — | 0 | No rim (no Default specular layer) |
+| playapod | 0.59 → 0.59 | 25.98 → 25.98 | — | 0 | No rim (no Default specular layer) |
+| podbean | 1.66 → 1.66 | 3.87 → 3.87 | 1.78 → 1.78 | 0 | No rim (no Default specular layer) |
+| podcastaddict | 0.91 → 0.91 | 13.96 → 13.96 | — | 0 | No rim (no Default specular layer) |
+| podcastguru | 1.51 → 1.51 | 50.33 → 50.33 | — | 0 | No rim (no Default specular layer) |
+| podcastindex | 1.08 → 1.08 | — | 75.44 → 75.44 | 0 | No rim (no Default specular layer) |
+| podchaser | 0.71 → 0.71 | — | 1.19 → 1.19 | 0 | No rim (no Default specular layer) |
+| podengine | 0.62 → 0.62 | — | — | 0 | No rim (no Default specular layer) |
+| podfriend | 1.21 → 1.21 | — | — | 0 | No rim (no Default specular layer) |
+| podhome | 1.05 → 1.05 | 4.99 → 4.99 | — | 0 | No rim (specular disabled) |
+| podkicker | 0.97 → 0.97 | 14.38 → 14.38 | — | 0 | No rim (no Default specular layer) |
+| podlp | 0.62 → 0.62 | — | — | 0 | No rim (no Default specular layer) |
+| podnews | 0.71 → 0.71 | — | — | 0 | No rim (no Default specular layer) |
+| podstation | 0.94 → 0.94 | — | — | 0 | No rim (no Default specular layer) |
+| podurama | 0.94 → 0.94 | 71.83 → 71.83 | — | 0 | No rim (no Default specular layer) |
+| podverse | 0.99 → 0.99 | 1.18 → 1.18 | — | 0 | No rim (no Default specular layer) |
+| queue | 2.72 → 2.72 | 2.66 → 2.66 | — | 0 | No rim (no Default specular layer) |
+| reddit * | 1.03 → 1.03 | — | — | 0 | No rim (no Default specular layer) |
+| rephonic | 0.87 → 0.87 | — | — | 0 | No rim (no Default specular layer) |
+| rss | 4.97 → 2.68 | — | 37.08 → 37.58 | +1785 | Adopted, circle failed RMSE gate |
+| rumble * | 0.69 → 0.69 | — | — | 0 | No rim (no Default specular layer) |
+| sodes | 3.95 → 3.64 | 3.96 → 3.70 | 4.18 → 3.91 | +1082 / +1082 | Adopted |
+| sonnet | 0.83 → 0.83 | 3.95 → 3.95 | 1.80 → 1.80 | 0 | No rim (no Default specular layer) |
+| soundcloud | 0.64 → 0.64 | 5.44 → 5.44 | — | 0 | No rim (no Default specular layer) |
+| spotify | 1.12 → 1.12 | 5.24 → 5.24 | 1.36 → 1.36 | 0 | No rim (Default layer has glass disabled) |
+| spreaker | 0.92 → 0.92 | 3.77 → 3.77 | — | 0 | No rim (no Default specular layer) |
+| subscribebyemail | 0.79 → 0.79 | — | — | 0 | No rim (no Default specular layer) |
+| subscribeonandroid | 0.47 → 0.47 | — | — | 0 | No rim (no Default specular layer) |
+| substack * | 0.88 → 0.88 | — | — | 0 | No rim (no Default specular layer) |
+| threads * | 1.79 → 1.79 | — | — | 0 | No rim (no Default specular layer) |
+| tidal | 1.22 → 0.95 | 4.26 → 4.14 | — | +1476 | Adopted |
+| tiktok * | 0.86 → 0.86 | — | — | 0 | No rim (no Default specular layer) |
+| truefans | 1.06 → 1.06 | 4.11 → 4.11 | — | 0 | No rim (no Default specular layer) |
+| tunein | 4.97 → 4.97 | 1.45 → 1.45 | 39.05 → 39.05 | 0 | No rim (Default layer has glass disabled) |
+| tunestr | 0.60 → 0.60 | — | — | 0 | No rim (no Default specular layer) |
+| twitch * | 0.05 → 0.05 | — | — | 0 | No rim (no Default specular layer) |
+| venmo * | 0.29 → 0.29 | — | — | 0 | No rim (no Default specular layer) |
+| wavlake | 1.28 → 1.28 | 3.54 → 3.54 | — | 0 | No rim (specular disabled, neutral shadow on black) |
+| whatsapp * | 0.99 → 0.99 | — | — | 0 | No rim (no Default specular layer) |
+| x * | 0.67 → 0.67 | — | — | 0 | No rim (no Default specular layer) |
+| zvuk | 1.02 → 1.02 | 2.65 → 2.65 | — | 0 | No rim (no Default specular layer) |
+
 ## Liquid Glass lighting recalibration (2026-12-07)
 
 Measurements used ictool **27.2 (143)** from Xcode **27.2 (27B52)**.

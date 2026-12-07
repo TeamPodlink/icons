@@ -1,0 +1,34 @@
+{
+  "source": "Liquid Glass Default rendition",
+  "designGeneration": 27,
+  "specular": {
+    "date": "2026-12-07",
+    "method": "pipeline/specular-flat.mjs applies the frozen band and paint laws in “The shader read against today’s ictool” in pipeline/README.md.",
+    "appliedTo": "Pre-rim vector files at e46f151.",
+    "layers": [
+      "1.apostrophe.svg"
+    ],
+    "composition": "Carry the band on the apostrophe over the purple plate. Retain the fitted fade and neutral shadow for both shapes.",
+    "commands": [
+      "node pipeline/specular-flat.mjs apply --only sodes --file icon.svg --src <(git show e46f151:platforms/sodes/icon.svg) --layer \"#sodes-material-1-layer\"",
+      "node pipeline/specular-flat.mjs apply --only sodes --file icon-circle.svg --src <(git show e46f151:platforms/sodes/icon-circle.svg) --layer \"#sodes-material-1-layer\""
+    ]
+  },
+  "verification": {
+    "metric": "Central 60% RGB RMSE at 256 px from 1024 px sRGB renders",
+    "specular": {
+      "vectorVsGlass": {
+        "before": 3.95,
+        "after": 3.64
+      },
+      "vectorVsStore": {
+        "before": 3.96,
+        "after": 3.7
+      },
+      "circleVsGlass": {
+        "before": 4.182,
+        "after": 3.912
+      }
+    }
+  }
+}

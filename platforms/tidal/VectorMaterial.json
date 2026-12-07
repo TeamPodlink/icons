@@ -53,6 +53,28 @@
     "circleVsGlass": {
       "before": 48.16136250294644,
       "after": 46.57751425170123
+    },
+    "specular": {
+      "vectorVsGlass": {
+        "before": 1.22,
+        "after": 0.95
+      },
+      "vectorVsStore": {
+        "before": 4.26,
+        "after": 4.14
+      }
     }
+  },
+  "specular": {
+    "date": "2026-12-07",
+    "method": "pipeline/specular-flat.mjs applies the frozen band and paint laws in “The shader read against today’s ictool” in pipeline/README.md.",
+    "appliedTo": "Pre-rim vector files at e46f151.",
+    "layers": [
+      "icon.svg (four diamonds)"
+    ],
+    "composition": "The white light band follows the four diamonds and the existing fade. The black plate takes no shade.",
+    "commands": [
+      "node pipeline/specular-flat.mjs apply --only tidal --file icon.svg --src <(git show e46f151:platforms/tidal/icon.svg) --layer \"#tidal-material-translucency\""
+    ]
   }
 }

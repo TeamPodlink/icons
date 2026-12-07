@@ -1,0 +1,30 @@
+{
+  "source": "Liquid Glass Default rendition",
+  "designGeneration": 27,
+  "specular": {
+    "date": "2026-12-07",
+    "method": "pipeline/specular-flat.mjs applies the frozen band and paint laws in “The shader read against today’s ictool” in pipeline/README.md.",
+    "appliedTo": "Pre-rim vector files at e46f151.",
+    "layers": [
+      "bottom.svg",
+      "top.svg"
+    ],
+    "composition": "The bottom and top crescent groups declare specular and show a signal in the September ablation. Their existing fades and shadows sit beneath the rims. The centre group has specular disabled.",
+    "commands": [
+      "node pipeline/specular-flat.mjs apply --only castamatic --file icon.svg --src <(git show e46f151:platforms/castamatic/icon.svg) --layer \"#castamatic-material-2-layer\" --layer \"#castamatic-material-3-layer\""
+    ]
+  },
+  "verification": {
+    "metric": "Central 60% RGB RMSE at 256 px from 1024 px sRGB renders",
+    "specular": {
+      "vectorVsGlass": {
+        "before": 4.64,
+        "after": 3.34
+      },
+      "vectorVsStore": {
+        "before": 4.91,
+        "after": 4.22
+      }
+    }
+  }
+}

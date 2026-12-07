@@ -1,0 +1,35 @@
+{
+  "source": "Liquid Glass Default rendition",
+  "designGeneration": 27,
+  "specular": {
+    "date": "2026-12-07",
+    "method": "pipeline/specular-flat.mjs applies the frozen band and paint laws in “The shader read against today’s ictool” in pipeline/README.md.",
+    "appliedTo": "Pre-rim vector files at e46f151.",
+    "layers": [
+      "bottom-layer.svg (stems)",
+      "top-layer.svg (diagonal)"
+    ],
+    "composition": "The stems take shade from the dark plate. Carry light on the diagonal, whose side edges cross both the plate and the stems. The middle shadow gradient stays in paint order, and both declared group shadow opacities are zero.",
+    "commands": [
+      "node pipeline/specular-flat.mjs apply --only netflix --file icon.svg --src <(git show e46f151:platforms/netflix/icon.svg) --layer \"svg > g:nth-of-type(1)\" --backdrop \"plate\" --parts \"both\" --layer \"svg > g:nth-of-type(3)\" --backdrop \"none\" --parts \"light\"",
+      "node pipeline/specular-flat.mjs apply --only netflix --file icon-circle.svg --src <(git show e46f151:platforms/netflix/icon-circle.svg) --layer \"svg > g > g:nth-of-type(1)\" --backdrop \"plate\" --parts \"both\" --layer \"svg > g > g:nth-of-type(3)\" --backdrop \"none\" --parts \"light\""
+    ]
+  },
+  "verification": {
+    "metric": "Central 60% RGB RMSE at 256 px from 1024 px sRGB renders",
+    "specular": {
+      "vectorVsGlass": {
+        "before": 2.46,
+        "after": 1.62
+      },
+      "vectorVsStore": {
+        "before": 4.09,
+        "after": 3.62
+      },
+      "circleVsGlass": {
+        "before": 2.653,
+        "after": 1.61
+      }
+    }
+  }
+}

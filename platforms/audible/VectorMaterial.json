@@ -1,0 +1,29 @@
+{
+  "source": "Liquid Glass Default rendition",
+  "designGeneration": 27,
+  "specular": {
+    "date": "2026-12-07",
+    "method": "pipeline/specular-flat.mjs applies the frozen band and paint laws in “The shader read against today’s ictool” in pipeline/README.md.",
+    "appliedTo": "Pre-rim vector files at e46f151.",
+    "layers": [
+      "chevron.svg"
+    ],
+    "composition": "The white chevron takes shade from the orange canvas. Its fitted fade and neutral shadow are already in the flat.",
+    "commands": [
+      "node pipeline/specular-flat.mjs apply --only audible --file icon.svg --src <(git show e46f151:platforms/audible/icon.svg) --layer \"#audible-material-1-layer\""
+    ]
+  },
+  "verification": {
+    "metric": "Central 60% RGB RMSE at 256 px from 1024 px sRGB renders",
+    "specular": {
+      "vectorVsGlass": {
+        "before": 3.42,
+        "after": 2.84
+      },
+      "vectorVsStore": {
+        "before": 18.47,
+        "after": 18.65
+      }
+    }
+  }
+}
