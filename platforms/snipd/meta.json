@@ -3,6 +3,7 @@
   "active": true,
   "url": "https://www.snipd.com",
   "added": "2023-02-06",
+  "flatSource": "drawn",
   "liquidGlass": {
     "bundles": [
       {
@@ -13,7 +14,8 @@
         "source": "flat-svg",
         "appStoreId": 1557206126,
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "47d00cb3fe11"
       }
     ]
   }

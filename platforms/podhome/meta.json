@@ -3,6 +3,7 @@
   "active": true,
   "url": "https://podhome.fm",
   "added": "2026-08-17",
+  "flatSource": "official",
   "liquidGlass": {
     "bundles": [
       {
@@ -13,7 +14,8 @@
         "source": "flat-svg-split",
         "appStoreId": 6736411073,
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "40b4339c5467"
       }
     ]
   }

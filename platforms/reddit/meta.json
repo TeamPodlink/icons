@@ -1,7 +1,22 @@
 {
   "name": "Reddit",
   "active": true,
+  "url": "https://www.reddit.com",
+  "added": "2026-10-26",
+  "flatSource": "official",
   "guidelinesUrl": "https://redditinc.com/brand",
   "badgeLabel": "Follow on",
-  "added": "2026-10-26"
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "reddit",
+        "title": "Reddit",
+        "variant": null,
+        "file": "Reddit.icon",
+        "source": "flat-svg",
+        "hasDark": false,
+        "renderHash": "c964139a3030"
+      }
+    ]
+  }
 }

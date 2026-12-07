@@ -3,6 +3,7 @@
   "active": true,
   "url": "https://player.fm",
   "added": "2023-02-06",
+  "flatSource": "drawn",
   "liquidGlass": {
     "bundles": [
       {
@@ -13,7 +14,8 @@
         "source": "flat-svg-split",
         "appStoreId": 940568467,
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "381eea4168a5"
       }
     ]
   }

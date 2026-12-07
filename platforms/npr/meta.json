@@ -1,6 +1,21 @@
 {
   "name": "NPR",
   "active": true,
+  "url": "https://www.npr.org",
+  "added": "2026-11-26",
+  "flatSource": "official",
   "guidelinesUrl": "https://www.npr.org/about-npr/179876898/terms-of-use",
-  "added": "2026-11-26"
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "npr",
+        "title": "NPR",
+        "variant": null,
+        "file": "NPR.icon",
+        "source": "flat-svg",
+        "hasDark": false,
+        "renderHash": "502ff5405869"
+      }
+    ]
+  }
 }

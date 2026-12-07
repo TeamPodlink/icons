@@ -1,7 +1,22 @@
 {
   "name": "Cash App",
   "active": true,
+  "url": "https://cash.app",
+  "added": "2026-10-26",
+  "flatSource": "official",
   "guidelinesUrl": "https://cash.app/press/assets",
   "badgeLabel": "Support on",
-  "added": "2026-10-26"
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "cashapp",
+        "title": "Cash App",
+        "variant": null,
+        "file": "CashApp.icon",
+        "source": "flat-svg",
+        "hasDark": false,
+        "renderHash": "ec1059bb0715"
+      }
+    ]
+  }
 }

@@ -16,7 +16,8 @@
         "playStoreId": "com.bbc.sounds",
         "appStoreCountry": "gb",
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "cb0c86a7d9a4"
       }
     ]
   },

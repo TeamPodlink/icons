@@ -33,3 +33,27 @@ Bullhorn’s former consumer app, Podhero’s former player, RadioPublic, and Lu
 All eleven bundles passed the flat-SVG render gate and were rendered through Icon Composer in light and dark appearances. The recipe pipeline was also attempted for each bundle. Its existing v1 reader rejects SVG layers without an `icon.json` fill override (`unsupported fill None`); no procedural recipes were adopted. The shipped previews use the successful Icon Composer renders.
 
 The web production build and all 321 icon package tests pass. Structural validation passes for all 86 remaining platforms and bundles. The legacy icon validator still reports 16 badge viewBox errors in unchanged, pre-existing platforms; none belong to these additions.
+
+## Official vectors adopted (2026-12-06)
+
+Four of the traced flats were replaced by official vectors, placed by one
+uniform transform fitted to the previous flat's bounding box (render RMSE
+vs the trace 2.9–6.1 of 255) and marked `flatSource: official`; each
+icon.svg names its source in a comment. Their `badge.svg` is the same
+artwork under the house squircle clip, and their bundles keep their tuned
+icon.json with the new glyph in `Assets/icon.svg`.
+
+| id | source |
+| --- | --- |
+| anghami | Play APK com.anghami 8.0.34, `ic_launcher_foreground.xml` |
+| mixcloud | https://www.mixcloud.com/assets/mix-DxEKPrwH-mc-logo-default.svg (M, dash, X subpaths) |
+| zvuk | Play APK com.zvooq.openplay 4.122.0, `ic_launcher_foreground.xml` |
+| hungama | Play APK com.hungama.myplay.activity 8.8.5, glyph paths 3–6 (flat only; the bundle already carried these paths with its own fit) |
+
+Not adopted: audiomack (the site logo's gradient runs diagonally; the
+app icon's is near-horizontal — scores worse against the store art),
+claromusica (the Android layout differs from the iOS icon), sonnet (the
+Android layers declare a full-bleed yellow plate; the store art is a
+yellow circle on white), tidal (the vector is plain white, the current
+flat carries measured translucency), kkbox (no vector of the hexagon K:
+the brand pack embeds it as a PNG).

@@ -15,7 +15,8 @@
         "appStoreId": 300915900,
         "appStoreCountry": "tw",
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "6044ced8bf3a"
       }
     ]
   }

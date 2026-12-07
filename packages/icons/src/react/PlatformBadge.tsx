@@ -55,7 +55,7 @@ export function PlatformBadge({
 
   const platformInfo = getPlatform(platform)
   const label = labelProp ?? platformInfo?.badgeLabel ?? 'Listen on'
-  const displayName = nameProp ?? platformInfo?.name ?? platform
+  const displayName = nameProp ?? platformInfo?.badgeTitle ?? platformInfo?.name ?? platform
   const fullLabel = ariaLabel ?? `${label} ${displayName}`
 
   const isDark = theme === 'dark'

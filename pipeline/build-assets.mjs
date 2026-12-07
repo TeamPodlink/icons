@@ -10,7 +10,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, write
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import sharp from "sharp";
-import { readBundles, root } from "./lib.mjs";
+import { bundleHash, readBundles, root } from "./lib.mjs";
 import { syncCircleSafeArea } from "./circle-layout.mjs";
 
 const ICTOOL = [
@@ -125,6 +125,7 @@ async function squashMaster(file) {
 
 const bundles = readBundles();
 const hasDarkBySlug = new Map();
+const rendered = new Set();
 const hasCircleDarkBySlug = new Map();
 
 for (const b of bundles) {
@@ -165,6 +166,9 @@ for (const b of bundles) {
     }
     console.log(`ok ${prefix}${hasDark ? " (+dark)" : ""}`);
   }
+  // Only a bundle rendered in BOTH shapes this run gets its hash
+  // refreshed: a --shape squircle run leaves the circle masters stale.
+  if (shapes.length === 2) rendered.add(b.slug);
 }
 
 // Write hasDark back into each platform's meta.json
@@ -181,6 +185,12 @@ for (const [dir, meta] of byPlatform) {
     if (b.hasDark && b.darkStatus !== undefined) {
       delete b.darkStatus;
       changed = true;
+    }
+    // Hashed after rendering: circleBundle() may rewrite the bundle's
+    // watchOS specialization in place.
+    if (rendered.has(b.slug)) {
+      const h = bundleHash(join(dir, b.file));
+      if (b.renderHash !== h) { b.renderHash = h; changed = true; }
     }
     const circleDark = hasCircleDarkBySlug.get(b.slug);
     if (circleDark !== undefined) {

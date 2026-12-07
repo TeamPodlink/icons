@@ -1,7 +1,22 @@
 {
   "name": "PeerTube",
   "active": true,
+  "url": "https://joinpeertube.org",
+  "added": "2026-11-01",
+  "flatSource": "official",
   "guidelinesUrl": "https://joinpeertube.org/",
   "badgeLabel": "Watch on",
-  "added": "2026-11-01"
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "peertube",
+        "title": "PeerTube",
+        "variant": null,
+        "file": "PeerTube.icon",
+        "source": "flat-svg",
+        "hasDark": false,
+        "renderHash": "a5d46d9a7367"
+      }
+    ]
+  }
 }

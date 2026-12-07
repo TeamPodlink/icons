@@ -1,5 +1,20 @@
 {
   "name": "Facebook",
   "active": true,
-  "added": "2026-10-25"
+  "url": "https://www.facebook.com",
+  "added": "2026-10-25",
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "facebook",
+        "title": "Facebook",
+        "variant": null,
+        "file": "Facebook.icon",
+        "source": "flat-svg-split",
+        "hasDark": true,
+        "renderHash": "4d13dc8b7cfd",
+        "hasCircleDark": false
+      }
+    ]
+  }
 }

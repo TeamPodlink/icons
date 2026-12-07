@@ -1,11 +1,12 @@
 {
   "name": "iCatcher!",
   "active": true,
+  "url": "https://www.joeisanerd.com",
+  "added": "2026-08-18",
+  "flatSource": "drawn",
   "aliases": [
     "icatcherpodcastplayer"
   ],
-  "url": "https://www.joeisanerd.com",
-  "added": "2026-08-18",
   "liquidGlass": {
     "bundles": [
       {
@@ -16,7 +17,8 @@
         "source": "flat-svg-split",
         "appStoreId": 414419105,
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "69fa8097313c"
       }
     ]
   }

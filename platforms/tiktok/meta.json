@@ -1,5 +1,19 @@
 {
   "name": "TikTok",
   "active": true,
-  "added": "2026-10-25"
+  "url": "https://www.tiktok.com",
+  "added": "2026-10-25",
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "tiktok",
+        "title": "TikTok",
+        "variant": null,
+        "file": "TikTok.icon",
+        "source": "flat-svg",
+        "hasDark": false,
+        "renderHash": "02eaeb35f481"
+      }
+    ]
+  }
 }

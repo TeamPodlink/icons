@@ -1,8 +1,22 @@
 {
   "name": "X",
   "active": true,
+  "url": "https://x.com",
+  "added": "2026-10-25",
   "aliases": [
     "twitter"
   ],
-  "added": "2026-10-25"
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "x",
+        "title": "X",
+        "variant": null,
+        "file": "X.icon",
+        "source": "flat-svg",
+        "hasDark": false,
+        "renderHash": "833160c80346"
+      }
+    ]
+  }
 }

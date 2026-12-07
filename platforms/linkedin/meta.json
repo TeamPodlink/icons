@@ -1,5 +1,20 @@
 {
   "name": "LinkedIn",
   "active": true,
-  "added": "2026-10-25"
+  "url": "https://www.linkedin.com",
+  "added": "2026-10-25",
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "linkedin",
+        "title": "LinkedIn",
+        "variant": null,
+        "file": "LinkedIn.icon",
+        "source": "flat-svg-split",
+        "hasDark": true,
+        "renderHash": "9a29a9d50ecb",
+        "hasCircleDark": false
+      }
+    ]
+  }
 }

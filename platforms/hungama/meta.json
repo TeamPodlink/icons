@@ -3,7 +3,7 @@
   "active": true,
   "url": "https://www.hungama.com",
   "added": "2026-10-16",
-  "flatSource": "drawn",
+  "flatSource": "official",
   "aliases": [
     "Hungama OTT"
   ],
@@ -19,7 +19,8 @@
         "playStoreId": "com.hungama.myplay.activity",
         "appStoreCountry": "in",
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "c8485c8a7071"
       }
     ]
   }

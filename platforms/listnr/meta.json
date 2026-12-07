@@ -15,7 +15,8 @@
         "appStoreId": 1462845202,
         "appStoreCountry": "au",
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "7854fee27aab"
       }
     ]
   }

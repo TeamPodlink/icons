@@ -2,7 +2,7 @@
 // immutable release prefix, and/or produce the GitHub-Release zip
 // (bulk download of a whole release).
 //
-//   node pipeline/upload-assets.mjs [--dry-run] [--force-verify] [--zip <out.zip>]
+//   node pipeline/upload-assets.mjs [--dry-run] [--force-verify] [--resume] [--zip <out.zip>]
 //
 // Source: packages/refraction/assets/* + packages/refraction/manifest.json
 // (render first with `node pipeline/build-assets.mjs` — macOS only).
@@ -14,6 +14,18 @@
 // refuses to upload. Bump the version in packages/refraction/package.json
 // for new renders. `--force-verify` re-lists an existing prefix and
 // checksum-compares it against the local files (report only, no writes).
+// `--resume` finishes a partial release: it uploads only the files missing
+// from the prefix and refuses if any existing object differs from its
+// local file, so nothing already published is ever overwritten.
+//
+// Every upload ends by re-listing the prefix and checksum-comparing it
+// against the local files; a missing or mismatched object fails the run.
+// (0.3.0 shipped without its 251 PNG masters and nothing noticed until the
+// site's detail view 404'd — this check exists so that can't recur.)
+//
+// The bucket also needs a CORS rule so the site can fetch() rasters for
+// copy/download and the Compare canvases — see "Asset hosting (R2)" in
+// pipeline/README.md.
 //
 // Env (S3-compatible R2 credentials — create an R2 API token in the
 // Cloudflare dashboard):
@@ -36,6 +48,11 @@ import { root } from "./lib.mjs";
 const args = process.argv.slice(2);
 const DRY = args.includes("--dry-run");
 const FORCE_VERIFY = args.includes("--force-verify");
+const RESUME = args.includes("--resume");
+if (FORCE_VERIFY && RESUME) {
+  console.error("--force-verify and --resume are mutually exclusive");
+  process.exit(1);
+}
 const zipIdx = args.indexOf("--zip");
 const ZIP_OUT = zipIdx !== -1 ? args[zipIdx + 1] : null;
 if (zipIdx !== -1 && !ZIP_OUT) {
@@ -146,54 +163,77 @@ async function listPrefix() {
   return keys;
 }
 
-const existing = await listPrefix();
-
-// ------------------------------------------------------- immutability guard
-if (existing.size > 0 && !FORCE_VERIFY) {
-  console.error(
-    `refusing to upload: s3://${BUCKET}/${PREFIX} already has ${existing.size} objects.\n` +
-      `Release prefixes are immutable — bump the version in ` +
-      `packages/refraction/package.json, or run with --force-verify to ` +
-      `checksum-compare the existing release (report only).`
-  );
-  process.exit(1);
-}
-
-if (FORCE_VERIFY) {
-  // Report-only: compare remote ETags (MD5 for single-part uploads, which
-  // is all this script ever does) against local checksums.
-  let ok = 0,
-    mismatched = [],
-    missing = [];
+// Compare the remote prefix against the local files. ETags are MD5 for
+// single-part uploads, which is all this script (and `wrangler r2 object
+// put` for small files) ever does.
+function compare(remote) {
+  const result = { ok: 0, mismatched: [], missing: [], extra: [] };
   for (const f of files) {
-    const remote = existing.get(f.key);
-    if (!remote) {
-      missing.push(f.key);
+    const etag = remote.get(f.key);
+    if (!etag) {
+      result.missing.push(f);
       continue;
     }
     const local = createHash("md5").update(readFileSync(f.path)).digest("hex");
-    if (remote === local) ok++;
-    else mismatched.push(f.key);
+    if (etag === local) result.ok++;
+    else result.mismatched.push(f);
   }
-  const extra = [...existing.keys()].filter(
-    (k) => !files.some((f) => f.key === k)
-  );
+  const localKeys = new Set(files.map((f) => f.key));
+  result.extra = [...remote.keys()].filter((k) => !localKeys.has(k));
+  return result;
+}
+
+function report(r) {
   console.log(
-    `verify s3://${BUCKET}/${PREFIX}: ${ok}/${files.length} match, ` +
-      `${mismatched.length} mismatched, ${missing.length} missing remotely, ` +
-      `${extra.length} extra remote objects`
+    `verify s3://${BUCKET}/${PREFIX}: ${r.ok}/${files.length} match, ` +
+      `${r.mismatched.length} mismatched, ${r.missing.length} missing remotely, ` +
+      `${r.extra.length} extra remote objects`
   );
-  for (const k of mismatched) console.log(`  MISMATCH ${k}`);
-  for (const k of missing) console.log(`  MISSING  ${k}`);
-  for (const k of extra) console.log(`  EXTRA    ${k}`);
+  for (const f of r.mismatched) console.log(`  MISMATCH ${f.key}`);
+  for (const f of r.missing) console.log(`  MISSING  ${f.key}`);
+  for (const k of r.extra) console.log(`  EXTRA    ${k}`);
+  return r.mismatched.length === 0 && r.missing.length === 0;
+}
+
+const existing = await listPrefix();
+
+if (FORCE_VERIFY) {
+  const ok = report(compare(existing));
   console.log(`release base URL: ${PUBLIC_BASE}/`);
-  process.exit(mismatched.length || missing.length ? 1 : 0);
+  process.exit(ok ? 0 : 1);
+}
+
+// ------------------------------------------------------- immutability guard
+let toUpload = files;
+if (RESUME) {
+  const r = compare(existing);
+  if (r.mismatched.length) {
+    report(r);
+    console.error(
+      `refusing to resume: ${r.mismatched.length} published objects differ ` +
+        `from the local files. Resume only adds missing files; bump the ` +
+        `version in packages/refraction/package.json for a new render.`
+    );
+    process.exit(1);
+  }
+  toUpload = r.missing;
+  console.log(
+    `resume: ${r.ok} already published, uploading ${toUpload.length} missing`
+  );
+} else if (existing.size > 0) {
+  console.error(
+    `refusing to upload: s3://${BUCKET}/${PREFIX} already has ${existing.size} objects.\n` +
+      `Release prefixes are immutable — bump the version in ` +
+      `packages/refraction/package.json, run with --resume to add only the ` +
+      `missing files, or --force-verify to checksum-compare (report only).`
+  );
+  process.exit(1);
 }
 
 // ---------------------------------------------------------------- upload
 const CONCURRENCY = 16;
 let done = 0;
-const queue = [...files];
+const queue = [...toUpload];
 async function worker() {
   for (;;) {
     const f = queue.shift();
@@ -208,12 +248,24 @@ async function worker() {
       })
     );
     done++;
-    if (done % 100 === 0) console.log(`  ${done}/${files.length}`);
+    if (done % 100 === 0) console.log(`  ${done}/${toUpload.length}`);
   }
 }
 await Promise.all(Array.from({ length: CONCURRENCY }, worker));
 
+const uploadedBytes = toUpload.reduce((n, f) => n + f.size, 0);
 console.log(
-  `uploaded ${done} files (${mb(totalBytes)}) to s3://${BUCKET}/${PREFIX}`
+  `uploaded ${done} files (${mb(uploadedBytes)}) to s3://${BUCKET}/${PREFIX}`
 );
+
+// ------------------------------------------------------- post-upload verify
+// Re-list and checksum-compare the whole prefix: a release is only done
+// when every local file is published byte-for-byte.
+const verified = report(compare(await listPrefix()));
 console.log(`release base URL: ${PUBLIC_BASE}/`);
+if (!verified) {
+  console.error(
+    "release is INCOMPLETE — rerun with --resume to upload the missing files"
+  );
+  process.exit(1);
+}

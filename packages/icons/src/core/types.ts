@@ -8,6 +8,8 @@ export interface Platform {
   guidelinesUrl?: string
   /** Default badge text; omitted platforms retain "Listen on". */
   badgeLabel?: string
+  /** Badge title (the large line) when it differs from `name`, e.g. "RSS Feed". */
+  badgeTitle?: string
   /**
    * Set on platforms scheduled for removal in the next major release. Their
    * IDs, aliases and artwork keep resolving until then; stop offering them

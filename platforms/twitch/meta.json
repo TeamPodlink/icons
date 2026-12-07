@@ -1,5 +1,20 @@
 {
   "name": "Twitch",
   "active": true,
-  "added": "2026-10-25"
+  "url": "https://www.twitch.tv",
+  "added": "2026-10-25",
+  "flatSource": "official",
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "twitch",
+        "title": "Twitch",
+        "variant": null,
+        "file": "Twitch.icon",
+        "source": "flat-svg",
+        "hasDark": false,
+        "renderHash": "b9812a606d28"
+      }
+    ]
+  }
 }

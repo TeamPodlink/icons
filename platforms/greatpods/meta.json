@@ -12,7 +12,8 @@
         "file": "GreatPods.icon",
         "source": "flat-svg",
         "hasDark": false,
-        "darkStatus": "native"
+        "darkStatus": "native",
+        "renderHash": "101bb36fedad"
       }
     ]
   }

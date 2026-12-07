@@ -14,7 +14,8 @@
         "file": "gPodder.icon",
         "source": "flat-svg",
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "de9cfffbd749"
       }
     ]
   }

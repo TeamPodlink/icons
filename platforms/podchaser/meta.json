@@ -13,7 +13,8 @@
         "file": "Podchaser.icon",
         "source": "flat-svg-split",
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "53ddd752e860"
       }
     ]
   }

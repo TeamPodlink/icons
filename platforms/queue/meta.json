@@ -17,7 +17,8 @@
         "source": "appstore-artwork",
         "appStoreId": 6639586996,
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "83d368cd2fc6"
       }
     ]
   }

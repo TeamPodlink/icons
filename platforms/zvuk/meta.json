@@ -3,7 +3,7 @@
   "active": true,
   "url": "https://zvuk.com",
   "added": "2026-10-16",
-  "flatSource": "drawn",
+  "flatSource": "official",
   "aliases": [
     "SberZvuk",
     "Zvooq",
@@ -20,7 +20,8 @@
         "source": "flat-svg-split",
         "playStoreId": "com.zvooq.openplay",
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "05fd08dc7091"
       }
     ]
   }

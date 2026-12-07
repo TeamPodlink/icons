@@ -1,7 +1,23 @@
 {
   "name": "Discord",
   "active": true,
+  "url": "https://discord.com",
+  "added": "2026-10-26",
+  "flatSource": "official",
   "guidelinesUrl": "https://discord.com/branding",
   "badgeLabel": "Follow on",
-  "added": "2026-10-26"
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "discord",
+        "title": "Discord",
+        "variant": null,
+        "file": "Discord.icon",
+        "source": "flat-svg-split",
+        "hasDark": true,
+        "renderHash": "549fb51ffc8a",
+        "hasCircleDark": false
+      }
+    ]
+  }
 }

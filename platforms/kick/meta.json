@@ -1,6 +1,22 @@
 {
   "name": "Kick",
   "active": true,
+  "url": "https://kick.com",
+  "added": "2026-10-25",
+  "flatSource": "official",
   "guidelinesUrl": "https://about.kick.com/brand",
-  "added": "2026-10-25"
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "kick",
+        "title": "Kick",
+        "variant": null,
+        "file": "Kick.icon",
+        "source": "flat-svg-split",
+        "hasDark": true,
+        "renderHash": "52e7859d6be5",
+        "hasCircleDark": false
+      }
+    ]
+  }
 }

@@ -1,7 +1,23 @@
 {
   "name": "Nostr",
   "active": true,
+  "url": "https://nostr.com",
+  "added": "2026-11-01",
+  "flatSource": "official",
   "guidelinesUrl": "https://github.com/mbarulli/nostr-logo",
   "badgeLabel": "Follow on",
-  "added": "2026-11-01"
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "nostr",
+        "title": "Nostr",
+        "variant": null,
+        "file": "Nostr.icon",
+        "source": "flat-svg-split",
+        "hasDark": true,
+        "renderHash": "7c6d1364fbec",
+        "hasCircleDark": false
+      }
+    ]
+  }
 }

@@ -1,12 +1,14 @@
 {
   "name": "RSS",
   "active": true,
-  "aliases": [
-    "feed"
-  ],
   "url": "https://www.rssboard.org/rss-specification",
   "added": "2026-09-14",
   "flatSource": "official",
+  "badgeLabel": "Get the",
+  "badgeTitle": "RSS Feed",
+  "aliases": [
+    "feed"
+  ],
   "liquidGlass": {
     "bundles": [
       {
@@ -16,7 +18,8 @@
         "file": "RSS.icon",
         "source": "official-svg",
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "22bf1eb4bf17"
       }
     ]
   }

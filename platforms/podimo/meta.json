@@ -3,6 +3,7 @@
   "active": true,
   "url": "https://podimo.com",
   "added": "2023-02-06",
+  "flatSource": "official",
   "liquidGlass": {
     "bundles": [
       {
@@ -13,7 +14,8 @@
         "source": "flat-svg-split",
         "appStoreId": 1476538730,
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "6181f523b1ba"
       }
     ]
   }

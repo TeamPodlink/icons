@@ -1,7 +1,23 @@
 {
   "name": "Bluesky",
   "active": true,
+  "url": "https://bsky.app",
+  "added": "2026-10-26",
+  "flatSource": "official",
   "guidelinesUrl": "https://bsky.social/about/support/branding",
   "badgeLabel": "Follow on",
-  "added": "2026-10-26"
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "bluesky",
+        "title": "Bluesky",
+        "variant": null,
+        "file": "Bluesky.icon",
+        "source": "flat-svg-split",
+        "hasDark": true,
+        "renderHash": "2cdb1f444ba3",
+        "hasCircleDark": false
+      }
+    ]
+  }
 }

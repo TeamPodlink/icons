@@ -29,7 +29,12 @@ import { join, resolve } from "node:path";
 import { readBundles, root } from "./lib.mjs";
 
 const GL = resolve(root, "packages/engine");
-const ICTOOL = "/Applications/Icon Composer.app/Contents/Executables/ictool";
+// Standalone Icon Composer, else the copy bundled inside Xcode.
+const ICTOOL = [
+  "/Applications/Icon Composer.app/Contents/Executables/ictool",
+  "/Applications/Xcode.app/Contents/Applications/Icon Composer.app/Contents/Executables/ictool",
+].find(existsSync);
+if (!ICTOOL) throw new Error("Install Icon Composer or Xcode to render icon bundles");
 const PY = process.env.PYTHON ?? "python3";
 const WORK = "/tmp/recipe-sweep";
 const REPORT = join(WORK, "report.json");

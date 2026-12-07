@@ -5,7 +5,7 @@
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { readPlatforms, root } from "./lib.mjs";
+import { bundleHash, readPlatforms, root } from "./lib.mjs";
 import { validateSafeArea } from "./circle-safe-area.mjs";
 
 const BUNDLE_SIZE_CAP = 8 * 1024 * 1024; // 8 MB per .icon bundle
@@ -22,6 +22,18 @@ function dirSize(p) {
 }
 
 const platforms = readPlatforms();
+// Platforms whose icon.svg provenance could not be established (audit
+// of 2026-12-06): mostly v0.1.0 Figma exports with no recorded source,
+// or marks matching only simple-icons / Wikimedia copies rather than a
+// brand-hosted file. Settle one (official or drawn) and remove it here;
+// nothing new may join this list.
+const PROVENANCE_UNKNOWN = new Set([
+  "audacy", "curiocaster", "facebook", "gaana", "greatpods", "instagram",
+  "linkedin", "podchaser", "podengine", "podfriend", "podkicker", "podlp",
+  "podstation", "rephonic", "rumble", "siriusxm", "subscribebyemail",
+  "subscribeonandroid", "tiktok", "truefans", "tunestr", "x", "youtube",
+]);
+
 const slugs = new Set();
 let bundleCount = 0;
 
@@ -45,8 +57,16 @@ for (const { id, dir, meta } of platforms) {
   }
   if (meta.flatSource !== undefined && !["official", "drawn"].includes(meta.flatSource))
     err(`${id}: flatSource must be "official" or "drawn", got ${JSON.stringify(meta.flatSource)}`);
-  if (meta.categories && !Array.isArray(meta.categories))
-    err(`${id}: categories must be an array`);
+  // Provenance and the website link are required for every active
+  // platform: the site's "traced" and "missing url" lenses read them, and
+  // a platform synced in without them (2026-11-29) went unnoticed.
+  if (meta.active !== false && existsSync(join(dir, "icon.svg")) && meta.flatSource === undefined && !PROVENANCE_UNKNOWN.has(id))
+    err(`${id}: active platform with icon.svg needs flatSource ("official" | "drawn")`);
+  if (meta.active !== false && !meta.url)
+    err(`${id}: active platform needs url`);
+  for (const k of ["badgeLabel", "badgeTitle"])
+    if (meta[k] !== undefined && (typeof meta[k] !== "string" || !meta[k].trim()))
+      err(`${id}: ${k} must be a non-empty string`);
   // deprecated: scheduled for removal in the next major @podlink/icons
   // release (issue #14). A deprecated platform is never offered as live.
   if (meta.deprecated !== undefined) {
@@ -92,6 +112,14 @@ for (const { id, dir, meta } of platforms) {
       err(`${bid}: bundle dir not found: ${b.file}`);
       continue;
     }
+    // renderHash: the bundle content build-assets.mjs last rendered.
+    // A mismatch means the shipped rasters (and hasDark) predate the
+    // bundle — measured 2026-12-06: 8 bundles had drifted, 5 of them
+    // with a dark rendition that was never published.
+    if (!b.renderHash)
+      err(`${bid}: never rendered (no renderHash) — run node pipeline/build-assets.mjs --only ${b.slug}`);
+    else if (b.renderHash !== bundleHash(bundle))
+      err(`${bid}: bundle changed since its last render — run node pipeline/build-assets.mjs --only ${b.slug}`);
     const circlePolicy = join(bundle, "circle-layout.json");
     if (existsSync(circlePolicy)) {
       try { validateSafeArea(JSON.parse(readFileSync(circlePolicy, "utf8")).safeArea); }

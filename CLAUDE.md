@@ -10,7 +10,8 @@ Glass — plus the directory website.
 - `pnpm --filter @podlink/icons test` — vitest (runs codegen first)
 - `pnpm dev` — website on :4173 (runs data/asset/api generation first)
 - `node pipeline/validate.mjs` — structural validation (any platform)
-- `node pipeline/build-assets.mjs` — render Liquid Glass rasters (macOS + Icon Composer ONLY)
+- `node pipeline/build-assets.mjs` — render Liquid Glass rasters (macOS + Icon Composer ONLY);
+  records each bundle's `renderHash`, so validate fails on a bundle edited since its render
 - `node pipeline/vectorize-quiver.mjs --only <slug>` — QuiverAI Image-to-SVG
   trace of a platform's raster (key: QUIVERAI_API_KEY in .env); `--adopt`
   writes the facets. Method: the icon-to-flat-svg skill.
@@ -19,12 +20,16 @@ Glass — plus the directory website.
 
 ```
 platforms/<id>/            ← SOURCE OF TRUTH, one folder per platform
-  meta.json                  name, url, categories, aliases, guidelinesUrl,
+  meta.json                  name, url, aliases, guidelinesUrl,
                              flatSource (official | drawn: icon.svg provenance),
-                             liquidGlass.bundles[] (slug/title/variant/file/
-                             recipe/rmse/hasDark)
+                             badgeLabel/badgeTitle (badge wording, default
+                             "Listen on" + name), liquidGlass.bundles[]
+                             (slug/title/variant/file/recipe/rmse/hasDark/
+                             renderHash). validate.mjs requires url and
+                             flatSource on active platforms.
   icon.svg                   flat 32×32 (viewBox "0 0 32 32")
-  badge.svg[, badge-dark]    badge artwork
+  badge.svg[, badge-dark]    badge artwork (optional: without it the badge
+                             falls back to icon.svg on the house squircle)
   <Name>.icon/               Liquid Glass bundles (Icon Composer format)
 
 packages/icons             @podlink/icons (published). Its codegen ASSEMBLES

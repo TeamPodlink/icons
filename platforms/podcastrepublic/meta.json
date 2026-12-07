@@ -16,7 +16,8 @@
         "hasDark": true,
         "source": "decanted",
         "appStoreId": 6443981281,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "76ae6acf00f9"
       }
     ]
   }

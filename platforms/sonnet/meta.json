@@ -14,7 +14,8 @@
         "source": "flat-svg-split",
         "playStoreId": "com.sonnet.app",
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "56e15c9a6da4"
       }
     ]
   }

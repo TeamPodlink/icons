@@ -3,6 +3,7 @@
   "active": true,
   "url": "https://music.youtube.com",
   "added": "2024-01-08",
+  "flatSource": "drawn",
   "guidelinesUrl": "https://support.google.com/youtube/answer/13379217?hl=en",
   "liquidGlass": {
     "bundles": [
@@ -14,7 +15,8 @@
         "source": "flat-svg-split",
         "appStoreId": 1017492454,
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "d83b3dfc168b"
       }
     ]
   }

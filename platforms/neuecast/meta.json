@@ -3,6 +3,7 @@
   "active": true,
   "url": "https://neuecast.app",
   "added": "2026-08-17",
+  "flatSource": "drawn",
   "liquidGlass": {
     "bundles": [
       {
@@ -13,7 +14,8 @@
         "source": "flat-svg",
         "appStoreId": 6446780219,
         "hasDark": false,
-        "darkStatus": "native"
+        "darkStatus": "native",
+        "renderHash": "a06b95c1b40d"
       }
     ]
   }

@@ -1,5 +1,20 @@
 {
   "name": "Rumble",
   "active": true,
-  "added": "2026-10-25"
+  "url": "https://rumble.com",
+  "added": "2026-10-25",
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "rumble",
+        "title": "Rumble",
+        "variant": null,
+        "file": "Rumble.icon",
+        "source": "flat-svg-split",
+        "hasDark": true,
+        "renderHash": "51cd0b2b95a7",
+        "hasCircleDark": false
+      }
+    ]
+  }
 }

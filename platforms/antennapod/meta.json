@@ -15,7 +15,8 @@
         "source": "flat-svg-split",
         "playStoreId": "de.danoeh.antennapod",
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "31c66f94e570"
       }
     ]
   }

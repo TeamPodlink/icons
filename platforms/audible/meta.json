@@ -15,7 +15,8 @@
         "hasDark": true,
         "source": "official-svg",
         "appStoreId": 379693831,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "381604ed385a"
       }
     ]
   }

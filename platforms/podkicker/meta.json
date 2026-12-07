@@ -13,7 +13,8 @@
         "source": "flat-svg-split",
         "playStoreId": "ait.podka",
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "eb0b8272811b"
       }
     ]
   }

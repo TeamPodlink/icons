@@ -14,7 +14,8 @@
         "hasDark": true,
         "source": "adaptive-icon",
         "appStoreId": 388449677,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "f56fe1a65f48"
       }
     ]
   }

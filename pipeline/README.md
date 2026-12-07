@@ -8,11 +8,11 @@ scripts.
 | --- | --- | --- |
 | `export-figma.mjs` | Node 24 | Generates a local `.fig` with one component set per platform, Square/Circle variants, an artwork preview, and a conversion report. See [Figma export](figma-export.md). |
 | `review-store-materials.mjs` | macOS + Icon Composer 27 | Stages 36 material combinations per platform against refreshed store artwork. Does not adopt candidates automatically. See [October material review](liquid-glass-review-2026-10.md). |
-| `validate.mjs` | any (CI) | Structural checks: meta.json schema, bundle slugs/dirs, icon.json parses, layer assets exist, size caps, recipe presence |
+| `validate.mjs` | any (CI) | Structural checks: meta.json schema (active platforms need `url` + `flatSource`), bundle slugs/dirs, icon.json parses, layer assets exist, size caps, recipe presence, and each bundle's `renderHash` against its current content (a bundle edited since its last render fails) |
 | `build-data.mjs` | any | Emits `apps/web/lib/platforms.gen.json` — the merged dataset the site renders (debug categories are computed in the site lib from these fields) |
 | `sync-web-assets.mjs` | any | Copies Liquid Glass rasters + flat/badge SVGs into `apps/web/public/` and emits content revisions so Compare canvases reload changed inputs (non-fatal when sources missing); skips the raster copy when `VITE_ASSET_BASE` is set (production builds serve them from R2). Compare uses lossless PNG masters. |
-| `upload-assets.mjs` | maintainer (R2 credentials) | Uploads `packages/refraction/assets` + `manifest.json` to R2 under the immutable `<version>/` prefix (refuses to overwrite; `--force-verify` checksum-compares, report only); `--zip <out>` writes the GitHub-Release archive for self-hosters; `--dry-run` previews without credentials. Env: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` |
-| `build-assets.mjs` | **macOS + Icon Composer** | Renders every Liquid Glass bundle via ictool (Default + Dark) for macOS squircles and watchOS circles, dedupes identical dark renditions per shape, emits 32-512 AVIF+WebP + 1024 PNG into `packages/refraction/assets`, writes measured dark metadata into meta.json; `--shape circle` preserves existing squircle files |
+| `upload-assets.mjs` | maintainer (R2 credentials) | Uploads `packages/refraction/assets` + `manifest.json` to R2 under the immutable `<version>/` prefix (refuses to overwrite; every upload ends with a checksum verify of the whole prefix and fails if anything is missing; `--resume` adds only missing files; `--force-verify` checksum-compares, report only; bucket CORS: "Asset hosting (R2)" below); `--zip <out>` writes the GitHub-Release archive for self-hosters; `--dry-run` previews without credentials. Env: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` |
+| `build-assets.mjs` | **macOS + Icon Composer** | Renders every Liquid Glass bundle via ictool (Default + Dark) for macOS squircles and watchOS circles, dedupes identical dark renditions per shape, emits 32-512 AVIF+WebP + 1024 PNG into `packages/refraction/assets`, writes measured dark metadata and the bundle's `renderHash` (both shapes rendered) into meta.json; `--shape circle` preserves existing squircle files |
 | `build-svg-icons.mjs` | **macOS + Icon Composer + Chrome** | Builds `.icon` bundles from platforms' flat `icon.svg` (glassless platforms only), then attempts the dark-variant SPLIT on each by default. Emits review sheets for visual QA. See the header comment for modes, flags, and the split rules (Apple's automatic dark derivation, monochrome-only whitening, knockout detection) |
 | `build-recipes.mjs` | **macOS + Icon Composer** | Runs the two-phase procedural-recipe pipeline (`packages/engine/tools`) over all-SVG bundles and reports RMSE vs ictool; `--adopt <maxRmse>` copies winners into `packages/engine/recipes`, sets recipe/rmse in meta.json, and regenerates `recipeSlugs`. Set `PYTHON` to a venv with numpy+Pillow |
 | `audit-dark-status.mjs` | any | Classifies every `hasDark:false` bundle as `darkStatus: "native"` (artwork already dark — identical light/dark is correct) or `"missing"` (dark-variant backlog), measured from the bundle's own 1024 layer composite via the border-ring dark classifier + mean-luminance law; `--write` records it into meta.json. See "The dark-status split" below |
@@ -77,6 +77,39 @@ The site's class-theme preview mounts both renditions; `loading="lazy"`
 keeps the hidden one from being fetched (verified: a boxless lazy
 image never loads; it loads on demand when the theme class flips).
 Overriding `loading="eager"` reintroduces the double fetch.
+
+## Asset hosting (R2)
+
+Releases live in the `refraction-assets` R2 bucket under an immutable
+`<version>/` prefix, served at `https://icon-assets.podlink.com/<version>/`.
+Two things must hold for the site to work, and neither is visible from
+the grid (cards only load the 128/256 AVIF through plain `<img>`):
+
+1. **Every file is published.** The detail view's 2× hero, Copy/Download
+   PNG and the Compare canvases all use the 1024px `<slug>[-dark].png`
+   masters. `0.3.0` first shipped without its 251 PNGs and the detail view
+   404'd until they were added (2026-12-06). `upload-assets.mjs` now
+   re-lists and checksum-compares the prefix after every upload and fails
+   if anything is missing or differs; `--resume` uploads only the missing
+   files and refuses if a published object differs from its local file,
+   so it never overwrites. `--force-verify` runs the same check, report
+   only.
+2. **The bucket has a CORS rule.** Copy, Download and Compare `fetch()` the
+   rasters (or draw them on a `crossOrigin` canvas) from
+   `icons.podlink.com`, which is a different origin. Without
+   `Access-Control-Allow-Origin` the browser blocks them even though the
+   `<img>` hero renders fine. The rule is
+   [`r2-cors.json`](r2-cors.json): `GET`/`HEAD` from the site and the
+   local dev server. Apply it to a new or rebuilt bucket with:
+
+   ```sh
+   npx wrangler@4.151.3 r2 bucket cors set refraction-assets --file pipeline/r2-cors.json
+   npx wrangler@4.151.3 r2 bucket cors list refraction-assets   # confirm
+   ```
+
+   Check it from the command line with
+   `curl -sI -H "Origin: https://icons.podlink.com" https://icon-assets.podlink.com/<version>/<slug>.png`
+   — the response must carry `access-control-allow-origin`.
 
 ## Known recipe limitations
 
@@ -8102,3 +8135,69 @@ Scores are stored in `facet-drift.json` under `glassStore`; other comparisons
 are preserved. An `--only <slug>` refresh preserves other glassStore entries.
 The first full pass measured 65 App Store pairs. Scores use central 60% RGB
 RMSE at 256px in sRGB; comparison canvases display the whole shared opaque area.
+
+## Records kept outside this ledger
+
+Indexed 2026-12-06. Rounds that wrote their findings into their own
+files, so a `grep` of this ledger alone misses them:
+
+| Record | What it covers |
+| --- | --- |
+| [platform-additions-2026-10/](platform-additions-2026-10/README.md) | The nine October consumer-service additions (anghami … zvuk): sources, store ids, how the flats were made (`sources.json`) |
+| [appstore-artwork-refresh-2026-10.md](appstore-artwork-refresh-2026-10.md) | Store artwork re-fetch from the displayed (not lookup) icon |
+| [liquid-glass-review-2026-10.md](liquid-glass-review-2026-10.md) (+ `.json`, `-results-2026-10.json`) | Material review behind `review-store-materials.mjs` |
+| [background-gradient-review-2026-10.md](background-gradient-review-2026-10.md) | Canvas backgrounds fitted to the refreshed store artwork |
+| [android-circle-review-2026-10.md](android-circle-review-2026-10.md) | APK adaptive-icon resources for the watchOS circle renditions |
+| [raster-elements-review-2026-10.md](raster-elements-review-2026-10.md) | The raster-layer vectorisation backlog |
+| [vector-translucency-2026-10.md](vector-translucency-2026-10.md) | Opacity masks measured into the vector foregrounds |
+| [../docs/live-platform-compatibility.md](../docs/live-platform-compatibility.md) | npm 0.3.0: twitch, kick, rumble, facebook, instagram, linkedin, tiktok, x, substack, patreon (sources + hashes) |
+| [../docs/social-platform-icons.md](../docs/social-platform-icons.md) | npm 0.4.0: the eleven social/supporter marks, official sources, `badgeLabel` |
+| [../docs/nostr-icon.md](../docs/nostr-icon.md), [../docs/peertube-icon.md](../docs/peertube-icon.md) | npm 0.5.0 additions |
+| [../docs/npr-bbcsounds-icons.md](../docs/npr-bbcsounds-icons.md) | npm 0.6.0: NPR and the BBC Sounds lockup |
+
+The `docs/` files came in with the main → refraction sync (19fb0b3);
+they were written on the npm branch, which has no Liquid Glass facet.
+
+## Data-gap audit (2026-12-06)
+
+Agents working from the npm branch had added platforms without the
+facet toolkit. Measured gaps and what closed them:
+
+- **Stale renders.** 8 bundles had changed since their last render
+  (airshow, deezer, greatpods, neuecast, parasocial, truefans,
+  podcastparrot, rss). All 110 bundles were re-rendered; deezer et al.
+  still render identical light/dark, so `darkStatus: "native"` stood.
+  build-assets.mjs now records `renderHash` (`bundleHash()` in lib.mjs)
+  and validate.mjs fails a bundle whose content no longer matches.
+- **Badges.** The site counted a badge only when `badge.svg` existed;
+  npm ships the icon.svg fallback for every platform. build-data.mjs now
+  uses the npm rule (all 110 active platforms). The five static-only
+  wordings (rss, subscribebyemail, subscribeonandroid, youtube, netflix)
+  moved from build-static.ts into meta.json `badgeLabel`/`badgeTitle`,
+  which `<PlatformBadge>` now reads too — React had said "Listen on RSS"
+  where the static badge said "Get the RSS Feed".
+- **Glass for the synced platforms.** 24 platforms (bluesky … x, npr)
+  got bundles from `build-svg-icons.mjs`; instagram went
+  `flat-svg-browser`. twitch and buymeacoffee were rebuilt `--no-split`:
+  the split dark rendition dropped twitch's black outline and eyes and
+  sank buymeacoffee's outline into the dark canvas.
+- **url / flatSource.** Every active platform has a url;
+  validate.mjs now requires it and `flatSource`, except the 23 listed in
+  its `PROVENANCE_UNKNOWN` (no recorded source, or matching only
+  simple-icons/Wikimedia copies).
+- **Traced flats.** See platform-additions-2026-10/README.md.
+- **BBC Sounds — flat matches the app again.** npm 0.6.0 shipped the
+  website's BBC + SOUNDS lockup (docs/npr-bbcsounds-icons.md: the app's
+  bars had no official vector). The flat and badge are restored from
+  572dc03, then the drawing was replaced by BBC's own vector: the six
+  paths of the Android app's adaptive-icon foreground (Play 2.66.0),
+  placed by a centred crop fit to the App Store artwork within 0.05
+  units, on the iOS charcoal gradient. Bundle, flat and badge share it;
+  `flatSource` is `official`. Provenance in BBCSounds.icon/Glyph.md.
+  Central RMSE against the Store art at 256: 2.31 (quick scorer; the
+  old drawing's 4.19 came from the October scorer).
+- **Not a gap.** Seven bundles lack `hasCircleDark`: build-assets only
+  writes it when the circle differs from the squircle.
+- `--split-existing` regenerates icon.json from scratch: it erased
+  hungama's watchOS circle layout and mixcloud/zvuk's dark
+  specializations. Restore those files when swapping a glyph.

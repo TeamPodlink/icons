@@ -1,6 +1,22 @@
 {
   "name": "Patreon",
   "active": true,
+  "url": "https://www.patreon.com",
+  "added": "2026-10-25",
+  "flatSource": "official",
   "guidelinesUrl": "https://www.patreon.com/brand",
-  "added": "2026-10-25"
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "patreon",
+        "title": "Patreon",
+        "variant": null,
+        "file": "Patreon.icon",
+        "source": "flat-svg-split",
+        "hasDark": true,
+        "renderHash": "0cdbaa715563",
+        "hasCircleDark": false
+      }
+    ]
+  }
 }

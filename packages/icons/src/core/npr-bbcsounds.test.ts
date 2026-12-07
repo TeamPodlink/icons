@@ -46,21 +46,33 @@ describe('NPR and BBC Sounds', () => {
     expect(Math.hypot(width / 2, height / 2)).toBeLessThan(16)
   })
 
-  it('keeps the official BBC blocks and SOUNDS wordmark paths on black', () => {
+  it('draws BBC Sounds as the app icon: the Android vector on the iOS gradient', () => {
     const document = source('bbcsounds')
     expect(document.querySelector('image, filter, parsererror')).toBeNull()
-    expect(document.querySelector('svg > rect')?.getAttribute('fill')).toBe('#000')
-    const [blocks, wordmark] = [...document.querySelectorAll('svg > path')]
-    expect(blocks.getAttribute('fill')).toBe('#fff')
-    expect(blocks.getAttribute('fill-rule')).toBe('evenodd')
-    expect(wordmark.getAttribute('fill')).toBe('#FA6400')
-    // Computed from the inline SVGs served on https://www.bbc.co.uk/sounds.
-    expect(hash(blocks.getAttribute('d')!)).toBe(
-      '64a4782a761489dcab2678d276caeba422b1ad58a030e409cefecfd82c5e7654',
+    const stops = [...document.querySelectorAll('linearGradient stop')]
+    expect(stops.map((stop) => stop.getAttribute('stop-color'))).toEqual(['#393c3e', '#131517'])
+    expect(document.querySelector('svg > path')?.getAttribute('d')).toBe('M0 0h32v32H0z')
+    const glyph = document.querySelector('svg > g')!
+    expect(glyph.getAttribute('transform')).toBe('translate(16 16) scale(.505) translate(-54 -54)')
+    const paths = [...glyph.querySelectorAll('path')]
+    expect(paths.map((path) => path.getAttribute('fill'))).toEqual([
+      '#fa6400',
+      '#d24712',
+      '#a13104',
+      '#ffffff',
+      '#ffffff',
+      '#ffffff',
+    ])
+    // ic_launcher_foreground.xml in com.bbc.sounds 2.66.0 (see BBCSounds.icon/Glyph.md).
+    expect(hash(paths.map((path) => path.getAttribute('d')).join('\n'))).toBe(
+      'c0030c060ddc069c1cf3abfbcf44aed729d97484a0d0652e4b9333854d4edd9c',
     )
-    expect(hash(wordmark.getAttribute('d')!)).toBe(
-      '8c9f3eb98dfe2179aee5c93a9f65c400aaf5565d74da0f37aa038a1f5f5536a3',
+    // Same group as the Liquid Glass bundle, so flat, badge and glass agree.
+    const bundle = new DOMParser().parseFromString(
+      readFileSync(join(root, '../../platforms/bbcsounds/BBCSounds.icon/Assets/icon.svg'), 'utf8'),
+      'image/svg+xml',
     )
+    expect(bundle.querySelector('svg > g')?.outerHTML).toBe(glyph.outerHTML)
   })
 
   for (const [name, id] of [

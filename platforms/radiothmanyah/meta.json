@@ -18,7 +18,8 @@
         "source": "flat-svg",
         "appStoreId": 1641282078,
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "ff918561da75"
       }
     ]
   }

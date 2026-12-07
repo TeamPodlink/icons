@@ -4,6 +4,8 @@
   "url": "https://www.subscribebyemail.com",
   "added": "2024-01-11",
   "guidelinesUrl": "https://www.subscribebyemail.com/podcasters/",
+  "badgeLabel": "Subscribe by",
+  "badgeTitle": "Email",
   "liquidGlass": {
     "bundles": [
       {
@@ -13,7 +15,8 @@
         "file": "SubscribebyEmail.icon",
         "source": "flat-svg-split",
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "28b6bc5f1ee6"
       }
     ]
   }

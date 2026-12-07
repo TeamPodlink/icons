@@ -1,4 +1,5 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -30,4 +31,25 @@ export function readBundles() {
       bundlePath: join(dir, b.file),
     }))
   );
+}
+
+/**
+ * Content hash of a .icon bundle: every non-dot file under it (icon.json,
+ * Assets/*, circle-layout.json), by relative path, first 12 hex digits.
+ * build-assets.mjs records it per bundle as meta.json `renderHash` after
+ * rendering; validate.mjs recomputes it, so a bundle edited after its
+ * last render fails validation instead of shipping a stale raster.
+ */
+export function bundleHash(bundlePath) {
+  const hash = createHash("sha256");
+  const walk = (rel) => {
+    for (const name of readdirSync(join(bundlePath, rel)).sort()) {
+      if (name.startsWith(".")) continue;
+      const r = rel ? `${rel}/${name}` : name;
+      if (statSync(join(bundlePath, r)).isDirectory()) walk(r);
+      else hash.update(r).update("\0").update(readFileSync(join(bundlePath, r)));
+    }
+  };
+  walk("");
+  return hash.digest("hex").slice(0, 12);
 }

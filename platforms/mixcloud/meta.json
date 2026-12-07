@@ -3,7 +3,7 @@
   "active": true,
   "url": "https://www.mixcloud.com",
   "added": "2026-10-16",
-  "flatSource": "drawn",
+  "flatSource": "official",
   "liquidGlass": {
     "bundles": [
       {
@@ -14,7 +14,8 @@
         "source": "flat-svg-split",
         "appStoreId": 401206431,
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "8c3607f1c2ce"
       }
     ]
   }

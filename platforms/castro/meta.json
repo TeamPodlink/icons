@@ -1,9 +1,10 @@
 {
   "name": "Castro",
   "active": true,
-  "guidelinesUrl": "https://castro.fm/support/link-to-your-podcast-in-castro",
   "url": "https://castro.fm",
   "added": "2023-02-06",
+  "flatSource": "official",
+  "guidelinesUrl": "https://castro.fm/support/link-to-your-podcast-in-castro",
   "liquidGlass": {
     "bundles": [
       {
@@ -14,7 +15,8 @@
         "hasDark": true,
         "source": "flat-svg-split",
         "appStoreId": 1080840241,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "9a8a8c832948"
       }
     ]
   }

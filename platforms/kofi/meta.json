@@ -1,7 +1,23 @@
 {
   "name": "Ko-fi",
   "active": true,
+  "url": "https://ko-fi.com",
+  "added": "2026-10-26",
+  "flatSource": "official",
   "guidelinesUrl": "https://more.ko-fi.com/brand-assets",
   "badgeLabel": "Support on",
-  "added": "2026-10-26"
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "kofi",
+        "title": "Ko-fi",
+        "variant": null,
+        "file": "Kofi.icon",
+        "source": "flat-svg-split",
+        "hasDark": true,
+        "renderHash": "e29e606a50dc",
+        "hasCircleDark": false
+      }
+    ]
+  }
 }

@@ -1,7 +1,23 @@
 {
   "name": "Threads",
   "active": true,
+  "url": "https://www.threads.com",
+  "added": "2026-10-26",
+  "flatSource": "official",
   "guidelinesUrl": "https://www.meta.com/brand/resources/threads/",
   "badgeLabel": "Follow on",
-  "added": "2026-10-26"
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "threads",
+        "title": "Threads",
+        "variant": null,
+        "file": "Threads.icon",
+        "source": "flat-svg-split",
+        "hasDark": true,
+        "renderHash": "5b5cce1ce287",
+        "hasCircleDark": false
+      }
+    ]
+  }
 }

@@ -3,6 +3,7 @@
   "active": true,
   "url": "https://podcastaddict.com",
   "added": "2023-02-06",
+  "flatSource": "drawn",
   "liquidGlass": {
     "bundles": [
       {
@@ -13,7 +14,8 @@
         "source": "flat-svg-split",
         "playStoreId": "com.bambuna.podcastaddict",
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "981b84deb406"
       }
     ]
   }

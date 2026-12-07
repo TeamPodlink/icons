@@ -48,6 +48,12 @@ centred vertically on a full-bleed black plate. Paths are not redrawn or traced.
 The site's older touch icon (three orange bars on black) is a PNG only; no
 official vector of it was found, so it is not used.
 
+**Superseded (2026-12-06):** the flat and badge now match the app icon,
+using BBC's own vector from the Android app's adaptive icon (BBC blocks and
+three orange bars), shared with the Liquid Glass bundle. Provenance:
+platforms/bbcsounds/BBCSounds.icon/Glyph.md. See "Data-gap audit" in
+pipeline/README.md.
+
 ## Review
 
 [Rendered contact sheet](review/npr-bbcsounds.png) shows React's three shapes,

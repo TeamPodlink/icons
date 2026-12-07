@@ -1,7 +1,22 @@
 {
   "name": "Venmo",
   "active": true,
+  "url": "https://venmo.com",
+  "added": "2026-10-26",
+  "flatSource": "official",
   "guidelinesUrl": "https://newsroom.paypal-corp.com/media-resources",
   "badgeLabel": "Support on",
-  "added": "2026-10-26"
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "venmo",
+        "title": "Venmo",
+        "variant": null,
+        "file": "Venmo.icon",
+        "source": "flat-svg",
+        "hasDark": false,
+        "renderHash": "1b72460075df"
+      }
+    ]
+  }
 }

@@ -130,7 +130,12 @@ import { join } from "node:path";
 import sharp from "sharp";
 import { readPlatforms } from "./lib.mjs";
 
-const ICTOOL = "/Applications/Icon Composer.app/Contents/Executables/ictool";
+// Standalone Icon Composer, else the copy bundled inside Xcode.
+const ICTOOL = [
+  "/Applications/Icon Composer.app/Contents/Executables/ictool",
+  "/Applications/Xcode.app/Contents/Applications/Icon Composer.app/Contents/Executables/ictool",
+].find(existsSync);
+if (!ICTOOL) throw new Error("Install Icon Composer or Xcode to render icon bundles");
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const CANVAS = 1024;
 const DARK_GRADIENT = {

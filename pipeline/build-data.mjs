@@ -78,7 +78,10 @@ const out = readPlatforms().map(({ id, dir, meta }) => ({
   popularityRank: popularityRank[id] ?? null,
   guidelinesUrl: meta.guidelinesUrl ?? null,
   hasFlat: existsSync(join(dir, "icon.svg")),
-  hasBadge: existsSync(join(dir, "badge.svg")),
+  // Same rule as @podlink/icons build-static: badge.svg when present,
+  // else the icon.svg fallback on the house squircle. npm ships a badge
+  // for every platform with either; the site showed only badge.svg ones.
+  hasBadge: existsSync(join(dir, "badge.svg")) || existsSync(join(dir, "icon.svg")),
   flatSource: meta.flatSource ?? null,
   rasterFacets: rasterFacets(dir, meta),
   bundles: (meta.liquidGlass?.bundles ?? []).map((b) => ({

@@ -4,6 +4,7 @@
   "url": "https://www.youtube.com",
   "added": "2023-02-06",
   "guidelinesUrl": "https://support.google.com/youtube/answer/13379217?hl=en",
+  "badgeLabel": "Watch on",
   "liquidGlass": {
     "bundles": [
       {
@@ -14,7 +15,8 @@
         "source": "flat-svg-split",
         "appStoreId": 544007664,
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "0a4b58dbc3f8"
       }
     ]
   }

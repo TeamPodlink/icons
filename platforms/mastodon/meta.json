@@ -1,7 +1,23 @@
 {
   "name": "Mastodon",
   "active": true,
+  "url": "https://joinmastodon.org",
+  "added": "2026-10-26",
+  "flatSource": "official",
   "guidelinesUrl": "https://joinmastodon.org/branding",
   "badgeLabel": "Follow on",
-  "added": "2026-10-26"
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "mastodon",
+        "title": "Mastodon",
+        "variant": null,
+        "file": "Mastodon.icon",
+        "source": "flat-svg-split",
+        "hasDark": true,
+        "renderHash": "69f5900d8b88",
+        "hasCircleDark": false
+      }
+    ]
+  }
 }

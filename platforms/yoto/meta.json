@@ -3,6 +3,7 @@
   "active": true,
   "url": "https://yotoplay.com",
   "added": "2026-08-17",
+  "flatSource": "official",
   "liquidGlass": {
     "bundles": [
       {
@@ -13,7 +14,8 @@
         "source": "flat-svg-split",
         "appStoreId": 1412039719,
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "e222ea43689e"
       }
     ]
   }

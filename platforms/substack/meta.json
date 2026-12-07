@@ -1,6 +1,22 @@
 {
   "name": "Substack",
   "active": true,
+  "url": "https://substack.com",
+  "added": "2026-10-25",
+  "flatSource": "official",
   "guidelinesUrl": "https://substack.com/brand",
-  "added": "2026-10-25"
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "substack",
+        "title": "Substack",
+        "variant": null,
+        "file": "Substack.icon",
+        "source": "flat-svg-split",
+        "hasDark": true,
+        "renderHash": "8e9e30236d10",
+        "hasCircleDark": false
+      }
+    ]
+  }
 }

@@ -41,15 +41,6 @@ const FONT_PATH = join(ROOT, 'node_modules/@fontsource/inter/files/inter-latin-4
 // pipeline/README.md, "The three squircles".
 const HOUSE_SQUIRCLE_24 = shapes.superellipse.svgPath(24)
 
-// Platforms with custom badge text (instead of "Listen on" / platform name)
-const BADGE_TEXT_OVERRIDES: Record<string, { small: string; large: string }> = {
-  rss: { small: 'Get the', large: 'RSS Feed' },
-  subscribebyemail: { small: 'Subscribe by', large: 'Email' },
-  subscribeonandroid: { small: 'Subscribe on', large: 'Android' },
-  youtube: { small: 'Watch on', large: 'YouTube' },
-  netflix: { small: 'Watch on', large: 'Netflix' },
-}
-
 // Badge layout constants (derived from CSS)
 const BADGE_H = 40
 const ICON_X = 8
@@ -181,9 +172,10 @@ function generateBadge(
   const smallY = baselineY(textBlockTop, SMALL_LINE_HEIGHT, SMALL_FONT_SIZE)
   const largeY = baselineY(textBlockTop + SMALL_LINE_HEIGHT, LARGE_LINE_HEIGHT, LARGE_FONT_SIZE)
 
-  const override = BADGE_TEXT_OVERRIDES[name]
-  const smallText = override?.small ?? badgeLabel ?? 'Listen on'
-  const largeText = override?.large ?? platformName
+  // Badge wording lives in platforms/<id>/meta.json (badgeLabel,
+  // badgeTitle) so the static badges and <PlatformBadge> read one source.
+  const smallText = badgeLabel ?? 'Listen on'
+  const largeText = platformName
 
   const smallPath = textToPath(smallText, TEXT_X, smallY, SMALL_FONT_SIZE)
   const largePath = textToPath(largeText, TEXT_X, largeY, LARGE_FONT_SIZE, LARGE_LETTER_SPACING)
@@ -277,6 +269,7 @@ function main() {
     const hasFlat = existsSync(join(dir, 'icon.svg'))
     const platform = platformMap.get(name)
     const platformName = platform?.name || name.charAt(0).toUpperCase() + name.slice(1)
+    const badgeTitle = platform?.badgeTitle || platformName
 
     try {
       if (hasFlat) {
@@ -304,7 +297,7 @@ function main() {
         generateBadge(
           darkBadgeIcon.svg,
           name,
-          platformName,
+          badgeTitle,
           'dark',
           darkBadgeIcon.isBadge,
           platform?.badgeLabel,
@@ -315,7 +308,7 @@ function main() {
         generateBadge(
           lightBadgeIcon.svg,
           name,
-          platformName,
+          badgeTitle,
           'light',
           lightBadgeIcon.isBadge,
           platform?.badgeLabel,

@@ -93,3 +93,25 @@ describe('new platform badge labels', () => {
     }
   })
 })
+
+// These five were once a build-static-only override table, so the static
+// badges said "Get the RSS Feed" while <PlatformBadge> said "Listen on RSS".
+// Both now read meta.json badgeLabel/badgeTitle.
+describe('badge wording shared by static and React badges', () => {
+  for (const [id, label, title] of [
+    ['rss', 'Get the', 'RSS Feed'],
+    ['subscribebyemail', 'Subscribe by', 'Email'],
+    ['subscribeonandroid', 'Subscribe on', 'Android'],
+    ['youtube', 'Watch on', 'YouTube'],
+    ['netflix', 'Watch on', 'Netflix'],
+  ] as const) {
+    it(`${id} reads "${label} ${title}"`, () => {
+      const platform = getPlatform(id)!
+      expect(platform.badgeLabel).toBe(label)
+      expect(platform.badgeTitle ?? platform.name).toBe(title)
+      const markup = renderToStaticMarkup(createElement(PlatformBadge, { platform: id }))
+      const badge = new DOMParser().parseFromString(markup, 'text/html').body.firstElementChild!
+      expect(badge.getAttribute('aria-label')).toBe(`${label} ${title}`)
+    })
+  }
+})

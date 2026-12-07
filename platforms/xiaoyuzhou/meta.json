@@ -2,7 +2,7 @@
   "name": "Xiaoyuzhou",
   "active": true,
   "aliases": [
-    "\u5c0f\u5b87\u5b99",
+    "小宇宙",
     "Xiao Yu Zhou",
     "XiaoYuZhou FM"
   ],
@@ -19,7 +19,8 @@
         "source": "flat-svg",
         "appStoreId": 1488894313,
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "b180ea1d25de"
       }
     ]
   }

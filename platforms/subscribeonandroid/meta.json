@@ -4,6 +4,8 @@
   "url": "https://www.subscribeonandroid.com",
   "added": "2024-01-11",
   "guidelinesUrl": "https://www.subscribeonandroid.com/podcasters/",
+  "badgeLabel": "Subscribe on",
+  "badgeTitle": "Android",
   "liquidGlass": {
     "bundles": [
       {
@@ -13,7 +15,8 @@
         "file": "SubscribeonAndroid.icon",
         "source": "flat-svg-split",
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "1f751e7bd95e"
       }
     ]
   }

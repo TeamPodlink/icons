@@ -3,7 +3,7 @@
   "active": true,
   "url": "https://www.anghami.com",
   "added": "2026-10-16",
-  "flatSource": "drawn",
+  "flatSource": "official",
   "aliases": [
     "أنغامي"
   ],
@@ -17,7 +17,8 @@
         "source": "flat-svg-split",
         "appStoreId": 545395155,
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "d92692f4d1bd"
       }
     ]
   }

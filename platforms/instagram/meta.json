@@ -1,5 +1,19 @@
 {
   "name": "Instagram",
   "active": true,
-  "added": "2026-10-25"
+  "url": "https://www.instagram.com",
+  "added": "2026-10-25",
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "instagram",
+        "title": "Instagram",
+        "variant": null,
+        "file": "Instagram.icon",
+        "source": "flat-svg-browser",
+        "hasDark": false,
+        "renderHash": "d1fc3db929b8"
+      }
+    ]
+  }
 }

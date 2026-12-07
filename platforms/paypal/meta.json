@@ -1,7 +1,23 @@
 {
   "name": "PayPal",
   "active": true,
+  "url": "https://www.paypal.com",
+  "added": "2026-10-26",
+  "flatSource": "official",
   "guidelinesUrl": "https://newsroom.paypal-corp.com/media-resources",
   "badgeLabel": "Support on",
-  "added": "2026-10-26"
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "paypal",
+        "title": "PayPal",
+        "variant": null,
+        "file": "PayPal.icon",
+        "source": "flat-svg-split",
+        "hasDark": true,
+        "renderHash": "508c01478261",
+        "hasCircleDark": false
+      }
+    ]
+  }
 }

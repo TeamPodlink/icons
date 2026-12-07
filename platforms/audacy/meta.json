@@ -13,7 +13,8 @@
         "source": "flat-svg-split",
         "appStoreId": 323701765,
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "3d38790f8818"
       }
     ]
   }

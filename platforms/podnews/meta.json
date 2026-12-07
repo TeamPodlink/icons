@@ -3,6 +3,7 @@
   "active": true,
   "url": "https://podnews.net",
   "added": "2023-02-06",
+  "flatSource": "official",
   "liquidGlass": {
     "bundles": [
       {
@@ -12,7 +13,8 @@
         "file": "Podnews.icon",
         "source": "flat-svg-split",
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "6098d9e23491"
       }
     ]
   }

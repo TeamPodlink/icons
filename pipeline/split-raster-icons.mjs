@@ -38,12 +38,17 @@
 //                     keeping their canvas fill and glyph.png as-is
 
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 import { readBundles, root } from "./lib.mjs";
 
-const ICTOOL = "/Applications/Icon Composer.app/Contents/Executables/ictool";
+// Standalone Icon Composer, else the copy bundled inside Xcode.
+const ICTOOL = [
+  "/Applications/Icon Composer.app/Contents/Executables/ictool",
+  "/Applications/Xcode.app/Contents/Applications/Icon Composer.app/Contents/Executables/ictool",
+].find(existsSync);
+if (!ICTOOL) throw new Error("Install Icon Composer or Xcode to render icon bundles");
 const DARK_GRADIENT = {
   "linear-gradient": ["gray:0.19200,1.00000", "gray:0.07800,1.00000"],
   orientation: { start: { x: 0.5, y: 0 }, stop: { x: 0.5, y: 1 } },

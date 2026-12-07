@@ -3,6 +3,8 @@
   "active": true,
   "url": "https://www.netflix.com",
   "added": "2026-05-17",
+  "flatSource": "official",
+  "badgeLabel": "Watch on",
   "liquidGlass": {
     "bundles": [
       {
@@ -13,7 +15,8 @@
         "source": "decanted",
         "appStoreId": 363590051,
         "hasDark": true,
-        "hasCircleDark": false
+        "hasCircleDark": false,
+        "renderHash": "52f674bf526f"
       }
     ]
   }
