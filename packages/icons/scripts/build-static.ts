@@ -277,13 +277,11 @@ function main() {
         writtenIcons.add(`${name}.svg`)
         const squircle = join(dir, 'icon-superellipse.svg')
         writeFileSync(join(ICONS_DIR, `${name}.svg`), generateIcon(existsSync(squircle) ? readFileSync(squircle, 'utf-8') : iconSvg, name))
-        for (const shape of ['square', 'circle'] as const) {
-          const variant = join(dir, `icon-${shape}.svg`)
-          const source = existsSync(variant) ? readFileSync(variant, 'utf-8') : iconSvg
-          const filename = `${name}-${shape}.svg`
-          writtenIcons.add(filename)
-          writeFileSync(join(ICONS_DIR, filename), generateIcon(source, `${name}-${shape}`, shape))
-        }
+        const square = join(dir, 'icon-square.svg')
+        const squareSource = existsSync(square) ? readFileSync(square, 'utf-8') : iconSvg
+        const squareFilename = `${name}-square.svg`
+        writtenIcons.add(squareFilename)
+        writeFileSync(join(ICONS_DIR, squareFilename), generateIcon(squareSource, `${name}-square`, 'square'))
         icons++
       }
 

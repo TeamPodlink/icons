@@ -37,21 +37,6 @@ describe('shapes', () => {
     })
   })
 
-  describe('circle', () => {
-    it('returns circle path for given size', () => {
-      const path = shapes.circle.svgPath(32)
-      expect(path).toContain('16')
-      expect(path).toContain('A')
-    })
-
-    it('generates clipPath with circle element', () => {
-      const clip = shapes.circle.clipPath(32)
-      expect(clip).toContain('<circle')
-      expect(clip).toContain('cx="16"')
-      expect(clip).toContain('r="16"')
-    })
-  })
-
   describe('square', () => {
     it('returns rect path for given size', () => {
       const path = shapes.square.svgPath(32)

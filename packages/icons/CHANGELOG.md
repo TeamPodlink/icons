@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Breaking
+
+- Removed `circle` from `IconShape`, the React `shape` prop, and static `<id>-circle.svg` exports. Use `square` or `superellipse` in React and `<id>-square.svg` or `<id>.svg` for static icons.
+
 ## 0.7.0
 
 - Deprecate 23 legacy platforms whose services have shut down or stopped distributing podcasts: apollo, breaker, breez, bullhorn, deepcast, fathom, google, instacast, itunes, jam, lnbeats, luminary, mixerbox, podhero, podknife, podvine, podyssey, radiopublic, resso, samsungfree, stenofm, stitcher and wondery. Each is now `active: false` and carries `deprecated: { since: '0.7.0', reason }` (new `PlatformDeprecation` type). Their IDs, aliases and artwork keep resolving; they will be removed in the next major release (#14). Stop offering them for new links and migrate stored references.

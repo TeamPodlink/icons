@@ -38,11 +38,6 @@ function superellipsePath(size: number): string {
   ].join('')
 }
 
-function circlePath(size: number): string {
-  const r = size / 2
-  return `M${r},0A${r},${r},0,1,1,${r},${size}A${r},${r},0,1,1,${r},0Z`
-}
-
 function squarePath(size: number): string {
   return `M0 0h${size}v${size}H0z`
 }
@@ -51,14 +46,6 @@ const superellipse: ShapeDefinition = {
   svgPath: superellipsePath,
   clipPath(size: number) {
     return `<clipPath id="shape"><path d="${this.svgPath(size)}"/></clipPath>`
-  },
-}
-
-const circle: ShapeDefinition = {
-  svgPath: circlePath,
-  clipPath(size: number) {
-    const r = size / 2
-    return `<clipPath id="shape"><circle cx="${r}" cy="${r}" r="${r}"/></clipPath>`
   },
 }
 
@@ -71,6 +58,5 @@ const square: ShapeDefinition = {
 
 export const shapes: Record<IconShape, ShapeDefinition> = {
   superellipse,
-  circle,
   square,
 }

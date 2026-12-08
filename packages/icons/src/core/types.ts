@@ -1,4 +1,4 @@
-export type IconShape = 'square' | 'circle' | 'superellipse'
+export type IconShape = 'square' | 'superellipse'
 
 export interface Platform {
   id: string
