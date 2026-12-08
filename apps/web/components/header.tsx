@@ -1,7 +1,9 @@
 import { Link } from "react-router";
 import { Github } from "lucide-react";
 import { MaterialsIcon } from "@/components/materials-icon";
+import { StoreCompareToggle } from "@/components/store-compare-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { lensesEnabled } from "@/lib/platforms";
 
 const REPO_URL = "https://github.com/TeamPodlink/icons";
 
@@ -14,6 +16,7 @@ export function Header() {
           <h2 className="text-xl font-medium tracking-tight">Podlink Icons</h2>
         </Link>
         <div className="flex h-5 items-center space-x-2.5">
+          {lensesEnabled && <StoreCompareToggle />}
           <ThemeToggle />
           <div className="hidden h-5 w-px bg-neutral-300 md:block dark:bg-neutral-800" />
           <a

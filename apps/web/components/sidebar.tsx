@@ -12,6 +12,7 @@ import { MaterialsIcon } from "@/components/materials-icon";
 import { categorySlug, facetCounts, getCategories } from "@/lib/platforms";
 import { ScrollFade } from "@/components/scroll-fade";
 import { cn } from "@/lib/cn";
+import { setShapeParam, type ShapeGrid } from "@/lib/vector-shape";
 
 const itemBase =
   "flex h-8 w-full items-center justify-between space-x-3 rounded-md px-2 py-1.5 text-sm text-neutral-600 hover:text-black dark:text-neutral-400 dark:hover:text-white";
@@ -28,13 +29,20 @@ function Count({ children }: { children: React.ReactNode }) {
 
 export function Sidebar() {
   const { pathname, search } = useLocation();
-  // Facet switches keep the visitor's search/sort context (docs links stay clean).
-  const carry = (href: string) => href + search;
+  // Facet switches keep the visitor's search/sort context (docs links
+  // stay clean). ?shape= carries only where the target grid offers it,
+  // and drops when it names that grid's default.
+  const carry = (href: string, grid: ShapeGrid) => {
+    const next = new URLSearchParams(search);
+    setShapeParam(next, grid, next.get("shape"));
+    const query = next.toString();
+    return query ? `${href}?${query}` : href;
+  };
   const categories = getCategories();
 
   const links = [
-    { href: "/", label: "Liquid Glass", icon: MaterialsIcon, count: facetCounts.glass },
-    { href: "/vector", label: "Vector", icon: PenTool, count: facetCounts.flat },
+    { href: "/", grid: "glass" as const, label: "Liquid Glass", icon: MaterialsIcon, count: facetCounts.glass },
+    { href: "/vector", grid: "flat" as const, label: "Vector", icon: PenTool, count: facetCounts.flat },
   ];
 
   const docs = [
@@ -48,10 +56,10 @@ export function Sidebar() {
   return (
     <aside className="w-54 hidden h-[calc(100vh-4.5rem)] flex-col space-y-3 overflow-x-hidden bg-neutral-100 px-2 md:fixed md:left-1 md:flex dark:bg-neutral-950">
       <nav className="flex flex-col space-y-0.5">
-        {links.map(({ href, label, icon: Icon, count }) => (
+        {links.map(({ href, grid, label, icon: Icon, count }) => (
           <Link
             key={href}
-            to={carry(href)}
+            to={carry(href, grid)}
             className={cn(itemBase, pathname === href && itemActive)}
           >
             <span className="flex items-center space-x-2">

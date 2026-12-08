@@ -4,7 +4,6 @@ import { useLocation, useSearchParams } from "react-router";
 import Fuse from "fuse.js";
 import { ArrowDownUp, ArrowUpDown, Check, FileDown, Ruler, Search, TrendingUp } from "lucide-react";
 import { useEffect } from "react";
-import { GridComparisonControl } from "@/components/comparison-control";
 import { IconCard } from "@/components/icon-card";
 import { VectorShapeControl } from "@/components/vector-shape-control";
 import { WarningBanner } from "@/components/warning-banner";
@@ -19,7 +18,7 @@ import {
 } from "@/lib/platforms";
 import { gridOrderOf } from "@/lib/grid-order";
 import { useTheme } from "@/lib/theme";
-import { parseVectorShape, type VectorShape } from "@/lib/vector-shape";
+import { parseGridShape, type VectorShape } from "@/lib/vector-shape";
 
 /** Alphabetical compare that ignores punctuation, so "’sodes" sorts
  *  under S instead of leading the list on its apostrophe. */
@@ -97,9 +96,7 @@ const SORT_META: Record<Sort, { label: string; Icon: typeof ArrowUpDown }> = {
 /** Sorting and the card readout share the same metric and fallback. */
 function cardScore(card: Card, sort: Sort, facet: Facet, comparison: GridComparison | null) {
   if (!lensesEnabled || (sort !== "drift" && sort !== "artwork")) return null;
-  const useGlassStore = comparison === null
-    ? facet === "glass" && sort === "drift"
-    : comparison === "glass-store";
+  const useGlassStore = comparison !== null || (facet === "glass" && sort === "drift");
   const [value, label] = useGlassStore
     ? [card.driftGlassStore, "Liquid Glass vs App Store"] as const
     : sort === "artwork" && card.driftMaterialOff !== null
@@ -200,13 +197,14 @@ export function Directory({
   const [query, setQuery] = useUrlState("search", "");
   const location = useLocation();
   const [sortRaw] = useUrlState("sort", DEFAULT_SORT);
-  // The glass grid's dev-only Comparison (?ref=glass | glass-store; absent
-  // = none) swaps the tiles for that pair's compare panels. The pair
-  // travels with card links into the detail's compare segment.
-  const [refRaw, setRef] = useUrlState("ref", "");
+  // The glass grid's dev-only App Store comparison (?ref=glass-store,
+  // toggled from the header) swaps the tiles for that pair's compare
+  // panels. The pair travels with card links into the detail's compare
+  // segment.
+  const [refRaw] = useUrlState("ref", "");
   const comparison = facet === "glass" ? parseGridComparison(refRaw) : null;
   const [params, setParams] = useSearchParams();
-  const shape = facet === "flat" ? parseVectorShape(params.get("shape")) : "squircle";
+  const shape = parseGridShape(facet, params.get("shape"));
   const darkTheme = useTheme().resolvedTheme === "dark";
   const parsedSort = parseSort(sortRaw);
   // Preserve old shared links; new selections use a single sort parameter.
@@ -227,10 +225,7 @@ export function Directory({
 
   // A comparison keeps only the cards the audit can score for its pair.
   const base = useMemo(() => facetCards(cards, facet).filter((card) =>
-    comparison === null
-    || (comparison === "glass"
-      ? card.bundle !== null && card.platform.hasFlat
-      : card.bundle !== null && card.driftGlassStore !== null)
+    comparison === null || (card.bundle !== null && card.driftGlassStore !== null)
   ), [cards, facet, comparison]);
 
   const fuse = useMemo(
@@ -312,10 +307,8 @@ export function Directory({
           </p>
           {/* Facet-specific controls stay centered above the grid. */}
           <div className="order-3 col-span-2 flex items-center justify-center gap-2 sm:order-none sm:col-span-1">
-            {facet === "flat" && <VectorShapeControl />}
-            {facet === "glass" && lensesEnabled && (
-              <GridComparisonControl value={comparison} onChange={(v) => setRef(v ?? "")} />
-            )}
+            {/* Compare panels have no shape to pick. */}
+            {comparison === null && <VectorShapeControl grid={facet} />}
           </div>
           <div className="flex items-center justify-end">
             <SortMenu sort={sort} onChange={changeSort} artwork={facet === "glass" && comparison === null} />

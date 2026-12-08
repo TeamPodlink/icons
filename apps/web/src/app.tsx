@@ -18,14 +18,14 @@ function LegacyVectorRoute() {
   return <Navigate to={{ pathname: "/vector", search, hash }} replace />;
 }
 
-/** The retired dev-only /compare and /raster grids: /compare?ref=X opens
- *  the glass grid with that Comparison (the grid-less "store" pair falls
- *  back to Vector); /raster opens the plain glass grid. */
+/** The retired dev-only /compare and /raster grids: /compare?ref=glass-store
+ *  opens the glass grid with the App Store comparison; any other pair (the
+ *  grid has no Vector comparison) and /raster open the plain glass grid. */
 function LegacyGridRoute({ compare }: { compare: boolean }) {
   const { search, hash } = useLocation();
   const next = new URLSearchParams(search);
   const ref = parseGridComparison(next.get("ref"));
-  if (compare) next.set("ref", ref ?? "glass");
+  if (compare && ref) next.set("ref", ref);
   else next.delete("ref");
   const query = next.toString();
   return <Navigate to={{ pathname: "/", search: query ? `?${query}` : "", hash }} replace />;

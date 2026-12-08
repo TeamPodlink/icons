@@ -1,7 +1,13 @@
 import { useId } from "react";
 import { createLucideIcon, SquareDashed, SquircleDashed } from "lucide-react";
 import { useLocation, useSearchParams } from "react-router";
-import { parseVectorShape, VECTOR_SHAPE_LABELS, VECTOR_SHAPES } from "@/lib/vector-shape";
+import {
+  GRID_SHAPES,
+  parseGridShape,
+  setShapeParam,
+  VECTOR_SHAPE_LABELS,
+  type ShapeGrid,
+} from "@/lib/vector-shape";
 
 const IosDashed = createLucideIcon("ios-dashed", [
   ["path", {
@@ -15,19 +21,21 @@ const IosDashed = createLucideIcon("ios-dashed", [
 ]);
 const SHAPE_ICONS = { square: SquareDashed, squircle: SquircleDashed, ios: IosDashed };
 
-export function VectorShapeControl() {
+/** The ?shape= picker. `grid` picks the shapes on offer and the default
+ *  kept out of the URL (lib/vector-shape.ts GRID_SHAPES). */
+export function VectorShapeControl({ grid = "flat" }: { grid?: ShapeGrid }) {
   const [params, setParams] = useSearchParams();
   const location = useLocation();
-  const shape = parseVectorShape(params.get("shape"));
+  const shape = parseGridShape(grid, params.get("shape"));
   const name = useId();
 
   return (
     <div
       role="radiogroup"
-      aria-label="Vector shape"
+      aria-label={grid === "glass" ? "Icon shape" : "Vector shape"}
       className="inline-flex rounded-md border border-neutral-200 bg-neutral-100/60 p-0.5 text-xs dark:border-neutral-800 dark:bg-neutral-950/40"
     >
-      {VECTOR_SHAPES.map((value) => {
+      {GRID_SHAPES[grid].map((value) => {
         const Icon = SHAPE_ICONS[value];
         const label = VECTOR_SHAPE_LABELS[value];
         return (
@@ -40,8 +48,7 @@ export function VectorShapeControl() {
               checked={shape === value}
               onChange={() => {
                 const next = new URLSearchParams(params);
-                if (value === "squircle") next.delete("shape");
-                else next.set("shape", value);
+                setShapeParam(next, grid, value);
                 setParams(next, { replace: true, preventScrollReset: true, state: location.state });
               }}
               className="peer sr-only"

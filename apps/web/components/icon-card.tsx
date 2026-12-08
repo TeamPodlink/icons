@@ -16,7 +16,7 @@ import {
   type GridComparison,
 } from "@/lib/platforms";
 import type { GridOrder } from "@/lib/grid-order";
-import { parseVectorShape, type VectorShape } from "@/lib/vector-shape";
+import { parseGridShape, SUPERELLIPSE_MASK, type VectorShape } from "@/lib/vector-shape";
 import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/cn";
 import {
@@ -38,7 +38,15 @@ function formatKilobytes(bytes: number) {
   return `${kb.toFixed(kb < 10 ? 1 : 0)} KB`;
 }
 
-function GlassPreview({ card }: { card: Card }) {
+/** The render is already cut to the iOS mask; the superellipse clips it
+ *  further (lib/vector-shape.ts SUPERELLIPSE_MASK). */
+const superellipseMask = {
+  maskImage: SUPERELLIPSE_MASK,
+  maskSize: "100% 100%",
+  maskRepeat: "no-repeat",
+} as const;
+
+function GlassPreview({ card, shape }: { card: Card; shape: VectorShape }) {
   const cls = previewCls;
   const b = card.bundle!;
   const alt = `${card.title} app icon`;
@@ -47,7 +55,12 @@ function GlassPreview({ card }: { card: Card }) {
     src: assetPath(b.slug, { size: 128, dark }),
     srcSet: `${assetPath(b.slug, { size: 128, dark })} 1x, ${assetPath(b.slug, { size: 256, dark })} 2x`,
   });
-  const common = { ...previewCommon, width: 96, height: 96 };
+  const common = {
+    ...previewCommon,
+    width: 96,
+    height: 96,
+    style: shape === "squircle" ? superellipseMask : undefined,
+  };
   if (!b.hasDark)
     return (
       <img {...sized(false)} alt={alt} {...common} className={cls} />
@@ -84,8 +97,8 @@ function FlatPreview({ card, shape }: { card: Card; shape: VectorShape }) {
 }
 
 /** Dev-only compare tile: the drift audit's 4× difference panel for the
- *  glass grid's Comparison pair, in the glass card's box (CompareArtwork
- *  in its compact form). */
+ *  glass grid's App Store comparison, in the glass card's box
+ *  (CompareArtwork in its compact form). */
 function ComparePreview({ card, comparison }: { card: Card; comparison: GridComparison }) {
   return (
     <div className={previewCls}>
@@ -121,7 +134,7 @@ export function IconCard({
   card: Card;
   /** The directory-level facet view; the card adapts artwork + actions. */
   facet?: Facet;
-  /** The glass grid's dev-only Comparison pair: the card shows its
+  /** The glass grid's dev-only App Store comparison: the card shows its
    *  compare panel and opens the detail's compare segment. */
   comparison?: GridComparison | null;
   /** The grid's order, carried to the detail so ← / → step through it. */
@@ -143,11 +156,13 @@ export function IconCard({
   // the transition window; the data attributes are the lookup handles.
   // The detail opens on the facet the grid was showing. A comparison
   // opens the detail's compare segment against the same pair (?ref=).
+  // The glass grid's shape is a preview clip only: the detail shows (and
+  // downloads) the render as shipped.
   const [params] = useSearchParams();
-  const shape = facet === "flat" ? parseVectorShape(params.get("shape")) : "squircle";
+  const shape = parseGridShape(facet, params.get("shape"));
   const detailHref =
     comparison !== null
-      ? `/icon/${p.id}?facet=compare${comparison !== "glass" ? `&ref=${comparison}` : ""}`
+      ? `/icon/${p.id}?facet=compare&ref=${comparison}`
       : facet === "glass"
         ? `/icon/${p.id}`
         : `/icon/${p.id}?facet=vector${shape !== "squircle" ? `&shape=${shape}` : ""}`;
@@ -239,7 +254,7 @@ export function IconCard({
           ) : comparison !== null && b ? (
             <ComparePreview card={card} comparison={comparison} />
           ) : shown === "glass" ? (
-            <GlassPreview card={card} />
+            <GlassPreview card={card} shape={shape} />
           ) : (
             <FlatPreview card={card} shape={shape} />
           )}

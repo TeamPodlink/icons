@@ -436,12 +436,13 @@ export const comparisonLabels: Record<CompareReference, string> = {
   "glass-store": "Liquid Glass ↔ App Store",
 };
 
-/** The glass grid's dev-only Comparison control (?ref=): absent shows the
- *  Liquid Glass tiles; "glass" or "glass-store" swaps in that pair's
- *  compare panels. "store" stays a detail-only reference. */
-export type GridComparison = Extract<CompareReference, "glass" | "glass-store">;
+/** The glass grid's dev-only App Store comparison (?ref=glass-store,
+ *  toggled from the header): absent shows the Liquid Glass tiles;
+ *  "glass-store" swaps in that pair's compare panels. "glass" and "store"
+ *  stay detail-only references. */
+export type GridComparison = Extract<CompareReference, "glass-store">;
 export const parseGridComparison = (raw: string | null): GridComparison | null =>
-  lensesEnabled && (raw === "glass" || raw === "glass-store") ? raw : null;
+  lensesEnabled && raw === "glass-store" ? raw : null;
 
 export function comparisonScore(bundle: GlassBundle, reference: CompareReference): number | null {
   return reference === "glass-store" ? bundle.driftGlassStore : reference === "store" ? bundle.driftStore : bundle.drift;
