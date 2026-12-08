@@ -7,7 +7,7 @@ Flat and Liquid Glass podcast platform icons from
 | Facet | What | How it ships |
 | --- | --- | --- |
 | **Liquid Glass** | Ground-truth renders of real `.icon` bundles by Apple's own Icon Composer renderer, light + dark renditions | Per-icon downloads on the [directory site](https://icons.podlink.com); images served from the immutable CDN prefix `icon-assets.podlink.com/<version>/` |
-| **Flat icons** | 32×32 vectors in square, house squircle (default), and iOS squircle shapes | [`@podlink/icons`](packages/icons) provides SVG strings, React components, and static SVGs |
+| **Flat icons** | 32×32 vectors in superellipse (default), iOS squircle, and square shapes | [`@podlink/icons`](packages/icons) provides SVG strings, React components, and static SVGs |
 
 Flat-era icons could be tiny hand-drawn SVGs. Liquid Glass icons are
 continuous fields — refraction, speculars, measured lighting — which no

@@ -110,7 +110,7 @@
 //   score is entirely artwork drift. The whole-frame `frame` metric
 //   carries the two masks' disagreement in every pair — 6.5% of the frame
 //   while the flats wore the legacy squircle, less since they moved to the
-//   house squircle on 2026-09-14 (15.8-31.4
+//   superellipse on 2026-09-14 (15.8-31.4
 //   on its own for identical artwork), so `central` is the ranking
 //   metric and `frame` is reported for completeness. The distribution's
 //   largest gap is 77.46 -> 97.35 (12 pairs above), the next 55.32 ->

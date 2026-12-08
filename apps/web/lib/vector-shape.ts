@@ -1,9 +1,10 @@
-export const VECTOR_SHAPES = ["square", "squircle", "ios"] as const;
+/** Smoothest first. The "squircle" key is the superellipse (kept for URLs). */
+export const VECTOR_SHAPES = ["squircle", "ios", "square"] as const;
 export type VectorShape = (typeof VECTOR_SHAPES)[number];
 
 export const VECTOR_SHAPE_LABELS: Record<VectorShape, string> = {
   square: "Square",
-  squircle: "Squircle",
+  squircle: "Superellipse",
   ios: "iOS",
 };
 

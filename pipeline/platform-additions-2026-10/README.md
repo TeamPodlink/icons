@@ -40,7 +40,7 @@ Four of the traced flats were replaced by official vectors, placed by one
 uniform transform fitted to the previous flat's bounding box (render RMSE
 vs the trace 2.9–6.1 of 255) and marked `flatSource: official`; each
 icon.svg names its source in a comment. Their `badge.svg` is the same
-artwork under the house squircle clip, and their bundles keep their tuned
+artwork under the superellipse clip, and their bundles keep their tuned
 icon.json with the new glyph in `Assets/icon.svg`.
 
 | id | source |

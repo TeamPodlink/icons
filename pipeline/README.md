@@ -3424,10 +3424,10 @@ white SVG layer the mark would auto-tint in Dark exactly as
 glyph-dark.png does, if ever swapped. Vector count 68 → 69, "missing
 flat" 3 → 2 (airshow, disctopia).
 
-## The three squircles (named 2026-09-14)
+## The three shapes (named 2026-09-14; renamed 2026-12-08)
 
 Three different "rounded squares" have shipped from this repo. The **iOS**
-squircle, the **house** squircle (the 10/11 shape) and the **legacy**
+squircle, the **superellipse** (the 10/11 shape, called the house squircle until 2026-12-08) and the **legacy**
 squircle (the rounder one) were named by the maintainer after the
 measurement below showed the code and the site disagreeing about
 which one was "ours". Measured on 1024-px masks
@@ -3441,17 +3441,17 @@ pixel.
 | --- | --- | --- | --- | --- | --- |
 | **iOS** | Apple's continuous-corner mask in ictool. The flat fit is `shapes.ios`. | 10.78% | 43.1% | 26.4% | Every Liquid Glass rendition and the optional iOS flat shape |
 | **legacy** — handles at 77.2% | `M16 0c12.357 0 16 3.643 16 16 …` | 14.88% | 13.6% | 31.7% | Static flats and badge fallbacks from v0.1.0 until 2026-09-14 |
-| **house** — handles at 90.9% (10/11) | `M16 0C30.545 0 32 1.455 32 16 …` (`shapes.superellipse`) | 11.17% | 23.3% | 26.0% | The default for static flats and `<PlatformIcon>` |
+| **superellipse** — handles at 90.9% (10/11) | `M16 0C30.545 0 32 1.455 32 16 …` (`shapes.superellipse`) | 11.17% | 23.3% | 26.0% | The default for static flats and `<PlatformIcon>` |
 
 Radius profile (boundary distance from the centre, % of side, 0° → 45°):
-iOS 49.9 → 59.9, house 49.9 → 59.5, legacy 49.9 → 55.8. House is the
+iOS 49.9 → 59.9, superellipse 49.9 → 59.5, legacy 49.9 → 55.8. The superellipse is the
 in-between shape — corners within 0.4% of iOS, sides bowing — and
 legacy is the squattest: no straight sides to speak of, the roundest corners. The
 facet-drift audit's whole-frame "6.5% mask disagreement" is iOS vs legacy.
 
-In September, React used the house shape while static flats used the
+In September, React used the superellipse while static flats used the
 legacy shape. After the maintainer retired the legacy shape, both
-outputs took the house path from `shapes.superellipse.svgPath()`.
+outputs took the superellipse path from `shapes.superellipse.svgPath()`.
 On the full drift audit, whole-frame mask disagreement with iOS
 fell **6.5% → 1.8%** of the frame on every pair, and `frame` RMSE with
 it (antennapod 24.22 → 13.17, podurama 21.01 → 11.34, queue 24.14 →
@@ -3827,7 +3827,7 @@ drift central **13.87**, frame 17.10 (`--only podcastparrot`, glass
 0/1+s) — mid-table, under every raster-artwork pair. `icon.svg` is the
 declared light canvas (`gray 1.0 → 0.925` ⇒ #fff → #ECECEC, vertical)
 under the fitted parrot at `scale(.03125)`; `badge.svg` the same under
-the house squircle (plated: the bird is cut by the canvas edge), replacing
+the superellipse (plated: the bird is cut by the canvas edge), replacing
 the raster badge. `flatSource: drawn`.
 
 ### parasocial: catalog artwork, flat measured into vectors (`com.supersimple.podcasts` 1.7.2, id 6792017587)
@@ -3863,7 +3863,7 @@ Chrome render vs the in-car PNG at 1024: **RMSE 0.68** overall (bar
 1.15, dots 0.88; residual edge crossings within 0.1 px). Same instrument
 as everyone else: facet drift central **0.69**, frame 11.42 (the two
 masks' corners). `flatSource: drawn` (measured geometry, the downcast
-precedent). Badge: the same artwork under the house squircle clip — the
+precedent). Badge: the same artwork under the superellipse clip — the
 plate is the mark's ground, so it ships plated.
 
 ### Lenses: "hand-drawn art" retired, "raster elements" added (2026-09-17)
@@ -4202,7 +4202,7 @@ carrying the official gradient via `gradientTransform`, the glyph a
 single transformed `<g>` (userSpaceOnUse gradients resolve inside it).
 Hex only — the seven P3 same-triple declarations of the drawn flat left
 `p3-allowlist.json`. flatSource drawn -> **official**. Badge = the same
-under the house squircle; `badge-dark.svg` deleted — the grey plate
+under the superellipse; `badge-dark.svg` deleted — the grey plate
 separates from the black pill and the mark reads (sheet). Facet drift
 **13.37 -> 1.25** (meanΔ +0.1/+0.3/+0.3, 0% of the crop > 40), the
 flat-svg noise floor.
@@ -4529,7 +4529,7 @@ its Chrome swatch step (killed after 6½ minutes; a zero-declaration
 early exit is missing). (3) `--sheets` without `--work` writes to the
 shared `/tmp/facet-drift-work`; with four sessions auditing at once,
 point it at the session scratch.
-Review sheet (master light | dark | flat, house squircle @256 | @32 |
+Review sheet (master light | dark | flat, superellipse @256 | @32 |
 old glyph.png | official mark registered; pills; audit triptych):
 `scratchpad/iheartradio-work/iheartradio-review.png`.
 
@@ -4654,7 +4654,7 @@ units). Maintainer's call.
 two-layer twin; Dark rendition byte-identical before/after (RMSE 0.00).
 Not touched: badge.svg (its own coordinates, not the audit's subject).
 `meta.json` gains `flatSource: "drawn"`. Sheet (master | registered flat
-under the house mask | old dark | dark now | the brand-fit flat, not
+under the superellipse mask | old dark | dark now | the brand-fit flat, not
 shipped): scratchpad `listennotes-work/listennotes-review.png`.
 
 ### audible: the official Solar chevron (2026-09-18)
@@ -4698,7 +4698,7 @@ the bbox centres (519.5, 519.0 px ↔ 204.0, 124.463 pt):
 `translate(3.4332 8.4086) scale(0.062751)`, path verbatim. A first pass
 took the path's numeric minimum (−0.836, an off-curve control point) as
 the top and sat 0.85 px low; the on-curve extents fixed it. The Chrome
-render at 1024 under the house mask reads white bbox 111,269,927,768 =
+render at 1024 under the superellipse mask reads white bbox 111,269,927,768 =
 817 × 500, identical to the master's. `refine.mjs` (SMALL) offers 17.93 →
 16.03 at `translate(−.0165 .046) scale(.9955)` — a 0.45% shrink against
 an exact silhouette match is fitting the shadow's edge darkening, not the
@@ -4843,7 +4843,7 @@ analytic ink bbox fitted to the box (k 0.040005, the 599.93-px height →
 24, centred), `badge-dark.svg` the same in white (black cannot read on the
 dark pill; the brand's dark logo is white). `flatSource: drawn`
 (measured). validate green; `@podlink/icons` tests 276/276. Sheet (master
-| new flat under the house mask | old dark | new dark | badge on both
+| new flat under the superellipse mask | old dark | new dark | badge on both
 pills): scratchpad `listennotes-work/listennotes-review-final.png`.
 
 ### soundcloud: the official mark from the brand SVG (2026-09-18)
@@ -4921,7 +4921,7 @@ width is 795 × 356. A rebuild from the flat would give the builder's
 gray canvas), which is what `glyph-dark.png` already is — a maintainer
 call, since it would replace the shipped rendition with the brand
 vector and put the glass facet on the official proportions too. Sheet
-(master | flat @256 under the house mask | old dark | dark, unchanged |
+(master | flat @256 under the superellipse mask | old dark | dark, unchanged |
 badge on both pills): `scratchpad/soundcloud-work/soundcloud-review.png`.
 
 **Follow-up, bundle rebuilt from the official flat (2026-09-18).**
@@ -4952,7 +4952,7 @@ over 40); `fit-flat-glyph` reads identity (795 × 356 @ (511.0, 519.5) on
 both sides, 0.00%). Diagnosis entry → `floor`; the `geometry` residual
 that the near-floor round declined to chase is gone because both facets
 now draw the official proportions. Snapshots patched in place, validate
-73/73, tests 276. Sheet (master | flat @256 under the house mask | old
+73/73, tests 276. Sheet (master | flat @256 under the superellipse mask | old
 dark from glyph-dark.png | new dark | badge on both pills) regenerated at
 the same path.
 
@@ -5003,7 +5003,7 @@ No P3 declaration, so `audit-declared-colors` was not run and the
 allowlist is untouched. Rule for the next reader: **before recolouring
 a `plate` pair, split the signed mean by the flat's pixel classes — a
 mean that lives on the glyph pixels is material, whatever the layer's
-`glass` flag says.** Sheet (master | flat @256 under the house mask |
+`glass` flag says.** Sheet (master | flat @256 under the superellipse mask |
 4×|diff|, the plate reads black):
 `scratchpad/pocketcasts-work/review-sheet.png`.
 
@@ -5322,7 +5322,7 @@ IoU 0.51 vs white 0.89 here). And a diagnosis line written against one
 flat does not survive that flat's rebuild; re-measure before believing
 "scale".
 Review sheet (old light | new light | old dark | new dark | flat under
-the house mask @256 | @32 | xor official/raster; audit triptych):
+the superellipse mask @256 | @32 | xor official/raster; audit triptych):
 `scratchpad/podcastapp-work/podcastapp-review.png`.
 
 ### hark: vector bundle with the app's own dark plate (2026-09-18)
@@ -5516,7 +5516,7 @@ badge, its own 5-stop plate and hexagonal frame, untouched);
 nothing for the P3 allowlist (no P3 triple). validate ✓ (73/73),
 276 tests ✓. Sheet: scratch `castbox-work/castbox-review.png` (old
 light | candidate light | old dark | candidate dark | flat under the
-house mask); instruments `castbox-work/{plate,stops,fastsearch,zones,
+superellipse mask); instruments `castbox-work/{plate,stops,fastsearch,zones,
 edges,build-bundle,verify512}.mjs`.
 
 ### Diagnosis rule: plate is judged on plate pixels; specular is material; filters are their own cause (2026-09-18)
@@ -5607,7 +5607,7 @@ terminals sit at different angles (row 512 right run 741–804 vs
 752–795; column 512 top 225–276 vs 231–270), while the three arcs match
 to a pixel (diagonal runs 42/43/43 vs 43/43/43, positions ±1). The rest
 is a redraw of the ring from measured primitives (downcast-style), not a
-transform. Badge: same plate + transform under the house clip.
+transform. Badge: same plate + transform under the superellipse clip.
 `p3-allowlist.json` has no playerfm block (hex only) — unchanged.
 validate ✓ (73/73), icons tests 276 ✓. Review sheet (supplied PNG | App
 Store | master | old flat | new flat | badge on white | on black | 4×
@@ -5669,7 +5669,7 @@ Final drift against the rebuilt master **0.50** (frame 11.40, the
 flat-svg floor; fit identity, bbox 620×398 both sides); diagnosis →
 floor. validate ✓ (73/73), 276 tests ✓. Sheet: scratch
 `castbox-work/castbox-review-final.png` (old light | new light | old
-dark | new dark | flat under the house mask).
+dark | new dark | flat under the superellipse mask).
 
 **Follow-up, the ring and arcs measured (2026-09-18).** Maintainer's
 call: the flat is our own drawing (no `flatSource`), so the App Store
@@ -6014,7 +6014,7 @@ untouched). validate ✓ 73/73; icons suite 276 ✓. Files:
 `platforms/globalplayer/{icon.svg, badge.svg, meta.json,
 GlobalPlayer.icon/{icon.json, Assets/{plate.svg, icon.svg, dark.png}}}`,
 `pipeline/p3-allowlist.json`. Sheet (old light | new light | old dark |
-new dark | flat under the house mask | badge pills):
+new dark | flat under the superellipse mask | badge pills):
 `scratchpad/globalplayer-work/globalplayer-review.png`; instruments
 `globalplayer-work/{samecut,plate,platemodel,kstops,darkpaint,badgereg,
 gen-flat,zones,build-bundle,sheet}.mjs`.
@@ -6417,7 +6417,7 @@ developer's own layer artwork, measured). `fit-flat-glyph` reads
 stack, not a mark — and is not a registration finding; the second
 pass never consults it at the floor. `badge.svg` followed: the same
 plate and three layer paths with the same gradients (ids `apple-badge-*`)
-under the house-squircle `clipPath`, the plate-badge form the file already
+under the superellipse `clipPath`, the plate-badge form the file already
 had (viewBox 0 0 32 32 + its own clip; ledger "PlatformBadge vs the
 static badge generator"). Both generated badges re-rendered; icons tests
 276 ✓.
@@ -6472,7 +6472,7 @@ per region plate 0.70, top 0.11, centre 0.85, bottom 0.76. The audit:
 material off; diagnosis material alone (the 11.73 is the centre's glass
 and the groups' specular). The previous flat's plate (`#FF5960 .964 →
 #FF3A42 → #E51231`) and the refit crescent are gone with it. Badge
-regenerated from the flat under the house-squircle clip; `flatSource`
+regenerated from the flat under the superellipse clip; `flatSource`
 official.
 
 ### fountain: the official Android VectorDrawable becomes the flat; the bundle's raster stays (2026-09-18)
@@ -6708,7 +6708,7 @@ between 165 and 40 on column 512), not placement.
 
 **Numbers** (`audit-facet-drift --only podbean`, Chrome): central
 **12.51 → 3.92**, frame 14.25 → 10.90, meanΔ −2.1/−4.2/−1.8 →
-+1.2/+1.0/+1.3, struct 0.6% → 0.4%, maskΔ 1.8% (unchanged, the house vs
++1.2/+1.0/+1.3, struct 0.6% → 0.4%, maskΔ 1.8% (unchanged, the superellipse vs
 iOS squircle). Per region on the Chrome raster at 256 (old → new): green
 15.97 → **0.77** (signed −11.3/−18.1/−7.0 → +0.4/+0.5/+0.6); white 10.69 →
 **0.59**; plate 6.72 → **2.62** (far plate 4.02 → 2.06, plate within 30 px
@@ -6732,7 +6732,7 @@ gap rows' ambient is an interpolation (nothing in the master measures
 it), so the between-arc profile carries that assumption; its ≈ 2 ×
 outside reading is the check that it holds. Codegen prefixes `<use
 href>` ids (`podbean_podbean-mark`) and keeps `stroke-opacity`; the
-static flat under the house mask renders the stack as written.
+static flat under the superellipse mask renders the stack as written.
 
 **Files.** `platforms/podbean/icon.svg` (gradient stops, part colours,
 glow stack — paths and wrapper verbatim), `platforms/podbean/badge.svg`
@@ -6800,7 +6800,7 @@ material off. The 20.14 that remains is the layer's glass, the group's
 specular and its .45 translucency — the icatcher construction (26.67 /
 0.73). `flatSource` set to `official` (the developer's own layer
 artwork, measured). `badge.svg` followed in the form it already had —
-plate badge, viewBox 0 0 32 32 under the house-squircle `clipPath` —
+plate badge, viewBox 0 0 32 32 under the superellipse `clipPath` —
 with the same two gradients (ids `sodes-badge-*`); generated badges
 re-rendered by the build. validate ✓ 73/73, icons tests 276 ✓.
 
@@ -7627,7 +7627,7 @@ against the store raster (Chrome; 0% of crop pixels over 40, mean
 channel +0.0/+0.1/+0.0). Of the 1024-px pixels over 24, 91% lie within
 2 px of a flat edge — the raster's ramp, the floor. Diagnosis `floor`
 (was `geometry`); `flatSource: drawn` like downcast and listennotes.
-Badge regenerated from the same paths under the house squircle.
+Badge regenerated from the same paths under the superellipse.
 validate ✓ 76/76, icons tests 285 ✓. Sheet: scratch
 `ap/anytimeplayer-review.png` (old flat | new | master | 4× diff |
 badge | 32 px). Not done: swapping the bundle's `glyph.png` for this
@@ -7703,7 +7703,7 @@ against the store raster (Chrome; 0% of crop pixels over 40, mean
 channel +0.5/+0.8/+0.8 glass, +0.0/+0.0/+0.0 store). Every 1024-px
 pixel over 24 lies within 2 px of a flat edge. Diagnosis `floor` (was
 `geometry`); `flatSource: drawn`. Badge from the same paths under the
-house squircle (the old badge was a scaled copy of the trace).
+superellipse (the old badge was a scaled copy of the trace).
 validate ✓ 76/76, icons tests ✓. Sheet: scratch
 `pv/podverse-review.png` (old | new | master | 4× diff | badge | 32 px).
 Not done, as for anytimeplayer: the bundle keeps `glyph.png`; the loss
@@ -10093,13 +10093,13 @@ None of the 38 is worse. Held out: overcast 18.57 → 8.35, pocketcasts
 5.26, netflix 24.60 → 4.75, cashapp 26.13 → 7.97, icatcher 23.34 →
 9.18, and the white plates (patreon, npr, listennotes) 2.16 → 0.63.
 
-The house squircle gains less because its edge is not the master's:
+The superellipse gains less because its edge is not the master's:
 its sides leave the frame sooner than the iOS mask's (6 px lower a
 fifth of the side out from the top centre, 10 px at the shoulder), so
 its rim,
 which is on ITS edge as it must be, sits beside the master's there.
 The audit shows the same (`audit-facet-drift.mjs --only <slug>
---reference glass`, which scores the house squircle): `central` is
+--reference glass`, which scores the superellipse): `central` is
 untouched on all eight pairs run, as it must be (the rim ends 26 px in
 and the crop starts 205 px in); `frame`, most of which is the two
 masks' disagreement, reads spotify 12.91 → 13.09, castbox 11.41 →

@@ -109,11 +109,11 @@ not present beside those sources.
 
 ## Shape compatibility
 
-Published 0.2.0 uses the house squircle for React and a different legacy mask for
+Published 0.2.0 uses the superellipse for React and a different legacy mask for
 static SVGs. This pre-existing difference is retained, not silently corrected.
 Every existing shape retains its geometry. The other 83 platforms retain exact
 React/static output; gPodder and Podurama restore intended stroke transparency
-in React while retaining the existing static appearance. New React icons use the same house squircle as all
+in React while retaining the existing static appearance. New React icons use the same superellipse as all
 existing React icons; new static icons follow the same static convention as the
 published package. Refraction's shape-variant feature and changed clipping are
 not included. Any future static-mask unification needs its own reviewed change.

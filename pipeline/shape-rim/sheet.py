@@ -1,5 +1,5 @@
 # Cwd-relative session instrument (run from a scratch directory; needs Chrome, PIL, the glass masters).
-# python3 sheet.py <before-dir> <after-dir> <out.png> slug… — the comparison sheet: house-squircle flat
+# python3 sheet.py <before-dir> <after-dir> <out.png> slug… — the comparison sheet: superellipse flat
 # before / after, iOS-shape flat after, light glass master; at 256 px, and at 32 and 16 px (true size and
 # pixel-zoomed), on a light and a dark page. Chrome rasterises every tile at device scale 1; PIL only
 # crops, zooms (nearest neighbour) and labels.

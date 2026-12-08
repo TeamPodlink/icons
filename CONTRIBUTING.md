@@ -20,7 +20,7 @@ slugs are the platform id, plus `-variant` for any alternate icon
 Use an unmasked 32×32 square for `icon.svg` with `viewBox="0 0 32 32"`.
 Run `pnpm --filter @podlink/icons validate`.
 
-Vector icons support square, house squircle, and iOS squircle output.
+Vector icons support superellipse (the default), iOS squircle, and square output.
 Optional `icon-square.svg`, `icon-superellipse.svg`, and `icon-ios.svg`
 files override the artwork for that shape in both the React package and
 static downloads. Keep their viewBox at `0 0 32 32` so the build can apply

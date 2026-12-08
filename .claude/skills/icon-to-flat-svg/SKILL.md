@@ -257,9 +257,9 @@ top-left = (512 − N·scale/2 + tx), all ÷ 32 for the 32 canvas.
 ## Flat icon masks
 
 Consumers draw `icon.svg` on a square canvas and apply the selected shape.
-Square, house squircle, and iOS squircle are available.
+Superellipse (the default), iOS squircle, and square are available.
 
-**House squircle (`superellipse`, default)**
+**Superellipse (`superellipse`, default)**
 
 ```
 M16 0C30.545 0 32 1.455 32 16S30.545 32 16 32S0 30.545 0 16S1.455 0 16 0Z
@@ -286,7 +286,7 @@ The analytic refit used corner extent R = 334.82 px and exponent
 n = 2.6523 (0.701 px RMS, 1.225 px maximum at 1024). Refining the cubic
 controls gave the shipped path 0.096 px RMS and 0.199 px maximum error.
 The previous SVG measured 0.791 px RMS and 1.417 px maximum on the
-same samples. See "The three squircles" in `pipeline/README.md`.
+same samples. See "The three shapes" in `pipeline/README.md`.
 
 ## Verification bar
 

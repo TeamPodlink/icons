@@ -23,8 +23,8 @@ export function PackagesDocs() {
 <PlatformIcon platform="pocketcasts" shape="ios" />`}</Code>
         <P>
           The <code>shape</code> prop accepts <code>superellipse</code> (the
-          default house squircle), <code>square</code>, or <code>ios</code>{" "}
-          (the Liquid Glass silhouette). Pass a platform ID or alias.
+          default), <code>ios</code> (the Liquid Glass silhouette), or{" "}
+          <code>square</code>. Pass a platform ID or alias.
         </P>
         <P>
           The two rounded shapes carry the Liquid Glass rim: light along the
@@ -45,9 +45,9 @@ const p = getPlatform("pocket casts"); // aliases resolve too`}</Code>
       </Section>
 
       <Section title="Static SVGs">
-        <Code>{`@podlink/icons/static/icons/<id>.svg         house squircle
-@podlink/icons/static/icons/<id>-square.svg  square
-@podlink/icons/static/icons/<id>-ios.svg     iOS squircle`}</Code>
+        <Code>{`@podlink/icons/static/icons/<id>.svg         superellipse
+@podlink/icons/static/icons/<id>-ios.svg     iOS squircle
+@podlink/icons/static/icons/<id>-square.svg  square`}</Code>
       </Section>
 
       <Section title="Liquid Glass rasters">

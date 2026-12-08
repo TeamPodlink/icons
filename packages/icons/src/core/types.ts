@@ -1,4 +1,4 @@
-export const ICON_SHAPES = ['square', 'superellipse', 'ios'] as const
+export const ICON_SHAPES = ['superellipse', 'ios', 'square'] as const
 export type IconShape = (typeof ICON_SHAPES)[number]
 
 export interface Platform {

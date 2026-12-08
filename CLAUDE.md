@@ -65,11 +65,11 @@ pipeline/                  lib.mjs (readPlatforms/readBundles) + generators.
   packages/icons/{src/generated,src/data/platforms.json,static,dist}.
 - Rendering runs ONLY on a maintainer Mac (ictool). CI validates
   structure and builds; it never renders.
-- Squircles: the house squircle (10/11 handles) is the default flat shape
+- Shapes: the superellipse (10/11 handles) is the default flat shape
   in `packages/icons/src/core/shapes.ts`. The optional `ios` flat shape
   matches the ictool mask used on Liquid Glass renditions. The legacy
   squircle (77.2% handles) was retired 2026-09-14. See
-  pipeline/README.md, "The three squircles".
+  pipeline/README.md, "The three shapes".
 - Canvas rim: both rounded flat shapes draw ictool's outer-edge light and
   shade (`shapes.<shape>.specularRim`, on by default; `specular={false}`
   in React; `square` has none). It is the canvas's own law, not the
