@@ -58,7 +58,7 @@ function useScrollMemory(anchorRef: React.RefObject<HTMLElement | null>) {
   }, [key, anchorRef]);
 }
 
-/** Sort orders: Latest (production default, stays out of the URL), A-Z, Popular —
+/** Sort orders: Latest, A-Z, Popular (production default, stays out of the URL) —
  *  and, dev-only like the QA lenses, Drift: highest facet drift first
  *  (central RMSE for the facet's comparison pair, from the committed
  *  apps/web/lib/facet-drift.json snapshot), the
@@ -70,9 +70,9 @@ const SORTS: readonly Sort[] = lensesEnabled
   ? ALL_SORTS
   : ALL_SORTS.filter((s) => s !== "drift" && s !== "artwork");
 
-/** Dev builds open on the Drift sort (the worklist), production on Latest;
+/** Dev builds open on the Drift sort (the worklist), production on Popular;
  *  the default stays out of the URL either way. */
-const DEFAULT_SORT: Sort = lensesEnabled ? "drift" : "latest";
+const DEFAULT_SORT: Sort = lensesEnabled ? "drift" : "popular";
 
 const parseSort = (raw: string): Sort =>
   raw === "alphabetical" || raw === "popular" || raw === "latest" || ((raw === "drift" || raw === "artwork") && lensesEnabled)
