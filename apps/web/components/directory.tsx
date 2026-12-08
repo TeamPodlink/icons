@@ -245,8 +245,6 @@ export function Directory({
     return list;
   }, [base, fuse, query, sort, facet, refRaw]);
 
-  const noun = facet === "badge" ? "badges" : "icons";
-
   // The detail's ← / → walk this exact order (see lib/grid-order.ts).
   const gridOrder = useMemo(
     () => gridOrderOf(shown, location.pathname + location.search),
@@ -263,7 +261,7 @@ export function Directory({
         <input
           ref={inputRef}
           type="search"
-          placeholder={`Search ${base.length} ${noun}...`}
+          placeholder={`Search ${base.length} icons...`}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === "Escape" && setQuery("")}
@@ -295,7 +293,7 @@ export function Directory({
             <div className="flex flex-col items-center justify-center space-y-2 py-24 text-center">
               <p className="text-lg font-medium">Icon not found</p>
               <p className="text-sm text-neutral-500 dark:text-neutral-400">
-                “{query}” didn’t match any {noun}.
+                “{query}” didn’t match any icons.
               </p>
             </div>
           ) : (

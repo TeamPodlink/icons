@@ -1,4 +1,4 @@
-import { Navigate, useSearchParams } from "react-router";
+import { Navigate, useLocation, useSearchParams } from "react-router";
 import { Directory } from "@/components/directory";
 import { parseFacet, visibleCards, type GridFacet } from "@/lib/platforms";
 import { useTitle } from "@/lib/use-title";
@@ -7,7 +7,6 @@ import { useTitle } from "@/lib/use-title";
 export const FACET_ROUTES: Record<GridFacet, string> = {
   glass: "/",
   flat: "/vector",
-  badge: "/badges",
   compare: "/compare", // dev-only (routed behind lensesEnabled in app.tsx)
   raster: "/raster", // dev-only, likewise
 };
@@ -15,7 +14,6 @@ export const FACET_ROUTES: Record<GridFacet, string> = {
 const FACET_TITLES: Record<GridFacet, string> = {
   glass: "refraction · podcast app icons",
   flat: "Vector · refraction",
-  badge: "Badge · refraction",
   compare: "Compare · refraction",
   raster: "Raster · refraction",
 };
@@ -23,12 +21,12 @@ const FACET_TITLES: Record<GridFacet, string> = {
 const FACET_HEADINGS: Record<GridFacet, string> = {
   glass: "Home",
   flat: "Vector",
-  badge: "Badge",
   compare: "Compare",
   raster: "Raster",
 };
 
 export function Home({ facet = "glass" }: { facet?: GridFacet }) {
+  const { hash } = useLocation();
   const [params] = useSearchParams();
   useTitle(FACET_TITLES[facet]);
 
@@ -42,7 +40,7 @@ export function Home({ facet = "glass" }: { facet?: GridFacet }) {
     const search = next.toString();
     return (
       <Navigate
-        to={{ pathname: target, search: search ? `?${search}` : "" }}
+        to={{ pathname: target, search: search ? `?${search}` : "", hash }}
         replace
       />
     );

@@ -28,7 +28,6 @@ import {
 import { embedHtml } from "@/lib/embed-html";
 import {
   assetPath,
-  badgePath,
   flatPath,
   rasterPath,
   type AssetFacet,
@@ -129,40 +128,6 @@ function vectorDownloadItems(platform: Platform, shape: VectorShape): ContextMen
   ];
 }
 
-function badgeCopyItems(
-  platform: Platform,
-  darkTheme: boolean
-): ContextMenuItem[] {
-  return [
-    {
-      label: "SVG",
-      icon: FileImage,
-      onSelect: () =>
-        copySvg(
-          badgePath(platform.id, darkTheme),
-          `${platform.name} — ${darkTheme ? "dark" : "light"} badge SVG`
-        ),
-    },
-  ];
-}
-
-function badgeDownloadItems(
-  platform: Platform,
-  darkTheme: boolean
-): ContextMenuItem[] {
-  return [
-    {
-      label: "SVG",
-      icon: FileImage,
-      onSelect: () =>
-        downloadAsset(
-          badgePath(platform.id, darkTheme),
-          `${platform.id}-${darkTheme ? "dark" : "light"}.svg`
-        ),
-    },
-  ];
-}
-
 /** Dev-only Raster facet: the store's own icon (App Store 1024 or Google Play 512) as one PNG. */
 function rasterCopyItems(bundle: GlassBundle): ContextMenuItem[] {
   return [
@@ -195,13 +160,12 @@ export function copyItemsFor(
 ): ContextMenuItem[] {
   if (facet === "raster") return bundle && (bundle.appStoreId != null || bundle.playStoreId != null) ? rasterCopyItems(bundle) : [];
   if (facet === "glass") return bundle ? glassCopyItems(bundle, darkTheme) : [];
-  if (facet === "badge") return badgeCopyItems(platform, darkTheme);
   return vectorCopyItems(platform, shape);
 }
 
 /** Dev server only: reveal the facet's source in Finder through the
  *  vite.config.ts /__reveal middleware (the .icon bundle for glass,
- *  icon.svg for vector, badge.svg for badge). import.meta.env.DEV folds
+ *  icon.svg for vector). import.meta.env.DEV folds
  *  at build time, so a production build drops the row and its fetch. */
 function revealItems(
   facet: AssetFacet,
@@ -254,6 +218,5 @@ export function downloadItemsFor(
   if (facet === "raster") return bundle && (bundle.appStoreId != null || bundle.playStoreId != null) ? rasterDownloadItems(bundle) : [];
   if (facet === "glass")
     return bundle ? glassDownloadItems(bundle, darkTheme) : [];
-  if (facet === "badge") return badgeDownloadItems(platform, darkTheme);
   return vectorDownloadItems(platform, shape);
 }

@@ -8,7 +8,6 @@ import {
   PenTool,
   Scale,
   ScanEye,
-  StretchHorizontal,
 } from "lucide-react";
 
 import { MaterialsIcon } from "@/components/materials-icon";
@@ -21,7 +20,7 @@ const itemBase =
 const itemActive =
   "rounded-lg border border-neutral-200 bg-white font-medium text-black shadow-sm dark:border-neutral-800 dark:bg-neutral-800 dark:text-white";
 
-function Badge({ children }: { children: React.ReactNode }) {
+function Count({ children }: { children: React.ReactNode }) {
   return (
     <span className="rounded-lg border border-neutral-300 bg-white px-2 py-0.5 font-mono text-xs font-medium text-neutral-600 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400">
       {children}
@@ -35,17 +34,15 @@ export function Sidebar() {
   const carry = (href: string) => href + search;
   const categories = getCategories();
 
-  // The three facets are the navigation.
   const links = [
-    { href: "/", label: "Liquid Glass", icon: MaterialsIcon, badge: facetCounts.glass },
-    { href: "/vector", label: "Vector", icon: PenTool, badge: facetCounts.flat },
-    { href: "/badges", label: "Badge", icon: StretchHorizontal, badge: facetCounts.badge },
+    { href: "/", label: "Liquid Glass", icon: MaterialsIcon, count: facetCounts.glass },
+    { href: "/vector", label: "Vector", icon: PenTool, count: facetCounts.flat },
     // Dev-only: the facet-drift audit's diff panels as a grid.
     ...(lensesEnabled
       ? [
-          { href: "/compare", label: "Compare", icon: ScanEye, badge: facetCounts.compare },
+          { href: "/compare", label: "Compare", icon: ScanEye, count: facetCounts.compare },
           // Dev-only: the App Store's own artwork per bundle with an id.
-          { href: "/raster", label: "Raster", icon: ImageIcon, badge: facetCounts.raster },
+          { href: "/raster", label: "Raster", icon: ImageIcon, count: facetCounts.raster },
         ]
       : []),
   ];
@@ -61,7 +58,7 @@ export function Sidebar() {
   return (
     <aside className="w-54 hidden h-[calc(100vh-4.5rem)] flex-col space-y-3 overflow-x-hidden bg-neutral-100 px-2 md:fixed md:left-1 md:flex dark:bg-neutral-950">
       <nav className="flex flex-col space-y-0.5">
-        {links.map(({ href, label, icon: Icon, badge }) => (
+        {links.map(({ href, label, icon: Icon, count }) => (
           <Link
             key={href}
             to={carry(href)}
@@ -71,7 +68,7 @@ export function Sidebar() {
               <Icon size={16} strokeWidth={1.8} />
               <span>{label}</span>
             </span>
-            {badge !== undefined && <Badge>{badge}</Badge>}
+            <Count>{count}</Count>
           </Link>
         ))}
       </nav>
@@ -106,7 +103,7 @@ export function Sidebar() {
                     className={cn(itemBase, pathname === href && itemActive)}
                   >
                     <span className="truncate">{c.name}</span>
-                    <Badge>{c.count}</Badge>
+                    <Count>{c.count}</Count>
                   </Link>
                 );
               })}

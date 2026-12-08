@@ -8,7 +8,6 @@ import {
 } from "lucide-react";
 import {
   assetPath,
-  badgePath,
   flatPath,
   sourceLabel,
   type GlassBundle,
@@ -44,10 +43,6 @@ const DETAIL_SECTIONS = false;
  *  keep their icon-only 9×9 buttons). */
 const labeledBtn =
   "flex cursor-pointer items-center space-x-1.5 rounded-md border border-neutral-200 px-2.5 py-1.5 text-sm text-neutral-600 hover:bg-neutral-100 hover:text-black dark:border-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white";
-
-/** Compact icon-only button (badge tiles). */
-const iconBtn =
-  "flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-200 hover:text-black dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white";
 
 function Section({
   title,
@@ -187,52 +182,6 @@ export function FlatArtwork({
           className="pointer-events-none absolute inset-0 rounded-[22.5%] opacity-0 transition-opacity duration-300"
         />
       </div>
-    </div>
-  );
-}
-
-/** The "Listen on" badge as the hero: only the rendition matching the
- *  current theme (swapped by the dark class like the glass hero),
- *  natural wide aspect, same pointer parallax. */
-export function BadgeArtwork({
-  platform,
-  transitionKey = null,
-}: {
-  platform: Platform;
-  /** As FlatArtwork: the grid-card key the badge hero morphs from. Named
-   *  on the container, since the light/dark <img> pair swaps via CSS. */
-  transitionKey?: string | null;
-}) {
-  const parallax = useParallax<HTMLDivElement>();
-  const alt = `Listen on ${platform.name} badge`;
-  const imgCls = "h-auto w-full select-none";
-  return (
-    <div
-      ref={parallax.ref}
-      style={
-        transitionKey
-          ? { viewTransitionName: iconTransitionName(transitionKey) }
-          : undefined
-      }
-      className="relative w-full py-2"
-    >
-      <img
-        src={badgePath(platform.id, false)}
-        alt={alt}
-        decoding="async"
-        className={cn(imgCls, "dark:hidden")}
-      />
-      <img
-        src={badgePath(platform.id, true)}
-        alt={alt}
-        decoding="async"
-        className={cn(imgCls, "hidden dark:block")}
-      />
-      <div
-        ref={parallax.shineRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300"
-      />
     </div>
   );
 }
@@ -445,63 +394,6 @@ function VectorSection({
   );
 }
 
-/** One badge variant on its own truthful surface (light on white, dark
- *  on near-black) so both are visible whatever the site theme is. */
-export function BadgeTile({
-  platform,
-  dark,
-}: {
-  platform: Platform;
-  dark: boolean;
-}) {
-  const url = badgePath(platform.id, dark);
-  const label = dark ? "dark" : "light";
-  return (
-    <div className="overflow-hidden rounded-md border border-neutral-200 dark:border-neutral-800">
-      <div
-        className={cn(
-          "flex h-24 items-center justify-center px-4",
-          dark ? "bg-neutral-950" : "bg-white"
-        )}
-      >
-        <img
-          src={url}
-          alt={`Listen on ${platform.name} badge (${label})`}
-          decoding="async"
-          className="h-10 w-auto max-w-full select-none"
-        />
-      </div>
-      <div className="flex items-center justify-between border-t border-neutral-200 py-1 pl-3 pr-1 dark:border-neutral-800">
-        <span className="font-mono text-xs text-neutral-500 dark:text-neutral-400">
-          {label}
-        </span>
-        <div className="flex items-center space-x-0.5">
-          <button
-            type="button"
-            title={`Copy badge SVG (${label})`}
-            onClick={() =>
-              copySvg(url, `${platform.name} — ${label} badge SVG`)
-            }
-            className={iconBtn}
-          >
-            <Copy size={15} strokeWidth={1.8} />
-          </button>
-          <button
-            type="button"
-            title={`Download badge SVG (${label})`}
-            onClick={() =>
-              downloadAsset(url, `${platform.id}-${label}.svg`)
-            }
-            className={iconBtn}
-          >
-            <Download size={15} strokeWidth={1.8} />
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /**
  * The facet-agnostic platform detail: header (name, website, provenance,
  * added date) plus one section per facet the platform actually ships —
@@ -569,14 +461,6 @@ export function IconDetail({ platform }: { platform: Platform }) {
       ))}
       {p.hasFlat && (
         <VectorSection platform={p} named={p.bundles.length === 0} />
-      )}
-      {p.hasBadge && (
-        <Section title="Badge">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <BadgeTile platform={p} dark={false} />
-            <BadgeTile platform={p} dark={true} />
-          </div>
-        </Section>
       )}
     </div>
   );

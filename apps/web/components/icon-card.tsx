@@ -11,7 +11,6 @@ import { CompareArtwork } from "@/components/icon-detail";
 import {
   assetFacetOf,
   assetPath,
-  badgePath,
   flatPath,
   parseCompareReference,
   rasterPath,
@@ -81,30 +80,6 @@ function FlatPreview({ card, shape }: { card: Card; shape: VectorShape }) {
   );
 }
 
-/** Badge artwork is wide (~40px tall, variable width): a light/dark pair
- *  swapped by theme class, letterboxed in the same box glass icons use. */
-function BadgePreview({ card }: { card: Card }) {
-  const id = card.platform.id;
-  const alt = `Listen on ${card.platform.name} badge`;
-  const cls = "h-12 w-auto max-w-full";
-  return (
-    <div className="pointer-events-none mb-4 mt-1.5 flex h-24 w-full select-none items-center justify-center px-2">
-      <img
-        src={badgePath(id, false)}
-        alt={alt}
-        {...previewCommon}
-        className={cn(cls, "dark:hidden")}
-      />
-      <img
-        src={badgePath(id, true)}
-        alt={alt}
-        {...previewCommon}
-        className={cn(cls, "hidden dark:block")}
-      />
-    </div>
-  );
-}
-
 /** Dev-only compare tile: the drift audit's 4×|glass − vector| panel in
  *  the glass card's box (CompareArtwork in its compact form). */
 function ComparePreview({ card }: { card: Card }) {
@@ -137,7 +112,7 @@ function RasterPreview({ card }: { card: Card }) {
 
 /** A platform missing this facet: keep the card (catalog gaps stay
  *  visible, per the QA-lens ethos) with an explicit empty treatment. */
-function MissingPreview({ label }: { label: string }) {
+function MissingFlatPreview() {
   return (
     <div
       className={cn(
@@ -146,7 +121,7 @@ function MissingPreview({ label }: { label: string }) {
       )}
     >
       <span className="px-2 text-center font-mono text-[11px] leading-tight text-neutral-400 dark:text-neutral-600">
-        {label}
+        missing flat
       </span>
     </div>
   );
@@ -178,8 +153,7 @@ export function IconCard({
   // transition — 70 lifted cards would paint over the incoming detail).
   // Navigations to the detail name this one card imperatively for just
   // the transition window; the data attributes are the lookup handles.
-  // The detail opens on the facet the grid was showing: /vector and
-  // /badges carry ?facet= so tapping through never snaps back to glass.
+  // The detail opens on the facet the grid was showing.
   // The Compare facet's reference (?ref=store) travels with the card link,
   // so the detail's compare segment opens against the same reference.
   const [params] = useSearchParams();
@@ -208,10 +182,9 @@ export function IconCard({
   // vector for platforms that have no glass bundle yet (card.facet).
   const shown: GridFacet =
     facet === "glass" ? (card.facet === "glass" ? "glass" : "flat") : facet;
-  const missing =
-    (shown === "flat" && !p.hasFlat) || (shown === "badge" && !p.hasBadge);
+  const missing = shown === "flat" && !p.hasFlat;
 
-  const title = facet === "flat" || facet === "badge" ? p.name : card.title;
+  const title = facet === "flat" ? p.name : card.title;
 
   /** Right-click menu: "Open details", then exactly the detail hero's
    *  menu (lib/asset-menus.ts menuItemsFor — Copy ▸ / Download ▸ / dev
@@ -263,18 +236,11 @@ export function IconCard({
       </div>
 
       <div className="flex w-full justify-center transition-transform duration-150 ease-out group-hover:scale-[1.03]">
-        <div
-          {...{ [CARD_VT_ATTR]: card.key }}
-          className={shown === "badge" ? "w-full" : undefined}
-        >
+        <div {...{ [CARD_VT_ATTR]: card.key }}>
           {missing ? (
-            <MissingPreview
-              label={shown === "flat" ? "missing flat" : "missing badge"}
-            />
+            <MissingFlatPreview />
           ) : shown === "glass" ? (
             <GlassPreview card={card} />
-          ) : shown === "badge" ? (
-            <BadgePreview card={card} />
           ) : shown === "compare" ? (
             <ComparePreview card={card} />
           ) : shown === "raster" ? (

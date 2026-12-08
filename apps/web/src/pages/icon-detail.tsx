@@ -12,14 +12,12 @@ import {
   PenTool,
   ScanEye,
   SquareArrowOutUpRight,
-  StretchHorizontal,
 } from "lucide-react";
 import {
   ContextMenu,
   type ContextMenuItem,
 } from "@/components/context-menu";
 import {
-  BadgeArtwork,
   CompareArtwork,
   FlatArtwork,
   GlassArtwork,
@@ -31,7 +29,18 @@ import { PageCard } from "@/components/page-card";
 import { VectorShapeControl } from "@/components/vector-shape-control";
 import { parseVectorShape } from "@/lib/vector-shape";
 import { copyItemsFor, downloadItemsFor, menuItemsFor } from "@/lib/asset-menus";
-import { lensesEnabled, parseCompareReference, rasterPath, rasterSource, resolvePlatform, type CompareReference, type AssetFacet, type Facet, type Platform } from "@/lib/platforms";
+import {
+  lensesEnabled,
+  parseCompareReference,
+  parseFacet,
+  rasterPath,
+  rasterSource,
+  resolvePlatform,
+  type AssetFacet,
+  type CompareReference,
+  type GridFacet,
+  type Platform,
+} from "@/lib/platforms";
 import { useTheme } from "@/lib/theme";
 import { useTitle } from "@/lib/use-title";
 import {
@@ -56,29 +65,12 @@ function panelKey(platform: Platform): string {
  *  largest sized rendition (the 1024px PNG serves 2x displays). */
 const SQUARE_HERO_WIDTH = "min(100%, calc(100vh - 20rem), 32rem)";
 
-/** ?facet= on /icon/:id, matching the site's param conventions: "vector"
- *  or "badge" select an alternate hero; absent/unknown means glass
- *  ("flat" accepted as the legacy spelling of vector). */
-/** The detail's segments are the three facets plus, in dev only, a
- *  fourth: "compare", the light Liquid Glass rendition against the flat
- *  vector — the facet-drift audit's pair, on screen. Not a Facet: no
- *  route, no card, no assets of its own; gated like the QA lenses. */
-type DetailFacet = Facet | "compare" | "raster";
-
-function parseDetailFacet(raw: string | null): DetailFacet {
-  if (raw === "vector" || raw === "flat") return "flat";
-  if (raw === "badge") return "badge";
-  if (raw === "compare" && lensesEnabled) return "compare";
-  if (raw === "raster" && lensesEnabled) return "raster";
-  return "glass";
-}
-
 const toolbarBtnCls =
   "flex cursor-pointer items-center space-x-1.5 rounded-md px-2 py-1.5 text-sm text-neutral-600 hover:bg-neutral-200 hover:text-black dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white";
 
 /** Toolbar action: a labeled button (Copy / Download; no leading icon —
  *  the centered segmented control needs the room). With one leaf option
- *  (vector/badge: just the SVG) it's a one-click button firing that
+ *  (vector: just the SVG) it's a one-click button firing that
  *  action directly; with more (glass) it grows a chevron and opens the
  *  menu anchored to the button's bottom-right edge (ContextMenu in
  *  alignRight mode). Driven by the shared builders' item count, so it
@@ -210,7 +202,7 @@ export function IconDetailPage() {
   const p = platform;
   // Only the variants this platform actually ships become segments.
   const segments: {
-    facet: DetailFacet;
+    facet: GridFacet;
     label: string;
     icon: React.ComponentType<{ size?: number; strokeWidth?: number }>;
   }[] = [
@@ -220,9 +212,6 @@ export function IconDetailPage() {
     ...(p.hasFlat
       ? [{ facet: "flat" as const, label: "Vector", icon: PenTool }]
       : []),
-    ...(p.hasBadge
-      ? [{ facet: "badge" as const, label: "Badge", icon: StretchHorizontal }]
-      : []),
     ...(lensesEnabled && p.bundles.length > 0 && p.hasFlat
       ? [{ facet: "compare" as const, label: "Compare artwork (dev)", icon: ScanEye }]
       : []),
@@ -230,7 +219,7 @@ export function IconDetailPage() {
       ? [{ facet: "raster" as const, label: "Store artwork (dev)", icon: ImageIcon }]
       : []),
   ];
-  const requested = parseDetailFacet(params.get("facet"));
+  const requested = parseFacet(params.get("facet"));
   // A ?facet the platform doesn't ship falls back to its first variant.
   const facet = segments.some((s) => s.facet === requested)
     ? requested
@@ -246,7 +235,7 @@ export function IconDetailPage() {
     setParams(next, { replace: true, preventScrollReset: true });
   };
 
-  const setFacet = (f: DetailFacet) => {
+  const setFacet = (f: GridFacet) => {
     const next = new URLSearchParams(params);
     if (f === "glass") next.delete("facet");
     else next.set("facet", f === "flat" ? "vector" : f);
@@ -384,10 +373,6 @@ export function IconDetailPage() {
         ) : facet === "flat" && p.hasFlat ? (
           <div style={{ ...cardTransitionStyle(panelKey(p)), width: SQUARE_HERO_WIDTH }}>
             <FlatArtwork platform={p} transitionKey={panelKey(p)} shape={shape} />
-          </div>
-        ) : facet === "badge" && p.hasBadge ? (
-          <div style={{ ...cardTransitionStyle(panelKey(p)), width: "min(100%, 36rem)" }}>
-            <BadgeArtwork platform={p} transitionKey={panelKey(p)} />
           </div>
         ) : facet === "compare" && p.bundles[0] ? (
           <div style={{ width: SQUARE_HERO_WIDTH }}>

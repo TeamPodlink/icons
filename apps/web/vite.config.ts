@@ -12,7 +12,7 @@ const platformsDir = resolve(webRoot, "../../platforms");
 /**
  * Dev-server-only maintainer convenience: the card context menu's "Open
  * in Finder" (icon-card.tsx, gated on import.meta.env.DEV) hits
- * GET /__reveal?platform=<id>&facet=glass|flat|badge[&slug=<bundle>] and
+ * GET /__reveal?platform=<id>&facet=glass|flat[&slug=<bundle>] and
  * the source file for that facet is revealed in Finder (`open -R`).
  * `apply: "serve"` keeps it out of the production build entirely; the
  * platform id is validated against the id grammar so the path can only
@@ -43,7 +43,6 @@ function revealInFinder(): Plugin {
           const b = bundles.find((x) => x.slug === slug) ?? bundles[0];
           if (b) target = join(dir, b.file);
         } else if (facet === "flat") target = join(dir, "icon.svg");
-        else if (facet === "badge") target = join(dir, "badge.svg");
         if (!existsSync(target)) target = dir;
         execFile("open", ["-R", target], (err) => {
           if (err) return fail(500, String(err));

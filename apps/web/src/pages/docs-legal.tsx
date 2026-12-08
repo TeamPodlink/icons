@@ -12,14 +12,12 @@ export function LegalDocs() {
     >
       <Section title="Trademarks and copyrights">
         <P>
-          The code in this project is MIT-licensed.{" "}
-          <strong>The icon artwork is not ours</strong> — every icon, badge
-          mark, and logo remains the property of its platform&apos;s owner,
-          including any trademark and copyright it carries. Artwork is
-          reproduced here for identification purposes only, as podcast
-          directories have always done with app badges. Inclusion in this
-          collection does not imply any affiliation with or endorsement by
-          the trademark holder.
+          The code in this project is MIT-licensed. Each icon and logo
+          remains the property of its platform&apos;s owner, including any
+          trademark and copyright it carries. We reproduce the artwork
+          solely to identify the platforms. Inclusion in this collection
+          does not imply affiliation with or endorsement by the trademark
+          holder.
         </P>
       </Section>
 

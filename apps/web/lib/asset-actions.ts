@@ -41,7 +41,7 @@ export async function copySvg(url: string, description: string) {
  * Download via fetch + blob object URL: the `download` attribute is
  * ignored on cross-origin hrefs (production serves assets from R2),
  * where a plain anchor would navigate instead of saving. Same-origin
- * (dev /library, /flat, /badges) goes through the identical path.
+ * (dev /library and /flat) goes through the identical path.
  */
 export async function downloadAsset(url: string, filename: string) {
   try {

@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 import { Toaster } from "sonner";
 import { Header } from "@/components/header";
 import { Sidebar } from "@/components/sidebar";
@@ -13,6 +13,11 @@ import { Home } from "@/src/pages/home";
 import { lensesEnabled } from "@/lib/platforms";
 import { NotFound } from "@/src/pages/not-found";
 
+function LegacyVectorRoute() {
+  const { search, hash } = useLocation();
+  return <Navigate to={{ pathname: "/vector", search, hash }} replace />;
+}
+
 export function App() {
   return (
     <>
@@ -23,7 +28,7 @@ export function App() {
         <Routes>
           <Route path="/" element={<Home facet="glass" />} />
           <Route path="/vector" element={<Home facet="flat" />} />
-          <Route path="/badges" element={<Home facet="badge" />} />
+          <Route path="/badges" element={<LegacyVectorRoute />} />
           {/* Dev-only compare grid (the drift audit's diff panels); a
               released build has no route here, like the lenses. */}
           {lensesEnabled && (

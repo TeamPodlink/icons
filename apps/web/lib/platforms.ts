@@ -77,9 +77,8 @@ export interface Platform {
    *  them so /icon/<alias> deep links keep working. */
   aliases: string[];
   url: string | null;
-  /** First-addition date (YYYY-MM-DD), mined from git history — the
-   *  original TeamPodlink/badges repo or this repo, whichever is
-   *  earlier. Drives the directory's "Sort by latest". */
+  /** First-addition date (YYYY-MM-DD) from git history. Drives the
+   *  directory's "Sort by latest". */
   added: string | null;
   /** OP3 top-apps download share (percent), from the committed
    *  apps/web/lib/op3-popularity.json snapshot
@@ -90,7 +89,6 @@ export interface Platform {
   popularityRank: number | null;
   guidelinesUrl: string | null;
   hasFlat: boolean;
-  hasBadge: boolean;
   /** Where icon.svg came from — meta.json `flatSource`: "official" is a
    *  vector the brand published (brand kit, site logo, source repo);
    *  "drawn" is ours, whether hand-drawn or measured off a raster. null
@@ -98,10 +96,10 @@ export interface Platform {
    *  the Liquid Glass bundle was BUILT, which is a different question. */
   flatSource: "official" | "drawn" | null;
   /** Facets whose assets are pixels rather than vectors: "glass" when a
-   *  bundle's Assets/ holds anything but SVG, "flat" / "badge" when that
-   *  SVG embeds an <image>. Empty = every facet is vector. Derived by
+   *  bundle's Assets/ holds anything but SVG, "flat" when icon.svg
+   *  embeds an <image>. Empty = every facet is vector. Derived by
    *  pipeline/build-data.mjs; drives the dev-only "raster elements" lens. */
-  rasterFacets: ("glass" | "flat" | "badge")[];
+  rasterFacets: Facet[];
   bundles: GlassBundle[];
 }
 
@@ -192,7 +190,6 @@ const PLATFORM_LENSES = new Set([
   "raster elements",
   "traced",
   "missing flat",
-  "missing badge",
   "missing url",
   "inactive",
 ]);
@@ -203,7 +200,7 @@ export function isPlatformLens(cat: string): boolean {
 
 /**
  * QA lenses are MAINTAINER TOOLING, not visitor-facing navigation: they
- * are worklists of our own gaps ("missing badge", "raster elements"),
+ * are worklists of our own gaps ("missing flat", "raster elements"),
  * and a released site has no use for them — so they are gated to dev by
  * default. `VITE_SHOW_LENSES=1` forces them on for a deployed preview.
  *
@@ -226,8 +223,8 @@ export const lensesEnabled =
  * not flagged — split: pipeline/audit-dark-status.mjs). Platform-level
  * (see PLATFORM_LENSES for count semantics): "raster elements" is the
  * vectorisation backlog — platforms with at least one facet built from
- * pixels (`rasterFacets` non-empty: a bundle with PNG layers, or a flat /
- * badge SVG that embeds an <image>), to be replaced whenever a vector of
+ * pixels (`rasterFacets` non-empty: a bundle with PNG layers, or a flat SVG
+ * that embeds an <image>), to be replaced whenever a vector of
  * the mark turns up or can be measured off the raster; "traced" is the
  * re-sourcing backlog — flats with `flatSource: "drawn"`, drawn or
  * measured off a raster rather than taken from the developer's own
@@ -235,8 +232,7 @@ export const lensesEnabled =
  * candidate for replacement by the official vector when one turns up
  * (jiosaavn's site logo was byte-identical to ours; others' may not be),
  * so the list is a worklist again after a spell as card-only data;
- * "missing flat" / "missing badge"
- * are the artwork queues for platforms without a flat icon or badge,
+ * "missing flat" lists platforms without a flat icon,
  * "missing url" the meta.json website-link backfill, and "inactive"
  * retired platforms (0 today; kept for future retirements).
  */
@@ -252,7 +248,6 @@ export function debugCategories(p: Platform, b: GlassBundle | null): string[] {
   if (p.rasterFacets.length > 0) cats.push("raster elements");
   if (p.flatSource === "drawn") cats.push("traced");
   if (!p.hasFlat) cats.push("missing flat");
-  if (!p.hasBadge) cats.push("missing badge");
   if (!p.url) cats.push("missing url");
   if (!p.active) cats.push("inactive");
   return cats;
@@ -401,18 +396,13 @@ export function flatPath(id: string, shape: VectorShape = "squircle"): string {
   return `/flat/${id}${shape === "squircle" ? "" : `-${shape}`}.svg`;
 }
 
-/** "Listen on" badge SVG path for a platform id (light + dark pair). */
-export function badgePath(id: string, dark = false): string {
-  return `/badges/${id}-${dark ? "dark" : "light"}.svg`;
-}
-
 /**
  * Which artwork the directory grid shows. "glass" is the default (one
- * card per bundle); "flat" and "badge" show the platform-level facets.
+ * card per bundle). "flat" shows one icon per platform.
  */
-export type Facet = "glass" | "flat" | "badge";
+export type Facet = "glass" | "flat";
 
-/** What the directory grid can show: the three facets plus, in dev only,
+/** What the directory grid can show: the two facets plus, in dev only,
  *  "compare" — one card per bundle with a flat, rendering the
  *  facet-drift audit's 4×|glass − vector| panel (CompareArtwork) so the
  *  whole catalogue's residuals can be read at a glance. Not a Facet: no
@@ -420,7 +410,7 @@ export type Facet = "glass" | "flat" | "badge";
  *  QA lenses. */
 export type GridFacet = Facet | "compare" | "raster";
 
-/** What a menu can act on: the three facets, or the dev-only store
+/** What a menu can act on: the two facets, or the dev-only store
  *  raster (its own PNG). */
 export type AssetFacet = Facet | "raster";
 
@@ -458,7 +448,7 @@ export function rasterSource(b: GlassBundle): string | null {
 }
 
 export function parseFacet(raw: string | null): GridFacet {
-  if (raw === "flat" || raw === "badge") return raw;
+  if (raw === "vector" || raw === "flat" || raw === "badge") return "flat";
   // "compare" is a grid facet only on the dev server (see GridFacet).
   if (raw === "compare" && lensesEnabled) return "compare";
   if (raw === "raster" && lensesEnabled) return "raster";
@@ -467,26 +457,20 @@ export function parseFacet(raw: string | null): GridFacet {
 
 /**
  * Facet coverage counts for the sidebar: glass counts directory cards
- * (one per bundle, flat fallbacks included); flat and badge count the
- * active platforms that actually ship that facet.
+ * (one per bundle, flat fallbacks included); flat counts the active
+ * platforms with a flat icon.
  */
 export const facetCounts: Record<GridFacet, number> = {
   glass: visibleCards.length,
   flat: platforms.filter((p) => p.active && p.hasFlat).length,
-  badge: platforms.filter((p) => p.active && p.hasBadge).length,
   // dev-only: bundles that have a flat to be compared against
   compare: visibleCards.filter((c) => c.bundle !== null && c.platform.hasFlat).length,
   // dev-only: bundles with an identified App Store id (store artwork fetched)
   raster: visibleCards.filter((c) => c.bundle != null && (c.bundle.appStoreId != null || c.bundle.playStoreId != null)).length,
 };
 
-/**
- * Card list for a facet view. Glass keeps one card per bundle; flat and
- * badge dedupe to one card per platform (those assets are per-platform,
- * so a platform with several bundle variants gets a single card).
- * Platforms missing the facet stay listed — the card renders an explicit
- * gap so catalog holes remain visible.
- */
+/** Glass and comparison keep one card per bundle. Flat lists platforms
+ *  that ship a flat icon once each. */
 export function facetCards(list: Card[], facet: GridFacet): Card[] {
   if (facet === "glass") return list;
   // compare: one card per bundle, and only pairs the audit can score
@@ -495,13 +479,9 @@ export function facetCards(list: Card[], facet: GridFacet): Card[] {
   // raster: one card per bundle with an App Store id
   if (facet === "raster")
     return list.filter((c) => c.bundle != null && (c.bundle.appStoreId != null || c.bundle.playStoreId != null));
-  // One card per platform, and only platforms that ship the facet — the
-  // grid shows what exists; gaps are the missing-flat/badge lenses' job.
   const seen = new Set<string>();
   return list.filter((c) => {
-    if (facet === "flat" ? !c.platform.hasFlat : !c.platform.hasBadge)
-      return false;
-    if (seen.has(c.platform.id)) return false;
+    if (!c.platform.hasFlat || seen.has(c.platform.id)) return false;
     seen.add(c.platform.id);
     return true;
   });

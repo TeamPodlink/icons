@@ -51,8 +51,7 @@ export function ContributingDocs() {
   meta.json       name, url, added (YYYY-MM-DD), aliases,
                   guidelinesUrl, liquidGlass.bundles[]
   Overcast.icon/  the Liquid Glass bundle (Icon Composer format)
-  icon.svg        optional: flat 32×32 vector (viewBox "0 0 32 32")
-  badge.svg       optional: badge artwork (badge-dark.svg if it differs)`}</Code>
+  icon.svg        optional flat 32×32 vector (viewBox "0 0 32 32")`}</Code>
         <P>
           Register the bundle in <code>meta.json</code> under{" "}
           <code>liquidGlass.bundles</code> (slug = platform id, plus a{" "}

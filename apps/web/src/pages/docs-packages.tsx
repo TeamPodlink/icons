@@ -6,7 +6,7 @@ export function PackagesDocs() {
   return (
     <DocsPage
       title="Packages"
-      intro="One npm package: @podlink/icons — the flat vector squircles and the light/dark badges, as React components, framework-agnostic SVG data, and static SVG files."
+      intro="@podlink/icons provides flat icons as React components, SVG data, and static SVG files."
     >
       <Section title="Install">
         <Code>{`npm i @podlink/icons`}</Code>
@@ -17,19 +17,14 @@ export function PackagesDocs() {
       </Section>
 
       <Section title="React components">
-        <Code>{`import { PlatformIcon, PlatformBadge } from "@podlink/icons/react";
+        <Code>{`import { PlatformIcon } from "@podlink/icons/react";
 
 <PlatformIcon platform="overcast" size={32} />
-<PlatformIcon platform="pocketcasts" shape="square" />
-<PlatformBadge platform="applepodcasts" theme="dark" height={40} />`}</Code>
+<PlatformIcon platform="pocketcasts" shape="square" />`}</Code>
         <P>
           <code>PlatformIcon</code> renders the flat vector clipped to a{" "}
           <code>shape</code> — <code>superellipse</code> (default) or{" "}
-          <code>square</code>.{" "}
-          <code>PlatformBadge</code> renders the &ldquo;Listen on …&rdquo;
-          badge (<code>theme</code>, <code>label</code>, <code>dir</code>,{" "}
-          <code>height</code> props). Both accept any platform id or alias
-          and render nothing for unknown platforms.
+          <code>square</code>. Pass a platform ID or alias.
         </P>
       </Section>
 
@@ -45,20 +40,14 @@ const p = getPlatform("pocket casts"); // aliases resolve too`}</Code>
       </Section>
 
       <Section title="Static SVGs">
-        <Code>{`@podlink/icons/static/icons/<id>.svg          flat squircle
-@podlink/icons/static/badges/<id>-light.svg   badge, light
-@podlink/icons/static/badges/<id>-dark.svg    badge, dark`}</Code>
-        <P>
-          Plain files for pipelines that want assets, not components (badge
-          text is pre-converted to paths — no font dependency).
-        </P>
+        <Code>{`@podlink/icons/static/icons/<id>.svg         squircle
+@podlink/icons/static/icons/<id>-square.svg  square`}</Code>
       </Section>
 
-      <Section title="What is not in npm">
+      <Section title="Liquid Glass rasters">
         <P>
-          Liquid Glass rasters are not packaged: they are per-release pixel
-          sets, downloaded per icon from the directory or hotlinked from the
-          immutable CDN prefix — see the <A href="/docs/guide">Guide</A>.
+          Download Liquid Glass icons from the directory or embed them
+          from the immutable CDN. See the <A href="/docs/guide">Guide</A>.
         </P>
       </Section>
     </DocsPage>
