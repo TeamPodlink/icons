@@ -1,10 +1,8 @@
 #!/usr/bin/env tsx
 
 /**
- * Codegen script: reads src/source-icons/ and generates:
- * - src/generated/icons.ts     — map of platform id → IconData (viewBox, content,
- *                                 rootFill?, badge?/badgeViewBox?/badgeRootFill?,
- *                                 badgeDark?/badgeDarkViewBox?/badgeDarkRootFill?)
+ * Codegen script: reads platforms/ and generates:
+ * - src/generated/icons.ts     — map of platform id → IconData (viewBox, content, rootFill?, shapeVariants?)
  * - src/generated/platform-ids.ts — TypeScript union type for autocomplete
  */
 
@@ -45,10 +43,7 @@ interface Processed {
  * and everything else together accounts for 0.6%. The sources are clean
  * exports with no comments, metadata or editor namespaces to strip.
  *
- * Rounding is not free. Against the shipped static badges in headless Chrome,
- * at the 24px the default badge renders its icon at, the worst case went from
- * 0.00 (no svgo) to 9.23 (svgo) — visible, not sub-pixel. See "svgo in
- * codegen" in pipeline/README.md for the full table.
+ * See "svgo in codegen" in pipeline/README.md for the render comparison.
  */
 function processSvg(raw: string, prefix: string): Processed {
   const viewBox = extractViewBox(raw)
@@ -85,15 +80,13 @@ function main() {
   const platformsJson = {
     platforms: metaIds.map((id) => {
       const meta = JSON.parse(readFileSync(join(SOURCE_DIR, id, 'meta.json'), 'utf-8'))
-      const { name, active, aliases, guidelinesUrl, badgeLabel, badgeTitle, deprecated } = meta
+      const { name, active, aliases, guidelinesUrl, deprecated } = meta
       return {
         name,
         id,
         active,
         ...(aliases && { aliases }),
         ...(guidelinesUrl && { guidelinesUrl }),
-        ...(badgeLabel && { badgeLabel }),
-        ...(badgeTitle && { badgeTitle }),
         ...(deprecated && { deprecated }),
       }
     }),
@@ -124,20 +117,6 @@ function main() {
       const iconRaw = readFileSync(join(dir, 'icon.svg'), 'utf-8')
       const icon = processSvg(iconRaw, id)
 
-      // Process badge.svg (optional)
-      const badgeRaw = readSvgFile(join(dir, 'badge.svg'))
-      let badge: Processed | undefined
-      if (badgeRaw) {
-        badge = processSvg(badgeRaw, `${id}-badge`)
-      }
-
-      // Process badge-dark.svg (optional)
-      const badgeDarkRaw = readSvgFile(join(dir, 'badge-dark.svg'))
-      let badgeDark: Processed | undefined
-      if (badgeDarkRaw) {
-        badgeDark = processSvg(badgeDarkRaw, `${id}-badge-dark`)
-      }
-
       let entry = `  '${id}': {\n`
       entry += `    viewBox: '${icon.viewBox}',\n`
       entry += `    content: \`${escapeForTemplate(icon.content)}\`,\n`
@@ -154,20 +133,6 @@ function main() {
       }
       if (Object.keys(shapeVariants).length) {
         entry += `    shapeVariants: ${JSON.stringify(shapeVariants)},\n`
-      }
-      if (badge) {
-        entry += `    badge: \`${escapeForTemplate(badge.content)}\`,\n`
-        entry += `    badgeViewBox: '${badge.viewBox}',\n`
-        if (badge.rootFill) {
-          entry += `    badgeRootFill: '${badge.rootFill}',\n`
-        }
-      }
-      if (badgeDark) {
-        entry += `    badgeDark: \`${escapeForTemplate(badgeDark.content)}\`,\n`
-        entry += `    badgeDarkViewBox: '${badgeDark.viewBox}',\n`
-        if (badgeDark.rootFill) {
-          entry += `    badgeDarkRootFill: '${badgeDark.rootFill}',\n`
-        }
       }
       entry += `  }`
 

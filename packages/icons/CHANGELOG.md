@@ -5,6 +5,7 @@
 ### Breaking
 
 - Removed `circle` from `IconShape`, the React `shape` prop, and static `<id>-circle.svg` exports. Use `square` or `superellipse` in React and `<id>-square.svg` or `<id>.svg` for static icons.
+- Removed `PlatformBadge`, the core badge helpers and data fields, badge metadata, and the `@podlink/icons/static/badges/*` exports.
 
 ## 0.7.0
 

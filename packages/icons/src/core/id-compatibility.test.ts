@@ -3,11 +3,8 @@ import * as core from './index.js'
 import * as react from '../react/index.js'
 import released from './__fixtures__/released-0.3.0.json'
 
-// main's export-compatibility and social-compatibility suites pin artwork
-// hashes and catalog order from the 0.2.0/0.3.0 releases. This branch
-// redraws most flats and sorts the catalog, so those pins cannot hold here.
-// What consumers (Podlink stores platform IDs in preferences) depend on is
-// that every released ID keeps resolving and no public export disappears.
+// Podlink stores platform IDs in preferences. Keep all released IDs and
+// aliases resolving, and preserve the released flat icon exports.
 const added = [
   // 0.4.0
   'threads',
@@ -45,7 +42,7 @@ describe('released platform IDs', () => {
     }
   })
 
-  it('keeps every released core and React export', () => {
+  it('keeps every released flat icon export', () => {
     expect(Object.keys(core)).toEqual(expect.arrayContaining(released.coreExports))
     expect(Object.keys(react)).toEqual(expect.arrayContaining(released.reactExports))
   })

@@ -5,11 +5,9 @@ import type { IconShape, ShapeDefinition } from './types.js'
 // deviation from a true n=4 squircle: 3.1px at 1024). Deliberately NOT
 // Apple's Liquid Glass mask (the iOS squircle: flat edges + n≈2.45
 // superellipse corners, 11px away at 1024, measured 2026-08-18; the
-// fitted Apple path lives in the icon-to-flat-svg skill). Also not the
-// LEGACY squircle (77.2% handles) that scripts/build-static.ts still
-// masks the static flats with — see pipeline/README.md, "The three
-// squircles" (named 2026-09-14). This shape is <PlatformIcon>'s default,
-// <PlatformBadge>'s icon.svg fallback, and the badge plates' clip.
+// fitted Apple path lives in the icon-to-flat-svg skill). The house squircle
+// is the default for static flat SVGs and <PlatformIcon>. See
+// pipeline/README.md, "The three squircles" (named 2026-09-14).
 // At size 32: inset = 1.455, half = 16  →  ratio = 1.455 / 16
 const HOUSE_SQUIRCLE_RATIO = 1.455 / 16
 

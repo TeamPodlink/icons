@@ -2,7 +2,7 @@
   "name": "@podlink/icons",
   "version": "0.7.0",
   "type": "module",
-  "description": "Podcast platform icons and badges — framework-agnostic SVG strings + React components",
+  "description": "Podcast platform icons — framework-agnostic SVG strings + React components",
   "license": "MIT",
   "homepage": "https://github.com/TeamPodlink/icons#readme",
   "repository": {
@@ -34,7 +34,7 @@
         "default": "./dist/react/index.cjs"
       }
     },
-    "./static/*": "./static/*"
+    "./static/icons/*": "./static/icons/*"
   },
   "main": "./dist/core/index.cjs",
   "module": "./dist/core/index.js",
@@ -42,7 +42,6 @@
   "files": [
     "dist",
     "static/icons",
-    "static/badges",
     "CHANGELOG.md",
     "NOTICE.md"
   ],
@@ -53,7 +52,7 @@
     "build": "pnpm codegen && pnpm build:static && pnpm build:lib",
     "test": "vitest run",
     "test:watch": "vitest",
-    "clean": "rm -rf dist src/generated static/icons static/badges",
+    "clean": "rm -rf dist src/generated static/icons",
     "validate": "tsx scripts/validate-icons.ts",
     "lint": "eslint src scripts",
     "format": "prettier --write 'src/**/*.{ts,tsx}' 'scripts/**/*.ts' '*.config.*'",
@@ -75,16 +74,13 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",
-    "@fontsource/inter": "^5.2.8",
     "@testing-library/react": "^16.1.0",
-    "@types/opentype.js": "^1.3.8",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.39.2",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-react-hooks": "^7.0.1",
     "jsdom": "^25.0.0",
-    "opentype.js": "^1.3.4",
     "prettier": "^3.8.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

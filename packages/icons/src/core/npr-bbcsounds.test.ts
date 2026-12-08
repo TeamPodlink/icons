@@ -3,10 +3,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
 import * as core from './index.js'
-import * as react from '../react/index.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..')
 const hash = (value: string) => createHash('sha256').update(value).digest('hex')
@@ -67,7 +64,7 @@ describe('NPR and BBC Sounds', () => {
     expect(hash(paths.map((path) => path.getAttribute('d')).join('\n'))).toBe(
       'c0030c060ddc069c1cf3abfbcf44aed729d97484a0d0652e4b9333854d4edd9c',
     )
-    // Same group as the Liquid Glass bundle, so flat, badge and glass agree.
+    // Same group as the Liquid Glass bundle, so flat and glass agree.
     const bundle = new DOMParser().parseFromString(
       readFileSync(join(root, '../../platforms/bbcsounds/BBCSounds.icon/Assets/icon.svg'), 'utf8'),
       'image/svg+xml',
@@ -83,21 +80,6 @@ describe('NPR and BBC Sounds', () => {
     it(`resolves ${JSON.stringify(name)} to ${id}`, () => {
       expect(core.resolvePlatformId(name)).toBe(id)
       expect(core.getIconData(name)).toBe(core.getIconData(id))
-    })
-  }
-
-  for (const id of ['npr', 'bbcsounds'] as const) {
-    it(`${id} uses the default Listen on label in React and both static badges`, () => {
-      const platform = core.getPlatform(id)!
-      expect(platform.badgeLabel).toBeUndefined()
-      const markup = renderToStaticMarkup(createElement(react.PlatformBadge, { platform: id }))
-      const badge = new DOMParser().parseFromString(markup, 'text/html').body.firstElementChild!
-      expect(badge.getAttribute('aria-label')).toBe(`Listen on ${platform.name}`)
-      for (const theme of ['light', 'dark']) {
-        expect(readFileSync(join(root, `static/badges/${id}-${theme}.svg`), 'utf8')).toContain(
-          '<svg',
-        )
-      }
     })
   }
 })

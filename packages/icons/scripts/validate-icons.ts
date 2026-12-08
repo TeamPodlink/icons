@@ -18,7 +18,6 @@ const SOURCE_DIR = join(ROOT, '../../platforms')
 const PLATFORMS_FILE = join(ROOT, 'src/data/platforms.json')
 
 const ICON_VIEWBOXES = ['0 0 32 32']
-const BADGE_VIEWBOXES = ['0 0 32 32', '8 8 24 24']
 
 let totalErrors = 0
 let totalWarnings = 0
@@ -69,10 +68,8 @@ function validateSvgFile(filePath: string, label: string, allowedViewBoxes: stri
 
 // ── Per-platform validation ───────────────────────────────────────
 
-function validatePlatform(id: string, dir: string) {
+function validatePlatform(dir: string) {
   const iconPath = join(dir, 'icon.svg')
-  const badgePath = join(dir, 'badge.svg')
-  const badgeDarkPath = join(dir, 'badge-dark.svg')
 
   // icon.svg is required
   if (!existsSync(iconPath)) {
@@ -85,23 +82,6 @@ function validatePlatform(id: string, dir: string) {
     const file = `icon-${shape}.svg`
     const path = join(dir, file)
     if (existsSync(path)) validateSvgFile(path, file, ICON_VIEWBOXES)
-  }
-
-  if (existsSync(badgePath)) {
-    validateSvgFile(badgePath, 'badge.svg', BADGE_VIEWBOXES)
-  }
-
-  if (existsSync(badgeDarkPath)) {
-    validateSvgFile(badgeDarkPath, 'badge-dark.svg', BADGE_VIEWBOXES)
-
-    // Check if badge-dark.svg is identical to badge.svg
-    if (existsSync(badgePath)) {
-      const badge = readFileSync(badgePath, 'utf-8').trim()
-      const badgeDark = readFileSync(badgeDarkPath, 'utf-8').trim()
-      if (badge === badgeDark) {
-        warn('badge-dark.svg is identical to badge.svg (unnecessary file)')
-      }
-    }
   }
 }
 
@@ -166,7 +146,7 @@ function main() {
   // Per-platform checks
   for (const id of platformDirs) {
     console.log(`  ${id}`)
-    validatePlatform(id, join(SOURCE_DIR, id))
+    validatePlatform(join(SOURCE_DIR, id))
   }
 
   console.log(`\n${totalErrors} error(s), ${totalWarnings} warning(s)`)
