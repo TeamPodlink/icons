@@ -2,16 +2,14 @@ import { Link, useLocation } from "react-router";
 import {
   BookOpen,
   GitPullRequest,
-  Image as ImageIcon,
   Megaphone,
   Package,
   PenTool,
   Scale,
-  ScanEye,
 } from "lucide-react";
 
 import { MaterialsIcon } from "@/components/materials-icon";
-import { categorySlug, facetCounts, getCategories, lensesEnabled } from "@/lib/platforms";
+import { categorySlug, facetCounts, getCategories } from "@/lib/platforms";
 import { ScrollFade } from "@/components/scroll-fade";
 import { cn } from "@/lib/cn";
 
@@ -37,14 +35,6 @@ export function Sidebar() {
   const links = [
     { href: "/", label: "Liquid Glass", icon: MaterialsIcon, count: facetCounts.glass },
     { href: "/vector", label: "Vector", icon: PenTool, count: facetCounts.flat },
-    // Dev-only: the facet-drift audit's diff panels as a grid.
-    ...(lensesEnabled
-      ? [
-          { href: "/compare", label: "Compare", icon: ScanEye, count: facetCounts.compare },
-          // Dev-only: the App Store's own artwork per bundle with an id.
-          { href: "/raster", label: "Raster", icon: ImageIcon, count: facetCounts.raster },
-        ]
-      : []),
   ];
 
   const docs = [

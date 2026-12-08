@@ -10,12 +10,25 @@ import { LegalDocs } from "@/src/pages/docs-legal";
 import { PackagesDocs } from "@/src/pages/docs-packages";
 import { ShowcaseDocs } from "@/src/pages/docs-showcase";
 import { Home } from "@/src/pages/home";
-import { lensesEnabled } from "@/lib/platforms";
+import { lensesEnabled, parseGridComparison } from "@/lib/platforms";
 import { NotFound } from "@/src/pages/not-found";
 
 function LegacyVectorRoute() {
   const { search, hash } = useLocation();
   return <Navigate to={{ pathname: "/vector", search, hash }} replace />;
+}
+
+/** The retired dev-only /compare and /raster grids: /compare?ref=X opens
+ *  the glass grid with that Comparison (the grid-less "store" pair falls
+ *  back to Vector); /raster opens the plain glass grid. */
+function LegacyGridRoute({ compare }: { compare: boolean }) {
+  const { search, hash } = useLocation();
+  const next = new URLSearchParams(search);
+  const ref = parseGridComparison(next.get("ref"));
+  if (compare) next.set("ref", ref ?? "glass");
+  else next.delete("ref");
+  const query = next.toString();
+  return <Navigate to={{ pathname: "/", search: query ? `?${query}` : "", hash }} replace />;
 }
 
 export function App() {
@@ -29,13 +42,12 @@ export function App() {
           <Route path="/" element={<Home facet="glass" />} />
           <Route path="/vector" element={<Home facet="flat" />} />
           <Route path="/badges" element={<LegacyVectorRoute />} />
-          {/* Dev-only compare grid (the drift audit's diff panels); a
-              released build has no route here, like the lenses. */}
+          {/* Retired dev-only grids; a released build never had them. */}
           {lensesEnabled && (
-            <Route path="/compare" element={<Home facet="compare" />} />
+            <Route path="/compare" element={<LegacyGridRoute compare />} />
           )}
           {lensesEnabled && (
-            <Route path="/raster" element={<Home facet="raster" />} />
+            <Route path="/raster" element={<LegacyGridRoute compare={false} />} />
           )}
           <Route path="/icon/:id" element={<IconDetailPage />} />
           <Route path="/directory/:category" element={<CategoryPage />} />

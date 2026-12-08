@@ -9,13 +9,11 @@ import { TransitionLink } from "@/components/transition-link";
 import { menuItemsFor } from "@/lib/asset-menus";
 import { CompareArtwork } from "@/components/icon-detail";
 import {
-  assetFacetOf,
   assetPath,
   flatPath,
-  parseCompareReference,
-  rasterPath,
   type Card,
-  type GridFacet,
+  type Facet,
+  type GridComparison,
 } from "@/lib/platforms";
 import type { GridOrder } from "@/lib/grid-order";
 import { parseVectorShape, type VectorShape } from "@/lib/vector-shape";
@@ -80,33 +78,14 @@ function FlatPreview({ card, shape }: { card: Card; shape: VectorShape }) {
   );
 }
 
-/** Dev-only compare tile: the drift audit's 4×|glass − vector| panel in
- *  the glass card's box (CompareArtwork in its compact form). */
-function ComparePreview({ card }: { card: Card }) {
-  // ?ref=store diffs against the store raster (when the bundle has one)
-  const [params] = useSearchParams();
-  const wanted = parseCompareReference(params.get("ref"));
-  const reference = wanted === "store" && card.driftStore === null ? "glass" : wanted;
+/** Dev-only compare tile: the drift audit's 4× difference panel for the
+ *  glass grid's Comparison pair, in the glass card's box (CompareArtwork
+ *  in its compact form). */
+function ComparePreview({ card, comparison }: { card: Card; comparison: GridComparison }) {
   return (
     <div className={previewCls}>
-      <CompareArtwork platform={card.platform} bundle={card.bundle!} compact reference={reference} />
+      <CompareArtwork platform={card.platform} bundle={card.bundle!} compact reference={comparison} />
     </div>
-  );
-}
-
-/** Dev-only raster tile: the store's own artwork (App Store 1024, or
- *  Google Play 512 for an Android-only platform), under the iOS corner
- *  radius so it reads beside the glass renditions. */
-function RasterPreview({ card }: { card: Card }) {
-  return (
-    <img
-      src={rasterPath(card.bundle!.slug)}
-      alt={`${card.title} store icon`}
-      {...previewCommon}
-      width={96}
-      height={96}
-      className={cn(previewCls, "rounded-[22.5%]")}
-    />
   );
 }
 
@@ -130,12 +109,16 @@ function MissingFlatPreview() {
 export function IconCard({
   card,
   facet = "glass",
+  comparison = null,
   gridOrder,
   score = null,
 }: {
   card: Card;
   /** The directory-level facet view; the card adapts artwork + actions. */
-  facet?: GridFacet;
+  facet?: Facet;
+  /** The glass grid's dev-only Comparison pair: the card shows its
+   *  compare panel and opens the detail's compare segment. */
+  comparison?: GridComparison | null;
   /** The grid's order, carried to the detail so ← / → step through it. */
   gridOrder?: GridOrder;
   /** The value currently used to rank this card; absent for other sort orders. */
@@ -153,16 +136,16 @@ export function IconCard({
   // transition — 70 lifted cards would paint over the incoming detail).
   // Navigations to the detail name this one card imperatively for just
   // the transition window; the data attributes are the lookup handles.
-  // The detail opens on the facet the grid was showing.
-  // The Compare facet's reference (?ref=store) travels with the card link,
-  // so the detail's compare segment opens against the same reference.
+  // The detail opens on the facet the grid was showing. A comparison
+  // opens the detail's compare segment against the same pair (?ref=).
   const [params] = useSearchParams();
-  const ref = facet === "compare" ? parseCompareReference(params.get("ref")) : "glass";
   const shape = facet === "flat" ? parseVectorShape(params.get("shape")) : "squircle";
   const detailHref =
-    facet === "glass"
-      ? `/icon/${p.id}`
-      : `/icon/${p.id}?facet=${facet === "flat" ? "vector" : facet}${ref !== "glass" ? `&ref=${ref}` : ""}${facet === "flat" && shape !== "squircle" ? `&shape=${shape}` : ""}`;
+    comparison !== null
+      ? `/icon/${p.id}?facet=compare${comparison !== "glass" ? `&ref=${comparison}` : ""}`
+      : facet === "glass"
+        ? `/icon/${p.id}`
+        : `/icon/${p.id}?facet=vector${shape !== "squircle" ? `&shape=${shape}` : ""}`;
 
   const navState = gridOrder ? { grid: gridOrder } : undefined;
   const openDetails = () => {
@@ -179,8 +162,10 @@ export function IconCard({
   }, [card.key]);
 
   // What this card actually shows: the glass view falls back to the flat
-  // vector for platforms that have no glass bundle yet (card.facet).
-  const shown: GridFacet =
+  // vector for platforms that have no glass bundle yet (card.facet). A
+  // compare panel acts on the glass bundle's assets, as the detail's
+  // compare segment does.
+  const shown: Facet =
     facet === "glass" ? (card.facet === "glass" ? "glass" : "flat") : facet;
   const missing = shown === "flat" && !p.hasFlat;
 
@@ -188,9 +173,7 @@ export function IconCard({
 
   /** Right-click menu: "Open details", then exactly the detail hero's
    *  menu (lib/asset-menus.ts menuItemsFor — Copy ▸ / Download ▸ / dev
-   *  Open in Finder), so the two views can never disagree. A compare
-   *  card acts on the glass bundle's assets, as the detail's compare
-   *  segment does. */
+   *  Open in Finder), so the two views can never disagree. */
   const menuItems: ContextMenuItem[] = [
     {
       label: "Open details",
@@ -198,7 +181,7 @@ export function IconCard({
       // Same navigation as a card click: background location + morph.
       onSelect: openDetails,
     },
-    ...(missing ? [] : menuItemsFor(assetFacetOf(shown), p, b, darkTheme, shape)),
+    ...(missing ? [] : menuItemsFor(shown, p, b, darkTheme, shape)),
   ];
 
   return (
@@ -239,12 +222,10 @@ export function IconCard({
         <div {...{ [CARD_VT_ATTR]: card.key }}>
           {missing ? (
             <MissingFlatPreview />
+          ) : comparison !== null && b ? (
+            <ComparePreview card={card} comparison={comparison} />
           ) : shown === "glass" ? (
             <GlassPreview card={card} />
-          ) : shown === "compare" ? (
-            <ComparePreview card={card} />
-          ) : shown === "raster" ? (
-            <RasterPreview card={card} />
           ) : (
             <FlatPreview card={card} shape={shape} />
           )}

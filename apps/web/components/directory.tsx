@@ -4,13 +4,19 @@ import { useLocation, useSearchParams } from "react-router";
 import Fuse from "fuse.js";
 import { ArrowDownUp, ArrowUpDown, Check, Ruler, Search, TrendingUp } from "lucide-react";
 import { useEffect } from "react";
-import { ComparisonControl } from "@/components/comparison-control";
-import { parseCompareReference } from "@/lib/platforms";
+import { GridComparisonControl } from "@/components/comparison-control";
 import { IconCard } from "@/components/icon-card";
 import { VectorShapeControl } from "@/components/vector-shape-control";
 import { WarningBanner } from "@/components/warning-banner";
 import { PageCard } from "@/components/page-card";
-import { facetCards, lensesEnabled, type Card, type GridFacet } from "@/lib/platforms";
+import {
+  facetCards,
+  lensesEnabled,
+  parseGridComparison,
+  type Card,
+  type Facet,
+  type GridComparison,
+} from "@/lib/platforms";
 import { gridOrderOf } from "@/lib/grid-order";
 
 /** Alphabetical compare that ignores punctuation, so "’sodes" sorts
@@ -88,15 +94,14 @@ const SORT_META: Record<Sort, { label: string; Icon: typeof ArrowUpDown }> = {
 };
 
 /** Sorting and the card readout share the same metric and fallback. */
-function cardScore(card: Card, sort: Sort, facet: GridFacet, reference: string) {
+function cardScore(card: Card, sort: Sort, facet: Facet, comparison: GridComparison | null) {
   if (!lensesEnabled || (sort !== "drift" && sort !== "artwork")) return null;
-  const useGlassStore = (facet === "glass" && sort === "drift")
-    || (facet === "compare" && reference === "glass-store");
+  const useGlassStore = comparison === null
+    ? facet === "glass" && sort === "drift"
+    : comparison === "glass-store";
   const [value, label] = useGlassStore
     ? [card.driftGlassStore, "Liquid Glass vs App Store"] as const
-    : facet === "compare" && reference === "store"
-      ? [card.driftStore, "Vector vs store artwork"] as const
-      : sort === "artwork" && card.driftMaterialOff !== null
+    : sort === "artwork" && card.driftMaterialOff !== null
         ? [card.driftMaterialOff, "Vector vs Liquid Glass with materials off"] as const
         : [card.drift, "Vector vs Liquid Glass"] as const;
   return value === null ? null : { value, label };
@@ -177,18 +182,23 @@ export function Directory({
   cards: Card[];
   heading: string;
   /** Which facet view to render — routed via the sidebar, not a toolbar control. */
-  facet?: GridFacet;
+  facet?: Facet;
 }) {
   const [query, setQuery] = useUrlState("search", "");
   const location = useLocation();
   const [sortRaw] = useUrlState("sort", DEFAULT_SORT);
-  // The comparison pair travels with grid links and detail navigation.
-  const [refRaw, setRef] = useUrlState("ref", "glass");
+  // The glass grid's dev-only Comparison (?ref=glass | glass-store; absent
+  // = none) swaps the tiles for that pair's compare panels. The pair
+  // travels with card links into the detail's compare segment.
+  const [refRaw, setRef] = useUrlState("ref", "");
+  const comparison = facet === "glass" ? parseGridComparison(refRaw) : null;
   const [params, setParams] = useSearchParams();
   const parsedSort = parseSort(sortRaw);
   // Preserve old shared links; new selections use a single sort parameter.
+  // The artwork sort (materials off) belongs to the plain glass grid.
   const sort = facet === "glass" && parsedSort === "drift" && params.get("material") === "off"
-    ? "artwork" : parsedSort === "artwork" && facet !== "glass" ? "drift" : parsedSort;
+    ? "artwork"
+    : parsedSort === "artwork" && (facet !== "glass" || comparison !== null) ? "drift" : parsedSort;
   const changeSort = (value: Sort) => {
     const next = new URLSearchParams(params);
     next.delete("material");
@@ -200,9 +210,13 @@ export function Directory({
   const toolbarRef = useRef<HTMLDivElement>(null);
   useScrollMemory(toolbarRef);
 
+  // A comparison keeps only the cards the audit can score for its pair.
   const base = useMemo(() => facetCards(cards, facet).filter((card) =>
-    facet !== "compare" || refRaw !== "glass-store" || card.driftGlassStore !== null
-  ), [cards, facet, refRaw]);
+    comparison === null
+    || (comparison === "glass"
+      ? card.bundle !== null && card.platform.hasFlat
+      : card.bundle !== null && card.driftGlassStore !== null)
+  ), [cards, facet, comparison]);
 
   const fuse = useMemo(
     () =>
@@ -229,7 +243,7 @@ export function Directory({
           byTitle(a.title, b.title)
       );
     else if (sort === "drift" || sort === "artwork") {
-      const figure = (c: Card) => cardScore(c, sort, facet, refRaw)?.value;
+      const figure = (c: Card) => cardScore(c, sort, facet, comparison)?.value;
       list.sort(
         (a, b) => (figure(b) ?? -1) - (figure(a) ?? -1) || byTitle(a.title, b.title)
       );
@@ -243,7 +257,7 @@ export function Directory({
           byTitle(a.title, b.title)
       );
     return list;
-  }, [base, fuse, query, sort, facet, refRaw]);
+  }, [base, fuse, query, sort, facet, comparison]);
 
   // The detail's ← / → walk this exact order (see lib/grid-order.ts).
   const gridOrder = useMemo(
@@ -271,20 +285,20 @@ export function Directory({
       <PageCard withSearch>
         <div
           ref={toolbarRef}
-          className={`sticky top-0 z-40 grid min-h-12 items-center border-b border-neutral-200 bg-white/80 px-4 py-1.5 backdrop-blur-sm dark:border-neutral-800 dark:bg-neutral-900/40 ${facet === "flat" || facet === "glass" || facet === "compare" ? "grid-cols-[1fr_auto] gap-y-2 sm:grid-cols-[1fr_auto_1fr]" : "grid-cols-[1fr_auto_1fr]"}`}
+          className="sticky top-0 z-40 grid min-h-12 grid-cols-[1fr_auto] items-center gap-y-2 border-b border-neutral-200 bg-white/80 px-4 py-1.5 backdrop-blur-sm sm:grid-cols-[1fr_auto_1fr] dark:border-neutral-800 dark:bg-neutral-900/40"
         >
           <p className="font-mono text-sm text-neutral-600 dark:text-neutral-400">
             {`${shown.length} ${shown.length === 1 ? "result" : "results"}`}
           </p>
           {/* Facet-specific controls stay centered above the grid. */}
-          <div className={`flex items-center justify-center gap-2 ${facet === "flat" || facet === "glass" || facet === "compare" ? "order-3 col-span-2 sm:order-none sm:col-span-1" : ""}`}>
+          <div className="order-3 col-span-2 flex items-center justify-center gap-2 sm:order-none sm:col-span-1">
             {facet === "flat" && <VectorShapeControl />}
-            {facet === "compare" && (
-              <ComparisonControl value={parseCompareReference(refRaw)} onChange={setRef} />
+            {facet === "glass" && lensesEnabled && (
+              <GridComparisonControl value={comparison} onChange={(v) => setRef(v ?? "")} />
             )}
           </div>
           <div className="flex items-center justify-end">
-            <SortMenu sort={sort} onChange={changeSort} artwork={facet === "glass"} />
+            <SortMenu sort={sort} onChange={changeSort} artwork={facet === "glass" && comparison === null} />
           </div>
         </div>
         <WarningBanner />
@@ -299,8 +313,9 @@ export function Directory({
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
               {shown.map((card) => (
-                <IconCard key={card.key} card={card} facet={facet} gridOrder={gridOrder}
-                  score={query ? null : cardScore(card, sort, facet, refRaw)} />
+                <IconCard key={card.key} card={card} facet={facet} comparison={comparison}
+                  gridOrder={gridOrder}
+                  score={query ? null : cardScore(card, sort, facet, comparison)} />
               ))}
             </div>
           )}

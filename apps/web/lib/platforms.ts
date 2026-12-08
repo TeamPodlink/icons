@@ -40,12 +40,12 @@ export interface GlassBundle {
   /** Light Liquid Glass versus official App Store raster. */
   driftGlassStore: number | null;
   /** App Store id from meta.json, when the platform ships an iOS app we
-   *  have identified. Drives the dev-only "Raster" facet: the store's own
+   *  have identified. Drives the detail's dev-only raster segment: the store's own
    *  1024 marketing icon (pipeline/fetch-appstore-artwork.mjs →
    *  public/raster/<slug>.png, generated, gitignored). */
   appStoreId: number | null;
   /** Google Play package name, for an Android-only platform: the same
-   *  Raster facet, the Play listing's 512 icon. */
+   *  raster segment, the Play listing's 512 icon. */
   playStoreId: string | null;
   /** What the drift IS, from the committed apps/web/lib/drift-diagnosis.json
    *  snapshot (pipeline/audit-drift-diagnosis.mjs --write): primary cause
@@ -406,24 +406,18 @@ export function flatPath(id: string, shape: VectorShape = "squircle"): string {
  */
 export type Facet = "glass" | "flat";
 
-/** What the directory grid can show: the two facets plus, in dev only,
- *  "compare" — one card per bundle with a flat, rendering the
- *  facet-drift audit's 4×|glass − vector| panel (CompareArtwork) so the
- *  whole catalogue's residuals can be read at a glance. Not a Facet: no
- *  assets of its own (its menus are the glass bundle's), gated like the
- *  QA lenses. */
+/** What the detail view can show: the two facets plus, in dev only,
+ *  "compare" — the facet-drift audit's 4×|glass − vector| panel
+ *  (CompareArtwork) — and "raster", the store's own artwork. Not Facets:
+ *  no assets of their own beyond the store PNG, gated like the QA lenses.
+ *  The grid reaches the compare panels through its Comparison control. */
 export type GridFacet = Facet | "compare" | "raster";
 
 /** What a menu can act on: the two facets, or the dev-only store
  *  raster (its own PNG). */
 export type AssetFacet = Facet | "raster";
 
-/** The assets a grid facet's menus act on: compare offers the glass
- *  bundle's, as the detail's compare segment does; raster its own PNG. */
-export const assetFacetOf = (facet: GridFacet): AssetFacet =>
-  facet === "compare" ? "glass" : facet;
-
-/** The dev-only Raster facet's image: the App Store's 1024 artwork, or
+/** The dev-only raster segment's image: the App Store's 1024 artwork, or
  *  Google Play's 512 icon for an Android-only platform. */
 export function rasterPath(slug: string): string {
   return `/raster/${slug}.png`;
@@ -440,11 +434,18 @@ export const comparisonLabels: Record<CompareReference, string> = {
   "glass-store": "Liquid Glass ↔ App Store",
 };
 
+/** The glass grid's dev-only Comparison control (?ref=): absent shows the
+ *  Liquid Glass tiles; "glass" or "glass-store" swaps in that pair's
+ *  compare panels. "store" stays a detail-only reference. */
+export type GridComparison = Extract<CompareReference, "glass" | "glass-store">;
+export const parseGridComparison = (raw: string | null): GridComparison | null =>
+  lensesEnabled && (raw === "glass" || raw === "glass-store") ? raw : null;
+
 export function comparisonScore(bundle: GlassBundle, reference: CompareReference): number | null {
   return reference === "glass-store" ? bundle.driftGlassStore : reference === "store" ? bundle.driftStore : bundle.drift;
 }
 
-/** Which store the Raster facet's image came from, for captions. */
+/** Which store the dev-only raster segment's image came from, for captions. */
 export function rasterSource(b: GlassBundle): string | null {
   if (b.appStoreId != null) return `App Store artwork · id ${b.appStoreId}`;
   if (b.playStoreId != null) return `Google Play artwork · ${b.playStoreId}`;
@@ -453,7 +454,7 @@ export function rasterSource(b: GlassBundle): string | null {
 
 export function parseFacet(raw: string | null): GridFacet {
   if (raw === "vector" || raw === "flat" || raw === "badge") return "flat";
-  // "compare" is a grid facet only on the dev server (see GridFacet).
+  // "compare" and "raster" are detail segments only on the dev server.
   if (raw === "compare" && lensesEnabled) return "compare";
   if (raw === "raster" && lensesEnabled) return "raster";
   return "glass";
@@ -464,25 +465,15 @@ export function parseFacet(raw: string | null): GridFacet {
  * (one per bundle, flat fallbacks included); flat counts the active
  * platforms with a flat icon.
  */
-export const facetCounts: Record<GridFacet, number> = {
+export const facetCounts: Record<Facet, number> = {
   glass: visibleCards.length,
   flat: platforms.filter((p) => p.active && p.hasFlat).length,
-  // dev-only: bundles that have a flat to be compared against
-  compare: visibleCards.filter((c) => c.bundle !== null && c.platform.hasFlat).length,
-  // dev-only: bundles with an identified App Store id (store artwork fetched)
-  raster: visibleCards.filter((c) => c.bundle != null && (c.bundle.appStoreId != null || c.bundle.playStoreId != null)).length,
 };
 
-/** Glass and comparison keep one card per bundle. Flat lists platforms
- *  that ship a flat icon once each. */
-export function facetCards(list: Card[], facet: GridFacet): Card[] {
+/** Glass keeps one card per bundle. Flat lists platforms that ship a
+ *  flat icon once each. */
+export function facetCards(list: Card[], facet: Facet): Card[] {
   if (facet === "glass") return list;
-  // compare: one card per bundle, and only pairs the audit can score
-  if (facet === "compare")
-    return list.filter((c) => c.bundle !== null && c.platform.hasFlat);
-  // raster: one card per bundle with an App Store id
-  if (facet === "raster")
-    return list.filter((c) => c.bundle != null && (c.bundle.appStoreId != null || c.bundle.playStoreId != null));
   const seen = new Set<string>();
   return list.filter((c) => {
     if (!c.platform.hasFlat || seen.has(c.platform.id)) return false;

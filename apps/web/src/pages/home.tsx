@@ -1,40 +1,35 @@
 import { Navigate, useLocation, useSearchParams } from "react-router";
 import { Directory } from "@/components/directory";
-import { parseFacet, visibleCards, type GridFacet } from "@/lib/platforms";
+import { parseFacet, visibleCards, type Facet } from "@/lib/platforms";
 import { useTitle } from "@/lib/use-title";
 
 /** Route per facet — the sidebar's top-level navigation. */
-export const FACET_ROUTES: Record<GridFacet, string> = {
+export const FACET_ROUTES: Record<Facet, string> = {
   glass: "/",
   flat: "/vector",
-  compare: "/compare", // dev-only (routed behind lensesEnabled in app.tsx)
-  raster: "/raster", // dev-only, likewise
 };
 
-const FACET_TITLES: Record<GridFacet, string> = {
+const FACET_TITLES: Record<Facet, string> = {
   glass: "Podlink Icons",
   flat: "Vector · Podlink Icons",
-  compare: "Compare · Podlink Icons",
-  raster: "Raster · Podlink Icons",
 };
 
-const FACET_HEADINGS: Record<GridFacet, string> = {
+const FACET_HEADINGS: Record<Facet, string> = {
   glass: "Home",
   flat: "Vector",
-  compare: "Compare",
-  raster: "Raster",
 };
 
-export function Home({ facet = "glass" }: { facet?: GridFacet }) {
+export function Home({ facet = "glass" }: { facet?: Facet }) {
   const { hash } = useLocation();
   const [params] = useSearchParams();
   useTitle(FACET_TITLES[facet]);
 
   // Legacy ?facet= links (the old toolbar switcher) redirect to the
-  // facet's route, keeping ?search/?sort intact.
+  // facet's route, keeping ?search/?sort intact. The retired dev-only
+  // compare/raster facets land on the glass grid (see LegacyGridRoute).
   const legacy = params.get("facet");
   if (legacy !== null) {
-    const target = FACET_ROUTES[parseFacet(legacy)];
+    const target = FACET_ROUTES[parseFacet(legacy) === "flat" ? "flat" : "glass"];
     const next = new URLSearchParams(params);
     next.delete("facet");
     const search = next.toString();
