@@ -621,7 +621,7 @@ def emit(J, roots, nodes, L, rootf, inf):
         if not d: return ""
         paints = gradients(node)
         if len(paints) == 1 and not node.children: return f'<path fill="{paints[0]}" d="{d}"/>'
-        i = new_id(); defs.append(f'<mask id="{i}"><path fill="#fff" d="{d}"/></mask>')
+        i = new_id(); defs.append(f'<mask id="{i}" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><path fill="#fff" d="{d}"/></mask>')
         ys, xs = np.nonzero(node.mask); pad = c["underlap"] + 6
         (x0, y0), (x1, y1) = np.floor(xf([xs.min() - pad, ys.min() - pad])).astype(int), np.ceil(xf([xs.max() + pad, ys.max() + pad])).astype(int)
         rect = f"M{x0} {y0}h{x1 - x0}v{y1 - y0}h{x0 - x1}z"

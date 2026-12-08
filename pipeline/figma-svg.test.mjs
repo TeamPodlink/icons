@@ -18,7 +18,7 @@ async function renderFixture(graph, page, nodes, options) {
   } finally { renderer.destroy(); }
 }
 
-for (const id of ["spreaker", "podcastparrot"]) test(`${id}: outlined strokes retain source appearance through .fig`, async () => {
+for (const [id, strokes] of [["spreaker", true], ["podbean", true], ["airshow", false], ["podcastparrot", false]]) test(`${id}: ${strokes ? "outlined strokes" : "traced masks"} retain source appearance through .fig`, async () => {
   const source = readFileSync(new URL(`../platforms/${id}/icon.svg`, import.meta.url), "utf8");
   const graph = new SceneGraph();
   const figma = new FigmaAPI(graph);
@@ -28,7 +28,8 @@ for (const id of ["spreaker", "podcastparrot"]) test(`${id}: outlined strokes re
   component.appendChild(await importIconSVG(figma, source, report));
   const bytes = await exportFigFile(graph);
   const parsed = await parseFigFile(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
-  assert.ok(report.outlinedStrokes > 0);
+  if (strokes) assert.ok(report.outlinedStrokes > 0);
+  else assert.ok(report.masks > 0);
   assert.ok(![...parsed.nodes.values()].some((n) => n.type === "VECTOR" && n.strokes.length));
   const node = [...parsed.nodes.values()].find((n) => n.name === "Fixture");
   const page = [...parsed.nodes.values()].find((n) => n.type === "CANVAS" && !n.internalOnly);
