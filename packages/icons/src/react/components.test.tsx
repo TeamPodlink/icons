@@ -48,6 +48,39 @@ describe('PlatformIcon', () => {
     expect(html).toContain('clip-path="url(#')
   })
 
+  it('draws the specular rim on the rounded shapes by default', () => {
+    for (const shape of ['superellipse', 'ios'] as const) {
+      const { container } = render(<PlatformIcon platform="spotify" shape={shape} />)
+      expect(
+        container.querySelectorAll('radialGradient[id$="-rim-t"], radialGradient[id$="-rim-b"]'),
+      ).toHaveLength(2)
+      // Inside the clipped group, after the artwork.
+      const clipped = container.querySelector('svg > g')!
+      expect(clipped.lastElementChild?.querySelector('use')).not.toBeNull()
+    }
+  })
+
+  it('omits the specular rim on request and on the square', () => {
+    const plain = render(<PlatformIcon platform="spotify" specular={false} />)
+    expect(plain.container.innerHTML).not.toContain('-rim-')
+    const square = render(<PlatformIcon platform="spotify" shape="square" />)
+    expect(square.container.innerHTML).not.toContain('-rim-')
+  })
+
+  it("keeps two icons' rim ids apart", () => {
+    const { container } = render(
+      <>
+        <PlatformIcon platform="spotify" />
+        <PlatformIcon platform="overcast" />
+      </>,
+    )
+    const ids = Array.from(container.querySelectorAll('[id]'), (el) => el.id).filter((id) =>
+      id.includes('-rim-'),
+    )
+    expect(ids).toHaveLength(6)
+    expect(new Set(ids).size).toBe(6)
+  })
+
   it('sets aria-label by default', () => {
     const { container } = render(<PlatformIcon platform="spotify" />)
     const svg = container.querySelector('svg')

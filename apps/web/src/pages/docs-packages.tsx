@@ -26,6 +26,11 @@ export function PackagesDocs() {
           default house squircle), <code>square</code>, or <code>ios</code>{" "}
           (the Liquid Glass silhouette). Pass a platform ID or alias.
         </P>
+        <P>
+          The two rounded shapes carry the Liquid Glass rim: light along the
+          top and bottom edges, shade along the sides. Pass{" "}
+          <code>specular={"{false}"}</code> for the plain shape.
+        </P>
       </Section>
 
       <Section title="Framework-agnostic core">

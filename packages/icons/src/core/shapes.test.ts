@@ -50,6 +50,62 @@ describe('shapes', () => {
     })
   })
 
+  describe('specular rim', () => {
+    it.each(['superellipse', 'ios'] as const)('%s strokes its own outline through two gradients', (shape) => {
+      const rim = shapes[shape].specularRim!(32, 'x-')
+      expect(rim).toContain(`<path id="x-o" d="${shapes[shape].svgPath(32)}"/>`)
+      expect(rim.match(/<radialGradient id="x-[tb]"/g)).toHaveLength(2)
+      expect(rim.match(/<use href="#x-o"/g)).toHaveLength(8)
+      // Plain paint only: nothing the Figma importer or an <img> would drop.
+      expect(rim).not.toMatch(/filter|mask|mix-blend-mode|<image/)
+      const ids = Array.from(rim.matchAll(/id="([^"]+)"/g), ([, id]) => id)
+      expect(ids.every((id) => id.startsWith('x-'))).toBe(true)
+      for (const [, id] of rim.matchAll(/(?:url\(#|href="#)([^)"]+)/g)) expect(ids).toContain(id)
+    })
+
+    it('scales with the canvas', () => {
+      const numbers = (size: number) =>
+        Array.from(
+          shapes.superellipse.specularRim!(size, 'x-').matchAll(/(?:stroke-width|cx|cy|r)="([\d.]+)"/g),
+          ([, value]) => Number(value),
+        )
+      const at32 = numbers(32)
+      const at256 = numbers(256)
+      expect(at32).toHaveLength(14)
+      // The widest ring reaches 26/1024 of the size in from the edge.
+      expect(Math.max(...at32.slice(-4))).toBeCloseTo((2 * 26 * 32) / 1024, 3)
+      at256.forEach((value, index) => expect(value).toBeCloseTo(at32[index] * 8, 2))
+    })
+
+    it('is light at the top and bottom centres and shade at the sides', () => {
+      const rim = shapes.ios.specularRim!(32, 'x-')
+      const stops = (id: string) =>
+        Array.from(
+          rim.match(new RegExp(`<radialGradient id="x-${id}".*?</radialGradient>`))![0].matchAll(/<stop ([^>]+)\/>/g),
+          ([, attributes]) => ({
+            offset: Number(attributes.match(/offset="([^"]+)"/)![1]),
+            white: attributes.includes('stop-color="#fff"'),
+            opacity: Number(attributes.match(/stop-opacity="([^"]+)"/)![1]),
+          }),
+        )
+      for (const id of ['t', 'b']) {
+        const all = stops(id)
+        expect(all[0]).toMatchObject({ offset: 0, white: true })
+        expect(all[0].opacity).toBeGreaterThan(0.6)
+        // The side midpoint is 0.7071 of the size from either centre: 0.93 of the gradient.
+        const shade = all.filter((stop) => !stop.white)
+        expect(shade.some((stop) => stop.opacity > 0.05 && stop.opacity < 0.15)).toBe(true)
+        expect(all.at(-1)).toMatchObject({ offset: 1, opacity: 0 })
+      }
+      // The top is the brighter of the two.
+      expect(stops('t')[0].opacity).toBeGreaterThan(stops('b')[0].opacity)
+    })
+
+    it('leaves the square alone', () => {
+      expect(shapes.square.specularRim).toBeUndefined()
+    })
+  })
+
   describe('ios', () => {
     it.each([24, 32, 48, 64, 37.5])('closes and spans the %s-unit canvas', (size) => {
       const path = shapes.ios.svgPath(size)

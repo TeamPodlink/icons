@@ -64,6 +64,72 @@ function iosPath(size: number): string {
   return IOS_SQUIRCLE_PATHS[size] ?? scaleIosPath(size)
 }
 
+// The Liquid Glass canvas rim: the light ictool lays along the top and bottom
+// of every icon's outer edge and the shade along its sides, whatever the
+// artwork, in Default and Dark alike. Measured on canvas-only plates, it is
+// a 10/1024 band (plus a faint tail to 26/1024) whose amplitude depends on
+// where the edge point sits around the icon: +173/255 at the top centre, 0
+// at 67.5° from it, -21 at the sides, +117 at the bottom centre. ictool adds
+// and subtracts; plain SVG can only cover, so the rim is white and black at
+// the least-squares-equivalent alpha. Law, fit and scores:
+// pipeline/README.md, "The canvas rim on the flat shapes".
+//
+// Drawn as four nested strokes of the outline (inner depth as a fraction of
+// the size, opacity), each painted twice: once through a radial gradient
+// centred on the top-centre point (top light, then the upper half of the
+// side shade) and once through its bottom-centre twin. A stroke is centred
+// on the outline, so the markup must sit inside the shape's clip or mask.
+const RIM_RINGS = [
+  [3 / 1024, 0.352],
+  [6.5 / 1024, 0.218],
+  [10 / 1024, 0.208],
+  [26 / 1024, 0.069],
+] as const
+const RIM_RADIUS = 0.76
+type RimStop = readonly [offset: number, color: '#fff' | '#000', opacity: number]
+const RIM_TOP: readonly RimStop[] = [
+  [0, '#fff', 1],
+  [0.087, '#fff', 0.958],
+  [0.24, '#fff', 0.785],
+  [0.765, '#fff', 0],
+  [0.765, '#000', 0],
+  [0.871, '#000', 0.088],
+  [1, '#000', 0],
+]
+const RIM_BOTTOM: readonly RimStop[] = [
+  [0, '#fff', 0.658],
+  [0.24, '#fff', 0.549],
+  [0.375, '#fff', 0.438],
+  [0.742, '#fff', 0],
+  [0.742, '#000', 0],
+  [0.871, '#000', 0.095],
+  [1, '#000', 0],
+]
+
+function specularRim(outline: string, size: number, idPrefix: string): string {
+  const n = (value: number) => String(Number(value.toFixed(4))).replace(/^0\./, '.')
+  // Black is a stop's default colour, so only the white stops name theirs.
+  const gradient = (id: string, cy: number, stops: readonly RimStop[]) =>
+    `<radialGradient id="${idPrefix}${id}" gradientUnits="userSpaceOnUse" cx="${n(size / 2)}" cy="${n(cy)}" r="${n(RIM_RADIUS * size)}">` +
+    stops
+      .map(
+        ([offset, color, opacity]) =>
+          `<stop offset="${n(offset)}"${color === '#fff' ? ' stop-color="#fff"' : ''} stop-opacity="${n(opacity)}"/>`,
+      )
+      .join('') +
+    '</radialGradient>'
+  const rings = RIM_RINGS.map(
+    ([depth, opacity]) =>
+      `<use href="#${idPrefix}o" stroke-width="${n(2 * depth * size)}" stroke-opacity="${n(opacity)}"/>`,
+  ).join('')
+  return (
+    `<defs><path id="${idPrefix}o" d="${outline}"/>` +
+    gradient('t', 0, RIM_TOP) +
+    gradient('b', size, RIM_BOTTOM) +
+    `</defs><g fill="none"><g stroke="url(#${idPrefix}t)">${rings}</g><g stroke="url(#${idPrefix}b)">${rings}</g></g>`
+  )
+}
+
 function squarePath(size: number): string {
   return `M0 0h${size}v${size}H0z`
 }
@@ -72,6 +138,9 @@ const superellipse: ShapeDefinition = {
   svgPath: superellipsePath,
   clipPath(size: number) {
     return `<clipPath id="shape"><path d="${this.svgPath(size)}"/></clipPath>`
+  },
+  specularRim(size: number, idPrefix: string) {
+    return specularRim(this.svgPath(size), size, idPrefix)
   },
 }
 
@@ -86,6 +155,9 @@ const ios: ShapeDefinition = {
   svgPath: iosPath,
   clipPath(size: number) {
     return `<clipPath id="shape"><path d="${this.svgPath(size)}"/></clipPath>`
+  },
+  specularRim(size: number, idPrefix: string) {
+    return specularRim(this.svgPath(size), size, idPrefix)
   },
 }
 

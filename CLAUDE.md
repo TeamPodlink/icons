@@ -70,6 +70,11 @@ pipeline/                  lib.mjs (readPlatforms/readBundles) + generators.
   matches the ictool mask used on Liquid Glass renditions. The legacy
   squircle (77.2% handles) was retired 2026-09-14. See
   pipeline/README.md, "The three squircles".
+- Canvas rim: both rounded flat shapes draw ictool's outer-edge light and
+  shade (`shapes.<shape>.specularRim`, on by default; `specular={false}`
+  in React; `square` has none). It is the canvas's own law, not the
+  in-artwork specular rim. See pipeline/README.md, "The canvas rim on
+  the flat shapes".
 - Color: ictool renders are P3-coded sRGB-gamut content. Everything
   shipped (rasters, engine output) is converted P3→sRGB untagged; only
   the calibration/scoring loop stays in P3 coded space

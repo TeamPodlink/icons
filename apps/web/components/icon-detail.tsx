@@ -213,7 +213,9 @@ export function CompareArtwork({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [error, setError] = useState<string | null>(null);
   const glassSrc = comparisonSource(reference !== "glass" ? rasterPath(bundle.slug) : assetPath(bundle.slug));
-  const flatSrc = comparisonSource(reference === "glass-store" ? assetPath(bundle.slug) : flatPath(platform.id));
+  // The vector wears the iOS shape here: it is the mask every Liquid Glass
+  // rendition has, so the two silhouettes — and their canvas rims — register.
+  const flatSrc = comparisonSource(reference === "glass-store" ? assetPath(bundle.slug) : flatPath(platform.id, "ios"));
   useEffect(() => {
     let cancelled = false;
     setError(null);

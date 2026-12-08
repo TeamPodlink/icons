@@ -41,6 +41,38 @@ for (const [id, strokes] of [["spreaker", true], ["podbean", true], ["airshow", 
   assert.ok(rmse < 2.5, `source/export pixel RMSE ${rmse.toFixed(3)} exceeds 2.5/255`);
 });
 
+test("the canvas rim on a rounded flat shape imports as outlined gradient fills", async () => {
+  // packages/icons/scripts/build-static.ts generateIcon(), on a plain plate: the static <id>-ios.svg form.
+  const { shapes } = await import("../packages/icons/src/core/shapes.ts");
+  const source = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><mask id="x_m" width="32" height="32" x="0" y="0" maskUnits="userSpaceOnUse" style="mask-type:alpha"><path d="${shapes.ios.svgPath(32)}"/></mask><g mask="url(#x_m)"><svg viewBox="0 0 32 32" width="32" height="32"><path fill="#34343a" d="M0 0h32v32H0z"/></svg><g>${shapes.ios.specularRim(32, "x-rim-")}</g></g></svg>`;
+  const graph = new SceneGraph();
+  const figma = new FigmaAPI(graph);
+  const report = { masks: 0, filters: 0, filterApproximations: [] };
+  const component = figma.createComponent();
+  component.name = "Fixture"; component.resize(32, 32); component.fills = []; component.clipsContent = true;
+  component.appendChild(await importIconSVG(figma, source, report));
+  const bytes = await exportFigFile(graph);
+  const parsed = await parseFigFile(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+  assert.equal(report.masks, 1);
+  assert.equal(report.filters, 0);
+  assert.equal(report.outlinedStrokes, 8);
+  const vectors = [...parsed.nodes.values()].filter((n) => n.type === "VECTOR");
+  assert.ok(!vectors.some((n) => n.strokes.length));
+  assert.equal(vectors.filter((n) => n.fills.some((f) => f.type === "GRADIENT_RADIAL")).length, 8);
+  const node = [...parsed.nodes.values()].find((n) => n.name === "Fixture");
+  const page = [...parsed.nodes.values()].find((n) => n.type === "CANVAS" && !n.internalOnly);
+  const rendered = await renderFixture(parsed, page.id, [node.id], { scale: 8, trimTransparent: false });
+  const actual = await sharp(rendered).flatten({ background: "white" }).raw().toBuffer();
+  const expected = await sharp(Buffer.from(source), { density: 576 }).flatten({ background: "white" }).raw().toBuffer();
+  assert.equal(actual.length, expected.length);
+  const rmse = Math.sqrt(actual.reduce((sum, value, i) => sum + (value - expected[i]) ** 2, 0) / actual.length);
+  assert.ok(rmse < 2.5, `source/export pixel RMSE ${rmse.toFixed(3)} exceeds 2.5/255`);
+  // The rim survived: the top-centre edge is lit, the plate's centre is not.
+  const { data, info } = await sharp(rendered).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const green = (x, y) => data[(y * info.width + x) * 4 + 1];
+  assert.ok(green(info.width / 2, 1) > green(info.width / 2, info.height / 2) + 60, "top edge must carry the light");
+});
+
 test("nested SVG masks and gradients survive .fig serialization without a white viewport", async () => {
   const graph = new SceneGraph();
   const figma = new FigmaAPI(graph);

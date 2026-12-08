@@ -40,13 +40,16 @@ function generateIcon(sourceSvg: string, name: string, shape: IconShape): string
   const viewBox = extractViewBox(sourceSvg)
   const fill = extractRootFill(sourceSvg)
   const fillAttr = fill ? ` fill="${fill}"` : ''
+  // prefixIds joins with "_", so no artwork id can start with "<name>-rim-".
+  const rimMarkup = shapes[shape].specularRim?.(32, `${name}-rim-`)
+  const rim = rimMarkup ? `<g>${rimMarkup}</g>` : ''
 
   return minifySvg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
     <mask id="${name}_m" width="32" height="32" x="0" y="0" maskUnits="userSpaceOnUse" style="mask-type:alpha">
       <path d="${shapes[shape].svgPath(32)}"/>
     </mask>
     <g mask="url(#${name}_m)">
-      <svg viewBox="${viewBox}" width="32" height="32"${fillAttr}>${content}</svg>
+      <svg viewBox="${viewBox}" width="32" height="32"${fillAttr}>${content}</svg>${rim}
     </g>
   </svg>`)
 }

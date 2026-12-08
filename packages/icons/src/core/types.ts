@@ -36,4 +36,11 @@ export interface IconData extends IconArtwork {
 export interface ShapeDefinition {
   svgPath(size: number): string
   clipPath(size: number): string
+  /**
+   * The Liquid Glass canvas rim as SVG markup for a `size`-unit canvas: light
+   * along the top and bottom edges, shade along the sides. Draw it last,
+   * inside the shape's clip. Every id it defines starts with `idPrefix`.
+   * Absent on shapes without a rim (`square`).
+   */
+  specularRim?(size: number, idPrefix: string): string
 }

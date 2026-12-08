@@ -8,6 +8,12 @@ export interface PlatformIconProps {
   platform: string
   shape?: IconShape
   size?: number
+  /**
+   * Draw the Liquid Glass rim on the `superellipse` and `ios` shapes: light
+   * along the top and bottom edges, shade along the sides. Defaults to true;
+   * `square` never has one.
+   */
+  specular?: boolean
   className?: string
   style?: CSSProperties
   'aria-label'?: string
@@ -18,6 +24,7 @@ export function PlatformIcon({
   platform,
   shape: shapeProp,
   size: sizeProp,
+  specular = true,
   className,
   style,
   'aria-label': ariaLabel,
@@ -36,6 +43,7 @@ export function PlatformIcon({
   const label = ariaLabel ?? `${platformInfo?.name ?? platform} icon`
   const needsClip = shape !== 'square'
   const shapeDef = shapes[shape]
+  const rim = specular ? shapeDef.specularRim?.(size, `${clipId}-rim-`) : undefined
 
   return (
     <svg
@@ -69,6 +77,7 @@ export function PlatformIcon({
           fill={artwork.rootFill}
           dangerouslySetInnerHTML={{ __html: artwork.content }}
         />
+        {rim && <g dangerouslySetInnerHTML={{ __html: rim }} />}
       </g>
     </svg>
   )

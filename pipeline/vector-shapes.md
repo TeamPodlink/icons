@@ -11,6 +11,13 @@ Static files are `flat/<id>.svg` (house squircle),
 the same source artwork. See [CONTRIBUTING.md](../CONTRIBUTING.md) for
 source file conventions.
 
+The squircle and iOS shapes carry the Liquid Glass canvas rim (light
+along the top and bottom edges, shade along the sides); Square does
+not. `PlatformIcon` takes `specular={false}` to leave it off. The
+Compare view draws the vector in the iOS shape, the mask the glass
+wears. Law and scores: [README.md](README.md), "The canvas rim on the
+flat shapes".
+
 ## Hungama glyph-only artwork (2026-10-17)
 
 At the maintainer’s request, removed all wordmark subpaths (including

@@ -9972,3 +9972,157 @@ and 27.9 now; 15.5 before with the shadows removed). The mask is a
 white rect under a gradient of stop-opacities, imported as a
 LUMINANCE mask, and the figures fit an alpha applied twice. Every
 flat with a `-material-n-mask` has it. Not fixed here.
+
+## The canvas rim on the flat shapes (measured 2026-12-08, `pipeline/shape-rim/`)
+
+Every ictool render has a lit rim along the icon's OUTER edge. It is
+not the groups' specular and not the two-band law above: it has its own
+law, and since 2026-12-08 the two rounded flat shapes (`superellipse`,
+`ios`) draw it. `square` does not.
+
+**It is the canvas's, not the artwork's.** Six bundles as-is and with
+specular off on every group (`ablate.mjs`; castbox, apple, spotify,
+overcast, pocketcasts, youtube; Default and Dark): the 40 px frame band
+differs by at most 10/255 where the interior differs by up to 112. An
+icon that
+is only a canvas fill, no groups at all, has the whole rim
+(`plates.py`, 22 colours). A layer that covers the canvas edge, glass
+or not, specular or not, gets the same rim on top of it (`bleed.py`: a
+dark layer over a white canvas reads 40 − 19 at the side, 40 + 109 at
+the top shoulder). So the reference is not an ablation but the plate's
+own colour, and the rim belongs to the shape.
+
+**The law** (1024 px; s = distance in from the outer edge; ψ = where
+the edge point sits around the icon's centre, 0° top centre, 90° side,
+180° bottom centre; `law.py`, off the gray-64 plate, which clips
+neither way):
+
+rim(s, ψ) = A(ψ) · P(s), added to every channel alike.
+
+| s (px) | 0.5 | 1.5 | 2.5 | 3.5 | 4.5 | 5.5 | 6.5 | 7.5 | 8.5 | 9.5 | 10.5 | 15 | 20 | 30 | 38 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| top centre | +174 | +145 | +124 | +107 | +94 | +82 | +72 | +63 | +54 | +47 | +27 | +17 | +11 | +4 | 0 |
+| bottom centre | +114 | +97 | +85 | +75 | +65 | +58 | +50 | +44 | +37 | +31 | +14 | +8 | +6 | +2 | 0 |
+| side centre | −18 | −17 | −15 | −14 | −12 | −11 | −10 | −8 | −7 | −5 | 0 | 0 | 0 | 0 | 0 |
+
+| ψ | 0° | 10° | 20° | 30° | 40° | 50° | 60° | 67.5° | 75° | 90° | 105° | 115° | 125° | 135° | 150° | 165° | 180° |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | +173 | +161 | +138 | +106 | +70 | +40 | +15 | 0 | −10 | −21 | −13 | 0 | +17 | +41 | +80 | +104 | +117 |
+
+1. **A band 10 px deep** (0.3125 of the 32-unit canvas, 2.5× the
+   in-artwork band) with a hard inner edge. Inside it the profile is
+   exponential, P(s) = e^(−(s − 0.5)/6.9), 1 → 0.27, the same at the
+   top, the bottom and the sides. The light alone has a tail past the
+   step: 0.16 of the edge value at s = 10.5, gone by 38.
+2. **The amplitude follows position, not the edge normal.** Along the
+   straight top run the normal never turns and the light still falls
+   from 175 at the centre to 130 where the corner begins, then on down
+   the corner without a break. Binned by ψ it is one smooth curve
+   (separable fit residual ≤ 5.7/255 at the corner shoulder, ~1
+   elsewhere). Light over the top (+173) and the bottom (+117), zero at
+   67.5° and 115°, shade over the sides (−21): the opposite signs of
+   the in-artwork law's bands sit on the same edges, but here both
+   bands are INSIDE the silhouette and both follow one curve.
+3. **Additive and neutral.** The same ±amount on black, white, gray,
+   saturated and pale plates, in every channel, clipping at 0 and 255:
+   black takes the whole light and no shade, white the shade and no
+   light. No white switch (the in-artwork shade's exception is absent
+   here) and no colour matrix. Saturated plates read a little more in
+   the channels they lack (pure red: +191 G where a gray has +176): the
+   sum is clipped in Display P3 before our P3 → sRGB conversion, as
+   with the in-artwork shade.
+4. **Dark is the same rim.** A Dark rendition without a dark fill
+   paints the system canvas (22,23,24, lighter above) and puts the
+   identical amounts on it (207 − 32 at the top centre, 22 − 19 at the
+   side).
+
+**The SVG form** (`shapes.<shape>.specularRim(size, idPrefix)` in
+`packages/icons/src/core/shapes.ts`; drawn last inside the shape's
+mask by `build-static.ts` and inside the clip by `<PlatformIcon>`):
+
+- Four nested strokes of the shape's own outline, centred on it so the
+  mask keeps the inner half: inner depths 3, 6.5, 10 and 26 px of 1024
+  at opacities .352, .218, .208, .069. Three steps for the band, one
+  for the tail. A stroke follows the outline exactly at any size, which
+  an inset copy of a squircle path does not.
+- Each ring is painted twice, through two radial gradients in user
+  space: one centred on the top-centre point of the canvas, one on the
+  bottom-centre point, radius 0.76 of the size. Distance from the top
+  centre grows monotonically along the edge from the top centre to
+  past the side's midpoint, so one gradient's stops ARE A(ψ) for the
+  upper half: white for the light, black for the shade, with a doubled
+  zero stop between so white never blends into black. The bottom twin
+  does the lower half. The shade cross-fades between the two over
+  82°–98°. Seven stops each.
+- ictool adds and subtracts; source-over can only cover. White at
+  alpha α adds α(255 − v), so no single α is right for every plate.
+  For an additive ℓ·255 clipped at white, the least-squares α over a
+  uniform backdrop is 1.5ℓ − 0.5ℓ³ (the same for the shade in black),
+  and that is the mapping used, times one fitted gain.
+- No filter, no blend mode, no image. Strokes and `<use>` are what
+  `pipeline/outline-svg-strokes.mjs` already outlines for Figma;
+  `figma-svg.test.mjs` takes a rimmed `-ios` icon through `.fig`: 8
+  outlined strokes, 8 radial-gradient fills, no live stroke, pixel
+  RMSE under the 2.5 bar.
+- 1.9 KB per rounded static file: the 266 files grew from 1.86 MB to
+  2.37 MB with the 133 square files unchanged.
+
+**Constants.** The ring count was chosen on the plates (`sim.py`,
+numpy composite against the 19 plates, edge band, mean RMSE, none
+18.50): one ring 9.8, two 8.6, three 8.3, ten 8.1; three plus the tail
+7.5. The residual is the alpha-for-additive limit, not the steps. The
+gain was fitted on four real pairs and frozen (spotify, castbox,
+youtube, apple; edge-band RMSE at 1024): .6/.7/.8/.9/1.0/1.1 → mean
+7.11/6.03/**5.82**/6.09/6.67/7.54. Black and white plates want .7
+(alpha equals the additive amount there), mid-tone plates 1.1.
+`fit.py 0.8 0.02` prints the shipped constants.
+
+**Results** (`score.py`: the built static flat with the rim and with
+it stripped, against the light glass master; RMSE over pixels within
+40 px of the master's edge and opaque on both sides; at 1024 / after a
+4×4 box to 256):
+
+| set | shape | none | rim |
+| --- | --- | ---: | ---: |
+| 4 training pairs | ios | 17.28 / 16.31 | **5.80 / 5.04** |
+| 22 held-out pairs | ios | 19.26 / 18.17 | **5.68 / 4.85** |
+| 12 pairs | superellipse | 15.12 / 12.48 | **9.71 / 7.99** |
+
+None of the 38 is worse. Held out: overcast 18.57 → 8.35, pocketcasts
+21.00 → 5.63, twitch 19.59 → 7.58, soundcloud 21.01 → 5.31, x 24.32 →
+5.26, netflix 24.60 → 4.75, cashapp 26.13 → 7.97, icatcher 23.34 →
+9.18, and the white plates (patreon, npr, listennotes) 2.16 → 0.63.
+
+The house squircle gains less because its edge is not the master's:
+its sides leave the frame sooner than the iOS mask's (6 px lower a
+fifth of the side out from the top centre, 10 px at the shoulder), so
+its rim,
+which is on ITS edge as it must be, sits beside the master's there.
+The audit shows the same (`audit-facet-drift.mjs --only <slug>
+--reference glass`, which scores the house squircle): `central` is
+untouched on all eight pairs run, as it must be (the rim ends 26 px in
+and the crop starts 205 px in); `frame`, most of which is the two
+masks' disagreement, reads spotify 12.91 → 13.09, castbox 11.41 →
+10.47, youtube 15.17 → 15.19, apple 10.19 → 8.82, overcast 12.86 →
+12.58, pocketcasts 11.25 → 10.37, soundcloud 12.31 → 11.80, netflix
+11.70 → 11.40. The site's Compare view now draws the vector in the iOS
+shape, the mask the glass wears, so the two rims register there.
+
+**Small sizes.** The band is 0.31 px at 32 and 0.16 px at 16, so it
+never resolves into a line. Averaged over the top pixel row at the
+centre it is 17% white at 32 px and 8% at 16 px (1x), 11% and 6% along
+the bottom, 1–2% black at the sides: a lift along the top edge, not an
+outline. On a dark page it is what separates a black plate from the
+background, as on the glass tile beside it (`sheet.py` draws the
+comparison at 256, 32 and 16 px on both pages).
+
+**Decision: on by default.** The rim is part of the two rounded shapes
+in the static files and in `<PlatformIcon>`; `specular={false}` is the
+React opt-out and `-square` the plain static file. No plain rounded
+static file is kept.
+
+**Not carried.** The tail's own angular lobe (it is wider than the
+band's; the drawn tail borrows the band's). The P3 clip's extra
+brightening on saturated plates. A backdrop-true rim (the additive
+amount as a colour per plate, as the in-artwork shade does): the shape
+does not know what artwork lies under its edge.

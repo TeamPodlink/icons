@@ -19,7 +19,14 @@ describe('icon shape parity', () => {
     for (const shape of ICON_SHAPES) {
       it(`${id} ${shape} uses the same artwork and silhouette as its download`, () => {
         const suffix = shape === 'superellipse' ? '' : `-${shape}`
-        const source = readFileSync(join(root, `static/icons/${id}${suffix}.svg`), 'utf8')
+        const file = readFileSync(join(root, `static/icons/${id}${suffix}.svg`), 'utf8')
+        // The canvas rim is drawn last inside the silhouette. Take it off
+        // before the HTML parse below: an HTML parser lets artwork with a
+        // <foreignObject> swallow whatever follows it.
+        const staticRim = shapes[shape].specularRim?.(32, `${id}${suffix}-rim-`)
+        const rimGroup = staticRim ? `<g>${staticRim}</g>` : ''
+        expect(file.endsWith(`</svg>${rimGroup}</g></svg>`)).toBe(true)
+        const source = file.slice(0, file.length - `${rimGroup}</g></svg>`.length) + '</g></svg>'
         const doc = new DOMParser().parseFromString(source, 'image/svg+xml')
         expect(doc.querySelector('parsererror')).toBeNull()
         // Use the same HTML serialization as React after checking the file's XML.
@@ -41,6 +48,15 @@ describe('icon shape parity', () => {
         if (shape !== 'square') {
           expect(container.querySelector('clipPath > path')?.getAttribute('d')).toBe(shapes[shape].svgPath(32))
         }
+        // React draws the same rim, under its own ids.
+        const expectedRim = document.createElement('div')
+        expectedRim.innerHTML = `<svg><g>${shapes[shape].specularRim?.(32, 'rim-') ?? ''}</g></svg>`
+        const reactRim = (reactArt.nextElementSibling?.innerHTML ?? '').replace(
+          /(id="|url\(#|href="#)[^")]*-rim-/g,
+          '$1rim-',
+        )
+        expect(reactRim).toBe(expectedRim.querySelector('g')!.innerHTML)
+        expect(reactRim !== '').toBe(shape !== 'square')
         unmount()
       })
     }
