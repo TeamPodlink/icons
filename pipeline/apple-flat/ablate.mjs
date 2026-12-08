@@ -5,9 +5,10 @@
 //
 //   node pipeline/apple-flat/ablate.mjs <outdir>
 //
-// material.py reads three of these (the spec-off targets); shadow-law.py
-// reads the single-shadow pairs. `full` must equal
-// packages/refraction/assets/apple.png byte for byte in pixels.
+// material.py reads the spec-off targets and the person's transmittance
+// pairs; shadow-law.py reads the single-shadow pairs; refract.py reads the
+// refraction pairs. `full` must equal packages/refraction/assets/apple.png
+// byte for byte in pixels.
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -28,6 +29,7 @@ const group = (j, name) => j.groups.find((g) => g.layers.some((l) => l.name.incl
 const noShadow = (g) => { g.shadow = { kind: "none", opacity: 0 }; };
 const noSpecular = (j) => j.groups.forEach((g) => { g.specular = false; });
 const hide = (j, ...names) => names.forEach((n) => { group(j, n).hidden = true; });
+const noRefraction = (j, ...names) => names.forEach((n) => { group(j, n).refractivity = { enabled: false, strength: 0, depth: 0 }; });
 const VARIANTS = {
   full: () => {},
   // the rims: everything but the specular (material.py's target for the person)
@@ -42,6 +44,20 @@ const VARIANTS = {
   so_noPerson_sh1: (j) => { noSpecular(j); hide(j, "person"); noShadow(group(j, "circle2")); },
   so_personOnly: (j) => { noSpecular(j); hide(j, "circle1", "circle2"); },
   so_personOnly_shOff: (j) => { noSpecular(j); j.groups.forEach(noShadow); hide(j, "circle1", "circle2"); },
+  // the bare plate: with so_personOnly, the person's transmittance row by row
+  so_plate: (j) => { noSpecular(j); hide(j, "person", "circle1", "circle2"); },
+  // refraction off, on the person and on the inner ring (refract.py)
+  refrOff: (j) => noRefraction(j, "person"),
+  refrOffRing2: (j) => noRefraction(j, "circle2"),
+  so_refrOff: (j) => { noSpecular(j); noRefraction(j, "person"); },
+  // the key's other spellings, to show ictool reads it: disabled, strength 0
+  // and no key at all equal refrOff pixel for pixel; depth 0 and twice the
+  // strength are renders of their own
+  refrDisabled: (j) => { group(j, "person").refractivity.enabled = false; },
+  refrStrength0: (j) => { group(j, "person").refractivity.strength = 0; },
+  refrDepth0: (j) => { group(j, "person").refractivity.depth = 0; },
+  refrAbsent: (j) => { delete group(j, "person").refractivity; },
+  refrStrong: (j) => { group(j, "person").refractivity.strength = 0.78; },
 };
 
 for (const [name, mutate] of Object.entries(VARIANTS)) {

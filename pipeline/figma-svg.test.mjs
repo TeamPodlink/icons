@@ -83,3 +83,21 @@ test("apple: the rim shadow imports as a filled, blurred, dimmed copy of its lay
   assert.ok(Math.abs(person.opacity - 0.747 * 0.19) < 1e-6);
   assert.ok(Math.abs(person.effects[0].radius - 2 * Math.hypot(14, 18) / 32) < 1e-3);
 });
+
+test("apple: the refraction band imports as paths under its own mask", async () => {
+  const source = readFileSync(new URL("../platforms/apple/icon.svg", import.meta.url), "utf8");
+  const figma = new FigmaAPI(new SceneGraph());
+  const report = { masks: 0, filters: 0, filterApproximations: [] };
+  const artwork = await importIconSVG(figma, source, report);
+  // three translucency fades and the band
+  assert.equal(report.masks, 4);
+  const band = artwork.findAll((n) => n.name === "apple-refraction");
+  // one copy under the mask frame; the band, the bowl and the bent inner disk in their fitted
+  // gradients; the two bent light hairlines solid
+  assert.equal(band.filter((n) => n.parent.isMask).length, 1);
+  const paints = band.filter((n) => !n.parent.isMask)
+    .map((n) => n.findAll((c) => c.type === "VECTOR").map((c) => c.fills[0].type));
+  assert.deepEqual(paints, [
+    ["GRADIENT_LINEAR"], ["GRADIENT_LINEAR"], ["GRADIENT_LINEAR"], ["SOLID"], ["SOLID"],
+  ]);
+});

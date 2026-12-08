@@ -10,13 +10,17 @@ real backdrop"):
   shadow  cast by the layer's RIM, not its filled silhouette:
           SourceAlpha out blur(SourceAlpha, 14) -> blur 18 -> dy 33 ->
           black at ALPHA[n]  (1024-px figures)
-  fade    as it was, raised only where the fill it implies would leave
-          the gamut (ring 2: ictool's plus-lighter blue clips at 255)
+  bend    the person only: what its body refracts, as paths beneath it
+          (refract.py; "Apple Podcasts: the person's refraction as paths")
+  fade    the rings': as it was, raised only where the fill it implies
+          would leave the gamut (ring 2: ictool's plus-lighter blue clips
+          at 255). The person's: 1 - its measured transmittance
   fill    per row, so that the unrimmed flat equals ictool with specular
-          off:  C = (T - (1 - a) B) / a   over the layer's interior
+          off:  C = (T - (1 - a) B) / a   over the layer's interior, B
+          being the backdrop under the layer's own shadow
   shade   the shade law on what is ACTUALLY beneath the band (the plate
           for ring 1, ring 1 for ring 2, both rings and the plate for the
-          person), under the layer's own shadow and its contact term
+          person), less the layer's own shadow, with its contact term
   light   the light law on the layer's own surface, opaque
 
 Every colour is sampled from headless-Chrome renders of the flat as it is
@@ -28,7 +32,7 @@ scores), layer by layer, so each law sees the backdrop the flat really has.
        --src <(git show 63ec16c:platforms/apple/icon.svg) --out <work>/rim.svg \
        --layer "#apple-material-1-layer" --layer "#apple-material-2-layer" --layer "#apple-material-3-layer"
   python3 pipeline/apple-flat/material.py --rim <work>/rim.svg --abl <work>/abl --work <work> \
-       [--out platforms/apple/icon.svg]
+       [--out platforms/apple/icon.svg] [--no-refraction]
 """
 import argparse
 import hashlib
@@ -40,6 +44,8 @@ import subprocess
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
+
+import refract
 
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 N = 1024
@@ -56,6 +62,7 @@ SHADOW_DY = 33
 ALPHA = {1: 0.058, 2: 0.190, 3: 0.747}  # flood opacity; ~ shadow.opacity x the layer's alpha
 CONTACT = 0.094   # x ALPHA: the extra darkening in the first 3 px outside a side edge
 MARGIN = 12       # px kept clear of every edge when a layer's interior is read
+EDGE = 4          # px kept clear of a ring's edge behind the person, once the person's fade is its measured one
 LUMA = np.array([0.2126, 0.7152, 0.0722])
 
 
@@ -118,11 +125,16 @@ def parse(svg):
 
 def build(parts, upto=3, stage="full"):
     """The flat up to layer `upto`; that layer drawn as its shadow only
-    ('shadow'), shadow and paint ('layer'), or with its rim ('full')."""
+    ('shadow'; 'bare' is the same without it), shadow and paint ('layer'),
+    or with its rim ('full')."""
     out = [parts["head"], "<defs>", parts["defs"], "</defs>", parts["plate"]]
     for n in LAYERS[:upto]:
+        if n == 3:  # part of the backdrop: beneath the person's shadow as well
+            out.append(parts.get("refraction", ""))
         out.append(parts[f"use{n}"])
-        if n == upto and stage == "shadow":
+        if n == upto and stage in ("shadow", "bare"):
+            if stage == "shadow":  # the <use> casts nothing unless its layer is in the document
+                out.append(f"<defs>{parts[f'layer{n}']}</defs>")
             break
         out.append(parts[f"layer{n}"])
         if n == upto and stage == "layer":
@@ -262,12 +274,79 @@ def raise_fade(parts, n, sd, target, cache):
     return True
 
 
-def refit_fill(parts, n, sd, target, cache, step=8, tol=1.0):
+def layer_d(parts, n):
+    return re.search(r' d="([^"]*)"', parts[f"layer{n}"]).group(1)
+
+
+def refraction(parts, cache):
+    """The backdrop as the person's body bends it (refract.py), beneath the
+    person: a band R0 deep inside the body's edge in the outer disk's paint,
+    the bowl in the plate's and the bent inner disk in its own. Each paint is
+    the flat's own backdrop, sampled where the law looks, as a gradient."""
+    r = refract.Refraction(layer_d(parts, 3), layer_d(parts, 1), layer_d(parts, 2))
+    seen = r.remap(render(build(parts, 2), cache))  # plate, both rings, their rims and shadows
+    d, masks = r.paths(), r.regions()
+    for name in ("outer", "plate", "inner"):
+        stops, y0, y1 = band_stops(seen, masks[name], lambda v: v)
+        set_gradient(parts, f"{ID}-refraction-{name}", stops, y0 * 32, y1 * 32)  # the group is in 1024 units
+    x0, y0, x1, y1 = (int(v) for v in r.box())
+    parts["defs"] += (f'<mask id="{ID}-refraction-band" maskUnits="userSpaceOnUse" x="0" y="0" width="{N}" height="{N}">'
+                      f'<path fill="#fff" fill-rule="evenodd" d="{d["band"]}"/></mask>')
+    lights = ""
+    for ring in ("outer", "inner"):  # each ring's light band where the body shows it: one colour, the mean of what the law samples
+        c = seen[masks[f"{ring}-light"]].mean(0)
+        lights += f'<path fill="#{int(round(c[0])):02x}{int(round(c[1])):02x}{int(round(c[2])):02x}" d="{d[f"{ring}-light"]}"/>'
+    parts["refraction"] = (f'<g id="{ID}-refraction" transform="scale(.03125)"><g mask="url(#{ID}-refraction-band)">'
+                           f'<path fill="url(#{ID}-refraction-outer)" d="M{x0} {y0}h{x1 - x0}v{y1 - y0}h{x0 - x1}z"/>'
+                           f'<path fill="url(#{ID}-refraction-plate)" d="{d["plate"]}"/>'
+                           f'<path fill="url(#{ID}-refraction-inner)" d="{d["inner"]}"/>{lights}</g></g>')
+    return r, {k: len(v) for k, v in d.items()}
+
+
+def band_paints(parts, r, target, cache):
+    """The band's three paints against ictool. A pixel of the band is
+    A + K * paint (A the person's own share, K what its fade and shadow let
+    through: read off two renders, the band black and the band white), so
+    the paint that reads as the target T is (T - A) / K. Per row over each
+    region, as refit_fill does for a layer's own colour; it takes in what the
+    law leaves out (the glass is a little lighter along its top edge and
+    darker down its sides than in its middle)."""
+    def stack(colour):
+        band = re.sub(r'fill="[^"]*"', f'fill="{colour}"', parts["refraction"])
+        return render(build({**parts, "refraction": band}, 3, "layer"), cache)
+    black, white = stack("#000"), stack("#fff")
+    k = (white - black) / 255
+    want = np.clip((target - black) / np.maximum(k, 0.02), 0, 255)
+    depth, masks, err = r.depth_map(), r.regions(), {}
+    for name in ("outer", "plate", "inner"):
+        m = masks[name] & (depth > 3)
+        stops, y0, y1 = band_stops(want, m, lambda v: v)
+        set_gradient(parts, f"{ID}-refraction-{name}", stops, y0 * 32, y1 * 32)
+        t = np.clip(((np.arange(N) + 0.5) / 32 - y0) / (y1 - y0), 0, 1)
+        fit = np.stack([np.interp(t, [o for o, _ in stops], [c[i] for _, c in stops]) for i in range(3)], 1)
+        err[name] = float(np.sqrt((((want - fit[:, None, :]) * k) ** 2)[m].mean()))
+    return err
+
+
+def measured_fade(parts, n, r, abl):
+    """The person's fade from its measured transmittance: 1 - tau at the
+    fade's own stops. With the band beneath it the ring edges no longer
+    have to hide in the fill."""
+    tau = refract.person_transmittance(r, abl)
+    _, g, (y1, y2), offsets = fade(parts, n)
+    vals = [1 - float(tau[int(np.clip(y1 + o * (y2 - y1), 0, N - 1))]) for o in offsets]
+    stops = "".join(f'<stop offset="{o:.3f}" stop-color="#fff" stop-opacity="{v:.3f}"/>' for o, v in zip(offsets, vals))
+    parts["defs"] = parts["defs"].replace(g.group(0), g.group(1) + stops + "</linearGradient>")
+    return vals
+
+
+def refit_fill(parts, n, sd, target, cache, step=8, tol=1.0, m=None):
     """C(y) = (T - (1 - a) B) / a: the fill under which the unrimmed flat
     reads as ictool with specular off, row bin by row bin."""
     back = render(build(parts, n, "shadow"), cache)
     a = fade(parts, n)[0]
-    m = interior(sd, n)
+    if m is None:
+        m = interior(sd, n)
     rows = np.where(m.sum(1) >= 8)[0]
     ys, cols = [], []
     for r0 in range(rows.min(), rows.max() + 1, step):
@@ -285,7 +364,9 @@ def refit_fill(parts, n, sd, target, cache, step=8, tol=1.0):
 
 
 def paint_shade(parts, n, cache):
-    back = render(build(parts, n, "shadow"), cache)  # what the band is drawn over
+    # what the band is drawn over, less the layer's own shadow: the law's constants and the
+    # contact term were read on that backdrop (on the shadowed one the flat scores 0.1 worse)
+    back = render(build(parts, n, "bare"), cache)
     c = CONTACT * ALPHA[n]
     stops, y0, y1 = band_stops(back, band(parts, n, "shade", cache), lambda v: law_shade(v * (1 - c)))
     set_gradient(parts, f"{ID}-specular-{n}-shade", stops, y0, y1)
@@ -307,7 +388,9 @@ def main():
     ap.add_argument("--abl", required=True, help="directory written by pipeline/apple-flat/ablate.mjs")
     ap.add_argument("--work", required=True, help="scratch directory for Chrome renders")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "../../platforms/apple/icon.svg"))
+    ap.add_argument("--no-refraction", action="store_true", help="leave the band out and keep the person's September fade (the control)")
     args = ap.parse_args()
+    abl = lambda name: np.asarray(Image.open(os.path.join(args.abl, name + ".png")).convert("RGB")).astype(np.float64)
     cache = os.path.join(args.work, "chrome")
     os.makedirs(cache, exist_ok=True)
 
@@ -320,8 +403,21 @@ def main():
         rim_shadow(parts, n)
     for n in LAYERS:
         target = np.asarray(Image.open(os.path.join(args.abl, TARGET[n] + ".png")).convert("RGB")).astype(np.float32)
+        if n == 3 and not args.no_refraction:
+            r, sizes = refraction(parts, cache)
+            print(f"refraction: A0 {refract.A0}, R0 {refract.R0}, pw {refract.PW}; " + ", ".join(f"{k} {v} B" for k, v in sizes.items()))
+            vals = measured_fade(parts, n, r, abl)
+            print(f"layer 3: fade from the measured transmittance, {vals[0]:.3f} to {vals[-1]:.3f}")
         raised = raise_fade(parts, n, sd, target, cache)
-        fill = refit_fill(parts, n, sd, target, cache)
+        m = None
+        if n == 3 and not args.no_refraction:
+            # the person's own colour is read where nothing is bent: the head, and the body deeper than R0
+            depth = r.depth_map()
+            m = (sd[3] < -MARGIN) & ~((depth > 0) & (depth <= refract.R0)) & (np.abs(sd[1]) > EDGE) & (np.abs(sd[2]) > EDGE)
+        fill = refit_fill(parts, n, sd, target, cache, m=m)
+        if n == 3 and not args.no_refraction:
+            err = band_paints(parts, r, target, cache)
+            print("refraction: band paints refitted to ictool, rms of the fit " + ", ".join(f"{k} {v:.1f}" for k, v in err.items()))
         shade = paint_shade(parts, n, cache)
         light = paint_light(parts, n, cache)
         print(f"layer {n}: shadow alpha {ALPHA[n]}, fade {'raised' if raised else 'kept'}, "

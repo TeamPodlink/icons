@@ -9713,6 +9713,8 @@ writes; paths, fades and band geometry are untouched except as noted):
 - Shade: the law on the flat's own backdrop beneath each band, under
   the layer's shadow and contact term, as a vertical gradient (2, 3 and
   14 stops; the person's crosses both ring edges).
+  (2026-12-08: the render it read had no shadow of the layer's own;
+  see "A fault found on the way" in the refraction entry.)
 - Light: the law on the layer's own surface, opaque, as a gradient.
 - `pipeline/figma-svg.mjs` imports the rim chain as the filled shadow
   fitted to the same field: .19 of the flood opacity, the two sigmas in
@@ -9793,3 +9795,166 @@ Central RMSE at 256 px, before → trial. Adoption follows the Glass score.
 | overcast | 3.7860 → 3.7865 | 4.428 → 4.437 | Skipped. Sampling the cream circle yielded essentially the same Glass score. |
 | xiaoyuzhou | 5.627 → 5.043 | 5.568 → 5.014 | Adopted. The foreground ring shades the globe where they overlap. |
 | yoto | 3.168 → 3.184 | 5.004 → 5.029 | Skipped. Including the baked shadow in the shade paint raised drift. |
+
+## Apple Podcasts: the person's refraction as paths (2026-12-08, `pipeline/apple-flat/refract.py`)
+
+The flat stood at 1.97 against glass, and the largest term left was
+"the rings refracted through the person, which a flat does not carry".
+It carries it now: the bowl where the outer ring's edge crosses the
+person's foot, and the horns on the inner ring's edge, as five plain
+paths under one mask. No `feDisplacementMap`, no raster.
+
+**Ablation: the refraction is real in today's ictool, and it is the
+person's.** `ablate.mjs` renders the bundle with the person's group at
+`refractivity: {enabled: false, strength: 0, depth: 0}` (`refrOff`,
+and `so_refrOff` with specular off too). RGB RMSE at 1024 against the
+same render with refraction on:
+
+| | canvas | central 60% | person | body | max | px over 8/255 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| as shipped | 1.02 | 0.85 | 3.66 | 4.42 | 43 | 4,424 |
+| specular off | 0.80 | 0.76 | 2.84 | 3.41 | 21 | 4,146 |
+
+All but about 100 of those pixels are inside the person (the rest are
+its antialiased edge), rows 572–921: the body. The head changes by
+nothing an edge would show. Three other spellings of "off" give the
+same pixels exactly (`enabled: false` alone, `strength: 0` alone, the
+key deleted), so the key is read; `depth: 0` at the declared strength
+is 0.86 from the shipped render and 0.60 from off, and twice the
+strength (0.78) is 0.91 from shipped. The inner ring declares
+refractivity as well (strength 0.5, depth 0): switching it off moves
+the canvas by 0.27, max 11, all of it within 7 px of that ring's own
+edge. Only the person is drawn.
+
+**The law.** A point p at depth d inside the body shows the backdrop at
+q = p + g(d)·n, n the inward normal of the silhouette at the nearest
+edge point and g the shader's Snell offset
+(`MetalPodcastsFull.swift`:150–163) through its height profile:
+
+    h(d) = A0·(1 − (1 − min(d/R0, 1))²)^pw,  s = h′(d),  nz = 1/√(1 + s²)
+    coef = ETA·nz − √(1 − ETA²(1 − nz²)),  tz = −ETA + coef·nz,  ETA = 1/1.5
+    g = −coef·(s·nz)/|tz|·h
+
+Read directly first: the two bent edges were taken off the spec-off
+render as contours, and for each contour point the g that puts
+p + g·n on its circle was solved. Both rings give one curve of depth
+(g at 13, 15, 17, 19, 21.5 and 24.5 px: 48.4 / 47.5, 39.2 / 38.0,
+28.4 / 28.0, 20.5 / 20.2, 14.6 / 13.2, 7.9 / 7.2 for the inner / outer
+edge), so a radial law holds. The shader's profile is close but not
+today's:
+
+| law | body | deeper than 2 px |
+| --- | ---: | ---: |
+| no refraction | 3.41 | 3.03 |
+| the shader's field as shipped (A0 159.3, R0 26.1, pw 0.14, box blur 3 × 2, gather blur) | 1.48 | 0.97 |
+| the shader's constants, no box blur | 1.53 | 1.14 |
+| **refit: A0 223.8, R0 26.09, pw 0.065, no box blur** | **0.75** | **0.57** |
+| the refit with the gather blur | 0.68 | 0.51 |
+| a free curve g(d) on 17 knots | | 0.55 |
+
+(RMSE at 1024 against ictool with specular off, of the refraction-off
+render plus τ·(backdrop(q) − backdrop(p)); `refract.py --abl <dir>`
+prints the first, third and fourth rows.) The box blur is what was
+wrong: it pulls the offset down toward the edge (72 px at depth 0–1,
+111 at 3–5), where ictool's keeps rising (146 at 3, 164 at 2, 180 at
+1). The refit is held at g(1) below 1 px, where h′ diverges and
+nothing can be measured. R0 did not move: nothing is bent deeper than
+26 px. The gather blur (σ = 0.8 + 0.04·|off|) is worth 0.07 at 1024
+and is not drawn. Depth is the exact distance to the layer's own path
+(the calibration mask differs from it by 740 px of edge).
+
+**The transmittance.** The band shows the backdrop through the person,
+so the person's fade has to be its real one. Two pairs of renders that
+differ only behind the person give it row by row, front = τ·behind:
+the person over the rings against the person over the bare plate
+(`specOff` − `so_personOnly` against `so_noPerson` − `so_plate`,
+deeper than 30 px), and refraction on against off through the law
+(the band below the outer ring). A cubic in y fits both to 0.011:
+τ = 0.158, 0.170, 0.219, 0.288, 0.357, 0.409 at rows 400 … 900. That
+is the layer's own alpha at the top (fill .88 × opacity .95 leaves
+0.16) plus the translucency. The September fade let through 0.04 to
+0.32, and the December fill had made up the difference with a step in
+its gradient at each ring edge: correct for a straight edge, a false
+line across a bent one.
+
+**As paths** (`refract.py`, called by `material.py`; 1024-px units
+under `scale(.03125)`, beneath the person's shadow and layer):
+
+- A mask: the body's own path with its inset at R0 cut out (evenodd),
+  so only the 26 px band is drawn and the middle still shows the real
+  rings. A `<mask>`, not a `clip-path` (the tracer's antialiasing note).
+- The band in the outer disk's paint; the *bowl* (points whose q leaves
+  the outer disk) in the plate's; the bent inner disk (points whose q
+  lands in it) in its own. Zero contours of |q − c| − R on a
+  quarter-pixel grid, fitted with cubics to 0.15 px (the trace-flat
+  fitter): 208 and 673 bytes, the inset 257.
+- Two hairlines: the points whose q lands in a ring's 4 px light band.
+  The map compresses that band to 0.3–1.8 px, in the light's own
+  colour. They are the bright outline of the bowl.
+- Each paint is a vertical gradient fitted per row to ictool, as the
+  fills are: a band pixel is A + K·paint (two renders, band black and
+  band white), so paint = (T − A)/K. Painted from the law alone (the
+  flat's own backdrop sampled at q) the flat scores 1.99 without the
+  hairlines, against 1.84 fitted: the glass is about 4 levels lighter
+  along its top edge and 3 darker down its sides than in its middle,
+  refraction or not, and the per-row fit takes that in.
+- The person's fade is 1 − τ at its ten stops, and its fill is read
+  only where nothing is bent (the head; the body deeper than R0). The
+  fill's steps at the ring edges are gone (18 stops to 11).
+- The head needs nothing: every q of every point in it stays in the
+  inner disk (checked on each run; the script stops if that changes).
+
+**A fault found on the way.** `material.py` fitted each fill, and
+measured each fade's ceiling, against `build(parts, n, "shadow")`: the
+flat up to the layer's own shadow. That render never contained the
+shadow, because the `<use>` casting it points at a layer not yet in
+the document. Under the person the backdrop was up to 24 levels
+darker than the fit believed (99,736 px by more than 2; the inner
+ring, 5), and the person's interior came out 3.5 too dark at the top
+of the body. The layer now sits in `<defs>` for that render. The shade
+keeps the bare backdrop: its constants and contact term were read on
+it, and on the shadowed one the flat is 0.1 worse (1.96 against 1.87
+without refraction). The 2026-12-07 entry's "under the layer's shadow"
+described the intent, not the render.
+
+**Scores** (audit, central RMSE at 256; the crop is the person's lower
+body, x 404–620, y 640–932 of 1024, which the central 60% cuts off at
+row 820, above the bowl):
+
+| | before | fills on the shadowed backdrop | + refraction |
+| --- | ---: | ---: | ---: |
+| vs glass | 1.97 | 1.86 | **1.68** |
+| vs store | 3.89 | 3.81 | **3.77** |
+| lower body, at 256 | 4.23 | 4.03 | **2.03** |
+| lower body, at 1024 | 5.38 | 5.21 | **3.72** |
+
+Against glass by region at 1024 (whole canvas): the band, 3–26 px
+deep, 7.09 → 2.76; the body's middle 2.93 → 1.70; the head 2.42 →
+1.93; the body's edge, ±3 px, 12.43 → 12.19. The unrimmed flat reads
+1.14 against the spec-off render (1.44). The file grows from 12.3 to
+17.4 KB; two runs give the same bytes, and a rerun from fresh
+ablations reproduces the committed file. Sheet: before, after and
+glass at 256, and the person at 2× and 4×, rendered in headless
+Chrome.
+
+**Tried and not taken.** The person's old fade under the band (1.83
+before the hairlines, but the bent edges at half their contrast and
+the straight steps still in the fill). The old fade on the head only
+(−0.02, for a kink in τ at the neck). The band above the person's own
+shadow instead of beneath it (the same score once the paints are
+fitted). The shade on the shadowed backdrop (above).
+
+**What is left.** The bowl's top corners are sharper than ictool's
+(the law ends with a kink at R0, and nothing is blurred); the
+hairlines are crisper than the blurred ones in glass. The edges of
+the three layers are still 60% of the central error: rim light and
+shade, not refraction.
+
+**Figma.** The band imports: `figma-svg.mjs` reports four masks (three
+fades and the band) and the test asserts it. A fault that is not new
+shows more with the measured fade: the .fig render of a fade-masked
+layer is more transparent than Chrome's (the body, 19.9 RMSE before
+and 27.9 now; 15.5 before with the shadows removed). The mask is a
+white rect under a gradient of stop-opacities, imported as a
+LUMINANCE mask, and the figures fit an alpha applied twice. Every
+flat with a `-material-n-mask` has it. Not fixed here.

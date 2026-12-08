@@ -36,6 +36,27 @@
         "before": 5.61,
         "after": 3.89
       }
+    },
+    "refraction": {
+      "vectorVsGlass": {
+        "before": 1.97,
+        "after": 1.68
+      },
+      "vectorVsStore": {
+        "before": 3.89,
+        "after": 3.77
+      },
+      "lowerBody": {
+        "box": "x 404–620, y 640–932 of 1024 (the central 60% stops at row 820, above the bowl)",
+        "vectorVsGlassAt256": {
+          "before": 4.23,
+          "after": 2.03
+        },
+        "vectorVsGlassAt1024": {
+          "before": 5.38,
+          "after": 3.72
+        }
+      }
     }
   },
   "material": {
@@ -54,10 +75,32 @@
       },
       "fit": "pipeline/apple-flat/shadow-law.py on single-shadow ictool pairs, specular off"
     },
-    "fade": "The September translucency fades, kept. The inner ring's is raised where the fill it implies would exceed 255 (ictool's plus-lighter blue clips there).",
-    "fill": "Per row, C = (T − (1 − a)·B) / a over the layer's interior: the fill under which the unrimmed flat reads as ictool with specular off (T), given the flat's own backdrop B and fade a.",
-    "shade": "v′ = 1.225·v − 0.357·Y(v) − 34.8 on what is actually beneath the band (the plate for the outer ring, the outer ring for the inner one, both rings and the plate for the person), under the layer's own shadow and a contact term of 0.094 × its shadow alpha.",
+    "fade": "The September translucency fades for the two rings; the inner ring's is raised where the fill it implies would exceed 255 (ictool's plus-lighter blue clips there). The person's is 1 − τ, its measured transmittance (see refraction), since 2026-12-08.",
+    "fill": "Per row, C = (T − (1 − a)·B) / a over the layer's interior: the fill under which the unrimmed flat reads as ictool with specular off (T), given the flat's own backdrop B (under the layer's own shadow) and fade a. The person's is read only where nothing is refracted: the head, and the body deeper than R0.",
+    "shade": "v′ = 1.225·v − 0.357·Y(v) − 34.8 on what is actually beneath the band (the plate for the outer ring, the outer ring for the inner one, both rings, the plate and the refraction band for the person), less the layer's own shadow, darkened by a contact term of 0.094 × its shadow alpha.",
     "light": "v′ = 1.271·v − 0.273·Y(v) + 51.2 on the layer's own surface, opaque.",
+    "refraction": {
+      "date": "2026-12-08",
+      "method": "pipeline/apple-flat/refract.py, called by material.py (pipeline/README.md, “Apple Podcasts: the person's refraction as paths”). Only the person refracts; its head bends no ring edge.",
+      "law": "q = p + g(d)·n: d the depth inside the body silhouette, n its inward normal; g the Snell offset of MetalPodcastsFull.swift through h(d) = A0·(1 − (1 − min(d/R0, 1))²)^pw, with no box blur, held at g(1) below 1 px.",
+      "A0": 223.8,
+      "R0": 26.09,
+      "pw": 0.065,
+      "eta": "1/1.5",
+      "units": "px of 1024",
+      "fit": "refit on 2026-12-08 to ictool with specular off, refraction on against off (so_refrOff): 0.75 RGB RMSE in the body at 1024; the shader's constants (159.3, 26.1, 0.14, box blur 3 × 2) give 1.48, no refraction 3.41",
+      "transmittance": "τ(y), a cubic in y read off ictool pairs that differ only behind the person: 0.158, 0.170, 0.219, 0.288, 0.357, 0.409 at rows 400, 500, 600, 700, 800, 900",
+      "paths": [
+        "mask apple-refraction-band: the body with its inset at R0 cut out (evenodd)",
+        "the band in the outer disk's paint",
+        "plate: the points whose q leaves the outer disk (the bowl)",
+        "inner: the points whose q lands in the inner disk",
+        "two hairlines: the points whose q lands in a ring's 4 px light band, in that light's colour"
+      ],
+      "paint": "Each of the three paints is a vertical gradient fitted per row to ictool: a band pixel is A + K·paint (two renders, band black and band white), so paint = (T − A)/K.",
+      "omitted": "The gather blur (σ = 0.8 + 0.04·|off|, 0.07 RMSE at 1024) and the inner ring's own refractivity (0.27 on the canvas, within 7 px of its edge).",
+      "check": "python3 pipeline/apple-flat/refract.py --abl <work>/abl"
+    },
     "commands": [
       "node pipeline/apple-flat/ablate.mjs <work>/abl",
       "node pipeline/specular-flat.mjs apply --only apple --file icon.svg --src <(git show 63ec16c:platforms/apple/icon.svg) --out <work>/rim.svg --layer \"#apple-material-1-layer\" --layer \"#apple-material-2-layer\" --layer \"#apple-material-3-layer\"",

@@ -230,17 +230,17 @@
     "apple": {
       "primary": "floor",
       "causes": [],
-      "central": 1.97,
+      "central": 1.68,
       "glassLayers": 3,
       "specular": true,
       "struct": 0,
       "signed": [
-        0.2,
-        -0.2,
-        0.1
+        0,
+        -0.3,
+        -0.1
       ],
       "lumaShare": 0.72,
-      "edgeShare": 0.63,
+      "edgeShare": 0.71,
       "plateShare": 0.19,
       "plateSigned": [
         -0.3,
@@ -249,9 +249,9 @@
       ],
       "plateRmse": 0.94,
       "glyphSigned": [
-        0.3,
-        -0.1,
-        0.3
+        0,
+        -0.2,
+        0
       ],
       "filter": false,
       "fit": null,
