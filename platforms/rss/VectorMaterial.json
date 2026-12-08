@@ -8,7 +8,7 @@
     "layers": [
       "mark.svg (dot and two arcs)"
     ],
-    "composition": "Keep the fitted fade and neutral shadow. The circle trial raised glass RMSE from 37.077 to 37.578, so the rim applies to the squircle.",
+    "composition": "Keep the fitted fade and neutral shadow.",
     "commands": [
       "node pipeline/specular-flat.mjs apply --only rss --file icon.svg --src <(git show e46f151:platforms/rss/icon.svg) --layer \"#rss-material-1-layer\""
     ]

@@ -12,7 +12,6 @@
         "file": "PodEngine.icon",
         "source": "flat-svg-split",
         "hasDark": true,
-        "hasCircleDark": false,
         "renderHash": "ac1c91f4129a",
         "recipe": true,
         "rmse": 2.72

@@ -3,14 +3,14 @@
   "designGeneration": 27,
   "specular": {
     "date": "2026-12-07",
-    "method": "pipeline/specular-flat.mjs \u2014 the specular rim as plain paths: booleans of the glass silhouette and shifted copies of itself (no filter, no mask), each band checked against the same boolean on bitmaps, path data refit by pipeline/specular-flat/compact.mjs. Ledger: pipeline/README.md, \"The specular rim in the flats (2026-12-07)\" and its subsection \"The shader read against today's ictool\".",
+    "method": "pipeline/specular-flat.mjs — the specular rim as plain paths: booleans of the glass silhouette and shifted copies of itself (no filter, no mask), each band checked against the same boolean on bitmaps, path data refit by pipeline/specular-flat/compact.mjs. Ledger: pipeline/README.md, \"The specular rim in the flats (2026-12-07)\" and its subsection \"The shader read against today's ictool\".",
     "law": {
       "band": 0.125,
       "crossExclusion": 0.0625,
       "light": "#fff at fill-opacity 0.28, inside up- and down-facing edges (the four-pair fit; a layer the light law does not take to white keeps it)",
-      "shade": "outside left- and right-facing edges: the backdrop through v' = 1.225\u00b7v \u2212 0.357\u00b7Y709(v) \u2212 34.8 (8-bit sRGB-coded, clipped in Display P3), taken on the plate under half the group's shadow where --shadow is given; none over a canvas of luma \u2265 254",
+      "shade": "outside left- and right-facing edges: the backdrop through v' = 1.225·v − 0.357·Y709(v) − 34.8 (8-bit sRGB-coded, clipped in Display P3), taken on the plate under half the group's shadow where --shadow is given; none over a canvas of luma ≥ 254",
       "units": "32-unit canvas",
-      "revised": "2026-12-07, from ictool instruments after reading the Metal shader (37 canvas colours, rms 0.39/255; the first law, v \u2212 58\u00b7w, read rms 11.2 on the same set)"
+      "revised": "2026-12-07, from ictool instruments after reading the Metal shader (37 canvas colours, rms 0.39/255; the first law, v − 58·w, read rms 11.2 on the same set)"
     },
     "lawFit": "training",
     "commands": [
@@ -22,11 +22,11 @@
       "dy": 40,
       "sigma": 24,
       "opacity": 0.169,
-      "colour": "layer \u00d7 0.78",
+      "colour": "layer × 0.78",
       "units": "1024-px render",
-      "measured": "full vs shadow-off ictool renders outside the silhouette: the bundle's layer-color shadow is the blurred artwork itself, each channel \u00d7 0.78, at alpha 0.169 (rms 1.04; one black flood fits at 0.110 with rms 1.60)",
+      "measured": "full vs shadow-off ictool renders outside the silhouette: the bundle's layer-color shadow is the blurred artwork itself, each channel × 0.78, at alpha 0.169 (rms 1.04; one black flood fits at 0.110 with rms 1.60)",
       "ids": "pandora-material-1-(layer|shadow)",
-      "filter": "feGaussianBlur of SourceGraphic \u2192 feOffset \u2192 feColorMatrix (RGB \u00d7 k, alpha \u00d7 opacity), sRGB; pipeline/figma-svg.mjs imports it as the dimmed, blurred duplicate"
+      "filter": "feGaussianBlur of SourceGraphic → feOffset → feColorMatrix (RGB × k, alpha × opacity), sRGB; pipeline/figma-svg.mjs imports it as the dimmed, blurred duplicate"
     },
     "note": "white canvas: no outside shade; the inside shade was measured negligible on the P and would need a law clone of every gradient, so it is not drawn",
     "appliedTo": "the flat as it was before the rim (git show e46f151:platforms/pandora/icon.svg), passed with --src"
@@ -41,12 +41,7 @@
       "vectorVsStore": {
         "before": 8.03,
         "after": 5.9
-      },
-      "circleVsGlass": {
-        "before": 53.502,
-        "after": 52.676
-      },
-      "circleNote": "the static circle is this flat under a circle mask, while the circle master enlarges the artwork: the figure is registration, not material"
+      }
     }
   }
 }

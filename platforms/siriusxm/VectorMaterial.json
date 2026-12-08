@@ -36,18 +36,15 @@
   ],
   "implementation": {
     "files": [
-      "icon.svg",
-      "icon-circle.svg"
+      "icon.svg"
     ],
     "maskId": "siriusxm-material-translucency-mask",
     "gradientCoordinates": "userSpaceOnUse, mapped to the existing foreground bounds",
     "opacity": "1 minus measured backdrop weight, sampled at the centers of ten vertical bands",
     "preserved": [
       "background",
-      "glyph geometry",
-      "circle scale and positioning"
-    ],
-    "circle": "Same measured fade applied within the existing circle foreground bounds."
+      "glyph geometry"
+    ]
   },
   "verification": {
     "metric": "central 60% RGB RMSE at 256px, both sides rendered at 1024px in sRGB",
@@ -55,36 +52,27 @@
       "before": 15.735815811462173,
       "after": 3.5875609670111896
     },
-    "circleVsGlass": {
-      "before": 16.65592558818266,
-      "after": 4.070368621391017
-    },
     "specular": {
       "vectorVsGlass": {
         "before": 3.59,
         "after": 1.89
-      },
-      "circleVsGlass": {
-        "before": 4.01,
-        "after": 2.24
       }
     }
   },
   "specular": {
     "date": "2026-12-07",
-    "method": "pipeline/specular-flat.mjs \u2014 the specular rim as plain paths: booleans of the glass silhouette and shifted copies of itself (no filter, no mask), each band checked against the same boolean on bitmaps, path data refit by pipeline/specular-flat/compact.mjs. Ledger: pipeline/README.md, \"The specular rim in the flats (2026-12-07)\" and its subsection \"The shader read against today's ictool\".",
+    "method": "pipeline/specular-flat.mjs — the specular rim as plain paths: booleans of the glass silhouette and shifted copies of itself (no filter, no mask), each band checked against the same boolean on bitmaps, path data refit by pipeline/specular-flat/compact.mjs. Ledger: pipeline/README.md, \"The specular rim in the flats (2026-12-07)\" and its subsection \"The shader read against today's ictool\".",
     "law": {
       "band": 0.125,
       "crossExclusion": 0.0625,
-      "light": "#fff, opaque, inside up- and down-facing edges: the light law (v' = 1.271\u00b7v \u2212 0.273\u00b7Y709(v) + 51.2, clipped) takes this layer's paint to white",
-      "shade": "outside left- and right-facing edges: the backdrop through v' = 1.225\u00b7v \u2212 0.357\u00b7Y709(v) \u2212 34.8 (8-bit sRGB-coded, clipped in Display P3), taken on the plate under half the group's shadow where --shadow is given; none over a canvas of luma \u2265 254",
+      "light": "#fff, opaque, inside up- and down-facing edges: the light law (v' = 1.271·v − 0.273·Y709(v) + 51.2, clipped) takes this layer's paint to white",
+      "shade": "outside left- and right-facing edges: the backdrop through v' = 1.225·v − 0.357·Y709(v) − 34.8 (8-bit sRGB-coded, clipped in Display P3), taken on the plate under half the group's shadow where --shadow is given; none over a canvas of luma ≥ 254",
       "units": "32-unit canvas",
-      "revised": "2026-12-07, from ictool instruments after reading the Metal shader (37 canvas colours, rms 0.39/255; the first law, v \u2212 58\u00b7w, read rms 11.2 on the same set)"
+      "revised": "2026-12-07, from ictool instruments after reading the Metal shader (37 canvas colours, rms 0.39/255; the first law, v − 58·w, read rms 11.2 on the same set)"
     },
-    "lawFit": "held out \u2014 constants frozen before this platform was scored",
+    "lawFit": "held out — constants frozen before this platform was scored",
     "commands": [
-      "node pipeline/specular-flat.mjs apply --only siriusxm --file icon.svg --layer \"#siriusxm-material-translucency\" --shadow \"40,24,0.071,#000\"",
-      "node pipeline/specular-flat.mjs apply --only siriusxm --file icon-circle.svg --layer \"#siriusxm-material-translucency\" --shadow \"40,24,0.071,#000\""
+      "node pipeline/specular-flat.mjs apply --only siriusxm --file icon.svg --layer \"#siriusxm-material-translucency\" --shadow \"40,24,0.071,#000\""
     ],
     "ids": "siriusxm-specular-<n> (rim paths; -shade gradient when the plate is a gradient)",
     "shadow": {
@@ -93,7 +81,7 @@
       "opacity": 0.071,
       "colour": "#000",
       "units": "1024-px render",
-      "measured": "full vs shadow-off ictool renders outside the silhouette, alpha blend of one colour: a\u00b7gaussian_sigma(silhouette shifted dy)\u00b7(colour \u2212 backdrop); the colour is kept only when it beats black by 20% rms (the layer-color shadows)",
+      "measured": "full vs shadow-off ictool renders outside the silhouette, alpha blend of one colour: a·gaussian_sigma(silhouette shifted dy)·(colour − backdrop); the colour is kept only when it beats black by 20% rms (the layer-color shadows)",
       "ids": "siriusxm-material-1-(layer|shadow)"
     },
     "appliedTo": "the flat as it was before the rim (git show e538925~1:platforms/siriusxm/<file>), passed with --src; the tool refuses a file that already carries one"

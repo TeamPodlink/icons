@@ -65,19 +65,16 @@
   ],
   "implementation": {
     "files": [
-      "icon.svg",
-      "icon-circle.svg"
+      "icon.svg"
     ],
     "gradientCoordinates": "userSpaceOnUse, mapped to the existing foreground bounds",
     "opacity": "1 minus measured backdrop weight, sampled at the centers of ten vertical bands",
     "preserved": [
       "background",
-      "glyph geometry",
-      "circle scale and positioning"
+      "glyph geometry"
     ],
-    "circle": "icon-circle.svg is icon.svg with the foreground in the 94% safe-area group; the same masks and shadows apply.",
     "ids": "xiaoyuzhou-material-<n>-(fade|mask|shadow|layer), one per measured group",
-    "shadow": "Per-group drop shadow measured from the render with that group's shadow off: feGaussianBlur(\u03c3) + feOffset(dy) + feFlood(a) of the group's own alpha, drawn beneath it via <use>.",
+    "shadow": "Per-group drop shadow measured from the render with that group's shadow off: feGaussianBlur(σ) + feOffset(dy) + feFlood(a) of the group's own alpha, drawn beneath it via <use>.",
     "skipped": "bg.svg: the full-canvas glass slab carries no fade or shadow a vector can express.",
     "unpainted": "line2.svg (the ring behind the globe) keeps fill=\"none\": glass blurs what lies beneath it rather than blending at the fade weight."
   },
@@ -87,37 +84,28 @@
       "translucencyOnly": 10.094,
       "after": 7.494
     },
-    "circleVsGlass": {
-      "translucencyOnly": 10.508,
-      "after": 7.723
-    },
     "method": "2026-12-06: translucency plus per-group shadows, reimplemented from Nyx's 2026-09-24 pass (branch nyx/refraction-2026-09-24) on the current bundles.",
     "specular": {
       "vectorVsGlass": {
         "before": 7.49,
         "after": 5.63
-      },
-      "circleVsGlass": {
-        "before": 7.72,
-        "after": 5.54
       }
     }
   },
   "specular": {
     "date": "2026-12-07",
-    "method": "pipeline/specular-flat.mjs \u2014 the specular rim as plain paths: booleans of the glass silhouette and shifted copies of itself (no filter, no mask), each band checked against the same boolean on bitmaps, path data refit by pipeline/specular-flat/compact.mjs. Ledger: pipeline/README.md, \"The specular rim in the flats (2026-12-07)\" and its subsection \"The shader read against today's ictool\".",
+    "method": "pipeline/specular-flat.mjs — the specular rim as plain paths: booleans of the glass silhouette and shifted copies of itself (no filter, no mask), each band checked against the same boolean on bitmaps, path data refit by pipeline/specular-flat/compact.mjs. Ledger: pipeline/README.md, \"The specular rim in the flats (2026-12-07)\" and its subsection \"The shader read against today's ictool\".",
     "law": {
       "band": 0.125,
       "crossExclusion": 0.0625,
       "light": "#fff at fill-opacity 0.28, inside up- and down-facing edges (the four-pair fit; a layer the light law does not take to white keeps it)",
-      "shade": "outside left- and right-facing edges: the backdrop through v' = 1.225\u00b7v \u2212 0.357\u00b7Y709(v) \u2212 34.8 (8-bit sRGB-coded, clipped in Display P3), taken on the plate under half the group's shadow where --shadow is given; none over a canvas of luma \u2265 254",
+      "shade": "outside left- and right-facing edges: the backdrop through v' = 1.225·v − 0.357·Y709(v) − 34.8 (8-bit sRGB-coded, clipped in Display P3), taken on the plate under half the group's shadow where --shadow is given; none over a canvas of luma ≥ 254",
       "units": "32-unit canvas",
-      "revised": "2026-12-07, from ictool instruments after reading the Metal shader (37 canvas colours, rms 0.39/255; the first law, v \u2212 58\u00b7w, read rms 11.2 on the same set)"
+      "revised": "2026-12-07, from ictool instruments after reading the Metal shader (37 canvas colours, rms 0.39/255; the first law, v − 58·w, read rms 11.2 on the same set)"
     },
     "lawFit": "applied per layer (multi-layer bundle)",
     "commands": [
-      "node pipeline/specular-flat.mjs apply --only xiaoyuzhou --file icon.svg --layer \"#xiaoyuzhou-material-1-layer\" --layer \"#xiaoyuzhou-material-2-layer\"",
-      "node pipeline/specular-flat.mjs apply --only xiaoyuzhou --file icon-circle.svg --layer \"#xiaoyuzhou-material-1-layer\" --layer \"#xiaoyuzhou-material-2-layer\""
+      "node pipeline/specular-flat.mjs apply --only xiaoyuzhou --file icon.svg --layer \"#xiaoyuzhou-material-1-layer\" --layer \"#xiaoyuzhou-material-2-layer\""
     ],
     "ids": "xiaoyuzhou-specular-<n> (rim paths; -shade gradient when the plate is a gradient)",
     "appliedTo": "the flat as it was before the rim (git show e538925~1:platforms/xiaoyuzhou/<file>), passed with --src; the tool refuses a file that already carries one"

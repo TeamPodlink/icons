@@ -15,8 +15,7 @@
         "file": "SubscribeonAndroid.icon",
         "source": "flat-svg-split",
         "hasDark": true,
-        "hasCircleDark": false,
-        "renderHash": "1f751e7bd95e",
+        "renderHash": "90e8f23a31ca",
         "recipe": true,
         "rmse": 1.55
       }

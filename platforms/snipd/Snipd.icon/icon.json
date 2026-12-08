@@ -15,16 +15,6 @@
                   0
                 ]
               }
-            },
-            {
-              "idiom": "watchOS",
-              "value": {
-                "scale": 34.04255319148936,
-                "translation-in-points": [
-                  0,
-                  0
-                ]
-              }
             }
           ],
           "glass-specializations": [
@@ -125,16 +115,6 @@
                   0
                 ]
               }
-            },
-            {
-              "idiom": "watchOS",
-              "value": {
-                "scale": 34.04255319148936,
-                "translation-in-points": [
-                  0,
-                  0
-                ]
-              }
             }
           ]
         }
@@ -174,16 +154,6 @@
                   0
                 ]
               }
-            },
-            {
-              "value": {
-                "scale": 34.04255319148936,
-                "translation-in-points": [
-                  0,
-                  0
-                ]
-              },
-              "idiom": "watchOS"
             }
           ]
         }
@@ -204,9 +174,6 @@
     }
   ],
   "supported-platforms": {
-    "squares": "shared",
-    "circles": [
-      "watchOS"
-    ]
+    "squares": "shared"
   }
 }

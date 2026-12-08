@@ -79,50 +79,11 @@
       "hidden-specializations": [
         {
           "value": false
-        },
-        {
-          "idiom": "watchOS",
-          "value": true
-        }
-      ]
-    },
-    {
-      "blend-mode": "normal",
-      "specular": false,
-      "translucency": {
-        "enabled": false,
-        "value": 0
-      },
-      "layers": [
-        {
-          "image-name": "circle.svg",
-          "name": "Circle glyph",
-          "glass": false,
-          "position": {
-            "scale": 32,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          }
-        }
-      ],
-      "name": "Circle radial alignment",
-      "hidden-specializations": [
-        {
-          "value": true
-        },
-        {
-          "idiom": "watchOS",
-          "value": false
         }
       ]
     }
   ],
   "supported-platforms": {
-    "squares": "shared",
-    "circles": [
-      "watchOS"
-    ]
+    "squares": "shared"
   }
 }

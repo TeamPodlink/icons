@@ -91,16 +91,6 @@
                   0
                 ]
               }
-            },
-            {
-              "idiom": "watchOS",
-              "value": {
-                "scale": 24.61182377708017,
-                "translation-in-points": [
-                  0,
-                  0
-                ]
-              }
             }
           ],
           "fill-specializations": [
@@ -173,9 +163,6 @@
     }
   ],
   "supported-platforms": {
-    "squares": "shared",
-    "circles": [
-      "watchOS"
-    ]
+    "squares": "shared"
   }
 }

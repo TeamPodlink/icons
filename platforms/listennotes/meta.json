@@ -14,7 +14,6 @@
         "file": "ListenNotes.icon",
         "source": "flat-svg-split",
         "hasDark": true,
-        "hasCircleDark": false,
         "renderHash": "cd651392b7c2",
         "recipe": true,
         "rmse": 3.5

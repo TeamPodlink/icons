@@ -2,7 +2,7 @@
 
 Compared with the refreshed App Store raster using Icon Composer 27.1, design generation 27.
 
-Default appearance: glass on, specular on, translucency 0.28, neutral shadow at 0.55 opacity. Dark and tinted material specializations retain their prior values (including neutral shadow at 0.5). The watchOS rendition uses this same glyph with Icon Composer's native circle layout.
+Default appearance: glass on, specular on, translucency 0.28, neutral shadow at 0.55 opacity. Dark and tinted material specializations retain their prior values (including neutral shadow at 0.5).
 
 The initial material pass reduced central 60% RGB RMSE against the store raster at 256px from 10.84 to 1.88. The fresh glyph trace and material refinement reduce it further to 1.58 (15.9%); whole-frame RMSE improves from 1.38 to 1.22. These are native Liquid Glass-versus-Store measurements.
 

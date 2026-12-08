@@ -10,8 +10,7 @@
     ],
     "composition": "Carry the band on the apostrophe over the purple plate. Retain the fitted fade and neutral shadow for both shapes.",
     "commands": [
-      "node pipeline/specular-flat.mjs apply --only sodes --file icon.svg --src <(git show e46f151:platforms/sodes/icon.svg) --layer \"#sodes-material-1-layer\"",
-      "node pipeline/specular-flat.mjs apply --only sodes --file icon-circle.svg --src <(git show e46f151:platforms/sodes/icon-circle.svg) --layer \"#sodes-material-1-layer\""
+      "node pipeline/specular-flat.mjs apply --only sodes --file icon.svg --src <(git show e46f151:platforms/sodes/icon.svg) --layer \"#sodes-material-1-layer\""
     ]
   },
   "verification": {
@@ -24,10 +23,6 @@
       "vectorVsStore": {
         "before": 3.96,
         "after": 3.7
-      },
-      "circleVsGlass": {
-        "before": 4.182,
-        "after": 3.912
       }
     }
   }

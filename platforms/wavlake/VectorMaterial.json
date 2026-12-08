@@ -39,20 +39,14 @@
     "opacity": "1 minus measured backdrop weight, sampled at the centers of ten vertical bands",
     "preserved": [
       "background",
-      "glyph geometry",
-      "circle scale and positioning"
-    ],
-    "circle": "Same measured fade applied within the existing circle foreground bounds."
+      "glyph geometry"
+    ]
   },
   "verification": {
     "metric": "central 60% RGB RMSE at 256px, both sides rendered at 1024px in sRGB",
     "vectorVsGlass": {
       "before": 13.320914868132956,
       "after": 1.2782590271301224
-    },
-    "circleVsGlass": {
-      "before": 57.74729102312385,
-      "after": 53.35064236923368
     }
   }
 }

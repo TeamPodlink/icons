@@ -138,16 +138,6 @@
                   0
                 ]
               }
-            },
-            {
-              "idiom": "watchOS",
-              "value": {
-                "scale": 34.04255319148936,
-                "translation-in-points": [
-                  0,
-                  0
-                ]
-              }
             }
           ]
         }
@@ -187,10 +177,6 @@
             {
               "appearance": "dark",
               "value": "icon-dark.svg"
-            },
-            {
-              "value": "circle.svg",
-              "idiom": "watchOS"
             }
           ],
           "name": "icon",
@@ -213,16 +199,6 @@
                   0
                 ]
               }
-            },
-            {
-              "value": {
-                "scale": 34.04255319148936,
-                "translation-in-points": [
-                  0,
-                  0
-                ]
-              },
-              "idiom": "watchOS"
             }
           ]
         }
@@ -243,9 +219,6 @@
     }
   ],
   "supported-platforms": {
-    "circles": [
-      "watchOS"
-    ],
     "squares": "shared"
   }
 }

@@ -15,7 +15,6 @@
         "source": "flat-svg-split",
         "hasDark": true,
         "renderHash": "0cdbaa715563",
-        "hasCircleDark": false,
         "recipe": true,
         "rmse": 1.77
       }

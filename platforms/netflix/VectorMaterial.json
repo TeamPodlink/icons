@@ -11,8 +11,7 @@
     ],
     "composition": "The stems take shade from the dark plate. Carry light on the diagonal, whose side edges cross both the plate and the stems. The middle shadow gradient stays in paint order, and both declared group shadow opacities are zero.",
     "commands": [
-      "node pipeline/specular-flat.mjs apply --only netflix --file icon.svg --src <(git show e46f151:platforms/netflix/icon.svg) --layer \"svg > g:nth-of-type(1)\" --backdrop \"plate\" --parts \"both\" --layer \"svg > g:nth-of-type(3)\" --backdrop \"none\" --parts \"light\"",
-      "node pipeline/specular-flat.mjs apply --only netflix --file icon-circle.svg --src <(git show e46f151:platforms/netflix/icon-circle.svg) --layer \"svg > g > g:nth-of-type(1)\" --backdrop \"plate\" --parts \"both\" --layer \"svg > g > g:nth-of-type(3)\" --backdrop \"none\" --parts \"light\""
+      "node pipeline/specular-flat.mjs apply --only netflix --file icon.svg --src <(git show e46f151:platforms/netflix/icon.svg) --layer \"svg > g:nth-of-type(1)\" --backdrop \"plate\" --parts \"both\" --layer \"svg > g:nth-of-type(3)\" --backdrop \"none\" --parts \"light\""
     ]
   },
   "verification": {
@@ -25,10 +24,6 @@
       "vectorVsStore": {
         "before": 4.09,
         "after": 3.62
-      },
-      "circleVsGlass": {
-        "before": 2.653,
-        "after": 1.61
       }
     }
   }

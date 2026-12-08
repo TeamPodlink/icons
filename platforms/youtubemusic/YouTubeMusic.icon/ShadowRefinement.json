@@ -43,12 +43,7 @@
       "platform": "iOS",
       "mode": "TintedDark",
       "beforeAfterRgbaRmse": 0
-    },
-    {
-      "platform": "watchOS",
-      "mode": "Default",
-      "beforeAfterRgbaRmse": 0
     }
   ],
-  "notes": "The chromatic shadow opacity drops from 0.75 to 0.45 and translucency moves from 0.30 to 0.28. The red disc, ring and play cutouts, their geometry, and the separate full-bleed watchOS circle asset are unchanged. Less shadow spill more closely matches the Store ring and triangle."
+  "notes": "The chromatic shadow opacity drops from 0.75 to 0.45 and translucency moves from 0.30 to 0.28. The red disc, ring and play cutouts retain their geometry. Less shadow spill more closely matches the Store ring and triangle."
 }

@@ -43,20 +43,14 @@
     "opacity": "1 minus measured backdrop weight, sampled at the centers of ten vertical bands",
     "preserved": [
       "background",
-      "glyph geometry",
-      "circle scale and positioning"
-    ],
-    "circle": "Same measured fade applied within the existing circle foreground bounds."
+      "glyph geometry"
+    ]
   },
   "verification": {
     "metric": "central 60% RGB RMSE at 256px, both sides rendered at 1024px in sRGB",
     "vectorVsGlass": {
       "before": 14.422580787294324,
       "after": 7.4030359860961985
-    },
-    "circleVsGlass": {
-      "before": 45.65071768288042,
-      "after": 41.51496203614069
     },
     "specular": {
       "vectorVsGlass": {
@@ -76,24 +70,19 @@
         "before": 13.15,
         "after": 12.23
       },
-      "circleVsGlass": {
-        "before": 40.0,
-        "after": 39.507
-      },
-      "pass": "hole shadow and inside shade, 2026-12-07",
-      "circleNote": "the static circle is this flat under a circle mask, while the circle master enlarges the artwork: the figure is registration, not material"
+      "pass": "hole shadow and inside shade, 2026-12-07"
     }
   },
   "specular": {
     "date": "2026-12-07",
-    "method": "pipeline/specular-flat.mjs \u2014 the specular rim as plain paths: booleans of the glass silhouette and shifted copies of itself (no filter, no mask), each band checked against the same boolean on bitmaps, path data refit by pipeline/specular-flat/compact.mjs. Ledger: pipeline/README.md, \"The specular rim in the flats (2026-12-07)\" and its subsection \"The shader read against today's ictool\".",
+    "method": "pipeline/specular-flat.mjs — the specular rim as plain paths: booleans of the glass silhouette and shifted copies of itself (no filter, no mask), each band checked against the same boolean on bitmaps, path data refit by pipeline/specular-flat/compact.mjs. Ledger: pipeline/README.md, \"The specular rim in the flats (2026-12-07)\" and its subsection \"The shader read against today's ictool\".",
     "law": {
       "band": 0.125,
       "crossExclusion": 0.0625,
       "light": "#fff at fill-opacity 0.28, inside up- and down-facing edges (the four-pair fit; a layer the light law does not take to white keeps it)",
-      "shade": "outside left- and right-facing edges: the backdrop through v' = 1.225\u00b7v \u2212 0.357\u00b7Y709(v) \u2212 34.8 (8-bit sRGB-coded, clipped in Display P3), taken on the plate under half the group's shadow where --shadow is given; none over a canvas of luma \u2265 254",
+      "shade": "outside left- and right-facing edges: the backdrop through v' = 1.225·v − 0.357·Y709(v) − 34.8 (8-bit sRGB-coded, clipped in Display P3), taken on the plate under half the group's shadow where --shadow is given; none over a canvas of luma ≥ 254",
       "units": "32-unit canvas",
-      "revised": "2026-12-07, from ictool instruments after reading the Metal shader (37 canvas colours, rms 0.39/255; the first law, v \u2212 58\u00b7w, read rms 11.2 on the same set)"
+      "revised": "2026-12-07, from ictool instruments after reading the Metal shader (37 canvas colours, rms 0.39/255; the first law, v − 58·w, read rms 11.2 on the same set)"
     },
     "lawFit": "training",
     "commands": [
@@ -106,7 +95,7 @@
       "opacity": 0.075,
       "colour": "#8d0000",
       "units": "1024-px render",
-      "measured": "full vs shadow-off ictool renders outside the silhouette, alpha blend of one colour: a\u00b7gaussian_sigma(silhouette shifted dy)\u00b7(colour \u2212 backdrop); the colour is kept only when it beats black by 20% rms (the layer-color shadows)",
+      "measured": "full vs shadow-off ictool renders outside the silhouette, alpha blend of one colour: a·gaussian_sigma(silhouette shifted dy)·(colour − backdrop); the colour is kept only when it beats black by 20% rms (the layer-color shadows)",
       "ids": "youtube-material-1-(layer|shadow)"
     },
     "appliedTo": "the flat as it was before the rim (git show e538925~1:platforms/youtube/<file>), passed with --src; the tool refuses a file that already carries one",
@@ -118,7 +107,7 @@
       "colour": "#c20022",
       "units": "1024-px render",
       "what": "the bundle's shadow where it falls into the cutouts of the red plate: an inner shadow of the white artwork painted there. The --hole elements are wrapped, path data untouched, in <g id=\"youtube-material-1-hole\"> carrying the inner-shadow chain pipeline/figma-svg.mjs already reads (Queue's)",
-      "measured": "least squares on the master inside the cutout over dy, sigma, alpha and colour of a\u00b7(1 \u2212 gaussian_sigma(cutout shifted dy))",
+      "measured": "least squares on the master inside the cutout over dy, sigma, alpha and colour of a·(1 − gaussian_sigma(cutout shifted dy))",
       "ids": "youtube-material-1-hole(-shadow)",
       "ledger": "pipeline/README.md, \"The hardest flats against glass (2026-12-07)\""
     },
@@ -126,7 +115,7 @@
       "opacity": 0.3,
       "paint": "the layer's own paint through the shade law",
       "band": "within 0.125 inside left- and right-facing edges, not within 0.0625 of an up- or down-facing one (the light band with the axes swapped)",
-      "why": "a canvas that takes no shade (white, or no fill at all) moves the darkening inside the glass; ictool's falloff over the 4 px is about .45/.25/.1/.05 of the law, mean .25\u2013.38 on snipd, pandora and castbox, frozen at .3",
+      "why": "a canvas that takes no shade (white, or no fill at all) moves the darkening inside the glass; ictool's falloff over the 4 px is about .45/.25/.1/.05 of the law, mean .25–.38 on snipd, pandora and castbox, frozen at .3",
       "ledger": "pipeline/README.md, \"The hardest flats against glass (2026-12-07)\""
     }
   }

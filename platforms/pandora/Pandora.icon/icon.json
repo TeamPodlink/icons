@@ -111,16 +111,6 @@
                   0
                 ]
               }
-            },
-            {
-              "idiom": "watchOS",
-              "value": {
-                "scale": 34.04255319148936,
-                "translation-in-points": [
-                  0,
-                  0
-                ]
-              }
             }
           ]
         }

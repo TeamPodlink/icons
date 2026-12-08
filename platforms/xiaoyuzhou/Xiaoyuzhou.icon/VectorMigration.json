@@ -29,16 +29,6 @@
       "name": "tinted-dark",
       "central": 0,
       "pixelIdentical": true
-    },
-    {
-      "name": "circle",
-      "central": 0.041747405891744395,
-      "pixelIdentical": false
-    },
-    {
-      "name": "circle-dark",
-      "central": 0.041747405891744395,
-      "pixelIdentical": false
     }
   ]
 }

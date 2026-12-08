@@ -43,12 +43,7 @@
       "platform": "iOS",
       "mode": "TintedDark",
       "beforeAfterRgbaRmse": 0
-    },
-    {
-      "platform": "watchOS",
-      "mode": "Default",
-      "beforeAfterRgbaRmse": 8.258162448653504
     }
   ],
-  "notes": "The old light.svg contains baked-in glow and shadow paths. Default now uses light-material.svg containing only the unchanged white mark, so Icon Composer applies one native shadow to the actual glyph silhouette. The original light.svg remains selected explicitly for tinted appearances; dark.svg remains selected for dark. The native circle uses the same clean glyph and material."
+  "notes": "The old light.svg contains baked-in glow and shadow paths. Default now uses light-material.svg containing only the unchanged white mark, so Icon Composer applies one native shadow to the actual glyph silhouette. The original light.svg remains selected explicitly for tinted appearances; dark.svg remains selected for dark."
 }

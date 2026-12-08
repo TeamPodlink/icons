@@ -8,10 +8,9 @@
     "layers": [
       "app_icon_512.svg (ring and play mark)"
     ],
-    "composition": "Keep the existing fade and group shadow. The ring and play mark belong to the same glass layer over the blue plate. The circle uses the existing foreground scale.",
+    "composition": "Keep the existing fade and group shadow. The ring and play mark belong to the same glass layer over the blue plate.",
     "commands": [
-      "node pipeline/specular-flat.mjs apply --only podcastrepublic --file icon.svg --src <(git show 63ec16c:platforms/podcastrepublic/icon.svg) --layer \"#podcastrepublic-material-1-layer\"",
-      "node pipeline/specular-flat.mjs apply --only podcastrepublic --file icon-circle.svg --src <(git show 63ec16c:platforms/podcastrepublic/icon-circle.svg) --layer \"#podcastrepublic-material-1-layer\""
+      "node pipeline/specular-flat.mjs apply --only podcastrepublic --file icon.svg --src <(git show 63ec16c:platforms/podcastrepublic/icon.svg) --layer \"#podcastrepublic-material-1-layer\""
     ]
   },
   "verification": {
@@ -24,10 +23,6 @@
       "vectorVsStore": {
         "before": 6.7,
         "after": 5.94
-      },
-      "circleVsGlass": {
-        "before": 7.576,
-        "after": 6.26
       }
     }
   }

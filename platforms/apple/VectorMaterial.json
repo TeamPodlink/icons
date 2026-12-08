@@ -10,10 +10,9 @@
       "2_circle2.svg (inner ring)",
       "1_person.svg"
     ],
-    "composition": "Keep the existing fades and three group shadows. The rings and person each take shade from the purple plate. The circle uses the existing foreground scale.",
+    "composition": "Keep the existing fades and three group shadows. The rings and person each take shade from the purple plate.",
     "commands": [
-      "node pipeline/specular-flat.mjs apply --only apple --file icon.svg --src <(git show 63ec16c:platforms/apple/icon.svg) --layer \"#apple-material-1-layer\" --layer \"#apple-material-2-layer\" --layer \"#apple-material-3-layer\"",
-      "node pipeline/specular-flat.mjs apply --only apple --file icon-circle.svg --src <(git show 63ec16c:platforms/apple/icon-circle.svg) --layer \"#apple-material-1-layer\" --layer \"#apple-material-2-layer\" --layer \"#apple-material-3-layer\""
+      "node pipeline/specular-flat.mjs apply --only apple --file icon.svg --src <(git show 63ec16c:platforms/apple/icon.svg) --layer \"#apple-material-1-layer\" --layer \"#apple-material-2-layer\" --layer \"#apple-material-3-layer\""
     ]
   },
   "verification": {
@@ -26,10 +25,6 @@
       "vectorVsStore": {
         "before": 6.6,
         "after": 5.61
-      },
-      "circleVsGlass": {
-        "before": 6.043,
-        "after": 4.387
       }
     }
   }
