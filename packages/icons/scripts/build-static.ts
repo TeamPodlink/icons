@@ -1,12 +1,12 @@
 #!/usr/bin/env tsx
 
-/** Generate square and squircle SVGs in static/icons/. */
+/** Generate all flat icon shapes in static/icons/. */
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync, unlinkSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { shapes } from '../src/core/shapes.js'
-import type { IconShape } from '../src/core/types.js'
+import { ICON_SHAPES, type IconShape } from '../src/core/types.js'
 import {
   extractSvgContent,
   extractViewBox,
@@ -34,7 +34,7 @@ function assertNoMaskIdCollision(content: string, maskId: string, source: string
     )
 }
 
-function generateIcon(sourceSvg: string, name: string, shape: IconShape = 'superellipse'): string {
+function generateIcon(sourceSvg: string, name: string, shape: IconShape): string {
   const content = prefixIds(extractSvgContent(sourceSvg), name)
   assertNoMaskIdCollision(content, `${name}_m`, `${name}/icon.svg`)
   const viewBox = extractViewBox(sourceSvg)
@@ -80,18 +80,14 @@ function main() {
 
     try {
       const iconSvg = readFileSync(join(dir, 'icon.svg'), 'utf-8')
-      writtenIcons.add(`${name}.svg`)
-      const squircle = join(dir, 'icon-superellipse.svg')
-      const squircleSource = existsSync(squircle) ? readFileSync(squircle, 'utf-8') : iconSvg
-      writeFileSync(join(ICONS_DIR, `${name}.svg`), generateIcon(squircleSource, name))
-      const square = join(dir, 'icon-square.svg')
-      const squareSource = existsSync(square) ? readFileSync(square, 'utf-8') : iconSvg
-      const squareFilename = `${name}-square.svg`
-      writtenIcons.add(squareFilename)
-      writeFileSync(
-        join(ICONS_DIR, squareFilename),
-        generateIcon(squareSource, `${name}-square`, 'square'),
-      )
+      for (const shape of ICON_SHAPES) {
+        const variant = join(dir, `icon-${shape}.svg`)
+        const source = existsSync(variant) ? readFileSync(variant, 'utf-8') : iconSvg
+        const stem = shape === 'superellipse' ? name : `${name}-${shape}`
+        const filename = `${stem}.svg`
+        writeFileSync(join(ICONS_DIR, filename), generateIcon(source, stem, shape))
+        writtenIcons.add(filename)
+      }
       icons++
 
       console.log(`  ${name}`)

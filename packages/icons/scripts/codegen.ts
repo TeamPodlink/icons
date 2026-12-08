@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSy
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { extractSvgContent, extractViewBox, extractRootFill, prefixIds } from '../src/core/svg.js'
+import { ICON_SHAPES, type IconData } from '../src/core/types.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(__dirname, '..')
@@ -123,8 +124,8 @@ function main() {
       if (icon.rootFill) {
         entry += `    rootFill: '${icon.rootFill}',\n`
       }
-      const shapeVariants: Record<string, { viewBox: string; content: string; rootFill?: string }> = {}
-      for (const shape of ['square', 'superellipse']) {
+      const shapeVariants: NonNullable<IconData['shapeVariants']> = {}
+      for (const shape of ICON_SHAPES) {
         const raw = readSvgFile(join(dir, `icon-${shape}.svg`))
         if (raw) {
           const { viewBox, content, rootFill } = processSvg(raw, `${id}-${shape}`)

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Added the `ios` shape to `PlatformIcon` and static `<id>-ios.svg` exports. The default remains `superellipse`.
+
 ### Breaking
 
 - Removed `circle` from `IconShape`, the React `shape` prop, and static `<id>-circle.svg` exports. Use `square` or `superellipse` in React and `<id>-square.svg` or `<id>.svg` for static icons.

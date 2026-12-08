@@ -2,12 +2,8 @@ import type { IconShape, ShapeDefinition } from './types.js'
 
 // The HOUSE squircle: one cubic per quadrant with handles at 10/11 of
 // the half-size — a close approximation of an n≈3.9 superellipse (max
-// deviation from a true n=4 squircle: 3.1px at 1024). Deliberately NOT
-// Apple's Liquid Glass mask (the iOS squircle: flat edges + n≈2.45
-// superellipse corners, 11px away at 1024, measured 2026-08-18; the
-// fitted Apple path lives in the icon-to-flat-svg skill). The house squircle
-// is the default for static flat SVGs and <PlatformIcon>. See
-// pipeline/README.md, "The three squircles" (named 2026-09-14).
+// deviation from a true n=4 squircle: 3.1px at 1024). The house squircle
+// is the default for static flat SVGs and <PlatformIcon>.
 // At size 32: inset = 1.455, half = 16  →  ratio = 1.455 / 16
 const HOUSE_SQUIRCLE_RATIO = 1.455 / 16
 
@@ -36,6 +32,38 @@ function superellipsePath(size: number): string {
   ].join('')
 }
 
+// Apple's Liquid Glass mask, fitted to the 50% alpha contour of 1024px
+// ictool masters. See pipeline/README.md, "The three squircles".
+const IOS_SQUIRCLE_PATH_32 = [
+  'M10.463 0H21.537C21.563 0 24.089 0.048 25.2 0.243S27.924 0.786 29.569 2.431',
+  'S31.562 5.689 31.757 6.8S32 10.437 32 10.463',
+  'V21.537C32 21.563 31.952 24.089 31.757 25.2S31.214 27.924 29.569 29.569',
+  'S26.311 31.562 25.2 31.757S21.563 32 21.537 32',
+  'H10.463C10.437 32 7.911 31.952 6.8 31.757S4.076 31.214 2.431 29.569',
+  'S0.438 26.311 0.243 25.2S0 21.563 0 21.537',
+  'V10.463C0 10.437 0.048 7.911 0.243 6.8S0.786 4.076 2.431 2.431',
+  'S5.689 0.438 6.8 0.243S10.437 0 10.463 0Z',
+].join('')
+
+function scaleIosPath(size: number): string {
+  return IOS_SQUIRCLE_PATH_32.replace(/\d+(?:\.\d+)?/g, (coordinate) => {
+    if (coordinate === '32') return String(size)
+    const scaled = (Number(coordinate) / 32) * size
+    return String(Number(scaled.toPrecision(15)))
+  })
+}
+
+const IOS_SQUIRCLE_PATHS: Record<number, string> = {
+  24: scaleIosPath(24),
+  32: IOS_SQUIRCLE_PATH_32,
+  48: scaleIosPath(48),
+  64: scaleIosPath(64),
+}
+
+function iosPath(size: number): string {
+  return IOS_SQUIRCLE_PATHS[size] ?? scaleIosPath(size)
+}
+
 function squarePath(size: number): string {
   return `M0 0h${size}v${size}H0z`
 }
@@ -54,7 +82,15 @@ const square: ShapeDefinition = {
   },
 }
 
+const ios: ShapeDefinition = {
+  svgPath: iosPath,
+  clipPath(size: number) {
+    return `<clipPath id="shape"><path d="${this.svgPath(size)}"/></clipPath>`
+  },
+}
+
 export const shapes: Record<IconShape, ShapeDefinition> = {
   superellipse,
   square,
+  ios,
 }

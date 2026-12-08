@@ -391,9 +391,13 @@ export function assetPath(
     : `${ASSET_BASE}/${slug}${d}.png`;
 }
 
-/** Flat squircle SVG path for a platform id. */
+export function flatFilename(id: string, shape: VectorShape): string {
+  return `${id}${shape === "squircle" ? "" : `-${shape}`}.svg`;
+}
+
+/** Flat SVG path for a platform id and shape. */
 export function flatPath(id: string, shape: VectorShape = "squircle"): string {
-  return `/flat/${id}${shape === "squircle" ? "" : `-${shape}`}.svg`;
+  return `/flat/${flatFilename(id, shape)}`;
 }
 
 /**

@@ -55,7 +55,7 @@ for (const { id, dir, meta } of platforms) {
   }
   // XML forbids "--" inside a comment; librsvg and Chrome refuse the whole
   // file, so a chatty header comment silently blanks an icon on the site.
-  for (const f of ["icon.svg", "icon-square.svg", "icon-superellipse.svg"]) {
+  for (const f of ["icon.svg", "icon-square.svg", "icon-superellipse.svg", "icon-ios.svg"]) {
     const fp = join(dir, f);
     if (!existsSync(fp)) continue;
     for (const m of readFileSync(fp, "utf8").matchAll(/<!--([\s\S]*?)-->/g))

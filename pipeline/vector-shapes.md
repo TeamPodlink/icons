@@ -1,13 +1,15 @@
 # Vector shapes
 
-The Vector directory and detail view offer Square and Squircle. Use
-`?shape=square` to link to the square artwork. The squircle is the default.
-Copy and Download use the same SVG as the preview.
+The Vector directory and detail view offer Square, Squircle, and iOS.
+Use `?shape=square` or `?shape=ios` on the Vector directory and
+`?facet=vector&shape=ios` to open a detail page with the iOS shape.
+The house squircle is the default. Copy and Download use the preview SVG.
 
-Static files are `flat/<id>.svg` (squircle) and `flat/<id>-square.svg`.
-The React `PlatformIcon` accepts `superellipse` and `square` and uses the
-same source artwork. See [CONTRIBUTING.md](../CONTRIBUTING.md) for source
-file conventions.
+Static files are `flat/<id>.svg` (house squircle),
+`flat/<id>-square.svg`, and `flat/<id>-ios.svg`. The React
+`PlatformIcon` accepts `superellipse`, `square`, and `ios` and uses
+the same source artwork. See [CONTRIBUTING.md](../CONTRIBUTING.md) for
+source file conventions.
 
 ## Hungama glyph-only artwork (2026-10-17)
 

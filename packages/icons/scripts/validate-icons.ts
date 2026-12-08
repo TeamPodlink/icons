@@ -10,6 +10,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { extractSvgContent } from '../src/core/svg.js'
+import { ICON_SHAPES } from '../src/core/types.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(__dirname, '..')
@@ -78,7 +79,7 @@ function validatePlatform(dir: string) {
   }
 
   validateSvgFile(iconPath, 'icon.svg', ICON_VIEWBOXES)
-  for (const shape of ['square', 'superellipse']) {
+  for (const shape of ICON_SHAPES) {
     const file = `icon-${shape}.svg`
     const path = join(dir, file)
     if (existsSync(path)) validateSvgFile(path, file, ICON_VIEWBOXES)

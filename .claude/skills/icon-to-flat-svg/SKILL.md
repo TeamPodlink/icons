@@ -254,48 +254,39 @@ Paste the bundle SVG's path data **verbatim** and place it with a
 viewBox asset of natural size N: rendered size = N·scale points,
 top-left = (512 − N·scale/2 + tx), all ÷ 32 for the 32 canvas.
 
-## The two masks
+## Flat icon masks
 
-Consumers clip icon.svg at render time. Two measured shapes exist:
+Consumers draw `icon.svg` on a square canvas and apply the selected shape.
+Square, house squircle, and iOS squircle are available.
 
-**House squircle (CURRENT DEFAULT — all committed icons assume it):**
+**House squircle (`superellipse`, default)**
 
 ```
 M16 0C30.545 0 32 1.455 32 16S30.545 32 16 32S0 30.545 0 16S1.455 0 16 0Z
 ```
 
-(one cubic per quarter; canonical source `packages/icons/src/core/shapes.ts`.)
+The path uses one cubic per quarter. The canonical source is
+`packages/icons/src/core/shapes.ts`.
 
-**Apple Liquid Glass superellipse (measured, ready, NOT yet default):**
+**iOS squircle (`ios`, optional)**
 
-```
-M9.751 0L22.249 0C24.905 0 27.644 .449 29.598 2.402C31.551 4.356 32 7.095 32 9.751L32 22.249C32 24.905 31.551 27.644 29.598 29.598C27.644 31.551 24.905 32 22.249 32L9.751 32C7.095 32 4.356 31.551 2.402 29.598C.449 27.644 0 24.905 0 22.249L0 9.751C0 7.095 .449 4.356 2.402 2.402C4.356 .449 7.095 0 9.751 0Z
-```
+Use `shapes.ios.svgPath(32)` from `packages/icons/src/core/shapes.ts`.
+The path uses flat edges and four tangent-matched cubics per corner.
+React accepts `shape="ios"`, the static build emits `<id>-ios.svg`, and
+the website's Vector picker labels this option iOS.
 
-Fit provenance (2026-08-18): extracted from the alpha channel of ictool
-1024 masters (identical across all bundles — ictool stamps one mask).
-Model: flat edges + superellipse corners, corner size R = 311.7 px
-(9.75/32), exponent n = 2.450. Two cubics per corner; assembled path
-deviates ≤ 1.24 px at 1024 (0.039 units at 32) from the measured
-silhouette, rms 0.72 px — antialiasing noise level. A *pure* full-body
-superellipse does not fit (best n = 4.09, max 2.4 px). The house
-squircle deviates from Apple's mask by up to 11 px at 1024 (0.35 units).
+The 2026-12-08 measurement used generation-27, 1024px ictool masters for
+Apple Podcasts, Spotify, Overcast, and Pocket Casts. Each yielded the
+same 1,904 contour samples. Interpolate 50% alpha between pixel centers
+on the shallow half by column and the steep half by row. Skip the
+tangent row and column, where a scan parallel to the edge spans a broad
+alpha ramp.
 
-> **Re-measure the mask by subpixel contour, never by a hard alpha
-> threshold, and never along row 0 / column 0.** The corner meets the
-> flat edge with a horizontal tangent, so dx/dy is unbounded there: an
-> α ≥ 250 read of row 0 returns x = 331 where the 50%-coverage contour
-> is 316.46 and this fit says 311.7 — all three describe the same
-> silhouette. On the contour proper (1428 samples, 3 bundles, identical
-> shapes) R = 311.7 / n = 2.450 scores rms 1.041 px / max 2.878 px and
-> a free refit prefers R ≈ 335 / n ≈ 2.65 at rms 0.712 / max 1.109, so
-> R and n are near-degenerate here and R = 311.7 sits at the low end of
-> the band. Settle this before standardizing on the Apple mask
-> (measured 2026-09-13, `pipeline/README.md`).
-
-Standardizing flat icons on the Apple mask is an **open maintainer
-decision** — until it's made, commit nothing that assumes the Apple
-path; keep the house default.
+The analytic refit used corner extent R = 334.82 px and exponent
+n = 2.6523 (0.701 px RMS, 1.225 px maximum at 1024). Refining the cubic
+controls gave the shipped path 0.096 px RMS and 0.199 px maximum error.
+The previous SVG measured 0.791 px RMS and 1.417 px maximum on the
+same samples. See "The three squircles" in `pipeline/README.md`.
 
 ## Verification bar
 
@@ -304,7 +295,7 @@ path; keep the house default.
 3. `node pipeline/validate.mjs` — exit 0.
 4. Visual: render a review sheet against the ictool 1024 master
    (`packages/refraction/assets/<slug>.png`) — master | icon.svg @256 |
-   icon.svg @32. Check the square and squircle outputs. Rasterize the SVGs with **headless
+   icon.svg @32. Check the Square, Squircle, and iOS outputs. Rasterize the SVGs with **headless
    Chrome** (copy `chromeRasterize` from `pipeline/build-svg-icons.mjs`)
    — librsvg (sharp) drops `color(display-p3 …)` to transparent, so a
    sharp-rendered sheet lies about every P3 icon. If you must use

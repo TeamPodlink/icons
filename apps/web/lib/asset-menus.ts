@@ -1,4 +1,4 @@
-import type { VectorShape } from "./vector-shape";
+import { VECTOR_SHAPE_LABELS, type VectorShape } from "./vector-shape";
 // Copy / Download menu trees per variant, shared by the detail toolbar's
 // anchored dropdowns and the grid card's context menu so the two stay in
 // lockstep. Everything is scoped to the VISIBLE icon — the current theme
@@ -28,6 +28,7 @@ import {
 import { embedHtml } from "@/lib/embed-html";
 import {
   assetPath,
+  flatFilename,
   flatPath,
   rasterPath,
   type AssetFacet,
@@ -112,7 +113,7 @@ function vectorCopyItems(platform: Platform, shape: VectorShape): ContextMenuIte
       label: "SVG",
       icon: FileImage,
       onSelect: () =>
-        copySvg(flatPath(platform.id, shape), `${platform.name} — ${shape} SVG`),
+        copySvg(flatPath(platform.id, shape), `${platform.name} — ${VECTOR_SHAPE_LABELS[shape]} SVG`),
     },
   ];
 }
@@ -123,7 +124,7 @@ function vectorDownloadItems(platform: Platform, shape: VectorShape): ContextMen
       label: "SVG",
       icon: FileImage,
       onSelect: () =>
-        downloadAsset(flatPath(platform.id, shape), `${platform.id}${shape === "squircle" ? "" : `-${shape}`}.svg`),
+        downloadAsset(flatPath(platform.id, shape), flatFilename(platform.id, shape)),
     },
   ];
 }

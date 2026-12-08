@@ -1651,12 +1651,8 @@ Fitted properly — perpendicular distance to the analytic superellipse,
 1428 well-conditioned contour samples pooled over three bundles — the
 recorded values give **rms 1.041 px, max 2.878 px**, while a free
 refit prefers **R ≈ 335, n ≈ 2.65** at **rms 0.712 px, max 1.109 px**.
-Both are within antialiasing noise of the silhouette and R trades off
-strongly against n, so the committed path is not wrong; but the
-recorded R is at the low end of the admissible band, and the ~332
-reading was a *signal*, not purely an artifact. Re-measuring the mask
-subpixel, off the tangent rows, is an open item before anyone
-standardizes flat icons on the Apple mask.
+R trades off strongly against n. The December refit below used four new
+masters and refined the SVG path against the measured contour.
 
 ## Facet drift: flat vs light Liquid Glass (measured 2026-09-13, `audit-facet-drift.mjs`)
 
@@ -3430,9 +3426,9 @@ flat" 3 → 2 (airshow, disctopia).
 
 ## The three squircles (named 2026-09-14)
 
-Three different "rounded squares" ship from this repo: the **iOS**
+Three different "rounded squares" have shipped from this repo. The **iOS**
 squircle, the **house** squircle (the 10/11 shape) and the **legacy**
-squircle (the rounder one) — named by the maintainer after the
+squircle (the rounder one) were named by the maintainer after the
 measurement below showed the code and the site disagreeing about
 which one was "ours". Measured on 1024-px masks
 (the iOS one from an ictool master's alpha, the other two rendered
@@ -3443,9 +3439,9 @@ pixel.
 
 | | definition | corner cut | straight run | corner-fit radius | where it is used |
 | --- | --- | --- | --- | --- | --- |
-| **iOS** | Apple's continuous-corner shape, ictool's own mask | 10.78% | 43.1% | 26.4% | every Liquid Glass rendition; never drawn by us |
-| **legacy** — handles at 77.2% | `M16 0c12.357 0 16 3.643 16 16 …` (build-static `LEGACY_SQUIRCLE_32`/`_24`) | 14.88% | 13.6% | 31.7% | the mask on every static flat (`static/icons/*.svg`, i.e. the site's Vector facet) and on the icon.svg fallback inside static badges; dates to @podlink/icons v0.1.0 (2026-02-08), undocumented |
-| **house** — handles at 90.9% (10/11) | `M16 0C30.545 0 32 1.455 32 16 …` (`packages/icons/src/core/shapes.ts`) | 11.17% | 23.3% | 26.0% | `<PlatformIcon>`'s default shape, `<PlatformBadge>`'s icon.svg fallback, and the self-clipped plate inside 17 badge.svg files (5 more use a circle); shapes.ts documents it as "the Podlink house squircle", an n≈3.9 superellipse chosen deliberately NOT to be Apple's |
+| **iOS** | Apple's continuous-corner mask in ictool. The flat fit is `shapes.ios`. | 10.78% | 43.1% | 26.4% | Every Liquid Glass rendition and the optional iOS flat shape |
+| **legacy** — handles at 77.2% | `M16 0c12.357 0 16 3.643 16 16 …` | 14.88% | 13.6% | 31.7% | Static flats and badge fallbacks from v0.1.0 until 2026-09-14 |
+| **house** — handles at 90.9% (10/11) | `M16 0C30.545 0 32 1.455 32 16 …` (`shapes.superellipse`) | 11.17% | 23.3% | 26.0% | The default for static flats and `<PlatformIcon>` |
 
 Radius profile (boundary distance from the centre, % of side, 0° → 45°):
 iOS 49.9 → 59.9, house 49.9 → 59.5, legacy 49.9 → 55.8. House is the
@@ -3453,23 +3449,41 @@ in-between shape — corners within 0.4% of iOS, sides bowing — and
 legacy is the squattest: no straight sides to speak of, the roundest corners. The
 facet-drift audit's whole-frame "6.5% mask disagreement" is iOS vs legacy.
 
-**The inconsistency this surfaced.** The npm package ships two
-squircles for the same job: `<PlatformIcon>` (React) clips to house while
-`static/icons/*.svg` — the same package's static output, and what the
-site's Vector facet displays — clips to legacy; likewise
-`<PlatformBadge>`'s fallback mask is house where the static badge's is
-legacy. The badge parity
-test compares viewBox, clip *presence* and artwork, not the mask path,
-so it never saw this. The names settled which is which, and the same day the maintainer
-retired the legacy shape: build-static now takes the house path from
-`shapes.superellipse.svgPath()` for the static flats and the
-static-badge fallbacks, so the package's static and React outputs
-clip identically and the site's Vector facet wears the house squircle.
-Measured on the full drift audit: the whole-frame mask disagreement
+In September, React used the house shape while static flats used the
+legacy shape. After the maintainer retired the legacy shape, both
+outputs took the house path from `shapes.superellipse.svgPath()`.
+On the full drift audit, whole-frame mask disagreement with iOS
 fell **6.5% → 1.8%** of the frame on every pair, and `frame` RMSE with
 it (antennapod 24.22 → 13.17, podurama 21.01 → 11.34, queue 24.14 →
-15.19); `central` is unchanged, as it should be. The legacy path
-survives only in this ledger and build-static's comment.
+15.19). Central RMSE stayed the same.
+
+### iOS flat mask refit (2026-12-08)
+
+Icon Composer's `ictool` rendered Apple Podcasts, Spotify, Overcast, and
+Pocket Casts with `--platform macOS --rendition Default --width 1024
+--height 1024 --scale 1 --design-generation 27`. For each corner, we
+linearly interpolated the 50%-coverage crossing between 16-bit alpha
+samples at pixel centers. Columns cover the shallow half of each corner
+and rows cover the steep half. The scans exclude the tangent row and
+column. Each master yielded the same 1,904 contour samples.
+
+The analytic fit minimizes perpendicular distance to flat sides with
+superellipse corners. Its corner extent is **334.82 px** and its exponent
+is **2.6523**. The shipped path retains the fitted flat-to-corner join.
+Four tangent-matched cubics per corner refine the contour fit, with
+coordinates rounded to three decimal places on a 32-unit canvas.
+
+| Fit | RMS at 1024 | Max at 1024 |
+| --- | ---: | ---: |
+| Previous analytic model (R = 311.7, n = 2.450) | 1.011 px | 1.782 px |
+| Previous SVG path | 0.791 px | 1.417 px |
+| December analytic refit | 0.701 px | 1.225 px |
+| Shipped iOS SVG path | 0.096 px | 0.199 px |
+
+`packages/icons/src/core/shapes.ts` defines the path and scales it to any
+icon size. Select `shape="ios"` in React, use `<id>-ios.svg` from the
+static output, or choose iOS in the Vector shape picker. The house
+squircle (`superellipse`) remains the default.
 
 ### The dev-only Drift sort (2026-09-14)
 

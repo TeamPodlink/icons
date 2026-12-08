@@ -49,4 +49,48 @@ describe('shapes', () => {
       expect(clip).toContain('width="32"')
     })
   })
+
+  describe('ios', () => {
+    it.each([24, 32, 48, 64, 37.5])('closes and spans the %s-unit canvas', (size) => {
+      const path = shapes.ios.svgPath(size)
+      const coordinates = path.match(/[\d.]+/g)!.map(Number)
+      const ends = Array.from(path.matchAll(/[CS]([\d. ]+)/g), ([, values]) =>
+        values.split(' ').slice(-2).map(Number),
+      )
+      const xs = ends.map(([x]) => x)
+      const ys = ends.map(([, y]) => y)
+      expect(path.endsWith('Z')).toBe(true)
+      expect(coordinates.every((value) => value >= 0 && value <= size)).toBe(true)
+      expect([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)])
+        .toEqual([0, 0, size, size])
+    })
+
+    it('follows the measured ictool corner contour', () => {
+      // 50%-alpha crossings from the Apple Podcasts master, in 1024px units.
+      const contour = [
+        [79.5, 76.241], [95.5, 61.612], [125.5, 39.971], [160.5, 22.903],
+        [195.5, 12.053], [220.5, 7.230], [258.5, 3.141], [286.5, 1.864],
+        [315.5, 0.592],
+      ]
+      const [, start, cubic, smooth] = shapes.ios.svgPath(32).match(/H([^C]+)C([^S]+)S([^S]+)/)!
+      const [x1, y1, x2, y2, x3, y3] = cubic.split(' ').map(Number)
+      const [x4, y4, x5, y5] = smooth.split(' ').map(Number)
+      const curves = [
+        [[Number(start), 0], [x1, y1], [x2, y2], [x3, y3]],
+        [[x3, y3], [2 * x3 - x2, 2 * y3 - y2], [x4, y4], [x5, y5]],
+      ]
+      const samples = curves.flatMap((points) => Array.from({ length: 1025 }, (_, index) => {
+        const t = index / 1024
+        const u = 1 - t
+        const weights = [u ** 3, 3 * u ** 2 * t, 3 * u * t ** 2, t ** 3]
+        const x = points.reduce((sum, point, i) => sum + point[0] * weights[i], 0)
+        const y = points.reduce((sum, point, i) => sum + point[1] * weights[i], 0)
+        return [1024 - 32 * x, 32 * y]
+      }))
+      for (const [x, y] of contour) {
+        const nearest = Math.min(...samples.map(([sx, sy]) => Math.hypot(x - sx, y - sy)))
+        expect(nearest).toBeLessThan(0.4)
+      }
+    })
+  })
 })

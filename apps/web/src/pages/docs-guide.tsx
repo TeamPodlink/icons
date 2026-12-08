@@ -14,7 +14,7 @@ export function GuideDocs() {
         <Code>{`Liquid Glass  /         ground-truth renders of real .icon bundles by
                         Apple's own Icon Composer renderer, light +
                         dark renditions — served as rasters
-Vector        /vector   flat 32×32 SVGs in square and squircle shapes`}</Code>
+Vector        /vector   flat 32×32 SVGs in Square, Squircle, and iOS shapes`}</Code>
       </Section>
 
       <Section title="Browse and search">

@@ -20,13 +20,14 @@ slugs are the platform id, plus `-variant` for any alternate icon
 Use an unmasked 32×32 square for `icon.svg` with `viewBox="0 0 32 32"`.
 Run `pnpm --filter @podlink/icons validate`.
 
-Vector icons support square and squircle output. Optional
-`icon-square.svg` and `icon-superellipse.svg` files
-override the artwork for that shape in both the React package and static
-downloads. Keep their viewBox at `0 0 32 32`; the build applies the outer
-mask. Scale the foreground independently of a full-bleed background when
-adapting a mark, and document the source of the adjustment. Without an
-override, the build clips `icon.svg` without changing its scale. See
+Vector icons support square, house squircle, and iOS squircle output.
+Optional `icon-square.svg`, `icon-superellipse.svg`, and `icon-ios.svg`
+files override the artwork for that shape in both the React package and
+static downloads. Keep their viewBox at `0 0 32 32` so the build can apply
+the outer mask. Scale the foreground independently of a full-bleed
+background when adapting a mark, and document the source of the
+adjustment. Without an override, the build clips `icon.svg` without
+changing its scale. See
 [vector shape guidance](pipeline/vector-shapes.md).
 
 ## Adding a Liquid Glass icon

@@ -65,11 +65,10 @@ pipeline/                  lib.mjs (readPlatforms/readBundles) + generators.
   packages/icons/{src/generated,src/data/platforms.json,static,dist}.
 - Rendering runs ONLY on a maintainer Mac (ictool). CI validates
   structure and builds; it never renders.
-- Squircles: two ship — the iOS squircle (ictool's mask on every Liquid
-  Glass rendition) and the house squircle (the 10/11 shape in
-  `packages/icons/src/core/shapes.ts` used by static flats and React
-  components — `M16 0C30.545 0 32 1.455 32 16S…`). The legacy
-  squircle (77.2% handles) was retired 2026-09-14. Geometry:
+- Squircles: the house squircle (10/11 handles) is the default flat shape
+  in `packages/icons/src/core/shapes.ts`. The optional `ios` flat shape
+  matches the ictool mask used on Liquid Glass renditions. The legacy
+  squircle (77.2% handles) was retired 2026-09-14. See
   pipeline/README.md, "The three squircles".
 - Color: ictool renders are P3-coded sRGB-gamut content. Everything
   shipped (rasters, engine output) is converted P3→sRGB untagged; only

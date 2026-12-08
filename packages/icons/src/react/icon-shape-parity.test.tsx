@@ -6,10 +6,9 @@ import { fileURLToPath } from 'node:url'
 import { PlatformIcon } from './PlatformIcon.js'
 import { shapes } from '../core/shapes.js'
 import { minifySvg } from '../core/svg.js'
-import type { IconShape } from '../core/types.js'
+import { ICON_SHAPES } from '../core/types.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..')
-const supportedShapes: IconShape[] = ['square', 'superellipse']
 
 // Compare the public React API with the exact assets served by the gallery
 // and downloads, including sources that rely on an inherited SVG fill.
@@ -17,7 +16,7 @@ describe('icon shape parity', () => {
   for (const id of readdirSync(join(root, '../../platforms')).filter(id =>
     existsSync(join(root, '../../platforms', id, 'icon.svg'))
   )) {
-    for (const shape of supportedShapes) {
+    for (const shape of ICON_SHAPES) {
       it(`${id} ${shape} uses the same artwork and silhouette as its download`, () => {
         const suffix = shape === 'superellipse' ? '' : `-${shape}`
         const source = readFileSync(join(root, `static/icons/${id}${suffix}.svg`), 'utf8')

@@ -1,9 +1,19 @@
 import { useId } from "react";
-import { SquareDashed, SquircleDashed } from "lucide-react";
+import { createLucideIcon, SquareDashed, SquircleDashed } from "lucide-react";
 import { useLocation, useSearchParams } from "react-router";
-import { parseVectorShape, VECTOR_SHAPES } from "@/lib/vector-shape";
+import { parseVectorShape, VECTOR_SHAPE_LABELS, VECTOR_SHAPES } from "@/lib/vector-shape";
 
-const SHAPE_ICONS = { square: SquareDashed, squircle: SquircleDashed };
+const IosDashed = createLucideIcon("ios-dashed", [
+  ["path", {
+    d: "M12 3h3.1c2.3 0 3.6.6 4.5 1.4S21 6.6 21 8.9v6.2c0 2.3-.6 3.6-1.4 4.5S17.4 21 15.1 21" +
+      "H8.9c-2.3 0-3.6-.6-4.5-1.4S3 17.4 3 15.1V8.9c0-2.3.6-3.6 1.4-4.5S6.6 3 8.9 3Z",
+    pathLength: "32",
+    strokeDasharray: "2 2",
+    strokeDashoffset: "1",
+    key: "outline",
+  }],
+]);
+const SHAPE_ICONS = { square: SquareDashed, squircle: SquircleDashed, ios: IosDashed };
 
 export function VectorShapeControl() {
   const [params, setParams] = useSearchParams();
@@ -19,7 +29,7 @@ export function VectorShapeControl() {
     >
       {VECTOR_SHAPES.map((value) => {
         const Icon = SHAPE_ICONS[value];
-        const label = value[0].toUpperCase() + value.slice(1);
+        const label = VECTOR_SHAPE_LABELS[value];
         return (
           <label key={value} title={label} className="relative cursor-pointer">
             <input
