@@ -9,18 +9,7 @@ export interface GlassBundle {
   variant: string | null;
   recipe: boolean;
   rmse: number | null;
-  pngBytes: Record<"light" | "dark", number | null>;
-  hasDark: boolean;
-  /** Distinct dark rendition measured from the native watchOS render. */
-  /**
-   * For hasDark:false bundles (identical light/dark renditions), the
-   * measured classification from pipeline/audit-dark-status.mjs:
-   * "native" — the artwork is already dark, identical renditions are
-   * correct and final; "missing" — light artwork whose Apple-darkened
-   * rendition doesn't exist yet. null when hasDark is true (a real
-   * dark rendition exists) or the bundle hasn't been audited.
-   */
-  darkStatus: "native" | "missing" | null;
+  pngBytes: number | null;
   /** Provenance rung: decanted | appstore-artwork | flat-svg | flat-svg-split | flat-svg-browser | null (pre-monorepo, unlabeled). */
   source: string | null;
   /** Facet drift: central-crop RMSE between the light Liquid Glass master
@@ -221,10 +210,7 @@ export const lensesEnabled =
 /**
  * QA lenses: every category is an actionable worklist of identifiable
  * problems — informational facts (provenance, feature coverage) are data
- * on the card, not lenses. Bundle-level: "missing dark" is the
- * dark-variant backlog (light artwork whose Apple-darkened rendition we
- * don't have yet; artwork measured as natively dark is correct as-is and
- * not flagged — split: pipeline/audit-dark-status.mjs). Platform-level
+ * on the card, not lenses. Platform-level
  * (see PLATFORM_LENSES for count semantics): "raster elements" is the
  * vectorisation backlog — platforms with at least one facet built from
  * pixels (`rasterFacets` non-empty: a bundle with PNG layers, or a flat SVG
@@ -243,7 +229,6 @@ export const lensesEnabled =
 export function debugCategories(p: Platform, b: GlassBundle | null): string[] {
   const cats: string[] = [];
   if (b) {
-    if (!b.hasDark && b.darkStatus !== "native") cats.push("missing dark");
     // Drift worklists by method (bundle-level): every cause that fired,
     // so a pair that is both mis-registered and off-plate shows in both.
     for (const cause of b.diagnosis?.causes ?? [])
@@ -385,14 +370,12 @@ export function assetPath(
   slug: string,
   opts: {
     size?: 32 | 64 | 128 | 256 | 512;
-    dark?: boolean;
     format?: "avif" | "webp";
   } = {}
 ): string {
-  const d = opts.dark ? "-dark" : "";
   return opts.size
-    ? `${ASSET_BASE}/${slug}${d}-${opts.size}.${opts.format ?? "avif"}`
-    : `${ASSET_BASE}/${slug}${d}.png`;
+    ? `${ASSET_BASE}/${slug}-${opts.size}.${opts.format ?? "avif"}`
+    : `${ASSET_BASE}/${slug}.png`;
 }
 
 export function flatFilename(id: string, shape: VectorShape): string {

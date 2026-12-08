@@ -14,17 +14,17 @@ every new render — release prefixes are never overwritten.
 Per bundle slug (see `manifest.json` for the full list):
 
 ```
-assets/<slug>.png            1024px master (light)
+assets/<slug>.png            1024px Default master
 assets/<slug>-{32,64,128,256,512}.avif   AVIF-primary sized set
 assets/<slug>-{32,64,128,256,512}.webp   WebP fallback set
-assets/<slug>-dark*.png/avif/webp same set, Dark rendition — only present
-                             when it differs from light
 ```
 
-Icon Composer renders the macOS squircle for each bundle.
+Icon Composer renders the macOS squircle for each bundle. Releases use
+the Default rendition. Add `--with-dark` to `build-assets.mjs` to render
+distinct Dark assets for local inspection.
 
 Default bundles are named by platform id (`overcast`, `pocketcasts`);
-an alternate icon would append its variant (`-dark`, `-pride`).
+an alternate icon would append its variant (for example, `-pride`).
 
 ## Use from the CDN
 

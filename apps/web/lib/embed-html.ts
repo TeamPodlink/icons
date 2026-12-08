@@ -8,9 +8,6 @@ export interface EmbedBundle {
   slug: string;
   /** Display name for the alt text, e.g. "Overcast". */
   title: string;
-  /** Whether a distinct dark rendition exists (adds the
-   *  prefers-color-scheme sources). */
-  hasDark: boolean;
 }
 
 /** Absolute asset base for copied markup: the production R2 release
@@ -32,10 +29,8 @@ const escapeAttr = (s: string) =>
 
 /**
  * Complete <picture> embed for a Liquid Glass bundle: AVIF + WebP sources
- * (64px 1x / 128px 2x), dark renditions via prefers-color-scheme sources
- * only when the bundle ships them (order matters — media-qualified
- * sources must precede the unqualified ones), and a plain 64px WebP <img>
- * fallback with intrinsic size, alt, and lazy loading.
+ * (64px 1x / 128px 2x) and a 64px WebP <img> fallback with intrinsic size,
+ * alt, and lazy loading.
  *
  * Pure given (bundle, base) — `base` defaults to embedAssetBase().
  */
@@ -43,22 +38,16 @@ export function embedHtml(
   bundle: EmbedBundle,
   base: string = embedAssetBase()
 ): string {
-  const url = (dark: boolean, size: 64 | 128, ext: "avif" | "webp") =>
-    `${base}/${bundle.slug}${dark ? "-dark" : ""}-${size}.${ext}`;
-  const srcset = (dark: boolean, ext: "avif" | "webp") =>
-    `${url(dark, 64, ext)} 1x, ${url(dark, 128, ext)} 2x`;
-  const source = (dark: boolean, ext: "avif" | "webp") =>
-    `  <source${dark ? ' media="(prefers-color-scheme: dark)"' : ""} type="image/${ext}" srcset="${srcset(dark, ext)}">`;
+  const url = (size: 64 | 128, ext: "avif" | "webp") =>
+    `${base}/${bundle.slug}-${size}.${ext}`;
+  const source = (ext: "avif" | "webp") =>
+    `  <source type="image/${ext}" srcset="${url(64, ext)} 1x, ${url(128, ext)} 2x">`;
 
-  const lines = ["<picture>"];
-  if (bundle.hasDark) {
-    lines.push(source(true, "avif"), source(true, "webp"));
-  }
-  lines.push(
-    source(false, "avif"),
-    source(false, "webp"),
-    `  <img src="${url(false, 64, "webp")}" alt="${escapeAttr(bundle.title)} app icon" width="64" height="64" loading="lazy">`,
-    "</picture>"
-  );
-  return lines.join("\n");
+  return [
+    "<picture>",
+    source("avif"),
+    source("webp"),
+    `  <img src="${url(64, "webp")}" alt="${escapeAttr(bundle.title)} app icon" width="64" height="64" loading="lazy">`,
+    "</picture>",
+  ].join("\n");
 }

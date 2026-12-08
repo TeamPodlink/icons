@@ -11,9 +11,7 @@ export function GuideDocs() {
       intro="How to browse, download, and embed podcast platform icons."
     >
       <Section title="Liquid Glass and Vector">
-        <Code>{`Liquid Glass  /         ground-truth renders of real .icon bundles by
-                        Apple's own Icon Composer renderer, light +
-                        dark renditions — served as rasters
+        <Code>{`Liquid Glass  /         Default renditions from Apple's Icon Composer
 Vector        /vector   flat 32×32 SVGs in Superellipse, iOS, and Square shapes`}</Code>
       </Section>
 
@@ -31,18 +29,9 @@ Vector        /vector   flat 32×32 SVGs in Superellipse, iOS, and Square shapes
       <Section title="Per-icon downloads">
         <P>
           Right-click a Liquid Glass card to copy or download its 1024px
-          PNG or copy the embed HTML. PNG actions follow your color
-          scheme. Vector cards offer SVGs. The same actions appear as
-          buttons when you open a card.
-        </P>
-      </Section>
-
-      <Section title="Dark renditions">
-        <P>
-          A Liquid Glass bundle that declares (or receives) a distinct dark
-          rendition ships it as a parallel <code>-dark</code> asset set.
-          The site swaps renditions with your color scheme. Bundles whose
-          artwork is natively dark ship one set for both schemes.
+          PNG or copy the embed HTML. Liquid Glass previews, downloads,
+          and embeds use the Default rendition in both color schemes.
+          Vector cards offer SVGs. The same actions appear when you open a card.
         </P>
       </Section>
 
@@ -51,16 +40,10 @@ Vector        /vector   flat 32×32 SVGs in Superellipse, iOS, and Square shapes
           The fastest correct embed is <strong>Copy embed HTML</strong> —
           right-click a Liquid Glass card (or use the button on its detail
           page) and paste. You get a complete <code>&lt;picture&gt;</code>{" "}
-          element: AVIF with a WebP fallback, 1x/2x renditions for a 64px
-          icon, the dark rendition wired to{" "}
-          <code>prefers-color-scheme</code> when one exists, and a
-          lazy-loading <code>&lt;img&gt;</code> fallback. For example:
+          element with AVIF and WebP sources at 1x and 2x for a 64px icon,
+          plus a lazy-loading <code>&lt;img&gt;</code> fallback.
         </P>
         <Code>{`<picture>
-  <source media="(prefers-color-scheme: dark)" type="image/avif"
-          srcset=".../overcast-dark-64.avif 1x, .../overcast-dark-128.avif 2x">
-  <source media="(prefers-color-scheme: dark)" type="image/webp"
-          srcset=".../overcast-dark-64.webp 1x, .../overcast-dark-128.webp 2x">
   <source type="image/avif" srcset=".../overcast-64.avif 1x, .../overcast-128.avif 2x">
   <source type="image/webp" srcset=".../overcast-64.webp 1x, .../overcast-128.webp 2x">
   <img src=".../overcast-64.webp" alt="Overcast app icon"
@@ -71,12 +54,11 @@ Vector        /vector   flat 32×32 SVGs in Superellipse, iOS, and Square shapes
           CDN — files under a published release never change, so hotlinking
           is safe and cache-friendly. A 32px-CSS icon costs ~2 KB as AVIF.
         </P>
-        <P>URL anatomy, if you'd rather assemble your own:</P>
-        <Code>{`https://icon-assets.podlink.com/<release>/<slug>[-dark]-<size>.avif|.webp
+        <Code>{`https://icon-assets.podlink.com/<release>/<slug>-<size>.avif|.webp
 https://icon-assets.podlink.com/<release>/<slug>.png   ← 1024px PNG
 
 <release> e.g. 0.2.0 · <slug> platform id, e.g. overcast
-<size> 32 | 64 | 128 | 256 | 512 · -dark where a dark rendition exists`}</Code>
+<size> 32 | 64 | 128 | 256 | 512`}</Code>
       </Section>
 
       <Section title="Bulk download">

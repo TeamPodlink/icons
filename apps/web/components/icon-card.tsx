@@ -17,7 +17,6 @@ import {
 } from "@/lib/platforms";
 import type { GridOrder } from "@/lib/grid-order";
 import { parseGridShape, SUPERELLIPSE_MASK, type VectorShape } from "@/lib/vector-shape";
-import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/cn";
 import {
   CARD_VT_ATTR,
@@ -47,39 +46,19 @@ const superellipseMask = {
 } as const;
 
 function GlassPreview({ card, shape }: { card: Card; shape: VectorShape }) {
-  const cls = previewCls;
-  const b = card.bundle!;
-  const alt = `${card.title} app icon`;
+  const slug = card.bundle!.slug;
   // 96px box: 128 rendition on 1x displays, 256 on 2x.
-  const sized = (dark: boolean) => ({
-    src: assetPath(b.slug, { size: 128, dark }),
-    srcSet: `${assetPath(b.slug, { size: 128, dark })} 1x, ${assetPath(b.slug, { size: 256, dark })} 2x`,
-  });
-  const common = {
-    ...previewCommon,
-    width: 96,
-    height: 96,
-    style: shape === "squircle" ? superellipseMask : undefined,
-  };
-  if (!b.hasDark)
-    return (
-      <img {...sized(false)} alt={alt} {...common} className={cls} />
-    );
   return (
-    <>
-      <img
-        {...sized(false)}
-        alt={alt}
-        {...common}
-        className={cn(cls, "dark:hidden")}
-      />
-      <img
-        {...sized(true)}
-        alt={alt}
-        {...common}
-        className={cn(cls, "hidden dark:block")}
-      />
-    </>
+    <img
+      src={assetPath(slug, { size: 128 })}
+      srcSet={`${assetPath(slug, { size: 128 })} 1x, ${assetPath(slug, { size: 256 })} 2x`}
+      alt={`${card.title} app icon`}
+      {...previewCommon}
+      width={96}
+      height={96}
+      style={shape === "squircle" ? superellipseMask : undefined}
+      className={previewCls}
+    />
   );
 }
 
@@ -143,8 +122,6 @@ export function IconCard({
   score?: { value: number; label: string; unit: "rmse" | "bytes" } | null;
 }) {
   const navigate = useTransitionNavigate();
-  // Menu actions resolve to the rendition on screen (theme-scoped).
-  const darkTheme = useTheme().resolvedTheme === "dark";
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const b = card.bundle;
   const p = card.platform;
@@ -208,7 +185,7 @@ export function IconCard({
       // Same navigation as a card click: background location + morph.
       onSelect: openDetails,
     },
-    ...(missing ? [] : menuItemsFor(shown, p, b, darkTheme, shape)),
+    ...(missing ? [] : menuItemsFor(shown, p, b, shape)),
   ];
 
   return (

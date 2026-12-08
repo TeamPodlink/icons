@@ -41,7 +41,6 @@ import {
   type GridFacet,
   type Platform,
 } from "@/lib/platforms";
-import { useTheme } from "@/lib/theme";
 import { useTitle } from "@/lib/use-title";
 import {
   cardTransitionStyle,
@@ -154,7 +153,6 @@ export function IconDetailPage() {
   const navigate = useTransitionNavigate();
   const [params, setParams] = useSearchParams();
   // Menu actions resolve to the rendition on screen (theme-scoped).
-  const darkTheme = useTheme().resolvedTheme === "dark";
   const [heroMenu, setHeroMenu] = useState<{ x: number; y: number } | null>(
     null
   );
@@ -260,12 +258,11 @@ export function IconDetailPage() {
   // the raster view its own store PNG.
   const assetFacet: AssetFacet = facet === "compare" ? "glass" : facet;
   const shape = facet === "flat" ? parseVectorShape(params.get("shape")) : "squircle";
-  const copyItems = copyItemsFor(assetFacet, p, p.bundles[0] ?? null, darkTheme, shape);
+  const copyItems = copyItemsFor(assetFacet, p, p.bundles[0] ?? null, shape);
   const downloadItems = downloadItemsFor(
     assetFacet,
     p,
     p.bundles[0] ?? null,
-    darkTheme,
     shape
   );
 
@@ -276,7 +273,6 @@ export function IconDetailPage() {
     assetFacet,
     p,
     p.bundles[0] ?? null,
-    darkTheme,
     shape
   );
 

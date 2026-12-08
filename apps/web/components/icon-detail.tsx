@@ -72,7 +72,7 @@ function formatAdded(added: string): string {
       });
 }
 
-/** The large glass artwork box: light/dark renditions (or the live
+/** The large glass artwork box: the Default rendition (or the live
  *  procedural render), the shared-element name, and the pointer
  *  parallax. Fills its container's width as a square — the detail page
  *  sizes the container to fit the available space — so it serves the
@@ -83,10 +83,7 @@ export function GlassArtwork({ bundle }: { bundle: GlassBundle }) {
   const liveUri = useLiquidRender(bundle.slug, 512, showLive);
   const parallax = useParallax<HTMLDivElement>();
   const alt = `${bundle.title} app icon`;
-  const sized = (dark: boolean) => ({
-    src: assetPath(bundle.slug, { size: 512, dark }),
-    srcSet: `${assetPath(bundle.slug, { size: 512, dark })} 1x, ${assetPath(bundle.slug, { dark })} 2x`,
-  });
+  const preview = assetPath(bundle.slug, { size: 512 });
   const imgCls = "h-full w-full select-none";
   const common = { decoding: "async" as const, width: 512, height: 512 };
 
@@ -110,23 +107,14 @@ export function GlassArtwork({ bundle }: { bundle: GlassBundle }) {
       >
         {showLive && liveUri ? (
           <img src={liveUri} alt={alt} {...common} className={imgCls} />
-        ) : !bundle.hasDark ? (
-          <img {...sized(false)} alt={alt} {...common} className={imgCls} />
         ) : (
-          <>
-            <img
-              {...sized(false)}
-              alt={alt}
-              {...common}
-              className={cn(imgCls, "dark:hidden")}
-            />
-            <img
-              {...sized(true)}
-              alt={alt}
-              {...common}
-              className={cn(imgCls, "hidden dark:block")}
-            />
-          </>
+          <img
+            src={preview}
+            srcSet={`${preview} 1x, ${assetPath(bundle.slug)} 2x`}
+            alt={alt}
+            {...common}
+            className={imgCls}
+          />
         )}
         {/* Specular highlight tracking the pointer; radius matches the
             icon squircle so the shine stays on the artwork. */}
@@ -278,7 +266,7 @@ export function CompareArtwork({
   );
 }
 
-/** One Liquid Glass bundle: large preview (light/dark renditions, live
+/** One Liquid Glass bundle: large preview (Default rendition, live
  *  render for recipe bundles), PNG actions, and the <picture> embed copy.
  *  Parked behind DETAIL_SECTIONS during the morph-lock milestone. */
 function GlassSection({ bundle }: { bundle: GlassBundle }) {
@@ -309,25 +297,9 @@ function GlassSection({ bundle }: { bundle: GlassBundle }) {
           <Download size={15} strokeWidth={1.8} />
           <span>PNG 1024</span>
         </button>
-        {bundle.hasDark && (
-          <button
-            type="button"
-            title="Download 1024px PNG (dark rendition)"
-            onClick={() =>
-              downloadAsset(
-                assetPath(bundle.slug, { dark: true }),
-                `${bundle.slug}-dark.png`
-              )
-            }
-            className={labeledBtn}
-          >
-            <Download size={15} strokeWidth={1.8} />
-            <span>PNG 1024 dark</span>
-          </button>
-        )}
         <button
           type="button"
-          title="Copy a ready-to-paste <picture> element — AVIF/WebP sources, dark rendition, lazy-loading fallback"
+          title="Copy a <picture> element with AVIF and WebP sources"
           onClick={() =>
             copyText(embedHtml(bundle), `${bundle.title} — <picture> embed`)
           }

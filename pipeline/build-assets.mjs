@@ -1,15 +1,15 @@
-// Render every liquid glass bundle through Apple's ictool (Default + Dark)
-// and emit the sized asset set into packages/refraction. macOS + Icon
-// Composer only. Records per-bundle `hasDark` and `renderHash` in metadata.
+// Render the Default rendition of each Liquid Glass bundle through Apple's
+// ictool. Requires macOS and Icon Composer. Use --with-dark to also render
+// Dark for local inspection and refresh the bundle's hasDark metadata.
 //
-// Usage: node pipeline/build-assets.mjs [--only <bundle-slug>]
+// Usage: node pipeline/build-assets.mjs [--only <bundle-slug>] [--with-dark]
 
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import sharp from "sharp";
-import { bundleHash, readBundles, root } from "./lib.mjs";
+import { bundleHash, readBundles, readPlatforms, root } from "./lib.mjs";
 
 const ICTOOL = [
   "/Applications/Icon Composer.app/Contents/Executables/ictool",
@@ -27,7 +27,9 @@ const FORMATS = [
   ["webp", (s) => s.webp({ quality: 92 })],
 ];
 
-const { values: { only } } = parseArgs({ options: { only: { type: "string" } } });
+const { values: { only, "with-dark": withDark } } = parseArgs({
+  options: { only: { type: "string" }, "with-dark": { type: "boolean" } },
+});
 mkdirSync(OUT, { recursive: true });
 
 function render(bundle, out, rendition) {
@@ -80,7 +82,7 @@ async function squashMaster(file) {
 }
 
 const bundles = readBundles();
-const hasDarkBySlug = new Map();
+const rendered = new Map();
 
 for (const b of bundles) {
   if (only && b.slug !== only) continue;
@@ -88,47 +90,43 @@ for (const b of bundles) {
     console.error(`SKIP ${b.slug}: bundle not found at ${b.bundlePath}`);
     continue;
   }
+  const renderHash = bundleHash(b.bundlePath);
   const light = join(OUT, `${b.slug}.png`);
   const dark = join(OUT, `${b.slug}-dark.png`);
   render(b.bundlePath, light, "Default");
-  render(b.bundlePath, dark, "Dark");
 
-  const hasDark = !(await pixelsEqual(light, dark));
-  if (!hasDark) {
-    rmSync(dark);
+  let hasDark;
+  if (withDark) {
+    render(b.bundlePath, dark, "Dark");
+    hasDark = !(await pixelsEqual(light, dark));
+  }
+  if (hasDark) {
+    await emitSizes(dark, `${b.slug}-dark`);
+    await squashMaster(dark);
+  } else {
+    rmSync(dark, { force: true });
     for (const size of SIZES)
       for (const [ext] of FORMATS)
         rmSync(join(OUT, `${b.slug}-dark-${size}.${ext}`), { force: true });
   }
   await emitSizes(light, b.slug);
   await squashMaster(light);
-  if (hasDark) {
-    await emitSizes(dark, `${b.slug}-dark`);
-    await squashMaster(dark);
-  }
-  hasDarkBySlug.set(b.slug, hasDark);
+  rendered.set(b.slug, { renderHash, hasDark });
   console.log(`ok ${b.slug}${hasDark ? " (+dark)" : ""}`);
 }
 
-// Update metadata for bundles rendered this run.
-const byPlatform = new Map();
-for (const b of bundles) byPlatform.set(b.platformDir, b.platformMeta);
-for (const [dir, meta] of byPlatform) {
+// Re-read metadata so field edits made during a render are carried forward.
+for (const { dir, meta } of readPlatforms()) {
   let changed = false;
   for (const b of meta.liquidGlass?.bundles ?? []) {
-    const measured = hasDarkBySlug.get(b.slug);
-    if (measured === undefined) continue;
-    if (b.hasDark !== measured) {
-      b.hasDark = measured;
+    const result = rendered.get(b.slug);
+    if (!result) continue;
+    if (result.hasDark !== undefined && b.hasDark !== result.hasDark) {
+      b.hasDark = result.hasDark;
       changed = true;
     }
-    if (b.hasDark && b.darkStatus !== undefined) {
-      delete b.darkStatus;
-      changed = true;
-    }
-    const hash = bundleHash(join(dir, b.file));
-    if (b.renderHash !== hash) {
-      b.renderHash = hash;
+    if (b.renderHash !== result.renderHash) {
+      b.renderHash = result.renderHash;
       changed = true;
     }
   }
@@ -136,7 +134,7 @@ for (const [dir, meta] of byPlatform) {
     writeFileSync(join(dir, "meta.json"), JSON.stringify(meta, null, 2) + "\n");
 }
 
-// Manifest for the assets package
+// The release manifest describes published assets, even after a local Dark render.
 const manifest = {
   sizes: SIZES,
   formats: FORMATS.map(([ext]) => ext),
@@ -144,7 +142,7 @@ const manifest = {
     slug: b.slug,
     title: b.title,
     platform: b.platformId,
-    hasDark: hasDarkBySlug.get(b.slug) ?? b.hasDark ?? false,
+    hasDark: false,
   })),
 };
 writeFileSync(

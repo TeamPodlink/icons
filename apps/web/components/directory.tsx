@@ -17,7 +17,6 @@ import {
   type GridComparison,
 } from "@/lib/platforms";
 import { gridOrderOf } from "@/lib/grid-order";
-import { useTheme } from "@/lib/theme";
 import { parseGridShape, type VectorShape } from "@/lib/vector-shape";
 
 /** Alphabetical compare that ignores punctuation, so "’sodes" sorts
@@ -105,10 +104,10 @@ function cardScore(card: Card, sort: Sort, facet: Facet, comparison: GridCompari
   return value === null ? null : { value, label, unit: "rmse" as const };
 }
 
-function fileSizeScore(card: Card, facet: Facet, shape: VectorShape, darkTheme: boolean) {
+function fileSizeScore(card: Card, facet: Facet, shape: VectorShape) {
   const bundle = facet === "glass" ? card.bundle : null;
   const value = bundle
-    ? bundle.pngBytes[darkTheme && bundle.hasDark ? "dark" : "light"]
+    ? bundle.pngBytes
     : card.platform.svgBytes[shape];
   return value === null ? null : {
     value,
@@ -205,7 +204,6 @@ export function Directory({
   const comparison = facet === "glass" ? parseGridComparison(refRaw) : null;
   const [params, setParams] = useSearchParams();
   const shape = parseGridShape(facet, params.get("shape"));
-  const darkTheme = useTheme().resolvedTheme === "dark";
   const parsedSort = parseSort(sortRaw);
   // Preserve old shared links; new selections use a single sort parameter.
   // The artwork sort (materials off) belongs to the plain glass grid.
@@ -241,7 +239,7 @@ export function Directory({
   const shown = useMemo(() => {
     const list = query ? fuse.search(query).map((r) => r.item) : [...base];
     if (sort === "size") {
-      const bytes = (card: Card) => fileSizeScore(card, facet, shape, darkTheme)?.value ?? -1;
+      const bytes = (card: Card) => fileSizeScore(card, facet, shape)?.value ?? -1;
       const title = (card: Card) => facet === "flat" ? card.platform.name : card.title;
       return list.sort((a, b) => bytes(b) - bytes(a) || byTitle(title(a), title(b)));
     }
@@ -272,7 +270,7 @@ export function Directory({
           byTitle(a.title, b.title)
       );
     return list;
-  }, [base, fuse, query, sort, facet, comparison, shape, darkTheme]);
+  }, [base, fuse, query, sort, facet, comparison, shape]);
 
   // The detail's ← / → walk this exact order (see lib/grid-order.ts).
   const gridOrder = useMemo(
@@ -329,7 +327,7 @@ export function Directory({
                 <IconCard key={card.key} card={card} facet={facet} comparison={comparison}
                   gridOrder={gridOrder}
                   score={sort === "size"
-                    ? fileSizeScore(card, facet, shape, darkTheme)
+                    ? fileSizeScore(card, facet, shape)
                     : query ? null : cardScore(card, sort, facet, comparison)} />
               ))}
             </div>

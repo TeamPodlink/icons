@@ -106,25 +106,12 @@ for (const { id, dir, meta } of platforms) {
     if (b.appStoreCountry != null && (!b.appStoreId || !/^[a-z]{2}$/.test(b.appStoreCountry)))
       err(`${bid}: appStoreCountry requires appStoreId and a two-letter lowercase country code`);
 
-    // darkStatus: measured classification of hasDark:false bundles
-    // (pipeline/audit-dark-status.mjs) — "native" (artwork already
-    // dark; identical light/dark is correct) or "missing" (dark
-    // rendition backlog). Inapplicable when a real dark rendition
-    // exists.
-    if (b.darkStatus != null && !["native", "missing"].includes(b.darkStatus))
-      err(`${bid}: darkStatus must be "native" or "missing"`);
-    if (b.darkStatus != null && b.hasDark)
-      err(`${bid}: darkStatus is set but hasDark is true (stale audit — rerun audit-dark-status.mjs --write)`);
-
     const bundle = join(dir, b.file ?? "");
     if (!existsSync(bundle)) {
       err(`${bid}: bundle dir not found: ${b.file}`);
       continue;
     }
-    // renderHash: the bundle content build-assets.mjs last rendered.
-    // A mismatch means the shipped rasters (and hasDark) predate the
-    // bundle — measured 2026-12-06: 8 bundles had drifted, 5 of them
-    // with a dark rendition that was never published.
+    // renderHash covers the whole source bundle used for the render.
     if (!b.renderHash)
       err(`${bid}: never rendered (no renderHash) — run node pipeline/build-assets.mjs --only ${b.slug}`);
     else if (b.renderHash !== bundleHash(bundle))

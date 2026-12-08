@@ -1,4 +1,4 @@
-// Upload the rendered Liquid Glass rasters to Cloudflare R2 under an
+// Upload the Default Liquid Glass rasters to Cloudflare R2 under an
 // immutable release prefix, and/or produce the GitHub-Release zip
 // (bulk download of a whole release).
 //
@@ -94,7 +94,8 @@ if (!existsSync(assetsDir) || !existsSync(manifestPath)) {
   process.exit(1);
 }
 
-if ("shapes" in JSON.parse(readFileSync(manifestPath, "utf8"))) {
+const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+if ("shapes" in manifest || manifest.bundles.some((bundle) => bundle.hasDark)) {
   console.error("Regenerate manifest.json with node pipeline/build-assets.mjs before packaging assets.");
   process.exit(1);
 }

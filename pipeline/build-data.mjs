@@ -107,12 +107,7 @@ const out = readPlatforms().map(({ id, dir, meta }) => ({
     variant: b.variant ?? null,
     recipe: b.recipe ?? false,
     rmse: b.rmse ?? null,
-    hasDark: b.hasDark ?? false,
-    pngBytes: {
-      light: pngBytes(`${b.slug}.png`),
-      dark: b.hasDark ? pngBytes(`${b.slug}-dark.png`) : null,
-    },
-    darkStatus: b.darkStatus ?? null,
+    pngBytes: pngBytes(`${b.slug}.png`),
     source: b.source ?? null,
   })),
 }));

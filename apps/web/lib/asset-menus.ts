@@ -1,14 +1,7 @@
 import { VECTOR_SHAPE_LABELS, type VectorShape } from "./vector-shape";
 // Copy / Download menu trees per variant, shared by the detail toolbar's
-// anchored dropdowns and the grid card's context menu so the two stay in
-// lockstep. Everything is scoped to the VISIBLE icon — the current theme
-// dictates which rendition the actions resolve to, and the menus never
-// offer the other mode. The one designed exception is Embed HTML on
-// glass: the copied <picture> markup is inherently light+dark aware, so
-// it isn't a mode choice at all. Filenames stay asset-accurate (e.g.
-// overcast-dark-64.avif when the dark rendition is what's visible).
-// Download carries the variant's full filetype and size range, with the
-// AVIF/WebP size matrices as nested submenus.
+// anchored dropdowns and the grid card's context menu. Liquid Glass actions
+// use the Default rendition, with nested submenus for AVIF and WebP sizes.
 
 import {
   CodeXml,
@@ -40,34 +33,26 @@ import {
 const SIZES = [32, 64, 128, 256, 512] as const;
 
 /** One AVIF/WebP size submenu: 32…512 of the visible rendition. */
-function sizeRows(
-  bundle: GlassBundle,
-  format: "avif" | "webp",
-  dark: boolean
-): ContextMenuItem[] {
+function sizeRows(bundle: GlassBundle, format: "avif" | "webp"): ContextMenuItem[] {
   return SIZES.map((size) => ({
     label: `${size} px`,
     onSelect: () =>
       downloadAsset(
-        assetPath(bundle.slug, { size, dark, format }),
-        `${bundle.slug}${dark ? "-dark" : ""}-${size}.${format}`
+        assetPath(bundle.slug, { size, format }),
+        `${bundle.slug}-${size}.${format}`
       ),
   }));
 }
 
-function glassCopyItems(
-  bundle: GlassBundle,
-  darkTheme: boolean
-): ContextMenuItem[] {
-  const dark = darkTheme && bundle.hasDark;
+function glassCopyItems(bundle: GlassBundle): ContextMenuItem[] {
   return [
     {
       label: "PNG 1024",
       icon: ImageIcon,
       onSelect: () =>
         copyImage(
-          assetPath(bundle.slug, { dark }),
-          `${bundle.title} — 1024px PNG${dark ? " (dark)" : ""}`
+          assetPath(bundle.slug),
+          `${bundle.title} — 1024px PNG`
         ),
     },
     {
@@ -79,30 +64,26 @@ function glassCopyItems(
   ];
 }
 
-function glassDownloadItems(
-  bundle: GlassBundle,
-  darkTheme: boolean
-): ContextMenuItem[] {
-  const dark = darkTheme && bundle.hasDark;
+function glassDownloadItems(bundle: GlassBundle): ContextMenuItem[] {
   return [
     {
       label: "PNG 1024",
       icon: ImageIcon,
       onSelect: () =>
         downloadAsset(
-          assetPath(bundle.slug, { dark }),
-          `${bundle.slug}${dark ? "-dark" : ""}.png`
+          assetPath(bundle.slug),
+          `${bundle.slug}.png`
         ),
     },
     {
       label: "AVIF",
       icon: FileImage,
-      children: sizeRows(bundle, "avif", dark),
+      children: sizeRows(bundle, "avif"),
     },
     {
       label: "WebP",
       icon: FileImage,
-      children: sizeRows(bundle, "webp", dark),
+      children: sizeRows(bundle, "webp"),
     },
   ];
 }
@@ -151,16 +132,15 @@ function rasterDownloadItems(bundle: GlassBundle): ContextMenuItem[] {
   ];
 }
 
-/** Copy options for the variant on screen (theme-scoped). */
+/** Copy options for the facet on screen. */
 export function copyItemsFor(
   facet: AssetFacet,
   platform: Platform,
   bundle: GlassBundle | null,
-  darkTheme: boolean,
   shape: VectorShape = "squircle"
 ): ContextMenuItem[] {
   if (facet === "raster") return bundle && (bundle.appStoreId != null || bundle.playStoreId != null) ? rasterCopyItems(bundle) : [];
-  if (facet === "glass") return bundle ? glassCopyItems(bundle, darkTheme) : [];
+  if (facet === "glass") return bundle ? glassCopyItems(bundle) : [];
   return vectorCopyItems(platform, shape);
 }
 
@@ -195,11 +175,10 @@ export function menuItemsFor(
   facet: AssetFacet,
   platform: Platform,
   bundle: GlassBundle | null,
-  darkTheme: boolean,
   shape: VectorShape = "squircle"
 ): ContextMenuItem[] {
-  const copy = copyItemsFor(facet, platform, bundle, darkTheme, shape);
-  const download = downloadItemsFor(facet, platform, bundle, darkTheme, shape);
+  const copy = copyItemsFor(facet, platform, bundle, shape);
+  const download = downloadItemsFor(facet, platform, bundle, shape);
   if (!copy.length && !download.length) return [];
   return [
     { label: "Copy", icon: Copy, children: copy },
@@ -208,16 +187,15 @@ export function menuItemsFor(
   ];
 }
 
-/** The full download range for the variant on screen (theme-scoped). */
+/** The full download range for the facet on screen. */
 export function downloadItemsFor(
   facet: AssetFacet,
   platform: Platform,
   bundle: GlassBundle | null,
-  darkTheme: boolean,
   shape: VectorShape = "squircle"
 ): ContextMenuItem[] {
   if (facet === "raster") return bundle && (bundle.appStoreId != null || bundle.playStoreId != null) ? rasterDownloadItems(bundle) : [];
   if (facet === "glass")
-    return bundle ? glassDownloadItems(bundle, darkTheme) : [];
+    return bundle ? glassDownloadItems(bundle) : [];
   return vectorDownloadItems(platform, shape);
 }

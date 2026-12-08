@@ -10,8 +10,8 @@ plus the directory website.
 - `pnpm --filter @podlink/icons test` — vitest (runs codegen first)
 - `pnpm dev` — website on :4173 (runs data/asset/api generation first)
 - `node pipeline/validate.mjs` — structural validation (any platform)
-- `node pipeline/build-assets.mjs` — render Liquid Glass rasters (macOS + Icon Composer ONLY);
-  records each bundle's `renderHash`, so validate fails on a bundle edited since its render
+- `node pipeline/build-assets.mjs` — render Default Liquid Glass rasters and record each bundle's
+  `renderHash` (macOS + Icon Composer only). Add `--with-dark` for local Dark renders.
 - `node pipeline/vectorize-quiver.mjs --only <slug>` — QuiverAI Image-to-SVG
   trace of a platform's raster (key: QUIVERAI_API_KEY in .env); `--adopt`
   writes `icon.svg`. See the icon-to-flat-svg skill.

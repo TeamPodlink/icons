@@ -33,9 +33,9 @@ export function readBundles() {
   );
 }
 
-/** List staged masters and sized renditions for the current catalog. */
+/** List Default masters and sized assets for the current catalog. */
 export function glassAssetFiles(dir) {
-  const stems = new Set(readBundles().flatMap(({ slug }) => [slug, `${slug}-dark`]));
+  const stems = new Set(readBundles().map(({ slug }) => slug));
   return readdirSync(dir).filter((file) => {
     const match = /^(.+?)(?:\.png|-\d+\.(?:avif|webp))$/.exec(file);
     return match && stems.has(match[1]);

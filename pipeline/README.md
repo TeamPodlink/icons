@@ -11,11 +11,10 @@ scripts.
 | `validate.mjs` | any (CI) | Structural checks: meta.json schema (active platforms need `url` + `flatSource`), bundle slugs/dirs, icon.json parses, layer assets exist, size caps, recipe presence, and each bundle's `renderHash` against its current content (a bundle edited since its last render fails) |
 | `build-data.mjs` | any | Emits `apps/web/lib/platforms.gen.json` — the merged dataset the site renders (debug categories are computed in the site lib from these fields) |
 | `sync-web-assets.mjs` | any | Copies Liquid Glass rasters and flat SVGs into `apps/web/public/`. Emits content revisions so Compare reloads changed inputs. Skips the raster copy when `VITE_ASSET_BASE` is set (production builds serve rasters from R2). Compare uses lossless PNG masters. |
-| `upload-assets.mjs` | maintainer (R2 credentials) | Uploads `packages/refraction/assets` + `manifest.json` to R2 under the immutable `<version>/` prefix (refuses to overwrite; every upload ends with a checksum verify of the whole prefix and fails if anything is missing; `--resume` adds only missing files; `--force-verify` checksum-compares, report only; bucket CORS: "Asset hosting (R2)" below); `--zip <out>` writes the GitHub-Release archive for self-hosters; `--dry-run` previews without credentials. Env: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` |
-| `build-assets.mjs` | **macOS + Icon Composer** | Renders macOS squircles via ictool for Default and Dark, deduplicates identical dark renditions, and writes 32–512 px AVIF and WebP and 1024 px PNG files to `packages/refraction/assets`. Records `hasDark` and `renderHash` in platform metadata. Use `--only <slug>` to render one bundle. |
+| `upload-assets.mjs` | maintainer (R2 credentials) | Uploads Default assets and `manifest.json` to R2 under the immutable `<version>/` prefix and refreshes the PNG size snapshot. `--resume` adds missing files. `--force-verify` compares checksums. Use `--zip <out>` for a release archive and `--dry-run` to preview without credentials. Env: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` |
+| `build-assets.mjs` | **macOS + Icon Composer** | Renders Default macOS squircles via ictool as 32–512 px AVIF and WebP and 1024 px PNG files in `packages/refraction/assets`. Records `renderHash` in platform metadata. Use `--only <slug>` to render one bundle and `--with-dark` to render Dark locally. |
 | `build-svg-icons.mjs` | **macOS + Icon Composer + Chrome** | Builds `.icon` bundles from platforms' flat `icon.svg` (glassless platforms only), then attempts the dark-variant SPLIT on each by default. Emits review sheets for visual QA. See the header comment for modes, flags, and the split rules (Apple's automatic dark derivation, monochrome-only whitening, knockout detection) |
 | `build-recipes.mjs` | **macOS + Icon Composer** | Runs the two-phase procedural-recipe pipeline (`packages/engine/tools`) over all-SVG bundles and reports RMSE vs ictool; `--adopt <maxRmse>` copies winners into `packages/engine/recipes`, sets recipe/rmse in meta.json, and regenerates `recipeSlugs`. Set `PYTHON` to a venv with numpy+Pillow |
-| `audit-dark-status.mjs` | any | Classifies every `hasDark:false` bundle as `darkStatus: "native"` (artwork already dark — identical light/dark is correct) or `"missing"` (dark-variant backlog), measured from the bundle's own 1024 layer composite via the border-ring dark classifier + mean-luminance law; `--write` records it into meta.json. See "The dark-status split" below |
 | `survey-icon-spec.mjs` | any (corpus: maintainer Mac) | Surveys every icon.json's field space (key paths, types, observed values/ranges) into the COMMITTED `apps/web/lib/icon-spec-survey.json` that powers the site's `.icon` format docs. `--corpus <dir>` adds a local first-party corpus (extract with [decant](https://github.com/kylebshr/decant); Apple bundles stay out of the repo) |
 | `fetch-popularity.mjs` | any (network) | Fetches [OP3](https://op3.dev)'s top-apps query (percent shares of podcast downloads by app), maps app names → catalog platform ids (normalized name/alias match + a judgment-call override map; iTunes sums into apple), and writes the COMMITTED `apps/web/lib/op3-popularity.json` that drives the site's "Popular" sort. Fetch failure exits nonzero without touching the snapshot (the deploy workflow runs it `continue-on-error`, so an OP3 outage ships the committed baseline). Env: `OP3_TOKEN` (defaults to OP3's public preview token) |
 
@@ -27,6 +26,20 @@ maintainer environment (`icon-spec-survey.json`, `op3-popularity.json`)
 is fetched explicitly by its script and COMMITTED — dev and CI builds
 read the checked-in baseline and never hit the network at build or
 request time.
+
+## Default-only Liquid Glass delivery (2026-12-08)
+
+Default is the sole rendition for regular renders, releases, and the
+website. Releases and the File size sort use Default PNG sizes. Structural
+validation still checks the entire `.icon` source, including dark
+specializations and assets. The dark-status audit and its QA lens are retired.
+
+Run `node pipeline/build-assets.mjs --with-dark` to render Dark locally.
+The flag refreshes each bundle's source `hasDark` from the Default and
+Dark pixel comparison and stages distinct Dark files. Regular renders
+preserve the recorded `hasDark`. `renderHash` uses the same whole-bundle
+hash in either mode, including dark assets. The release manifest reports
+`hasDark: false` because releases contain Default assets only.
 
 ## Engine regeneration
 
@@ -75,11 +88,6 @@ profile. The engine's `finalize` applies the same conversion to live
 renders. The recipe calibration and scoring loop uses
 `colorSpace: "display-p3"` and normalizes tagged sRGB ground truth to P3.
 
-The site's class-theme preview mounts both renditions; `loading="lazy"`
-keeps the hidden one from being fetched (verified: a boxless lazy
-image never loads; it loads on demand when the theme class flips).
-Overriding `loading="eager"` reintroduces the double fetch.
-
 ## Asset hosting (R2)
 
 Releases live in the `refraction-assets` R2 bucket under an immutable
@@ -88,7 +96,7 @@ Two things must hold for the site to work, and neither is visible from
 the grid (cards only load the 128/256 AVIF through plain `<img>`):
 
 1. **Every file is published.** The detail view's 2× hero, Copy/Download
-   PNG and the Compare canvases all use the 1024px `<slug>[-dark].png`
+   PNG and the Compare canvases all use the 1024px `<slug>.png`
    masters. `0.3.0` first shipped without its 251 PNGs and the detail view
    404'd until they were added (2026-12-06). `upload-assets.mjs` now
    re-lists and checksum-compares the prefix after every upload and fails
@@ -857,6 +865,9 @@ was folded from alternate stacks.
 
 ## The dark-status split (measured 2026-08-18, `audit-dark-status.mjs`)
 
+Historical measurements. The audit, validation rules, and lens retired
+on 2026-12-08.
+
 The site's single "no dark variant" QA lens conflated two different
 states of a `hasDark:false` bundle (light and dark renditions pixel-
 identical, per build-assets' compare): artwork that is ALREADY dark —
@@ -899,10 +910,7 @@ the bracket), lnbeats, netflix, neuecast, podbean, snipd, truefans,
 tunestr, wondery; 16 missing — audible, castbox, deepcast, downcast
 (meanLuma 0.307, BORDERLINE: vivid red), gpodder, icatcher,
 iheartradio, instacast, jam, listennotes, podcastaddict, podurama,
-podvine, podyssey, samsungfree, spreaker. Re-derive with
-`node pipeline/audit-dark-status.mjs --write` after adding platforms
-or reworking artwork (build-assets does NOT maintain darkStatus; it
-only measures hasDark).
+podvine, podyssey, samsungfree, spreaker.
 
 ## Android adaptive-icon upgrade round (2026-08-18)
 
