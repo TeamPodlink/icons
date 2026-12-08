@@ -65,15 +65,7 @@
       },
       "layers": [
         {
-          "image-name-specializations": [
-            {
-              "value": "icon.svg"
-            },
-            {
-              "appearance": "dark",
-              "value": "icon-dark.svg"
-            }
-          ],
+          "image-name": "icon.svg",
           "name": "icon",
           "glass": false,
           "position": {
@@ -82,16 +74,7 @@
               0,
               0
             ]
-          },
-          "opacity-specializations": [
-            {
-              "value": 1
-            },
-            {
-              "appearance": "dark",
-              "value": 1
-            }
-          ]
+          }
         }
       ]
     }
