@@ -1,6 +1,9 @@
 {
   "name": "Spreaker",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://spreaker.com",
   "flatSource": "official",
   "added": "2024-01-12",

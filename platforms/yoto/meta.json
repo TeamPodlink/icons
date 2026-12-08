@@ -1,6 +1,9 @@
 {
   "name": "Yoto",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://yotoplay.com",
   "added": "2026-08-17",
   "flatSource": "official",

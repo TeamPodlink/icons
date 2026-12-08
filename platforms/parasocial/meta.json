@@ -1,6 +1,9 @@
 {
   "name": "Parasocial",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "aliases": [
     "parasocialfm",
     "parasocialapodcastplayer"

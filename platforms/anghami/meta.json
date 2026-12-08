@@ -1,6 +1,10 @@
 {
   "name": "Anghami",
   "active": true,
+  "categories": [
+    "music",
+    "podcasts"
+  ],
   "url": "https://www.anghami.com",
   "added": "2026-10-16",
   "flatSource": "official",

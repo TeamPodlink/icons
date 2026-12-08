@@ -1,6 +1,10 @@
 {
   "name": "Wavlake",
   "active": true,
+  "categories": [
+    "podcasts",
+    "music"
+  ],
   "url": "https://wavlake.com",
   "added": "2026-09-19",
   "flatSource": "official",

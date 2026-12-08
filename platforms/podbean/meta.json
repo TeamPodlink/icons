@@ -1,6 +1,9 @@
 {
   "name": "Podbean",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://www.podbean.com",
   "added": "2023-02-06",
   "flatSource": "drawn",

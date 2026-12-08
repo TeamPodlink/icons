@@ -1,6 +1,9 @@
 {
   "name": "Supporting Cast",
   "active": true,
+  "categories": [
+    "membership"
+  ],
   "url": "https://supportingcast.fm",
   "added": "2026-12-08",
   "flatSource": "official",

@@ -1,6 +1,10 @@
 {
   "name": "Fountain",
   "active": true,
+  "categories": [
+    "podcasts",
+    "music"
+  ],
   "guidelinesUrl": "https://www.fountain.fm/podcaster-guide",
   "url": "https://fountain.fm",
   "added": "2023-02-06",

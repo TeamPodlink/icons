@@ -1,6 +1,9 @@
 {
   "name": "Podcast Index",
   "active": true,
+  "categories": [
+    "podcast-resources"
+  ],
   "url": "https://podcastindex.org",
   "added": "2023-02-06",
   "flatSource": "official",

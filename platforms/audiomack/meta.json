@@ -1,6 +1,10 @@
 {
   "name": "Audiomack",
   "active": true,
+  "categories": [
+    "music",
+    "podcasts"
+  ],
   "url": "https://audiomack.com",
   "added": "2026-10-16",
   "flatSource": "drawn",

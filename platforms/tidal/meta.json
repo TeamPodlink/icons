@@ -1,6 +1,9 @@
 {
   "name": "TIDAL",
   "active": true,
+  "categories": [
+    "music"
+  ],
   "url": "https://tidal.com",
   "added": "2026-10-16",
   "flatSource": "drawn",

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { getIconData, getPlatform, hasPlatformIcon, resolvePlatformId } from './index.js'
+import {
+  getIconData,
+  getPlatform,
+  getPlatformsByCategory,
+  hasPlatformIcon,
+  PLATFORM_CATEGORIES,
+  resolvePlatformId,
+  type PlatformCategory,
+} from './index.js'
 
 describe('platform resolution', () => {
   it('returns canonical IDs unchanged', () => {
@@ -32,5 +40,34 @@ describe('icon lookup resolution', () => {
     expect(hasPlatformIcon('amazonmusic')).toBe(true)
     expect(hasPlatformIcon('greatpods')).toBe(true)
     expect(hasPlatformIcon('not-a-platform')).toBe(false)
+  })
+})
+
+describe('platform categories', () => {
+  it('exports category IDs and labels in display order', () => {
+    expect(PLATFORM_CATEGORIES).toEqual([
+      { id: 'podcasts', label: 'Podcasts' },
+      { id: 'music', label: 'Music' },
+      { id: 'membership', label: 'Membership' },
+      { id: 'support', label: 'Support' },
+      { id: 'social-video', label: 'Social & Video' },
+      { id: 'podcast-resources', label: 'Podcast Resources' },
+    ])
+  })
+
+  it('preserves category order on platforms', () => {
+    expect(getPlatform('spotify')?.categories).toEqual(['podcasts', 'music'])
+    expect(getPlatform('amazon')?.categories).toEqual(['music', 'podcasts'])
+    expect(getPlatform('substack')?.categories).toEqual(['membership', 'podcasts'])
+  })
+
+  it('matches primary and secondary categories, including inactive platforms', () => {
+    const category: PlatformCategory = 'podcasts'
+    const matches = getPlatformsByCategory(category)
+    const ids = matches.map(({ id }) => id)
+
+    expect(ids).toEqual(expect.arrayContaining(['apple', 'amazonmusic', 'substack', 'google']))
+    expect(ids).not.toContain('patreon')
+    expect(matches.every(({ categories }) => categories.includes(category))).toBe(true)
   })
 })

@@ -1,6 +1,9 @@
 {
   "name": "Nostr",
   "active": true,
+  "categories": [
+    "social-video"
+  ],
   "url": "https://nostr.com",
   "added": "2026-11-01",
   "flatSource": "official",

@@ -1,6 +1,9 @@
 {
   "name": "Great Pods",
   "active": true,
+  "categories": [
+    "podcast-resources"
+  ],
   "url": "https://www.greatpods.co",
   "added": "2026-05-17",
   "liquidGlass": {

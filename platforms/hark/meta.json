@@ -1,6 +1,9 @@
 {
   "name": "Hark",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://harkaudio.com",
   "added": "2024-01-12",
   "flatSource": "official",

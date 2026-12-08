@@ -1,6 +1,10 @@
 {
   "name": "Spotify",
   "active": true,
+  "categories": [
+    "podcasts",
+    "music"
+  ],
   "url": "https://spotify.com",
   "added": "2023-02-06",
   "flatSource": "official",

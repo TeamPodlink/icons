@@ -1,6 +1,9 @@
 {
   "name": "PodLP",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://podlp.com",
   "added": "2024-10-01",
   "liquidGlass": {

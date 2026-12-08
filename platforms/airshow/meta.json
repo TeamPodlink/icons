@@ -1,6 +1,9 @@
 {
   "name": "Airshow",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "aliases": [
     "airshowlightweightpodcasts"
   ],

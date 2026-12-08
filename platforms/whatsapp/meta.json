@@ -1,6 +1,9 @@
 {
   "name": "WhatsApp",
   "active": true,
+  "categories": [
+    "social-video"
+  ],
   "url": "https://www.whatsapp.com",
   "added": "2026-10-26",
   "flatSource": "official",

@@ -1,6 +1,9 @@
 {
   "name": "Cash App",
   "active": true,
+  "categories": [
+    "support"
+  ],
   "url": "https://cash.app",
   "added": "2026-10-26",
   "flatSource": "official",

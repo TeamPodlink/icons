@@ -1,6 +1,10 @@
 {
   "name": "Claro Música",
   "active": true,
+  "categories": [
+    "music",
+    "podcasts"
+  ],
   "url": "https://www.claromusica.com",
   "added": "2026-10-16",
   "flatSource": "drawn",

@@ -1,6 +1,9 @@
 {
   "name": "Podknife",
   "active": false,
+  "categories": [
+    "podcast-resources"
+  ],
   "added": "2026-02-08",
   "deprecated": {
     "since": "0.7.0",

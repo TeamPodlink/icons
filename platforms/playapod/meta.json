@@ -1,6 +1,9 @@
 {
   "name": "Playapod",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://playapod.com",
   "added": "2024-08-12",
   "flatSource": "drawn",

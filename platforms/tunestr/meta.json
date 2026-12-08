@@ -1,6 +1,9 @@
 {
   "name": "Tunestr",
   "active": true,
+  "categories": [
+    "music"
+  ],
   "url": "https://tunestr.io",
   "added": "2024-08-06",
   "liquidGlass": {

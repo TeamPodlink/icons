@@ -1,6 +1,9 @@
 {
   "name": "Podverse",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://podverse.fm",
   "added": "2023-02-06",
   "flatSource": "drawn",

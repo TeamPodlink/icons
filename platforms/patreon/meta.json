@@ -1,6 +1,9 @@
 {
   "name": "Patreon",
   "active": true,
+  "categories": [
+    "membership"
+  ],
   "url": "https://www.patreon.com",
   "added": "2026-10-25",
   "flatSource": "official",

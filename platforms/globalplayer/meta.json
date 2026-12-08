@@ -1,6 +1,9 @@
 {
   "name": "Global Player",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://www.globalplayer.com",
   "added": "2023-02-06",
   "flatSource": "official",

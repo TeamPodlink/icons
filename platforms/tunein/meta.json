@@ -1,6 +1,10 @@
 {
   "name": "TuneIn",
   "active": true,
+  "categories": [
+    "podcasts",
+    "music"
+  ],
   "url": "https://tunein.com",
   "added": "2023-02-06",
   "flatSource": "official",

@@ -1,6 +1,9 @@
 {
   "name": "Audacy",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://www.audacy.com",
   "added": "2023-02-06",
   "liquidGlass": {

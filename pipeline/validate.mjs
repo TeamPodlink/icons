@@ -8,6 +8,10 @@ import { join } from "node:path";
 import { bundleHash, readPlatforms, root } from "./lib.mjs";
 
 const BUNDLE_SIZE_CAP = 8 * 1024 * 1024; // 8 MB per .icon bundle
+const categoryIds = new Set(
+  JSON.parse(readFileSync(join(root, "packages/icons/src/data/platform-categories.json"), "utf8"))
+    .map(({ id }) => id)
+);
 const errors = [];
 const err = (m) => errors.push(m);
 
@@ -39,6 +43,14 @@ let bundleCount = 0;
 for (const { id, dir, meta } of platforms) {
   if (!/^[a-z0-9]+$/.test(id)) err(`${id}: folder name must be flat lowercase alphanumeric`);
   if (!meta.name) err(`${id}: meta.json missing "name"`);
+  if (!Array.isArray(meta.categories) || meta.categories.length === 0) {
+    err(`${id}: categories must be a non-empty array`);
+  } else {
+    if (new Set(meta.categories).size !== meta.categories.length)
+      err(`${id}: categories must not contain duplicates`);
+    for (const category of meta.categories)
+      if (!categoryIds.has(category)) err(`${id}: unknown category ${JSON.stringify(category)}`);
+  }
   if (meta.url && !/^https:\/\//.test(meta.url)) err(`${id}: url must be https`);
   // added: the platform's first-addition date from git history. Drives
   // the site's "Sort by latest".

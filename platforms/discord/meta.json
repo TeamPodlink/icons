@@ -1,6 +1,9 @@
 {
   "name": "Discord",
   "active": true,
+  "categories": [
+    "social-video"
+  ],
   "url": "https://discord.com",
   "added": "2026-10-26",
   "flatSource": "official",

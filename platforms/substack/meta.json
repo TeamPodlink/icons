@@ -1,6 +1,10 @@
 {
   "name": "Substack",
   "active": true,
+  "categories": [
+    "membership",
+    "podcasts"
+  ],
   "url": "https://substack.com",
   "added": "2026-10-25",
   "flatSource": "official",

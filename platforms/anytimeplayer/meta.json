@@ -1,6 +1,9 @@
 {
   "name": "Anytime Player",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://anytimeplayer.app",
   "added": "2023-02-06",
   "flatSource": "drawn",

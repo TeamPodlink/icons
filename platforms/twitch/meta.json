@@ -1,6 +1,9 @@
 {
   "name": "Twitch",
   "active": true,
+  "categories": [
+    "social-video"
+  ],
   "url": "https://www.twitch.tv",
   "added": "2026-10-25",
   "flatSource": "official",

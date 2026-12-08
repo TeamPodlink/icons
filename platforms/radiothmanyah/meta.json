@@ -1,6 +1,9 @@
 {
   "name": "Radio Thmanyah",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "aliases": [
     "Radio thmanyah",
     "Thmanyah"

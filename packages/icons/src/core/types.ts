@@ -1,10 +1,15 @@
+import type { PLATFORM_CATEGORIES } from '../generated/platform-categories.js'
+
 export const ICON_SHAPES = ['superellipse', 'ios', 'square'] as const
 export type IconShape = (typeof ICON_SHAPES)[number]
+export type PlatformCategory = (typeof PLATFORM_CATEGORIES)[number]['id']
 
 export interface Platform {
   id: string
   name: string
   active: boolean
+  /** The first entry is the platform's primary category. */
+  categories: PlatformCategory[]
   aliases?: string[]
   guidelinesUrl?: string
   /**

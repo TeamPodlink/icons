@@ -1,6 +1,9 @@
 {
   "name": "Reddit",
   "active": true,
+  "categories": [
+    "social-video"
+  ],
   "url": "https://www.reddit.com",
   "added": "2026-10-26",
   "flatSource": "official",

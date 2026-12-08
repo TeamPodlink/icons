@@ -1,6 +1,9 @@
 {
   "name": "Venmo",
   "active": true,
+  "categories": [
+    "support"
+  ],
   "url": "https://venmo.com",
   "added": "2026-10-26",
   "flatSource": "official",

@@ -1,6 +1,10 @@
 {
   "name": "Rumble",
   "active": true,
+  "categories": [
+    "podcasts",
+    "social-video"
+  ],
   "url": "https://rumble.com",
   "added": "2026-10-25",
   "liquidGlass": {

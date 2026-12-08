@@ -1,6 +1,10 @@
 {
   "name": "Zvuk",
   "active": true,
+  "categories": [
+    "music",
+    "podcasts"
+  ],
   "url": "https://zvuk.com",
   "added": "2026-10-16",
   "flatSource": "official",

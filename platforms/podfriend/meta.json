@@ -1,6 +1,9 @@
 {
   "name": "Podfriend",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://podfriend.com",
   "added": "2023-02-06",
   "liquidGlass": {

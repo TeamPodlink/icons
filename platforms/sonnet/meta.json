@@ -1,6 +1,9 @@
 {
   "name": "Sonnet",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://sonnet.fm",
   "added": "2026-10-16",
   "flatSource": "drawn",

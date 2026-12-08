@@ -1,6 +1,9 @@
 {
   "name": "Castro",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://castro.fm",
   "added": "2023-02-06",
   "flatSource": "official",

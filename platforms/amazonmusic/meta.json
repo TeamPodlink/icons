@@ -1,6 +1,10 @@
 {
   "name": "Amazon Music",
   "active": true,
+  "categories": [
+    "music",
+    "podcasts"
+  ],
   "aliases": [
     "amazon"
   ],

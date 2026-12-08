@@ -1,6 +1,9 @@
 {
   "name": "Ko-fi",
   "active": true,
+  "categories": [
+    "support"
+  ],
   "url": "https://ko-fi.com",
   "added": "2026-10-26",
   "flatSource": "official",

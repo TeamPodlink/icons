@@ -1,6 +1,9 @@
 {
   "name": "Xiaoyuzhou",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "aliases": [
     "小宇宙",
     "Xiao Yu Zhou",

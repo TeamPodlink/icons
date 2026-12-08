@@ -1,6 +1,9 @@
 {
   "name": "Podurama",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://podurama.com",
   "added": "2024-08-30",
   "flatSource": "drawn",

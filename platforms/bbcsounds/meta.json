@@ -1,6 +1,10 @@
 {
   "name": "BBC Sounds",
   "active": true,
+  "categories": [
+    "podcasts",
+    "music"
+  ],
   "url": "https://www.bbc.co.uk/sounds",
   "added": "2026-10-16",
   "flatSource": "official",

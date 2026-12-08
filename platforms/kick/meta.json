@@ -1,6 +1,9 @@
 {
   "name": "Kick",
   "active": true,
+  "categories": [
+    "social-video"
+  ],
   "url": "https://kick.com",
   "added": "2026-10-25",
   "flatSource": "official",

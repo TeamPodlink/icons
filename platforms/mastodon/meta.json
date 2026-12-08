@@ -1,6 +1,9 @@
 {
   "name": "Mastodon",
   "active": true,
+  "categories": [
+    "social-video"
+  ],
   "url": "https://joinmastodon.org",
   "added": "2026-10-26",
   "flatSource": "official",

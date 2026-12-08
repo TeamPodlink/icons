@@ -1,6 +1,9 @@
 {
   "name": "RSS",
   "active": true,
+  "categories": [
+    "podcast-resources"
+  ],
   "url": "https://www.rssboard.org/rss-specification",
   "added": "2026-09-14",
   "flatSource": "official",

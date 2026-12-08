@@ -1,6 +1,9 @@
 {
   "name": "Listen Notes",
   "active": true,
+  "categories": [
+    "podcast-resources"
+  ],
   "url": "https://www.listennotes.com",
   "added": "2023-02-06",
   "flatSource": "drawn",

@@ -1,6 +1,9 @@
 {
   "name": "Facebook",
   "active": true,
+  "categories": [
+    "social-video"
+  ],
   "url": "https://www.facebook.com",
   "added": "2026-10-25",
   "liquidGlass": {

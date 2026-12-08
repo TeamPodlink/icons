@@ -1,6 +1,9 @@
 {
   "name": "Bluesky",
   "active": true,
+  "categories": [
+    "social-video"
+  ],
   "url": "https://bsky.app",
   "added": "2026-10-26",
   "flatSource": "official",

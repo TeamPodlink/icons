@@ -1,6 +1,9 @@
 {
   "name": "Antennapod",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://antennapod.org",
   "added": "2023-02-06",
   "flatSource": "official",

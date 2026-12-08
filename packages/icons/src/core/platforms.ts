@@ -1,4 +1,4 @@
-import type { Platform } from './types.js'
+import type { Platform, PlatformCategory } from './types.js'
 import type { PlatformId } from '../generated/platform-ids.js'
 import platformData from '../data/platforms.json'
 
@@ -12,7 +12,10 @@ function normalizePlatformInput(input: string): string {
     .replace(/[^a-z0-9]/g, '')
 }
 
-for (const p of platformData.platforms) {
+// The catalog validator checks category IDs in the source metadata.
+export const platforms = platformData.platforms as Platform[]
+
+for (const p of platforms) {
   platformMap.set(p.id, p)
   platformIdMap.set(normalizePlatformInput(p.id), p.id as PlatformId)
 
@@ -21,8 +24,6 @@ for (const p of platformData.platforms) {
   }
 }
 
-export const platforms: Platform[] = platformData.platforms
-
 export function resolvePlatformId(input: string): PlatformId | undefined {
   return platformIdMap.get(normalizePlatformInput(input))
 }
@@ -30,4 +31,8 @@ export function resolvePlatformId(input: string): PlatformId | undefined {
 export function getPlatform(id: string): Platform | undefined {
   const platformId = resolvePlatformId(id)
   return platformId ? platformMap.get(platformId) : undefined
+}
+
+export function getPlatformsByCategory(category: PlatformCategory): Platform[] {
+  return platforms.filter((platform) => platform.categories.includes(category))
 }

@@ -1,6 +1,9 @@
 {
   "name": "Disctopia",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://disctopia.com",
   "added": "2026-08-17",
   "flatSource": "drawn",

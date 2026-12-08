@@ -1,6 +1,9 @@
 {
   "name": "LinkedIn",
   "active": true,
+  "categories": [
+    "social-video"
+  ],
   "url": "https://www.linkedin.com",
   "added": "2026-10-25",
   "liquidGlass": {

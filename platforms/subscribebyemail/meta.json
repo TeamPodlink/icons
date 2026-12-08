@@ -1,6 +1,9 @@
 {
   "name": "Subscribe by Email",
   "active": true,
+  "categories": [
+    "podcast-resources"
+  ],
   "url": "https://www.subscribebyemail.com",
   "added": "2024-01-11",
   "guidelinesUrl": "https://www.subscribebyemail.com/podcasters/",

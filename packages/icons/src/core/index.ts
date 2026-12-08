@@ -1,8 +1,9 @@
-export { platforms, getPlatform, resolvePlatformId } from './platforms.js'
+export { platforms, getPlatform, getPlatformsByCategory, resolvePlatformId } from './platforms.js'
+export { PLATFORM_CATEGORIES } from '../generated/platform-categories.js'
 export { shapes } from './shapes.js'
 export { extractSvgContent, extractViewBox, prefixIds, minifySvg } from './svg.js'
 
-export type { Platform, PlatformDeprecation, IconArtwork, IconData, IconShape, ShapeDefinition } from './types.js'
+export type { Platform, PlatformCategory, PlatformDeprecation, IconArtwork, IconData, IconShape, ShapeDefinition } from './types.js'
 export type { PlatformId } from '../generated/platform-ids.js'
 
 // Re-export icon data access

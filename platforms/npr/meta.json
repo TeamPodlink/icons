@@ -1,6 +1,9 @@
 {
   "name": "NPR",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://www.npr.org",
   "added": "2026-11-26",
   "flatSource": "official",

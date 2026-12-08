@@ -42,6 +42,9 @@ const p = getPlatform("pocket casts"); // aliases resolve too`}</Code>
           The core entry exposes the platform list, alias resolution, and raw
           SVG data for building your own markup in any framework.
         </P>
+        <Code>{`import { getPlatformsByCategory } from "@podlink/icons";
+
+const music = getPlatformsByCategory("music").filter((platform) => platform.active);`}</Code>
       </Section>
 
       <Section title="Static SVGs">

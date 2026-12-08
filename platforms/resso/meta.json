@@ -1,6 +1,9 @@
 {
   "name": "Resso",
   "active": false,
+  "categories": [
+    "music"
+  ],
   "added": "2026-02-08",
   "deprecated": {
     "since": "0.7.0",

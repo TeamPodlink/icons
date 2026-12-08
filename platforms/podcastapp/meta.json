@@ -1,6 +1,9 @@
 {
   "name": "Podcast App",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://podcast.app",
   "added": "2023-02-06",
   "flatSource": "official",

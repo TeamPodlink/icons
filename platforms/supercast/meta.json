@@ -1,6 +1,9 @@
 {
   "name": "Supercast",
   "active": true,
+  "categories": [
+    "membership"
+  ],
   "url": "https://supercast.com",
   "added": "2026-12-08",
   "flatSource": "official",

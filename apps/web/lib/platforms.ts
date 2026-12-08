@@ -1,4 +1,5 @@
 import type { VectorShape } from "./vector-shape";
+import type { PlatformCategory } from "../../../packages/icons/src/core/types";
 import raw from "./platforms.gen.json";
 import { lensData } from "@/lib/dev-data";
 
@@ -74,6 +75,7 @@ export interface Platform {
   id: string;
   name: string;
   active: boolean;
+  categories: PlatformCategory[];
   /** Old/alternate spellings from meta.json — resolvePlatform() accepts
    *  them so /icon/<alias> deep links keep working. */
   aliases: string[];

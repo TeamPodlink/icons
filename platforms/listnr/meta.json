@@ -1,6 +1,9 @@
 {
   "name": "LiSTNR",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://www.listnr.com",
   "added": "2026-10-16",
   "flatSource": "official",

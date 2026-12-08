@@ -1,6 +1,9 @@
 {
   "name": "Queue",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "aliases": [
     "queuesimplepodcasts"
   ],

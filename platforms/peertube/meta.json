@@ -1,6 +1,9 @@
 {
   "name": "PeerTube",
   "active": true,
+  "categories": [
+    "social-video"
+  ],
   "url": "https://joinpeertube.org",
   "added": "2026-11-01",
   "flatSource": "official",

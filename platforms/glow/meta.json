@@ -1,6 +1,9 @@
 {
   "name": "Glow",
   "active": true,
+  "categories": [
+    "membership"
+  ],
   "url": "https://glow.fm",
   "added": "2026-12-08",
   "flatSource": "official",

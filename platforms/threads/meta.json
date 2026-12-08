@@ -1,6 +1,9 @@
 {
   "name": "Threads",
   "active": true,
+  "categories": [
+    "social-video"
+  ],
   "url": "https://www.threads.com",
   "added": "2026-10-26",
   "flatSource": "official",

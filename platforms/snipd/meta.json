@@ -1,6 +1,9 @@
 {
   "name": "Snipd",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://www.snipd.com",
   "added": "2023-02-06",
   "flatSource": "drawn",

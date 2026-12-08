@@ -1,6 +1,9 @@
 {
   "name": "Buy Me a Coffee",
   "active": true,
+  "categories": [
+    "support"
+  ],
   "url": "https://buymeacoffee.com",
   "added": "2026-10-26",
   "flatSource": "official",

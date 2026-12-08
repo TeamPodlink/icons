@@ -1,6 +1,10 @@
 {
   "name": "SiriusXM",
   "active": true,
+  "categories": [
+    "podcasts",
+    "music"
+  ],
   "url": "https://www.siriusxm.com",
   "added": "2024-01-12",
   "liquidGlass": {

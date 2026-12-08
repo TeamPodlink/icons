@@ -1,6 +1,9 @@
 {
   "name": "Podcast Guru",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "guidelinesUrl": "https://podcastguru.io/podcast-guru-branding/",
   "url": "https://podcastguru.io",
   "appStoreId": 1535235039,

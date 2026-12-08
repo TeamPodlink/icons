@@ -1,6 +1,9 @@
 {
   "name": "Acast+",
   "active": true,
+  "categories": [
+    "membership"
+  ],
   "url": "https://plus.acast.com",
   "added": "2026-12-08",
   "flatSource": "drawn",

@@ -1,6 +1,9 @@
 {
   "name": "Podkicker",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://play.google.com/store/apps/details?id=ait.podka",
   "added": "2023-02-06",
   "liquidGlass": {

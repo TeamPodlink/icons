@@ -1,6 +1,9 @@
 {
   "name": "CurioCaster",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://curiocaster.com",
   "added": "2023-02-06",
   "liquidGlass": {

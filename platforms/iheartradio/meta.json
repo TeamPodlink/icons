@@ -1,6 +1,10 @@
 {
   "name": "iHeartRadio",
   "active": true,
+  "categories": [
+    "podcasts",
+    "music"
+  ],
   "url": "https://www.iheart.com",
   "added": "2023-02-06",
   "guidelinesUrl": "https://brand.iheart.com/podcastlogo",

@@ -86,6 +86,7 @@ const out = readPlatforms().map(({ id, dir, meta }) => ({
   id,
   name: meta.name,
   active: meta.active !== false,
+  categories: meta.categories,
   aliases: meta.aliases ?? [],
   url: meta.url ?? null,
   added: meta.added ?? null,

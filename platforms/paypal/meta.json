@@ -1,6 +1,9 @@
 {
   "name": "PayPal",
   "active": true,
+  "categories": [
+    "support"
+  ],
   "url": "https://www.paypal.com",
   "added": "2026-10-26",
   "flatSource": "official",

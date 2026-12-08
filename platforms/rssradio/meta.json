@@ -1,6 +1,9 @@
 {
   "name": "RSSRadio",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "aliases": [
     "rsspodcasts"
   ],

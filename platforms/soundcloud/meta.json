@@ -1,6 +1,10 @@
 {
   "name": "Soundcloud",
   "active": true,
+  "categories": [
+    "podcasts",
+    "music"
+  ],
   "url": "https://soundcloud.com",
   "added": "2023-02-06",
   "guidelinesUrl": "https://press.soundcloud.com/media_kits/228462/",

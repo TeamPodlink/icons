@@ -1,6 +1,10 @@
 {
   "name": "YouTube Music",
   "active": true,
+  "categories": [
+    "music",
+    "podcasts"
+  ],
   "url": "https://music.youtube.com",
   "added": "2024-01-08",
   "flatSource": "drawn",

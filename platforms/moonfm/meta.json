@@ -1,6 +1,9 @@
 {
   "name": "Moon FM",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://moon.fm",
   "added": "2023-02-06",
   "flatSource": "official",

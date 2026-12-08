@@ -1,6 +1,10 @@
 {
   "name": "Netflix",
   "active": true,
+  "categories": [
+    "podcasts",
+    "social-video"
+  ],
   "url": "https://www.netflix.com",
   "added": "2026-05-17",
   "flatSource": "official",

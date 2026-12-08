@@ -1,6 +1,9 @@
 {
   "name": "Pod Engine",
   "active": true,
+  "categories": [
+    "podcast-resources"
+  ],
   "url": "https://www.podengine.ai",
   "added": "2024-05-08",
   "liquidGlass": {

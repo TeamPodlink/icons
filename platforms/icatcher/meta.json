@@ -1,6 +1,9 @@
 {
   "name": "iCatcher!",
   "active": true,
+  "categories": [
+    "podcasts"
+  ],
   "url": "https://www.joeisanerd.com",
   "added": "2026-08-18",
   "flatSource": "drawn",
