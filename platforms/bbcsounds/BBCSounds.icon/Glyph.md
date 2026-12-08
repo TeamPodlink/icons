@@ -18,7 +18,7 @@ plain `#000000`, while iOS uses the charcoal gradient kept in `icon.json`
 (see Background.md). The official bars carry 0.2 dp corner radii the old
 drawing lacked, and the BBC lettering replaces an earlier trace.
 
-The flat `icon.svg` and `badge.svg` use the same paths and placement.
+The flat `icon.svg` uses the same paths and placement.
 
 Previous drawing (to 2026-12-06): traced lettering plus rectangles measured
 from the App Store artwork, central RGB RMSE 4.19 against the Store at 256px.

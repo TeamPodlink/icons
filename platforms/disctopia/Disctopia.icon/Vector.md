@@ -1,6 +1,6 @@
 # Vector artwork — October 2026
 
-`Assets/glyph.svg` reuses the measured D/play paths and horizontal color gradient from the platform's vector icon, with the black plate removed. Its 32-unit canvas uses native layer scale 32. A redundant zero-radius arc was removed from the glyph, vector icon, and badge to avoid a CoreSVG warning; it traced a zero-length segment.
+`Assets/glyph.svg` reuses the measured D/play paths and horizontal color gradient from the platform's vector icon, with the black plate removed. Its 32-unit canvas uses native layer scale 32. A redundant zero-radius arc was removed from the glyph and vector icon to avoid a CoreSVG warning; it traced a zero-length segment.
 
 The separate background fill and dark specialization are retained. The former `glyph.png` is removed.
 

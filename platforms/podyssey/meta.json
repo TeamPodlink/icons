@@ -1,7 +1,7 @@
 {
   "name": "Podyssey",
   "active": false,
-  "guidelinesUrl": "https://podyssey.fm/podcast-creators#:~:text=Podyssey%20badge",
+  "guidelinesUrl": "https://podyssey.fm/podcast-creators",
   "added": "2026-02-08",
   "deprecated": {
     "since": "0.7.0",
