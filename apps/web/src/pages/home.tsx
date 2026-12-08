@@ -12,10 +12,10 @@ export const FACET_ROUTES: Record<GridFacet, string> = {
 };
 
 const FACET_TITLES: Record<GridFacet, string> = {
-  glass: "refraction · podcast app icons",
-  flat: "Vector · refraction",
-  compare: "Compare · refraction",
-  raster: "Raster · refraction",
+  glass: "Podlink Icons",
+  flat: "Vector · Podlink Icons",
+  compare: "Compare · Podlink Icons",
+  raster: "Raster · Podlink Icons",
 };
 
 const FACET_HEADINGS: Record<GridFacet, string> = {

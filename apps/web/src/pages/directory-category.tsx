@@ -8,7 +8,7 @@ export function CategoryPage() {
   const { category = "" } = useParams();
   const name = categoryNameFromSlug(category);
   const cards = getCardsByCategory(category);
-  useTitle(name ? `${name} · refraction` : "Not found · refraction");
+  useTitle(name ? `${name} · Podlink Icons` : "Not found · Podlink Icons");
   if (!name || cards.length === 0) return <NotFound />;
   return <Directory cards={cards} heading={name} />;
 }

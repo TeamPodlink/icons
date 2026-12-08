@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { Github } from "lucide-react";
-import { Logo } from "@/components/logo";
+import { MaterialsIcon } from "@/components/materials-icon";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 const REPO_URL = "https://github.com/TeamPodlink/icons";
@@ -10,11 +10,8 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full bg-neutral-100 px-2 py-3 md:px-4 md:py-4 dark:bg-neutral-950">
       <nav className="flex w-full items-center justify-between">
         <Link to="/" className="flex items-center space-x-2">
-          <Logo size={28} />
-          <h2 className="text-xl font-medium tracking-tight">refraction</h2>
-          <span className="mt-0.5 hidden text-sm text-neutral-500 sm:block dark:text-neutral-400">
-            podcast app icons · by Podlink
-          </span>
+          <MaterialsIcon size={28} />
+          <h2 className="text-xl font-medium tracking-tight">Podlink Icons</h2>
         </Link>
         <div className="flex h-5 items-center space-x-2.5">
           <ThemeToggle />

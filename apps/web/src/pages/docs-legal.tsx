@@ -4,7 +4,7 @@ import { useTitle } from "@/lib/use-title";
 const REPO_URL = "https://github.com/TeamPodlink/icons";
 
 export function LegalDocs() {
-  useTitle("Legal · refraction");
+  useTitle("Legal · Podlink Icons");
   return (
     <DocsPage
       title="Legal"

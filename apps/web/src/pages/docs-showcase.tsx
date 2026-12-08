@@ -30,7 +30,7 @@ const SHOWCASE: ShowcaseEntry[] = [
 ];
 
 export function ShowcaseDocs() {
-  useTitle("Showcase · refraction");
+  useTitle("Showcase · Podlink Icons");
   return (
     <DocsPage
       title="Showcase"

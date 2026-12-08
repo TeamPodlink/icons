@@ -160,7 +160,7 @@ export function IconDetailPage() {
   );
   const facetControlRef = useRef<HTMLDivElement>(null);
   const platform = resolvePlatform(id);
-  useTitle(platform ? `${platform.name} · refraction` : "Not found · refraction");
+  useTitle(platform ? `${platform.name} · Podlink Icons` : "Not found · Podlink Icons");
 
   // ← / → step to the previous / next platform of the grid this detail
   // was opened from (router state from the card; the home grid's Latest
