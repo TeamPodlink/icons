@@ -199,9 +199,9 @@ rights, and the package's MIT code license excludes these marks.
   for use and clear-space rules.
 - **Supporting Cast** (The Slate Group LLC) uses the six-shape symbol from
   `SC_logo_white.svg`, served by https://developers.supportingcast.fm/.
-- **Glow** (Libsyn) uses the lowercase g outlines from the SVG served by the
-  archived Glow homepage and the colors from its touch icon.
-- **Acast+** (Acast AB) uses the A from the sign-in page linked by
-  https://plus.acast.com/ and the colors from its favicon.
+- **Glow** (Libsyn) uses the logo from the SVG served by the archived Glow
+  homepage and the purple from its touch icon.
+- **Acast+** (Acast AB) uses the Acast wordmark from acast.com, a + traced
+  from Acast's "Acast+ Access" lockup, and the navy from Acast's favicon.
 
 See docs/membership-platform-icons.md for source links, hashes, and placement.

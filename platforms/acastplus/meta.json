@@ -3,7 +3,7 @@
   "active": true,
   "url": "https://plus.acast.com",
   "added": "2026-12-08",
-  "flatSource": "official",
+  "flatSource": "drawn",
   "liquidGlass": {
     "bundles": [
       {
@@ -13,7 +13,7 @@
         "file": "Acast.icon",
         "source": "flat-svg-split",
         "hasDark": true,
-        "renderHash": "f18711b6bf08",
+        "renderHash": "2c69f4e86351",
         "recipe": true,
         "rmse": 2.36
       }

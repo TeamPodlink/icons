@@ -74,15 +74,7 @@
               0,
               0
             ]
-          },
-          "fill-specializations": [
-            {
-              "appearance": "dark",
-              "value": {
-                "solid": "gray:1.00000,1.00000"
-              }
-            }
-          ]
+          }
         }
       ]
     }
