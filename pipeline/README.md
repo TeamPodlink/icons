@@ -10173,6 +10173,19 @@ them by hand. A fill fitted to a glass render keeps the fill it replaced
 as its flat fallback; that is the one kind of effect no heuristic can
 see, so declare it when fitting.
 
+**The one exception: Apple Podcasts' see-through person** (2026-12-08,
+maintainer's call). In Apple's flat the rings show through the person:
+the inner circle's edge across the shoulders, the outer ring's edge at
+the foot. `apple-person-flat` is the glass person's own fill
+(`apple-person`) with the glass person's fade
+(`apple-material-3-fade`) baked in as `stop-opacity`, sampled at 17 stops
+over the fade's span (y 368–921 in the person's 1024 space). It is a
+plain translucent gradient, not a mask, so the Figma export stays exact.
+The refraction, shadows and rims stay glass-only, so the edges are drawn
+where the rings are, not where glass bends them. `apple-flat/material.py`
+writes an opaque `apple-person-flat`; rerunning it undoes this, so
+re-derive the gradient afterwards.
+
 **Validation.** `validate.mjs` derives the flat variant of every source
 and fails on effect-looking markup that survives it: any `<filter>`, any
 id naming a specular or refraction element, any `filter`/`mask`/
