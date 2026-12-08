@@ -20,8 +20,7 @@
 //
 // Usage:
 //   node pipeline/anytimeplayer-flat/gen.mjs --svg     print icon.svg
-//   node pipeline/anytimeplayer-flat/gen.mjs --badge   print badge.svg
-//   node pipeline/anytimeplayer-flat/gen.mjs --write   write both into platforms/anytimeplayer/
+//   node pipeline/anytimeplayer-flat/gen.mjs --write   write platforms/anytimeplayer/icon.svg
 //   node pipeline/anytimeplayer-flat/gen.mjs --score [chrome|librsvg] [params.json]
 import { writeFileSync, readFileSync, mkdirSync, rmSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -171,10 +170,9 @@ export function paths(G) {
   const counters = ellipsePath(G.a.counter) + ellipsePath(G.p.counter);
   return { ring, tri, letters, counters };
 }
-export function svg(G = apply(M, R), { badge = false } = {}) {
+export function svg(G = apply(M, R)) {
   const { ring, tri, letters, counters } = paths(G);
   const body = `<path fill="#F90" d="M0 0h32v32H0z"/><path fill="#fff" fill-rule="evenodd" d="${ring}"/><path fill="#fff" d="${tri}"/><path fill="#F90" d="${letters}"/><path fill="#fff" d="${counters}"/>`;
-  if (badge) return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">\n  <defs><clipPath id="shape"><path d="M16 0C30.545 0 32 1.455 32 16S30.545 32 16 32S0 30.545 0 16S1.455 0 16 0Z"/></clipPath></defs>\n  <g clip-path="url(#shape)">${body}</g>\n</svg>\n`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">\n  ${body}\n</svg>\n`;
 }
 
@@ -203,8 +201,7 @@ export async function score(svgText, engine = "librsvg", work = "/tmp/anytimepla
 if (process.argv[1]?.endsWith("gen.mjs")) {
   const [cmd, ...rest] = process.argv.slice(2);
   if (cmd === "--svg") process.stdout.write(svg());
-  else if (cmd === "--badge") process.stdout.write(svg(undefined, { badge: true }));
-  else if (cmd === "--write") { writeFileSync(join(root, "platforms/anytimeplayer/icon.svg"), svg()); writeFileSync(join(root, "platforms/anytimeplayer/badge.svg"), svg(undefined, { badge: true })); console.log("wrote icon.svg + badge.svg"); }
+  else if (cmd === "--write") { writeFileSync(join(root, "platforms/anytimeplayer/icon.svg"), svg()); console.log("wrote icon.svg"); }
   else if (cmd === "--score") { const engine = rest[0] ?? "librsvg"; const G = rest[1] ? apply(M, JSON.parse(readFileSync(rest[1], "utf8"))) : apply(M, R); console.log(`central ${engine}: ${(await score(svg(G), engine)).toFixed(3)}`); }
-  else console.error("usage: gen.mjs --svg | --badge | --write | --score [chrome|librsvg] [refinements.json]");
+  else console.error("usage: gen.mjs --svg | --write | --score [chrome|librsvg] [refinements.json]");
 }

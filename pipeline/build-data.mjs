@@ -46,7 +46,7 @@ const diagnosis = existsSync(diagPath) ? JSON.parse(readFileSync(diagPath, "utf8
 
 // Which of a platform's facets carry raster (pixel) assets rather than
 // vectors: a Liquid Glass bundle whose Assets/ holds anything but SVG, or
-// a flat/badge SVG that embeds an <image>. Drives the dev-only "raster
+// a flat SVG that embeds an <image>. Drives the dev-only "raster
 // elements" lens — the vectorisation backlog.
 const svgHasImage = (file) =>
   existsSync(file) && /<image\b/i.test(readFileSync(file, "utf8"));
@@ -64,8 +64,6 @@ function rasterFacets(dir, meta) {
   )
     facets.push("glass");
   if (svgHasImage(join(dir, "icon.svg"))) facets.push("flat");
-  if (svgHasImage(join(dir, "badge.svg")) || svgHasImage(join(dir, "badge-dark.svg")))
-    facets.push("badge");
   return facets;
 }
 
@@ -80,10 +78,6 @@ const out = readPlatforms().map(({ id, dir, meta }) => ({
   popularityRank: popularityRank[id] ?? null,
   guidelinesUrl: meta.guidelinesUrl ?? null,
   hasFlat: existsSync(join(dir, "icon.svg")),
-  // Same rule as @podlink/icons build-static: badge.svg when present,
-  // else the icon.svg fallback on the house squircle. npm ships a badge
-  // for every platform with either; the site showed only badge.svg ones.
-  hasBadge: existsSync(join(dir, "badge.svg")) || existsSync(join(dir, "icon.svg")),
   flatSource: meta.flatSource ?? null,
   rasterFacets: rasterFacets(dir, meta),
   bundles: (meta.liquidGlass?.bundles ?? []).map((b) => ({

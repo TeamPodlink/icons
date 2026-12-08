@@ -28,12 +28,10 @@
 //             (rows 160–870, rms 1.4/255) and extrapolated to rows 0 and
 //             1023.
 //
-// Writes icon.svg and badge.svg (the same art on a circular plate — the
-// app is an Android app and its Play Store icon is a circle; badge files
-// carry their own clip, see packages/icons/scripts/build-static.ts).
+// Writes icon.svg.
 //
 // Usage: node pipeline/podcastrepublic-flat/generate.mjs [--square]
-//          [--glyph white|ramp] [--out <icon file>] [--badge-out <badge file>]
+//          [--glyph white|ramp] [--out <icon file>]
 //   --glyph ramp paints the glass material's measured vertical ramp on
 //   the glyph instead of the brand's flat white (scored, not shipped —
 //   see the README). --out alone writes only the icon.
@@ -48,7 +46,6 @@ const square = args.includes("--square");
 const glyph = flag("--glyph") ?? "white";
 const platformDir = join(dirname(fileURLToPath(import.meta.url)), "../../platforms/podcastrepublic");
 const out = flag("--out") ?? join(platformDir, "icon.svg");
-const badgeOut = flag("--badge-out") ?? (flag("--out") ? null : join(platformDir, "badge.svg"));
 
 // ---------------------------------------------------------------- transforms
 // SVG matrix(a b c d e f): (x, y) -> (a x + c y + e, b x + d y + f).
@@ -170,14 +167,3 @@ const svg =
   `</svg>\n`;
 writeFileSync(out, svg);
 console.log(`wrote ${out} (${svg.length} bytes, ring ${square ? "90°" : "90.331°"}, glyph ${glyph})`);
-
-if (badgeOut) {
-  const badge =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VIEW} ${VIEW}">\n` +
-    `  <!-- Podcast Republic badge: the flat (${provenance.replace(/\. Generator.*$/, "")}) on a circular plate. Generator: pipeline/podcastrepublic-flat/generate.mjs. -->\n` +
-    `  <defs>${gradDefs}<clipPath id="s"><circle cx="${VIEW / 2}" cy="${VIEW / 2}" r="${VIEW / 2}"/></clipPath></defs>\n` +
-    `  <g clip-path="url(#s)">${art}</g>\n` +
-    `</svg>\n`;
-  writeFileSync(badgeOut, badge);
-  console.log(`wrote ${badgeOut} (${badge.length} bytes)`);
-}

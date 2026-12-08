@@ -19,7 +19,7 @@
 // post; the two visible ropes; the basket bowl; the rim; the opening.
 //
 // Usage:
-//   node pipeline/airshow-flat/gen.mjs --svg | --badge | --write
+//   node pipeline/airshow-flat/gen.mjs --svg | --write
 //   node pipeline/airshow-flat/gen.mjs --score [chrome|librsvg] [refinements.json]
 import { writeFileSync, readFileSync, mkdirSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -160,14 +160,12 @@ export function paths(G) {
   const ropes = G.ropes.xs.map((x) => `M${P([x - G.ropes.w / 2, G.ropes.y1])}H${f(x + G.ropes.w / 2)}V${f(G.ropes.y2)}H${f(x - G.ropes.w / 2)}Z`);
   return { env, gores: [b0path, b1path, b2path, b3path], ring, hole, hub, ropes, bowl, rim, opening };
 }
-export function svg(G = apply(M, R), { badge = false } = {}) {
+export function svg(G = apply(M, R)) {
   const p = paths(G);
   const gradH = (id, stops) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" y1="0" y2="0" x1="${f(stops[0][0])}" x2="${f(stops.at(-1)[0])}">${stops.map(([x, c]) => `<stop offset="${((x - stops[0][0]) / (stops.at(-1)[0] - stops[0][0])).toFixed(3)}" stop-color="${c}"/>`).join("")}</linearGradient>`;
   const gradV = (id, stops) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${f(stops[0][0])}" y2="${f(stops.at(-1)[0])}">${stops.map(([y, c]) => `<stop offset="${((y - stops[0][0]) / (stops.at(-1)[0] - stops[0][0])).toFixed(3)}" stop-color="${c}"/>`).join("")}</linearGradient>`;
   const defs = `<linearGradient id="airshow-plate" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="32"><stop stop-color="${G.plate[0]}"/><stop offset="1" stop-color="${G.plate[1]}"/></linearGradient>${G.gores.map((g, i) => gradV(`airshow-g${i}`, g.stops)).join("")}${gradV("airshow-bowl", G.bowl.stops)}<linearGradient id="airshow-bowl-l" gradientUnits="userSpaceOnUse" x1="${f(G.bowl.shadeL.x1)}" x2="${f(G.bowl.shadeL.x2)}" y1="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity="${G.bowl.shadeL.a}"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>${gradH("airshow-ring", G.ring.stops)}${gradH("airshow-rim", G.rim.stops)}<clipPath id="airshow-env"><path d="${p.env}"/></clipPath><clipPath id="airshow-bowlclip"><rect x="0" y="${f(G.bowl.top)}" width="32" height="32"/></clipPath>`;
   const body = `<defs>${defs}</defs><path fill="url(#airshow-plate)" d="M0 0h32v32H0z"/><path fill="url(#airshow-g0)" d="${p.env}"/><g clip-path="url(#airshow-env)">${p.gores.map((d, i) => `<path fill="url(#airshow-g${i + 1})" d="${d}"/>`).join("")}</g><path fill="url(#airshow-ring)" d="${p.ring}"/><path fill="${G.ring.hole.fill}" d="${p.hole}"/><path fill="${G.hub.fill}" d="${p.hub}"/>${p.ropes.map((d, i) => `<path fill="${G.ropes.fills[i]}" d="${d}"/>`).join("")}<g clip-path="url(#airshow-bowlclip)"><path fill="url(#airshow-bowl)" d="${p.bowl}"/><path fill="url(#airshow-bowl-l)" d="${p.bowl}"/></g><path fill="url(#airshow-rim)" d="${p.rim}"/><path fill="${G.opening.fill}" d="${p.opening}"/>`;
-  // badge: the mark bare (it reads on both pills, as the 2026-09-14 raster crop did), viewBox the mark's bbox (211–812 × 109–916 px) padded 2%
-  if (badge) return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6.22 2.9 19.53 26.22">\n  ${body.replace(/<path fill="url\(#airshow-plate\)" d="M0 0h32v32H0z"\/>/, "")}\n</svg>\n`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">\n  ${body}\n</svg>\n`;
 }
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -185,8 +183,7 @@ export async function score(svgText, engine = "librsvg", work = "/tmp/airshow-fl
 if (process.argv[1]?.endsWith("gen.mjs")) {
   const [cmd, ...rest] = process.argv.slice(2);
   if (cmd === "--svg") process.stdout.write(svg());
-  else if (cmd === "--badge") process.stdout.write(svg(undefined, { badge: true }));
-  else if (cmd === "--write") { writeFileSync(join(root, "platforms/airshow/icon.svg"), svg()); writeFileSync(join(root, "platforms/airshow/badge.svg"), svg(undefined, { badge: true })); console.log("wrote icon.svg + badge.svg"); }
+  else if (cmd === "--write") { writeFileSync(join(root, "platforms/airshow/icon.svg"), svg()); console.log("wrote icon.svg"); }
   else if (cmd === "--score") { const engine = rest[0] ?? "librsvg"; const G = rest[1] ? apply(M, JSON.parse(readFileSync(rest[1], "utf8"))) : apply(M, R); console.log(`central ${engine}: ${(await score(svg(G), engine)).toFixed(3)}`); }
-  else console.error("usage: gen.mjs --svg | --badge | --write | --score [chrome|librsvg] [refinements.json]");
+  else console.error("usage: gen.mjs --svg | --write | --score [chrome|librsvg] [refinements.json]");
 }

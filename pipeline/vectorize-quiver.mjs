@@ -25,12 +25,12 @@
 //     [--stream] [--verbose]                      SSE mode (keeps long xhigh runs alive; events logged to <out>/*.events)
 //     [--dry-run]                                 print the request (image elided) and exit
 //     [--models]                                  list the account's models and exit
-//   node pipeline/vectorize-quiver.mjs --adopt <returned.svg> --only <slug> [--bbox "x0 y0 x1 y1"]
+//   node pipeline/vectorize-quiver.mjs --adopt <returned.svg> --only <slug>
 //     [--plate "#top,#bottom"] [--provenance "…"] [--input <file>] [--drop <id,id>]
 //     [--transform "tx ty s"] [--fit-bbox "x0 y0 x1 y1"]   placement override / registration onto the master's box (px)
 //     [--grade]                                             grade every colour to the master by a fitted affine RGB map
-//     writes platforms/<id>/icon.svg + badge.svg: the document plated on the declared canvas in the 32-unit frame,
-//     ids prefixed <slug>-q-, a provenance header; badge bare when --bbox (px, the mark's box) is given, plated otherwise
+//     writes platforms/<id>/icon.svg: the document plated on the declared canvas in the 32-unit frame,
+//     ids prefixed <slug>-q-, and a provenance header
 //
 // Sources for --only: glyph = the bundle's split artwork (Assets/glyph.png
 // or the first raster layer), master = packages/refraction/assets/<slug>.png
@@ -159,12 +159,8 @@ if (flag("--adopt")) {
   const group = `<g transform="translate(${tx.toFixed(4)} ${ty.toFixed(4)}) scale(${sc.toFixed(6)})">${art}</g>`;
   const head = `<!-- ${slug}: QuiverAI Image-to-SVG vectorization of ${basename(flag("--input") ?? src)} (${prov || "see pipeline/README.md"}), ${new Date().toLocaleDateString("sv-SE")}; plated on the declared canvas at scale ${scale.toFixed(6)}, ids prefixed ${slug}-q-. ${gradeNote} A derived drawing: flatSource drawn. Method: .claude/skills/icon-to-flat-svg, "Vectorizing through QuiverAI". -->`;
   const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">\n  ${head}\n  <defs>${plate}</defs><path fill="url(#${slug}-plate)" d="M0 0h32v32H0z"/>${group}\n</svg>\n`;
-  // badge: bare (viewBox = the artwork's bbox in 32 units + 2%, from --bbox "x0 y0 x1 y1" px) or plated under the house squircle
-  let badge;
-  if (flag("--bbox")) { const [x0, y0, x1, y1] = flag("--bbox").split(/\s+/).map(Number); const px = 0.02 * (x1 - x0), py = 0.02 * (y1 - y0); const v = [(x0 - px) * scale, (y0 - py) * scale, (x1 - x0 + 2 * px) * scale, (y1 - y0 + 2 * py) * scale].map((n) => n.toFixed(2)); badge = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v.join(" ")}">\n  ${head}\n  ${group}\n</svg>\n`; }
-  else badge = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">\n  ${head}\n  <defs>${plate}<clipPath id="shape"><path d="M16 0C30.545 0 32 1.455 32 16S30.545 32 16 32S0 30.545 0 16S1.455 0 16 0Z"/></clipPath></defs>\n  <g clip-path="url(#shape)"><path fill="url(#${slug}-plate)" d="M0 0h32v32H0z"/>${group}</g>\n</svg>\n`;
-  writeFileSync(join(b.platformDir ?? join(root, "platforms", b.platformId), "icon.svg"), icon); writeFileSync(join(b.platformDir ?? join(root, "platforms", b.platformId), "badge.svg"), badge);
-  console.log(`wrote platforms/${b.platformId}/icon.svg (${(icon.length / 1024).toFixed(1)} KB) and badge.svg (${flag("--bbox") ? "bare" : "plated"}); ${ids.length} ids prefixed; plate ${stops.join(" → ")}`);
+  writeFileSync(join(b.platformDir ?? join(root, "platforms", b.platformId), "icon.svg"), icon);
+  console.log(`wrote platforms/${b.platformId}/icon.svg (${(icon.length / 1024).toFixed(1)} KB); ${ids.length} ids prefixed; plate ${stops.join(" → ")}`);
   process.exit(0);
 }
 

@@ -22,7 +22,7 @@
 // gradient fills both.
 //
 // Usage:
-//   node pipeline/disctopia-flat/gen.mjs --svg | --badge | --write
+//   node pipeline/disctopia-flat/gen.mjs --svg | --write
 //   node pipeline/disctopia-flat/gen.mjs --score [chrome|librsvg] [refinements.json]
 import { writeFileSync, readFileSync, mkdirSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -162,13 +162,11 @@ export function paths(G) {
   d += `M${P(nTop.t2)}L${P(nBot.t2)}${arcCmd(C.stemR, nBot.t1, 0)}L${P(notch.t2)}${arcCmd(C.notchR, notch.t1, 0)}L${P(nTop.t1)}${arcCmd(C.stemR, nTop.t2, 0)}Z`;
   return { D, chevron: d };
 }
-export function svg(G = apply(M, R), { badge = false } = {}) {
+export function svg(G = apply(M, R)) {
   const { D, chevron } = paths(G);
   const x0 = G.gradient[0][0], x1 = G.gradient.at(-1)[0];
   const grad = `<linearGradient id="disctopia-g" gradientUnits="userSpaceOnUse" x1="${f(x0)}" y1="0" x2="${f(x1)}" y2="0">${G.gradient.map(([x, c]) => `<stop offset="${((x - x0) / (x1 - x0)).toFixed(3)}" stop-color="${c}"/>`).join("")}</linearGradient>`;
   const body = `<defs>${grad}</defs><path fill="#000" d="M0 0h32v32H0z"/><path fill="url(#disctopia-g)" fill-rule="evenodd" d="${D}"/><path fill="url(#disctopia-g)" fill-rule="evenodd" d="${chevron}"/>`;
-  // badge: the mark bare (it reads on both pills, as the raster badge it replaces did), viewBox the mark's bbox padded 2% in the icon's 32-unit space
-  if (badge) return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="8.46 5.86 16.64 20.28">\n  <defs>${grad}</defs><path fill="url(#disctopia-g)" fill-rule="evenodd" d="${D}"/><path fill="url(#disctopia-g)" fill-rule="evenodd" d="${chevron}"/>\n</svg>\n`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">\n  ${body}\n</svg>\n`;
 }
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -186,8 +184,7 @@ export async function score(svgText, engine = "librsvg", work = "/tmp/disctopia-
 if (process.argv[1]?.endsWith("gen.mjs")) {
   const [cmd, ...rest] = process.argv.slice(2);
   if (cmd === "--svg") process.stdout.write(svg());
-  else if (cmd === "--badge") process.stdout.write(svg(undefined, { badge: true }));
-  else if (cmd === "--write") { writeFileSync(join(root, "platforms/disctopia/icon.svg"), svg()); writeFileSync(join(root, "platforms/disctopia/badge.svg"), svg(undefined, { badge: true })); console.log("wrote icon.svg + badge.svg"); }
+  else if (cmd === "--write") { writeFileSync(join(root, "platforms/disctopia/icon.svg"), svg()); console.log("wrote icon.svg"); }
   else if (cmd === "--score") { const engine = rest[0] ?? "librsvg"; const G = rest[1] ? apply(M, JSON.parse(readFileSync(rest[1], "utf8"))) : apply(M, R); console.log(`central ${engine}: ${(await score(svg(G), engine)).toFixed(3)}`); }
-  else console.error("usage: gen.mjs --svg | --badge | --write | --score [chrome|librsvg] [refinements.json]");
+  else console.error("usage: gen.mjs --svg | --write | --score [chrome|librsvg] [refinements.json]");
 }

@@ -16,7 +16,7 @@
 // the bottom slit-side corner is sharp).
 //
 // Usage:
-//   node pipeline/podverse-flat/gen.mjs --svg | --badge | --write
+//   node pipeline/podverse-flat/gen.mjs --svg | --write
 //   node pipeline/podverse-flat/gen.mjs --score [chrome|librsvg] [refinements.json]
 import { writeFileSync, readFileSync, mkdirSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -103,11 +103,10 @@ export function pieces(G) {
   const pad = [{ op: "M", p: p1 }, { op: "A", r: D.topSlit.r, sweep: 1, p: p2 }, { op: "A", r: D.topOuter.r, sweep: 1, p: p4 }, { op: "L", p: p5 }, { op: "A", r: D.botOuter.r, sweep: 1, p: p6 }, { op: "L", p: p7 }];
   return { band, lobe, pad };
 }
-export function svg(G = apply(M, R), { badge = false } = {}) {
+export function svg(G = apply(M, R)) {
   const { band, lobe, pad } = pieces(G);
   const cup = serialize(lobe) + serialize(pad); // the left cup; the right one is its mirror about x = 16 (a transform, so no arc flag is re-derived)
   const body = `<path fill="#000" d="M0 0h32v32H0z"/><path fill="${MARK}" d="${serialize(band)}${cup}"/><path fill="${MARK}" d="${cup}" transform="matrix(-1 0 0 1 ${f(1024 + G.rightShift)} 0)"/>`;
-  if (badge) return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">\n  <defs><clipPath id="shape"><path d="M16 0C30.545 0 32 1.455 32 16S30.545 32 16 32S0 30.545 0 16S1.455 0 16 0Z"/></clipPath></defs>\n  <g clip-path="url(#shape)">${body}</g>\n</svg>\n`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">\n  ${body}\n</svg>\n`;
 }
 
@@ -135,8 +134,7 @@ export async function score(svgText, engine = "librsvg", work = "/tmp/podverse-f
 if (process.argv[1]?.endsWith("gen.mjs")) {
   const [cmd, ...rest] = process.argv.slice(2);
   if (cmd === "--svg") process.stdout.write(svg());
-  else if (cmd === "--badge") process.stdout.write(svg(undefined, { badge: true }));
-  else if (cmd === "--write") { writeFileSync(join(root, "platforms/podverse/icon.svg"), svg()); writeFileSync(join(root, "platforms/podverse/badge.svg"), svg(undefined, { badge: true })); console.log("wrote icon.svg + badge.svg"); }
+  else if (cmd === "--write") { writeFileSync(join(root, "platforms/podverse/icon.svg"), svg()); console.log("wrote icon.svg"); }
   else if (cmd === "--score") { const engine = rest[0] ?? "librsvg"; const G = rest[1] ? apply(M, JSON.parse(readFileSync(rest[1], "utf8"))) : apply(M, R); console.log(`central ${engine}: ${(await score(svg(G), engine)).toFixed(3)}`); }
-  else console.error("usage: gen.mjs --svg | --badge | --write | --score [chrome|librsvg] [refinements.json]");
+  else console.error("usage: gen.mjs --svg | --write | --score [chrome|librsvg] [refinements.json]");
 }

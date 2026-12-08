@@ -8,7 +8,7 @@
 // background samples (centre (512,432), R 750, rms 0.30/255). Ledger:
 // pipeline/README.md, "parasocial: the in-car flat measured into vectors".
 //
-// Usage: node pipeline/parasocial-flat/gen.mjs   rewrites platforms/parasocial/{icon,badge}.svg
+// Usage: node pipeline/parasocial-flat/gen.mjs   rewrites platforms/parasocial/icon.svg
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -48,7 +48,5 @@ const bar = `M${f(barX - BAR_HW)} ${f(barY0 + BAR_HW)}a${r} ${r} 0 0 1 ${f(2*BAR
 const dots = cols.flatMap((c) => c.ys.map((y) => `<circle cx="${f(c.x)}" cy="${f(y)}" r="${f(R_DOT)}"/>`)).join("");
 const art = `<path fill="url(#parasocial-unmasked__a)" d="M0 0h32v32H0z"/><g fill="url(#parasocial-unmasked__b)"><path d="${bar}"/>${dots}</g>`;
 const icon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 32 32"><defs>${bg}${ramp}</defs>${art}</svg>`;
-const badge = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 32 32">\n  <defs>${bg}${ramp}<clipPath id="shape"><path d="M16 0C30.545 0 32 1.455 32 16S30.545 32 16 32S0 30.545 0 16S1.455 0 16 0Z"/></clipPath></defs>\n  <g clip-path="url(#shape)">${art}</g>\n</svg>`;
 writeFileSync(join(out, "icon.svg"), icon + "\n");
-writeFileSync(join(out, "badge.svg"), badge + "\n");
 console.log("stops:", stops.map(([x,c])=>`${x.toFixed(1)}:${hex(c)}`).join(" "));

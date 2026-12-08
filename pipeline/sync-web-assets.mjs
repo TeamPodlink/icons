@@ -3,13 +3,16 @@
 // dev/build. Non-fatal when a source is missing.
 //
 // When VITE_ASSET_BASE is set (production builds: the site loads Liquid
-// Glass rasters from R2), the library copy is skipped — flat icons and
-// badges are always copied, since the site serves those itself.
+// Glass rasters from R2), the library copy is skipped. The site always
+// serves the flat icons itself.
 
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { glassAssetFiles, root } from "./lib.mjs";
+
+// Vite serves everything under public/, including leftovers from older builds.
+rmSync(join(root, "apps/web/public/badges"), { recursive: true, force: true });
 
 const jobs = [
   {
@@ -22,11 +25,6 @@ const jobs = [
   {
     src: join(root, "packages/icons/static/icons"),
     dest: join(root, "apps/web/public/flat"),
-    hint: "pnpm --filter @podlink/icons build",
-  },
-  {
-    src: join(root, "packages/icons/static/badges"),
-    dest: join(root, "apps/web/public/badges"),
     hint: "pnpm --filter @podlink/icons build",
   },
 ];
@@ -45,9 +43,6 @@ for (const { src, dest, hint, listFiles = readdirSync, skipCopy = false } of job
   // MIRROR, don't merge. cpSync only adds and overwrites, so a file the
   // source no longer has would linger here forever — and these dirs are
   // gitignored, so review never sees it while the site still ships it.
-  // Measured 2026-09-14: splitting the generic RSS mark out of rssradio
-  // left rssradio-{light,dark}.svg in public/badges, a badge for a
-  // platform with no badge artwork.
   let swept = 0;
   for (const f of readdirSync(dest))
     if (!keep.has(f)) { rmSync(join(dest, f), { recursive: true, force: true }); swept++; }

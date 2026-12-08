@@ -40,20 +40,22 @@ for (const { id, dir, meta } of platforms) {
   if (!/^[a-z0-9]+$/.test(id)) err(`${id}: folder name must be flat lowercase alphanumeric`);
   if (!meta.name) err(`${id}: meta.json missing "name"`);
   if (meta.url && !/^https:\/\//.test(meta.url)) err(`${id}: url must be https`);
-  // added: the platform's first-addition date (mined from git history —
-  // the original TeamPodlink/badges repo or this repo). Drives the
-  // site's "Sort by latest".
+  // added: the platform's first-addition date from git history. Drives
+  // the site's "Sort by latest".
   if (!meta.added) err(`${id}: meta.json missing "added" (YYYY-MM-DD first-addition date)`);
   else if (!/^\d{4}-\d{2}-\d{2}$/.test(meta.added))
     err(`${id}: added must be a YYYY-MM-DD date, got ${JSON.stringify(meta.added)}`);
   if (existsSync(join(dir, "icon-circle.svg")))
     err(`${id}/icon-circle.svg: remove retired artwork`);
-  for (const entry of readdirSync(dir, { withFileTypes: true }))
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (/^badge.*\.svg$/i.test(entry.name))
+      err(`${id}/${entry.name}: remove retired artwork`);
     if (entry.isDirectory() && entry.name.endsWith(".icon") && existsSync(join(dir, entry.name, "circle-layout.json")))
       err(`${id}/${entry.name}/circle-layout.json: remove retired layout`);
+  }
   // XML forbids "--" inside a comment; librsvg and Chrome refuse the whole
   // file, so a chatty header comment silently blanks an icon on the site.
-  for (const f of ["icon.svg", "icon-square.svg", "icon-superellipse.svg", "badge.svg", "badge-dark.svg"]) {
+  for (const f of ["icon.svg", "icon-square.svg", "icon-superellipse.svg"]) {
     const fp = join(dir, f);
     if (!existsSync(fp)) continue;
     for (const m of readFileSync(fp, "utf8").matchAll(/<!--([\s\S]*?)-->/g))
@@ -68,9 +70,6 @@ for (const { id, dir, meta } of platforms) {
     err(`${id}: active platform with icon.svg needs flatSource ("official" | "drawn")`);
   if (meta.active !== false && !meta.url)
     err(`${id}: active platform needs url`);
-  for (const k of ["badgeLabel", "badgeTitle"])
-    if (meta[k] !== undefined && (typeof meta[k] !== "string" || !meta[k].trim()))
-      err(`${id}: ${k} must be a non-empty string`);
   // deprecated: scheduled for removal in the next major @podlink/icons
   // release (issue #14). A deprecated platform is never offered as live.
   if (meta.deprecated !== undefined) {
@@ -216,25 +215,23 @@ for (const { id, dir, meta } of platforms) {
     ? JSON.parse(readFileSync(allowPath, "utf8")).allow ?? {}
     : {};
   for (const { id, dir } of platforms) {
-    for (const f of ["icon.svg", "badge.svg", "badge-dark.svg"]) {
-      const p = join(dir, f);
-      if (!existsSync(p)) continue;
-      const permitted = new Set(allow[`${id}/${f}`] ?? []);
-      for (const m of readFileSync(p, "utf8").matchAll(P3)) {
-        const v = m.slice(1, 4).map(Number);
-        if (!v.every((x) => Math.abs(x * 255 - Math.round(x * 255)) <= 0.02)) continue;
-        const key = v.join(" ");
-        if (permitted.has(key)) continue;
-        const hex = "#" + v.map((x) => Math.round(x * 255).toString(16).padStart(2, "0")).join("").toUpperCase();
-        err(
-          `${id}/${f}: color(display-p3 ${key}) is an exact n/255 in every ` +
-            `channel — the same-triple signature. Read as sRGB it is ${hex}. ` +
-            `Chrome will paint a DIFFERENT colour than that. Either declare ` +
-            `${hex}, or confirm it with ` +
-            `\`node pipeline/audit-declared-colors.mjs --only ${id}\` and add ` +
-            `it to pipeline/p3-allowlist.json`
-        );
-      }
+    const p = join(dir, "icon.svg");
+    if (!existsSync(p)) continue;
+    const permitted = new Set(allow[`${id}/icon.svg`] ?? []);
+    for (const m of readFileSync(p, "utf8").matchAll(P3)) {
+      const v = m.slice(1, 4).map(Number);
+      if (!v.every((x) => Math.abs(x * 255 - Math.round(x * 255)) <= 0.02)) continue;
+      const key = v.join(" ");
+      if (permitted.has(key)) continue;
+      const hex = "#" + v.map((x) => Math.round(x * 255).toString(16).padStart(2, "0")).join("").toUpperCase();
+      err(
+        `${id}/icon.svg: color(display-p3 ${key}) is an exact n/255 in every ` +
+          `channel — the same-triple signature. Read as sRGB it is ${hex}. ` +
+          `Chrome will paint a DIFFERENT colour than that. Either declare ` +
+          `${hex}, or confirm it with ` +
+          `\`node pipeline/audit-declared-colors.mjs --only ${id}\` and add ` +
+          `it to pipeline/p3-allowlist.json`
+      );
     }
   }
 }
