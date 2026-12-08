@@ -229,8 +229,8 @@ differently-scaled artwork — don't substitute it for the tint-law twin.
 
 ## Boundaries
 
-- Flat `icon.svg`/`badge.svg` facets are maintainer-authored; their
-  absence is fine (codegen skips platforms without `icon.svg`).
+- The optional flat `icon.svg` is maintained separately. See the
+  icon-to-flat-svg skill.
 - IPAs and extracted Apple/third-party binaries stay OUT of the repo —
   work in scratch; only the assembled `.icon` bundle (under the 8MB
   cap) is committed, per the artwork policy in CONTRIBUTING.md.

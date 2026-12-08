@@ -7,7 +7,6 @@ platforms/overcast/
   meta.json            name, url, aliases, guidelinesUrl,
                        liquidGlass bundle list
   icon.svg             flat 32×32 vector icon
-  badge.svg            badge artwork (badge-dark.svg if it differs)
   Overcast.icon/       Liquid Glass bundle (Icon Composer format);
                        any alternate would live beside the default
 ```
@@ -16,11 +15,10 @@ Platform ids are flat lowercase (`pocketcasts`); Liquid Glass bundle
 slugs are the platform id, plus `-variant` for any alternate icon
 (none shipped today).
 
-## Adding a flat icon or badge
+## Adding a flat icon
 
-Follow the existing conventions: `icon.svg` is a 32×32 (`viewBox="0 0
-32 32"`) square; badges follow the shapes in existing platforms. Run
-`pnpm --filter @podlink/icons validate`.
+Use an unmasked 32×32 square for `icon.svg` with `viewBox="0 0 32 32"`.
+Run `pnpm --filter @podlink/icons validate`.
 
 Vector icons support square and squircle output. Optional
 `icon-square.svg` and `icon-superellipse.svg` files
@@ -68,7 +66,7 @@ at release time (see below).
 ```sh
 node pipeline/build-assets.mjs     # render light+dark, set hasDark flags
 node pipeline/validate.mjs
-pnpm --filter @podlink/icons build # flat icons + badges + lib
+pnpm --filter @podlink/icons build # flat icons + lib
 pnpm --filter web build            # sanity: data + api + site
 # bump version in packages/refraction/package.json
 pnpm release:assets                # upload renders to R2 (immutable prefix)
@@ -84,8 +82,7 @@ Visually spot-check new icons (light and dark) before publishing.
 
 The code in this repository is MIT-licensed. **Icon artwork is not
 ours** — it remains the property of each platform's owner and is
-reproduced for identification purposes only, as podcast directories have
-always done with app badges. Only official, current icons are accepted
+reproduced for identification purposes only. Only official, current icons are accepted
 (no fan redesigns, no mockups). If you own an icon shown here and want
 it removed, open an issue or email the maintainer and it will be removed
 promptly.

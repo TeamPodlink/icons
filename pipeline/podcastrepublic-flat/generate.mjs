@@ -34,7 +34,7 @@
 //          [--glyph white|ramp] [--out <icon file>]
 //   --glyph ramp paints the glass material's measured vertical ramp on
 //   the glyph instead of the brand's flat white (scored, not shipped —
-//   see the README). --out alone writes only the icon.
+//   see the README).
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";

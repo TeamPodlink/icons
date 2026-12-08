@@ -20,9 +20,7 @@
 <!-- Complete for PRs that add or modify source icons. Skip for non-icon changes. -->
 
 - [ ] `icon.svg` exists for each platform (`viewBox="0 0 32 32"`, `xmlns` set)
-- [ ] `badge.svg` added if the badge icon needs different clipping than a squircle
-- [ ] `badge-dark.svg` added only if the dark variant visually differs from light
-- [ ] Entry added/updated in `src/data/platforms.json` with `id`, `name`, and `active`
+- [ ] `platforms/<id>/meta.json` records `name` and `active`
 - [ ] Platform ID is lowercase alphanumeric (no special characters)
 - [ ] `pnpm validate` passes
 - [ ] `pnpm build` completes without errors

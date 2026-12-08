@@ -94,7 +94,7 @@ async function api(path, init = {}, attempt = 0) {
 }
 
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-// ---- adoption: plate a returned document in the house frame and write the platform's facets with provenance
+// Adopt a returned document as icon.svg with its canvas and provenance.
 if (flag("--adopt")) {
   const slug = flag("--only"); const b = readBundles().find((x) => x.slug === slug); if (!b) { console.error("--adopt needs --only <slug>"); process.exit(2); }
   const src = flag("--adopt"); const q = readFileSync(src, "utf8");

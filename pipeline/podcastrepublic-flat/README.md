@@ -1,14 +1,12 @@
 # Podcast Republic flat — build recipe
 
-The flat (`platforms/podcastrepublic/icon.svg`, and `badge.svg` = the same
-art on a circular plate, as the old badge and the Play Store icon) is not a trace of the
-Liquid Glass bundle's asset; it is the two constructions that asset is a
-trace OF, rebuilt exactly and carried through the bundle's own layer
-transforms. No measurement feeds the geometry — only the background
-colours are fitted (on the sRGB master). Reproduce:
+The flat rebuilds the two geometric constructions behind the bundle
+artwork and applies the bundle's layer transforms. The generator fits
+the background colours to the sRGB master and writes
+`platforms/podcastrepublic/icon.svg`.
 
 ```sh
-node pipeline/podcastrepublic-flat/generate.mjs           # writes platforms/podcastrepublic/{icon,badge}.svg
+node pipeline/podcastrepublic-flat/generate.mjs
 ```
 
 | element | construction (asset units) | placement (from the bundle) |

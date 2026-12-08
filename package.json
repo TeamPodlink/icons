@@ -2,7 +2,7 @@
   "name": "refraction-monorepo",
   "private": true,
   "version": "0.0.0",
-  "description": "Podcast platform icons, badges, and Liquid Glass \u2014 directory site and npm packages.",
+  "description": "Flat and Liquid Glass podcast platform icons, a directory site, and an npm package.",
   "license": "MIT",
   "packageManager": "pnpm@10.15.0",
   "scripts": {

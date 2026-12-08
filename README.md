@@ -1,14 +1,13 @@
 # refraction
 
-Every podcast platform's icon, served three ways — by
+Flat and Liquid Glass podcast platform icons from
 [Podlink](https://pod.link). In the spirit of
 [svgl](https://github.com/pheralb/svgl).
 
 | Facet | What | How it ships |
 | --- | --- | --- |
 | **Liquid Glass** | Ground-truth renders of real `.icon` bundles by Apple's own Icon Composer renderer, light + dark renditions | Per-icon downloads on the [directory site](https://icons.podlink.com); images served from the immutable CDN prefix `icon-assets.podlink.com/<version>/` |
-| **Flat icons** | Hand-drawn 32×32 vectors, 89 platforms | [`@podlink/icons`](packages/icons) — SVG strings + React components |
-| **Badges** | "Listen on …" badges, light + dark | `@podlink/icons` static assets |
+| **Flat icons** | 32×32 vectors in square and squircle shapes | [`@podlink/icons`](packages/icons) provides SVG strings, React components, and static SVGs |
 
 Flat-era icons could be tiny hand-drawn SVGs. Liquid Glass icons are
 continuous fields — refraction, speculars, measured lighting — which no
@@ -20,10 +19,10 @@ calibrated to 1.8–5.1 visible-RGB RMSE against Apple's renderer.
 ## Repository layout
 
 ```
-platforms/<id>/        source of truth: meta.json + icon.svg + badge.svg
+platforms/<id>/        source of truth: meta.json + icon.svg
                        + .icon bundles — one folder per platform,
                        the unit of contribution
-packages/icons         @podlink/icons — flat icons + badges library
+packages/icons         @podlink/icons — flat icon library
 packages/refraction    @podlink/refraction — rendered Liquid Glass
                        rasters (generated; exists only in npm tarballs)
 packages/engine        procedural render engine + recipes (research)
@@ -35,7 +34,7 @@ pipeline               generation + validation scripts
 
 ```sh
 pnpm install
-pnpm --filter @podlink/icons build   # flat icons + badges (any platform)
+pnpm --filter @podlink/icons build   # flat icons (any platform)
 pnpm dev                             # site on http://localhost:4173
 ```
 

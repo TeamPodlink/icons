@@ -1,11 +1,11 @@
 ---
 name: icon-to-flat-svg
-description: Assemble a platform's flat facet (icon.svg + badge.svg, 32×32) mechanically from its Liquid Glass .icon bundle or other official vector material — declared fills, verbatim glyph paths, measured placement. Tracing is a documented last resort, taken only after every official vector source is ruled out — by measured primitives, or through QuiverAI's Image-to-SVG endpoint (pipeline/vectorize-quiver.mjs) for shaded artwork. Use when a platform is missing its flat icon, when asked to build icon.svg from a bundle, to convert a .icon to the flat facet, or to add a badge for a bundle-only platform.
+description: Assemble a platform's 32×32 flat icon (icon.svg) mechanically from its Liquid Glass .icon bundle or other official vector material — declared fills, verbatim glyph paths, measured placement. Tracing is a documented last resort, taken only after every official vector source is ruled out — by measured primitives, or through QuiverAI's Image-to-SVG endpoint (pipeline/vectorize-quiver.mjs) for shaded artwork. Use when a platform is missing its flat icon, when asked to build icon.svg from a bundle, or to convert a .icon to a flat icon.
 ---
 
 # .icon → flat facet: mechanical assembly
 
-Build `platforms/<id>/icon.svg` (and `badge.svg`) from a `.icon` bundle
+Build `platforms/<id>/icon.svg` from a `.icon` bundle
 by **assembly, not authorship**: wherever official vector material
 exists, every path comes from the developer's own SVG assets, every
 color from a declared value in `icon.json`, and every placement from
@@ -24,8 +24,7 @@ exists:
 - the decanted bundle ships vector layers (`Assets/*.svg`), or
 - the developer publishes official vector assets (press kit, guidelines).
 
-The worked example is `platforms/sodes/` (commit "sodes: flat icon +
-badge, mechanically assembled from the decanted bundle").
+See `platforms/sodes/icon.svg` for an example assembled from a decanted bundle.
 
 ## Exhaust the official sources first
 
@@ -148,8 +147,6 @@ with these additions:
   model, the effort, the response `id` and `request_id`, the date, the
   input image and its source, and the central RMSE against the master
   as plated. The ledger entry repeats them with the token counts.
-- **Badge**: as for any trace — the mark bare when it reads on both
-  pills (viewBox the mark's bbox + 2%), plated otherwise.
 - **The key**: `QUIVERAI_API_KEY` in the repo's gitignored `.env`,
   loaded by the tool with `process.loadEnvFile`; it is never printed
   and never belongs in a file the repo tracks.
@@ -221,9 +218,7 @@ layer's **declared light-appearance fill** — for sodes,
 `fill-specializations[0].value.solid = "gray:1.0"` ⇒ `fill="#fff"` —
 which matches how the app renders its glyph in flat contexts. If a
 layer has no fill-specialization, its SVG's own fills apply (copy them
-through unchanged). Dark-appearance specializations exist in the bundle
-but the flat facet currently ships light only (badge-dark.svg is the
-only dark surface, and only when artwork demands it).
+through unchanged). Use the light appearance for the flat icon.
 
 ## Layer geometry → 32×32 placement (scale-1 placement law)
 
@@ -294,23 +289,6 @@ Standardizing flat icons on the Apple mask is an **open maintainer
 decision** — until it's made, commit nothing that assumes the Apple
 path; keep the house default.
 
-## Badge assembly
-
-`badge.svg` = the same unmasked artwork wrapped in an inline house
-squircle clip (overcast/castro pattern):
-
-```svg
-<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 32 32">
-  <defs>…same gradient defs…<clipPath id="shape"><path d="M16 0C30.545 0 32 1.455 32 16S30.545 32 16 32S0 30.545 0 16S1.455 0 16 0Z"/></clipPath></defs>
-  <g clip-path="url(#shape)">…same content as icon.svg…</g>
-</svg>
-```
-
-build-static.ts composes the "Listen on" pill (frame + this mark +
-text-to-path wordmark) automatically; badge.svg is only the mark.
-`badge-dark.svg` is optional and only needed when the light mark fails
-on dark frames.
-
 ## Verification bar
 
 1. `pnpm --filter @podlink/icons build` — codegen must pick up the id.
@@ -318,7 +296,7 @@ on dark frames.
 3. `node pipeline/validate.mjs` — exit 0.
 4. Visual: render a review sheet against the ictool 1024 master
    (`packages/refraction/assets/<slug>.png`) — master | icon.svg @256 |
-   @32 | badge, in both masks. Rasterize the SVGs with **headless
+   icon.svg @32. Check the square and squircle outputs. Rasterize the SVGs with **headless
    Chrome** (copy `chromeRasterize` from `pipeline/build-svg-icons.mjs`)
    — librsvg (sharp) drops `color(display-p3 …)` to transparent, so a
    sharp-rendered sheet lies about every P3 icon. If you must use
