@@ -9,9 +9,9 @@
       "bottom.svg",
       "top.svg"
     ],
-    "composition": "The bottom and top crescent groups declare specular and show a signal in the September ablation. Their existing fades and shadows sit beneath the rims. The centre group has specular disabled.",
+    "composition": "The two crescents take shade from the plate and from the translucent center where their side bands cross it. The center has specular disabled.",
     "commands": [
-      "node pipeline/specular-flat.mjs apply --only castamatic --file icon.svg --src <(git show e46f151:platforms/castamatic/icon.svg) --layer \"#castamatic-material-2-layer\" --layer \"#castamatic-material-3-layer\""
+      "node pipeline/specular-flat.mjs apply --only castamatic --file icon.svg --src <(git show e46f151:platforms/castamatic/icon.svg) --layer \"#castamatic-material-2-layer\" --backdrop \"plate; #castamatic-material-1-layer => #cea8ad\" --parts both --occluded-by \"none\" --layer \"#castamatic-material-3-layer\" --backdrop \"plate; #castamatic-material-1-layer => #bcb9b9\" --parts both --occluded-by \"none\""
     ]
   },
   "verification": {
@@ -24,6 +24,17 @@
       "vectorVsStore": {
         "before": 4.91,
         "after": 4.22
+      }
+    },
+    "specularBackdrop": {
+      "date": "2026-12-07",
+      "vectorVsGlass": {
+        "before": 3.344,
+        "after": 3.313
+      },
+      "vectorVsStore": {
+        "before": 4.218,
+        "after": 4.202
       }
     }
   }

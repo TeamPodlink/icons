@@ -9,9 +9,9 @@
       "bottom-layer.svg (stems)",
       "top-layer.svg (diagonal)"
     ],
-    "composition": "The stems take shade from the dark plate. Carry light on the diagonal, whose side edges cross both the plate and the stems. The middle shadow gradient stays in paint order, and both declared group shadow opacities are zero.",
+    "composition": "The stems take shade from the plate. The diagonal takes shade from the plate and the stems, including the middle shadow gradient over the stems.",
     "commands": [
-      "node pipeline/specular-flat.mjs apply --only netflix --file icon.svg --src <(git show e46f151:platforms/netflix/icon.svg) --layer \"svg > g:nth-of-type(1)\" --backdrop \"plate\" --parts \"both\" --layer \"svg > g:nth-of-type(3)\" --backdrop \"none\" --parts \"light\""
+      "node pipeline/specular-flat.mjs apply --only netflix --file icon.svg --src <(git show e46f151:platforms/netflix/icon.svg) --layer \"svg > g:nth-of-type(1)\" --backdrop \"plate\" --parts both --occluded-by \"none\" --layer \"svg > g:nth-of-type(3)\" --backdrop \"plate; svg > g:nth-of-type(1) => #a1060f\" --parts both --occluded-by \"none\""
     ]
   },
   "verification": {
@@ -24,6 +24,17 @@
       "vectorVsStore": {
         "before": 4.09,
         "after": 3.62
+      }
+    },
+    "specularBackdrop": {
+      "date": "2026-12-07",
+      "vectorVsGlass": {
+        "before": 1.616,
+        "after": 1.133
+      },
+      "vectorVsStore": {
+        "before": 3.618,
+        "after": 3.428
       }
     }
   }

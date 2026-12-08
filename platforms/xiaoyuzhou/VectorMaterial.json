@@ -90,6 +90,17 @@
         "before": 7.49,
         "after": 5.63
       }
+    },
+    "specularBackdrop": {
+      "date": "2026-12-07",
+      "vectorVsGlass": {
+        "before": 5.627,
+        "after": 5.043
+      },
+      "vectorVsStore": {
+        "before": 5.568,
+        "after": 5.014
+      }
     }
   },
   "specular": {
@@ -99,15 +110,16 @@
       "band": 0.125,
       "crossExclusion": 0.0625,
       "light": "#fff at fill-opacity 0.28, inside up- and down-facing edges (the four-pair fit; a layer the light law does not take to white keeps it)",
-      "shade": "outside left- and right-facing edges: the backdrop through v' = 1.225·v − 0.357·Y709(v) − 34.8 (8-bit sRGB-coded, clipped in Display P3), taken on the plate under half the group's shadow where --shadow is given; none over a canvas of luma ≥ 254",
+      "shade": "outside left- and right-facing edges: the local backdrop through the frozen sRGB-coded, Display-P3-clipped shade law",
       "units": "32-unit canvas",
       "revised": "2026-12-07, from ictool instruments after reading the Metal shader (37 canvas colours, rms 0.39/255; the first law, v − 58·w, read rms 11.2 on the same set)"
     },
     "lawFit": "applied per layer (multi-layer bundle)",
     "commands": [
-      "node pipeline/specular-flat.mjs apply --only xiaoyuzhou --file icon.svg --layer \"#xiaoyuzhou-material-1-layer\" --layer \"#xiaoyuzhou-material-2-layer\""
+      "node pipeline/specular-flat.mjs apply --only xiaoyuzhou --file icon.svg --src <(git show e538925~1:platforms/xiaoyuzhou/icon.svg) --layer \"#xiaoyuzhou-material-1-layer\" --backdrop \"plate\" --parts both --occluded-by \"none\" --layer \"#xiaoyuzhou-material-2-layer\" --backdrop \"plate; #xiaoyuzhou-material-1-layer => linear(0 8.44 0 23.22, #3fb7db, #3fb7da, #5eb6ce, #84c5d3, #92bec5)\" --parts both --occluded-by \"none\""
     ],
     "ids": "xiaoyuzhou-specular-<n> (rim paths; -shade gradient when the plate is a gradient)",
-    "appliedTo": "the flat as it was before the rim (git show e538925~1:platforms/xiaoyuzhou/<file>), passed with --src; the tool refuses a file that already carries one"
+    "appliedTo": "the flat as it was before the rim (git show e538925~1:platforms/xiaoyuzhou/<file>), passed with --src; the tool refuses a file that already carries one",
+    "composition": "The globe takes shade from the plate. The foreground ring takes shade from the globe within its silhouette and from the plate outside it."
   }
 }

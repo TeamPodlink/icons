@@ -14,6 +14,9 @@
 //        [--file icon.svg] [--src <svg>] [--out <svg>] [--d 0.125] [--e <d/2>] [--light <opacity>] [--no-shade] [--raw]
 //        [--backdrop "<paint>|plate|none"]   per --layer, same order: what lies beneath the
 //                                            layer's side edges (default: the full-bleed plate)
+//          Append "; <selector> => <paint>" for each region above the base paint, back to front.
+//          Paint can also be linear(x1 y1 x2 y2, color, color, …) with evenly spaced stops
+//          in the rim's coordinates. Use the composite colour where the backdrop is translucent.
 //        [--parts both|light|shade]          per --layer, same order
 //        [--occluded-by "<css selector>|none"]  per --layer, same order: clip both bands
 //                                            where an opaque higher layer covers them
@@ -187,6 +190,15 @@ function selectOne(sel) {
   return els[0];
 }
 const targets = layers.map(selectOne);
+const backdropSpecs = targets.map((_, i) => {
+  const [base = "plate", ...specs] = (backdrops[i] ?? "").split(";").map((part) => part.trim());
+  const regions = specs.map((spec) => {
+    const [selector, paint, extra] = spec.split("=>").map((part) => part.trim());
+    if (!selector || !paint || extra !== undefined) throw new Error(`expected a backdrop region "selector => paint": ${spec}`);
+    return { selector, element: selectOne(selector), paint };
+  });
+  return { base: base || "plate", regions };
+});
 let defs = svg.querySelector("defs");
 
 // ---- the shade law, measured on ictool instruments (ledger, "The shader
@@ -251,6 +263,28 @@ function shadePaint(paint, id, shadow = null, inside = null) {
   for (const st of c.querySelectorAll("stop")) st.setAttribute("stop-color", hex(shadeRGB(pre(parseColour(st.getAttribute("stop-color") ?? "#000")))));
   defs.appendChild(c);
   return `url(#${id}-${inside ?? "shade"})`;
+}
+function backdropShadePaint(paint, id, shadow) {
+  const ramp = /^linear\(([^,]+),(.+)\)$/.exec(paint);
+  if (!ramp) return shadePaint(paint, id, shadow);
+  const coordinates = ramp[1].trim().split(/\s+/).map(Number);
+  const colors = ramp[2].split(/,(?![^()]*\))/).map((color) => color.trim());
+  if (coordinates.length !== 4 || !coordinates.every(Number.isFinite) || colors.length < 2) {
+    throw new Error(`invalid backdrop gradient: ${paint}`);
+  }
+  const g = d.createElementNS(NS, "linearGradient");
+  g.setAttribute("id", `${id}-shade`);
+  g.setAttribute("gradientUnits", "userSpaceOnUse");
+  ["x1", "y1", "x2", "y2"].forEach((key, i) => g.setAttribute(key, String(coordinates[i])));
+  for (const [i, color] of colors.entries()) {
+    parseColour(color);
+    const stop = d.createElementNS(NS, "stop");
+    stop.setAttribute("offset", String(+(i / (colors.length - 1)).toFixed(6)));
+    stop.setAttribute("stop-color", shadePaint(color, id, shadow) ?? color);
+    g.appendChild(stop);
+  }
+  defs.appendChild(g);
+  return `url(#${id}-shade)`;
 }
 /** Every colour a paint can show: itself, or its gradient's stops. null = not readable. */
 function paintColours(paint) {
@@ -322,6 +356,33 @@ function bitmap(path, { x0, y0, w, h }) {
     }
   });
   return m;
+}
+/** Divide the shade by the visible backdrop regions, from front to back. */
+function shadeRegions(band, basePaint, regions, base) {
+  const [left, top, right, bottom] = band.getBounds();
+  const x0 = Math.floor(left * CHECK) - 1, y0 = Math.floor(top * CHECK) - 1;
+  const box = { x0, y0, w: Math.ceil(right * CHECK) - x0 + 1, h: Math.ceil(bottom * CHECK) - y0 + 1 };
+  let remainder = band;
+  const pieces = [];
+  for (const { selector, element, paint } of regions.toReversed()) {
+    const region = silhouette(element, [], base);
+    const within = op(remainder, region, "Intersect");
+    if (within.isEmpty()) continue;
+    const outside = op(remainder, region, "Difference");
+    const expected = bitmap(remainder, box), cover = bitmap(region, box);
+    const inPixels = bitmap(within, box), outPixels = bitmap(outside, box);
+    const partition = expected.map((v, i) => v !== (inPixels[i] | outPixels[i]) ||
+      (cover[i] ? outPixels[i] : inPixels[i]) || (inPixels[i] && outPixels[i]));
+    for (let y = 1; y < box.h - 1; y++) for (let x = 1; x < box.w - 1; x++) {
+      const i = y * box.w + x;
+      if (partition[i] && [-box.w, 0, box.w].every((row) => [-1, 0, 1].every((col) => partition[i + row + col]))) {
+        throw new Error(`backdrop region ${selector} disagrees with the bitmap check`);
+      }
+    }
+    pieces.unshift({ path: within, paint });
+    remainder = outside;
+  }
+  return [{ path: remainder, paint: basePaint }, ...pieces];
 }
 /** The two bands of S, each from the first formulation the bitmaps confirm. */
 function bands(S, name, occluder, leaves = null) {
@@ -434,14 +495,27 @@ targets.forEach((el, k) => {
   const g = d.createElementNS(NS, "g"); g.setAttribute("id", id);
   const mk = (p, attrs) => { const e = d.createElementNS(NS, "path"); for (const [a, v] of Object.entries(attrs)) e.setAttribute(a, v); if (p.getFillType() === ck.FillType.EvenOdd) e.setAttribute("fill-rule", "evenodd"); e.setAttribute("d", fmt(p)); g.appendChild(e); };
   if (!defs) { defs = d.createElementNS(NS, "defs"); svg.insertBefore(defs, svg.firstChild); }
-  const backdrop = backdrops[k] === "plate" ? plate?.getAttribute("fill") : backdrops[k] ?? plate?.getAttribute("fill");
+  const { base: basePaint, regions } = backdropSpecs[k];
+  const backdrop = basePaint === "plate" ? plate?.getAttribute("fill") : basePaint;
   const part = parts[k] ?? "both";
   const tint = shadows[k] ? /^layer:([\d.]+)$/.exec(shadows[k].split(",")[3] ?? "")?.[1] : null;
   // a layer-colour shadow has no one colour to pre-shadow a plate with: it is for the canvases that take no shade
-  if (tint && backdrop && backdrop !== "none" && shadePaint(backdrop, `${id}-probe`) !== null) throw new Error("--shadow layer:<k>: only over a backdrop that takes no shade (white, or --backdrop none)");
+  if (tint && (regions.length || (backdrop && backdrop !== "none" && shadePaint(backdrop, `${id}-probe`) !== null))) throw new Error("--shadow layer:<k>: only over a backdrop that takes no shade (white, or --backdrop none)");
   const shadowOf = shadows[k] && !tint ? ((q) => ({ a: +q[2], c: parseColour(q[3] ?? "#000") }))(shadows[k].split(",")) : null;
-  const paint = SHADE && part !== "light" && backdrop && backdrop !== "none" ? shadePaint(backdrop, id, shadowOf) : null;
-  if (paint) mk(shade, { fill: paint });
+  const shadeFills = [];
+  if (SHADE && part !== "light") {
+    for (const { selector, element } of regions) {
+      if (element === anchor.parentNode || !anchor.parentNode.contains(element)) {
+        throw new Error(`backdrop region ${selector} must share the rim's parent or be nested within it`);
+      }
+    }
+    const pieces = regions.length ? shadeRegions(shade, backdrop, regions, anchor.parentNode) : [{ path: shade, paint: backdrop }];
+    for (const [i, { path, paint }] of pieces.entries()) {
+      if (!paint || paint === "none" || (regions.length && path.isEmpty())) continue;
+      const fill = backdropShadePaint(paint, i ? `${id}-region-${i}` : id, shadowOf);
+      if (fill) { mk(path, { fill }); shadeFills.push(`${fmt(path).length} B ${fill}`); }
+    }
+  }
   let insideN = 0;
   for (const piece of inside ?? []) {
     const q = shadePaint(piece.paint, id, null, `inside${inside.length > 1 ? `-${insideN + 1}` : ""}`);
@@ -498,7 +572,7 @@ targets.forEach((el, k) => {
     const wrap = d.createElementNS(NS, "g"); wrap.setAttribute("id", `${only}-material-${n}-hole`); wrap.setAttribute("filter", `url(#${fid})`);
     parent.insertBefore(wrap, holeEls[0]); for (const h of holeEls) wrap.appendChild(h);
   }
-  console.log(`${layers[k]} → ${id}: ${insideN ? `inside shade ×${insideN} @${insideA}, ` : ""}${HOLE_SHADOW && holeEls.length ? `hole shadow ${HOLE_SHADOW}, ` : ""}light ${lightA > 0 && part !== "shade" ? `${fmt(light).length} B @${lightA}` : "none"}, shade ${paint ? `${fmt(shade).length} B ${paint}` : "none"}${shadows[k] ? `, shadow ${shadows[k]}` : ""}`);
+  console.log(`${layers[k]} → ${id}: ${insideN ? `inside shade ×${insideN} @${insideA}, ` : ""}${HOLE_SHADOW && holeEls.length ? `hole shadow ${HOLE_SHADOW}, ` : ""}light ${lightA > 0 && part !== "shade" ? `${fmt(light).length} B @${lightA}` : "none"}, shade ${shadeFills.join(", ") || "none"}${shadows[k] ? `, shadow ${shadows[k]}` : ""}`);
 });
 const out = new dom.window.XMLSerializer().serializeToString(d);
 writeFileSync(file, out.endsWith("\n") ? out : out + "\n");

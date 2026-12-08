@@ -9767,3 +9767,29 @@ here.
 - *The opaque light and the refitted fills: no.* The light at full
   strength lost on the translucent coloured layers of the second pass,
   and the fill refit needs per-icon ictool ablations.
+
+## Side shade on stacked layers (2026-12-07)
+
+The sweep covered the five remaining flats with multiple recorded rim
+layers and all other `VectorMaterial.json` bundles. Yoto qualified
+because its glass face sits over a separate shadow layer. Audible,
+Castbox, Pandora, Pocket Casts, RSS, and Snipd use full-bleed backdrop
+artwork under their glass.
+
+`--backdrop` accepts `base; selector => paint` and takes additional
+regions in paint order. The selector splits the side band at the lower
+artwork's silhouette. Each piece uses the existing shade law on its own
+paint. Solid colours and gradient stops came from Chrome samples of
+the composited flat below the rim. The fitted gradients approximate
+continuous changes across translucent artwork and shadows.
+
+Central RMSE at 256 px, before → trial. Adoption follows the Glass score.
+
+| Flat | Glass | App Store | Result |
+| --- | ---: | ---: | --- |
+| castamatic | 3.344 → 3.313 | 4.218 → 4.202 | Adopted. Both crescents cross the center. |
+| moonfm | 7.311 → 10.036 | 7.538 → 10.420 | Skipped. Additional shade around the chevrons darkened the M's perimeter. |
+| netflix | 1.616 → 1.133 | 3.618 → 3.428 | Adopted. The diagonal shades the stems and their overlaid shadow, plus the exposed plate. |
+| overcast | 3.7860 → 3.7865 | 4.428 → 4.437 | Skipped. Sampling the cream circle yielded essentially the same Glass score. |
+| xiaoyuzhou | 5.627 → 5.043 | 5.568 → 5.014 | Adopted. The foreground ring shades the globe where they overlap. |
+| yoto | 3.168 → 3.184 | 5.004 → 5.029 | Skipped. Including the baked shadow in the shade paint raised drift. |
