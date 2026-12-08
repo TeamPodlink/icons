@@ -25,14 +25,19 @@ for `com.magnolia.thepodcastapp` (3.0.660, version code 660) uses a
 The developer publicly links the same App Store artwork in their
 [app listing submission](https://forums.commentcamarche.net/forum/affich-38317859-demande-d-ajout-d-un-logiciel-l-appli-podcast-the-podcast).
 
-The flat was traced locally with VTracer 1.0.0 from a 320 px Lanczos
-resize of the marketing PNG. The trace uses stacked splines, 8-bit color
-precision, speckle threshold 4, layer difference 1, length threshold 4 px,
-path precision 1, and optimization level 2. The image fills the canvas
-at its original composition. The trace keeps the subjects and palette
-with simplified shading and texture. Against the source in headless
-Chrome, RGB RMSE is 14.69/255 over the central 60% at 256 px, 11.67/255
-over the full frame at 256 px, and 7.02/255 at 32 px.
+The compact trace uses a 288 px Lanczos resize of the marketing PNG.
+After bilateral smoothing, k-means in CIELAB assigns the image to 22
+color clusters. Components smaller than three working pixels
+are merged into neighboring regions. Smoothed marching contours are
+simplified at 0.75 working pixels and quantized to half-pixel coordinates.
+Each retained foreground color uses one compound path. A vertical
+gradient and five radial gradients fit the blue backdrop and floor
+lighting sampled from the source. The SVG is 32,972 bytes, down from
+630,934 bytes.
+
+Against the source in headless Chrome, RGB RMSE over the central 60% at
+256 px went from 14.69/255 to 18.46/255. The compact trace scores
+15.31/255 over the full frame at 256 px and 12.06/255 at 32 px.
 
 ## Source SHA-256
 
@@ -51,3 +56,6 @@ over the full frame at 256 px, and 7.02/255 at 32 px.
 | [Podcasts Tracker developer site lockup SVG](https://jonathanantoine.com/assets/img/podcast.logo-white.svg) | `c222e2d09e221d5b9d0bd03fba06c44ebb224056e28fb1ccc2a32f599c8dc928` |
 | [Podcasts Tracker Google Play PNG](https://play-lh.googleusercontent.com/sMlNu5QI5T2dlwbJG58HRF1ExUHqOCTOnroRsxb7e1iHdIT9i6v6Ay1odbwkWTW2-QbZUS7V1VQIInt3EV4t=s0-br30) | `6348830777d764b40047d9fd25cfc5e45b8f5f8662fed164ee92a965e7152c97` |
 | [Podcasts Tracker App Store marketing PNG](https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/4e/5c/1d/4e5c1d17-2eed-c287-3c3f-78160c83b828/appicon-1x_U007emarketing-0-8-0-85-220-0.png/1024x1024bb.png) | `6a95afe923a1f58296c0c02357b594a789d8ec5fd0cc6c7d82d83429b4d6798b` |
+
+The [compact flat SVG for The Podcast App](../platforms/thepodcastapp/icon.svg)
+has SHA-256 `0c23450b374bddd52e1a261d5947cb548d9d1d25be9cd66ee9f059229f8d645b`.

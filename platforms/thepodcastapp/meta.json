@@ -18,9 +18,9 @@
         "source": "flat-svg",
         "appStoreId": 6754806244,
         "playStoreId": "com.magnolia.thepodcastapp",
-        "renderHash": "369c192184f6",
+        "renderHash": "d81d68a7ee8f",
         "recipe": true,
-        "rmse": 2.03
+        "rmse": 2.21
       }
     ]
   }
