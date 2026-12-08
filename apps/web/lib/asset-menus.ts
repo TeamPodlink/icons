@@ -1,7 +1,8 @@
-import { VECTOR_SHAPE_LABELS, type VectorShape } from "./vector-shape";
-// Copy / Download menu trees per variant, shared by the detail toolbar's
-// anchored dropdowns and the grid card's context menu. Liquid Glass actions
-// use the Default rendition, with nested submenus for AVIF and WebP sizes.
+// Copy / Download menu trees, shared by the detail toolbar's anchored
+// dropdowns and the grid card's context menu. Vector actions serve the
+// superellipse SVG (the only shape the site offers; @podlink/icons ships
+// all three). Liquid Glass actions use the Default rendition, with nested
+// submenus for AVIF and WebP sizes.
 
 import {
   CodeXml,
@@ -12,6 +13,7 @@ import {
   Image as ImageIcon,
 } from "lucide-react";
 import type { ContextMenuItem } from "@/components/context-menu";
+import { MaterialsIcon } from "@/components/materials-icon";
 import {
   copyImage,
   copySvg,
@@ -19,20 +21,18 @@ import {
   downloadAsset,
 } from "@/lib/asset-actions";
 import { embedHtml } from "@/lib/embed-html";
+import { ICON_VARIANT_LABELS, type IconVariant } from "@/lib/icon-variant";
 import {
   assetPath,
   flatFilename,
   flatPath,
-  rasterPath,
-  type AssetFacet,
-  type Facet,
   type GlassBundle,
   type Platform,
 } from "@/lib/platforms";
 
 const SIZES = [32, 64, 128, 256, 512] as const;
 
-/** One AVIF/WebP size submenu: 32…512 of the visible rendition. */
+/** One AVIF/WebP size submenu: 32…512 of the Default rendition. */
 function sizeRows(bundle: GlassBundle, format: "avif" | "webp"): ContextMenuItem[] {
   return SIZES.map((size) => ({
     label: `${size} px`,
@@ -44,158 +44,100 @@ function sizeRows(bundle: GlassBundle, format: "avif" | "webp"): ContextMenuItem
   }));
 }
 
-function glassCopyItems(bundle: GlassBundle): ContextMenuItem[] {
+/** "SVG" when one variant is on offer (the detail page's choice), else
+ *  one row per variant: "Glass SVG", "Flat SVG". */
+const svgLabel = (variant: IconVariant, variants: IconVariant[]) =>
+  variants.length === 1 ? "SVG" : `${ICON_VARIANT_LABELS[variant]} SVG`;
+
+/** Copy options: the SVG in each offered variant, then the Liquid Glass
+ *  PNG and its <picture> embed. */
+export function copyItemsFor(platform: Platform, variants: IconVariant[]): ContextMenuItem[] {
+  const bundle = platform.bundles[0];
   return [
-    {
-      label: "PNG 1024",
-      icon: ImageIcon,
+    ...variants.map((variant) => ({
+      label: svgLabel(variant, variants),
+      icon: FileImage,
       onSelect: () =>
-        copyImage(
-          assetPath(bundle.slug),
-          `${bundle.title} — 1024px PNG`
+        copySvg(
+          flatPath(platform.id, "superellipse", variant),
+          `${platform.name} — ${ICON_VARIANT_LABELS[variant]} SVG`
         ),
-    },
-    {
-      label: "Embed HTML",
-      icon: CodeXml,
-      onSelect: () =>
-        copyText(embedHtml(bundle), `${bundle.title} — <picture> embed`),
-    },
+    })),
+    ...(bundle
+      ? [
+          {
+            label: "Liquid Glass PNG",
+            icon: ImageIcon,
+            onSelect: () => copyImage(assetPath(bundle.slug), `${bundle.title} — 1024px PNG`),
+          },
+          {
+            label: "Liquid Glass embed HTML",
+            icon: CodeXml,
+            onSelect: () => copyText(embedHtml(bundle), `${bundle.title} — <picture> embed`),
+          },
+        ]
+      : []),
   ];
 }
 
-function glassDownloadItems(bundle: GlassBundle): ContextMenuItem[] {
+/** Download options: the SVG in each offered variant, then the Liquid
+ *  Glass rasters (PNG 1024, AVIF and WebP sizes). */
+export function downloadItemsFor(platform: Platform, variants: IconVariant[]): ContextMenuItem[] {
+  const bundle = platform.bundles[0];
   return [
-    {
-      label: "PNG 1024",
-      icon: ImageIcon,
+    ...variants.map((variant) => ({
+      label: svgLabel(variant, variants),
+      icon: FileImage,
       onSelect: () =>
         downloadAsset(
-          assetPath(bundle.slug),
-          `${bundle.slug}.png`
+          flatPath(platform.id, "superellipse", variant),
+          flatFilename(platform.id, "superellipse", variant)
         ),
-    },
-    {
-      label: "AVIF",
-      icon: FileImage,
-      children: sizeRows(bundle, "avif"),
-    },
-    {
-      label: "WebP",
-      icon: FileImage,
-      children: sizeRows(bundle, "webp"),
-    },
+    })),
+    ...(bundle
+      ? [
+          {
+            label: "Liquid Glass",
+            icon: MaterialsIcon,
+            children: [
+              {
+                label: "PNG 1024",
+                icon: ImageIcon,
+                onSelect: () => downloadAsset(assetPath(bundle.slug), `${bundle.slug}.png`),
+              },
+              { label: "AVIF", icon: FileImage, children: sizeRows(bundle, "avif") },
+              { label: "WebP", icon: FileImage, children: sizeRows(bundle, "webp") },
+            ],
+          },
+        ]
+      : []),
   ];
 }
 
-function vectorCopyItems(platform: Platform, shape: VectorShape): ContextMenuItem[] {
+/** Dev server only: reveal a source in Finder through the vite.config.ts
+ *  /__reveal middleware. import.meta.env.DEV folds at build time, so a
+ *  production build drops the rows and their fetch. */
+function revealItems(platform: Platform): ContextMenuItem[] {
+  if (!import.meta.env.DEV) return [];
+  const reveal = (facet: "flat" | "glass") => () =>
+    void fetch(`/__reveal?${new URLSearchParams({ platform: platform.id, facet })}`);
   return [
-    {
-      label: "SVG",
-      icon: FileImage,
-      onSelect: () =>
-        copySvg(flatPath(platform.id, shape), `${platform.name} — ${VECTOR_SHAPE_LABELS[shape]} SVG`),
-    },
+    { label: "Open icon.svg in Finder", icon: FolderOpen, onSelect: reveal("flat") },
+    ...(platform.bundles.length > 0
+      ? [{ label: "Open .icon in Finder", icon: FolderOpen, onSelect: reveal("glass") }]
+      : []),
   ];
 }
 
-function vectorDownloadItems(platform: Platform, shape: VectorShape): ContextMenuItem[] {
+/** The one context-menu tree — Copy ▸, Download ▸ and, on the dev
+ *  server, the Finder reveals. The detail's hero menu IS this list; the
+ *  grid card prepends "Open details", so the two can never drift apart. */
+export function menuItemsFor(platform: Platform, variants: IconVariant[]): ContextMenuItem[] {
+  if (!platform.hasFlat && platform.bundles.length === 0) return revealItems(platform);
+  const shown = platform.hasFlat ? variants : [];
   return [
-    {
-      label: "SVG",
-      icon: FileImage,
-      onSelect: () =>
-        downloadAsset(flatPath(platform.id, shape), flatFilename(platform.id, shape)),
-    },
+    { label: "Copy", icon: Copy, children: copyItemsFor(platform, shown) },
+    { label: "Download", icon: Download, children: downloadItemsFor(platform, shown) },
+    ...revealItems(platform),
   ];
-}
-
-/** Dev-only Raster facet: the store's own icon (App Store 1024 or Google Play 512) as one PNG. */
-function rasterCopyItems(bundle: GlassBundle): ContextMenuItem[] {
-  return [
-    {
-      label: "Store PNG",
-      icon: ImageIcon,
-      onSelect: () =>
-        copyImage(rasterPath(bundle.slug), `${bundle.title} — store PNG`),
-    },
-  ];
-}
-function rasterDownloadItems(bundle: GlassBundle): ContextMenuItem[] {
-  return [
-    {
-      label: "Store PNG",
-      icon: ImageIcon,
-      onSelect: () =>
-        downloadAsset(rasterPath(bundle.slug), `${bundle.slug}-store.png`),
-    },
-  ];
-}
-
-/** Copy options for the facet on screen. */
-export function copyItemsFor(
-  facet: AssetFacet,
-  platform: Platform,
-  bundle: GlassBundle | null,
-  shape: VectorShape = "squircle"
-): ContextMenuItem[] {
-  if (facet === "raster") return bundle && (bundle.appStoreId != null || bundle.playStoreId != null) ? rasterCopyItems(bundle) : [];
-  if (facet === "glass") return bundle ? glassCopyItems(bundle) : [];
-  return vectorCopyItems(platform, shape);
-}
-
-/** Dev server only: reveal the facet's source in Finder through the
- *  vite.config.ts /__reveal middleware (the .icon bundle for glass,
- *  icon.svg for vector). import.meta.env.DEV folds
- *  at build time, so a production build drops the row and its fetch. */
-function revealItems(
-  facet: AssetFacet,
-  platform: Platform,
-  bundle: GlassBundle | null
-): ContextMenuItem[] {
-  if (!import.meta.env.DEV || facet === "raster") return [];
-  return [
-    {
-      label: "Open in Finder",
-      icon: FolderOpen,
-      onSelect: () => {
-        const q = new URLSearchParams({ platform: platform.id, facet });
-        if (bundle) q.set("slug", bundle.slug);
-        void fetch(`/__reveal?${q}`);
-      },
-    },
-  ];
-}
-
-/** The one context-menu tree for a facet on screen — Copy ▸, Download ▸
- *  and, on the dev server, Open in Finder. The detail's hero menu IS this
- *  list; the grid card prepends "Open details" to the same list, so the
- *  two can never drift apart. Empty when the facet has no assets. */
-export function menuItemsFor(
-  facet: AssetFacet,
-  platform: Platform,
-  bundle: GlassBundle | null,
-  shape: VectorShape = "squircle"
-): ContextMenuItem[] {
-  const copy = copyItemsFor(facet, platform, bundle, shape);
-  const download = downloadItemsFor(facet, platform, bundle, shape);
-  if (!copy.length && !download.length) return [];
-  return [
-    { label: "Copy", icon: Copy, children: copy },
-    { label: "Download", icon: Download, children: download },
-    ...revealItems(facet, platform, bundle),
-  ];
-}
-
-/** The full download range for the facet on screen. */
-export function downloadItemsFor(
-  facet: AssetFacet,
-  platform: Platform,
-  bundle: GlassBundle | null,
-  shape: VectorShape = "squircle"
-): ContextMenuItem[] {
-  if (facet === "raster") return bundle && (bundle.appStoreId != null || bundle.playStoreId != null) ? rasterDownloadItems(bundle) : [];
-  if (facet === "glass")
-    return bundle ? glassDownloadItems(bundle) : [];
-  return vectorDownloadItems(platform, shape);
 }

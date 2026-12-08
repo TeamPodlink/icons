@@ -1,6 +1,6 @@
 // Cloudflare Workers static-assets deploy for the directory site.
 // Pure static: no server code — the SPA fallback serves index.html for
-// deep links (/directory/<lens>, /docs/*). Deployed by
+// deep links (/podcasts, /icon/<id>, /docs/*). Deployed by
 // .github/workflows/deploy.yml (wrangler deploy from this directory).
 {
   "name": "refraction-web",

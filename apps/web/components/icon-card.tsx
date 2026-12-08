@@ -1,5 +1,4 @@
 import { useLayoutEffect, useState } from "react";
-import { useSearchParams } from "react-router";
 import { Maximize2, SquareArrowOutUpRight } from "lucide-react";
 import {
   ContextMenu,
@@ -7,16 +6,14 @@ import {
 } from "@/components/context-menu";
 import { TransitionLink } from "@/components/transition-link";
 import { menuItemsFor } from "@/lib/asset-menus";
-import { CompareArtwork } from "@/components/icon-detail";
+import { CompareArtwork } from "@/components/artwork";
 import {
-  assetPath,
   flatPath,
+  lensesEnabled,
   type Card,
-  type Facet,
-  type GridComparison,
+  type CompareReference,
 } from "@/lib/platforms";
 import type { GridOrder } from "@/lib/grid-order";
-import { parseGridShape, SUPERELLIPSE_MASK, type VectorShape } from "@/lib/vector-shape";
 import { cn } from "@/lib/cn";
 import {
   CARD_VT_ATTR,
@@ -27,47 +24,20 @@ import {
 } from "@/lib/view-transition";
 
 const previewCls = "pointer-events-none mb-4 mt-1.5 h-24 w-24 select-none";
-const previewCommon = {
-  loading: "lazy" as const,
-  decoding: "async" as const,
-};
 
 function formatKilobytes(bytes: number) {
   const kb = bytes / 1000;
   return `${kb.toFixed(kb < 10 ? 1 : 0)} KB`;
 }
 
-/** The render is already cut to the iOS mask; the superellipse clips it
- *  further (lib/vector-shape.ts SUPERELLIPSE_MASK). */
-const superellipseMask = {
-  maskImage: SUPERELLIPSE_MASK,
-  maskSize: "100% 100%",
-  maskRepeat: "no-repeat",
-} as const;
-
-function GlassPreview({ card, shape }: { card: Card; shape: VectorShape }) {
-  const slug = card.bundle!.slug;
-  // 96px box: 128 rendition on 1x displays, 256 on 2x.
+/** The grid artwork: the glass-variant superellipse SVG. */
+function FlatPreview({ card }: { card: Card }) {
   return (
     <img
-      src={assetPath(slug, { size: 128 })}
-      srcSet={`${assetPath(slug, { size: 128 })} 1x, ${assetPath(slug, { size: 256 })} 2x`}
-      alt={`${card.title} app icon`}
-      {...previewCommon}
-      width={96}
-      height={96}
-      style={shape === "squircle" ? superellipseMask : undefined}
-      className={previewCls}
-    />
-  );
-}
-
-function FlatPreview({ card, shape }: { card: Card; shape: VectorShape }) {
-  return (
-    <img
-      src={flatPath(card.platform.id, shape)}
+      src={flatPath(card.platform.id)}
       alt={`${card.platform.name} icon`}
-      {...previewCommon}
+      loading="lazy"
+      decoding="async"
       width={96}
       height={96}
       className={previewCls}
@@ -75,10 +45,9 @@ function FlatPreview({ card, shape }: { card: Card; shape: VectorShape }) {
   );
 }
 
-/** Dev-only compare tile: the drift audit's 4× difference panel for the
- *  glass grid's App Store comparison, in the glass card's box
- *  (CompareArtwork in its compact form). */
-function ComparePreview({ card, comparison }: { card: Card; comparison: GridComparison }) {
+/** /dev compare tile: the drift audit's 4× difference panel for the
+ *  grid's comparison pair (CompareArtwork in its compact form). */
+function ComparePreview({ card, comparison }: { card: Card; comparison: CompareReference }) {
   return (
     <div className={previewCls}>
       <CompareArtwork platform={card.platform} bundle={card.bundle!} compact reference={comparison} />
@@ -86,8 +55,8 @@ function ComparePreview({ card, comparison }: { card: Card; comparison: GridComp
   );
 }
 
-/** A platform missing this facet: keep the card (catalog gaps stay
- *  visible, per the QA-lens ethos) with an explicit empty treatment. */
+/** /dev only: a platform without a flat yet keeps its card (catalog gaps
+ *  stay visible, per the QA-lens ethos) with an explicit empty treatment. */
 function MissingFlatPreview() {
   return (
     <div
@@ -105,17 +74,17 @@ function MissingFlatPreview() {
 
 export function IconCard({
   card,
-  facet = "glass",
+  linkBase = "/icon",
   comparison = null,
   gridOrder,
   score = null,
 }: {
   card: Card;
-  /** The directory-level facet view; the card adapts artwork + actions. */
-  facet?: Facet;
-  /** The glass grid's dev-only App Store comparison: the card shows its
-   *  compare panel and opens the detail's compare segment. */
-  comparison?: GridComparison | null;
+  /** Detail route prefix: /icon, or /dev/icon from the /dev grid. */
+  linkBase?: string;
+  /** The /dev grid's comparison pair: the card shows its difference
+   *  panel and opens the /dev detail's Compare segment on that pair. */
+  comparison?: CompareReference | null;
   /** The grid's order, carried to the detail so ← / → step through it. */
   gridOrder?: GridOrder;
   /** The value currently used to rank this card; absent for other sort orders. */
@@ -123,26 +92,17 @@ export function IconCard({
 }) {
   const navigate = useTransitionNavigate();
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
-  const b = card.bundle;
   const p = card.platform;
 
   // Shared-element morph: the artwork carries no view-transition-name at
   // rest (a named element is lifted above the root snapshot in every
-  // transition — 70 lifted cards would paint over the incoming detail).
+  // transition — 115 lifted cards would paint over the incoming detail).
   // Navigations to the detail name this one card imperatively for just
   // the transition window; the data attributes are the lookup handles.
-  // The detail opens on the facet the grid was showing. A comparison
-  // opens the detail's compare segment against the same pair (?ref=).
-  // The glass grid's shape is a preview clip only: the detail shows (and
-  // downloads) the render as shipped.
-  const [params] = useSearchParams();
-  const shape = parseGridShape(facet, params.get("shape"));
   const detailHref =
     comparison !== null
-      ? `/icon/${p.id}?facet=compare&ref=${comparison}`
-      : facet === "glass"
-        ? `/icon/${p.id}`
-        : `/icon/${p.id}?facet=vector${shape !== "squircle" ? `&shape=${shape}` : ""}`;
+      ? `${linkBase}/${p.id}?view=compare&ref=${comparison}`
+      : `${linkBase}/${p.id}`;
 
   const navState = gridOrder ? { grid: gridOrder } : undefined;
   const openDetails = () => {
@@ -158,15 +118,6 @@ export function IconCard({
     if (consumePendingReturnKey(card.key)) nameCardForTransition(card.key);
   }, [card.key]);
 
-  // What this card actually shows: the glass view falls back to the flat
-  // vector for platforms that have no glass bundle yet (card.facet). A
-  // compare panel acts on the glass bundle's assets, as the detail's
-  // compare segment does.
-  const shown: Facet =
-    facet === "glass" ? (card.facet === "glass" ? "glass" : "flat") : facet;
-  const missing = shown === "flat" && !p.hasFlat;
-
-  const title = facet === "flat" ? p.name : card.title;
   const isFileSize = score?.unit === "bytes";
   const scoreText = score && (isFileSize ? formatKilobytes(score.value) : score.value.toFixed(2));
   const scoreLabel = score
@@ -176,8 +127,7 @@ export function IconCard({
     : undefined;
 
   /** Right-click menu: "Open details", then exactly the detail hero's
-   *  menu (lib/asset-menus.ts menuItemsFor — Copy ▸ / Download ▸ / dev
-   *  Open in Finder), so the two views can never disagree. */
+   *  menu (lib/asset-menus.ts menuItemsFor), offering both variants. */
   const menuItems: ContextMenuItem[] = [
     {
       label: "Open details",
@@ -185,7 +135,7 @@ export function IconCard({
       // Same navigation as a card click: background location + morph.
       onSelect: openDetails,
     },
-    ...(missing ? [] : menuItemsFor(shown, p, b, shape)),
+    ...menuItemsFor(p, ["glass", "flat"]),
   ];
 
   return (
@@ -214,33 +164,23 @@ export function IconCard({
             {scoreText}
           </span>
         )}
-        {shown === "flat" && facet === "glass" && (
-          <span
-            title="No Liquid Glass icon yet — flat vector shown. Contributions welcome!"
-            className="rounded-full border border-neutral-300 px-2 py-0.5 font-mono text-[11px] text-neutral-400 dark:border-neutral-800 dark:text-neutral-500"
-          >
-            flat
-          </span>
-        )}
       </div>
 
       <div className="flex w-full justify-center transition-transform duration-150 ease-out group-hover:scale-[1.03]">
         <div {...{ [CARD_VT_ATTR]: card.key }}>
-          {missing ? (
-            <MissingFlatPreview />
-          ) : comparison !== null && b ? (
+          {lensesEnabled && comparison !== null && card.bundle ? (
             <ComparePreview card={card} comparison={comparison} />
-          ) : shown === "glass" ? (
-            <GlassPreview card={card} shape={shape} />
+          ) : p.hasFlat ? (
+            <FlatPreview card={card} />
           ) : (
-            <FlatPreview card={card} shape={shape} />
+            <MissingFlatPreview />
           )}
         </div>
       </div>
 
       <div className="mb-3 flex items-center justify-center space-x-1.5">
         <p className="truncate text-balance text-center text-[15px] font-medium">
-          {title}
+          {card.title}
         </p>
         {/* Website link: above the stretched card link (z-10) and out of
             the morphing artwork wrapper; clicking it opens the site, not

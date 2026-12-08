@@ -1,11 +1,12 @@
-import { visibleCards, type Card } from "@/lib/platforms";
+import { catalogCards, type Card } from "@/lib/platforms";
+import { sortCards } from "@/lib/sort";
 
 /**
  * The grid a detail page was opened from, carried in router history state
- * so ← / → on the detail step through THAT grid's order — whatever facet,
- * sort, search, lens or reference switch produced it — rather than some
- * global order. `ids` are platform ids in grid order (a multi-variant
- * platform appears once); `from` is the grid's URL, for the record.
+ * so ← / → on the detail step through THAT grid's order — whatever
+ * category, sort, search, lens or comparison produced it — rather than
+ * some global order. `ids` are platform ids in grid order; `from` is the
+ * grid's URL, for the record.
  */
 export interface GridOrder {
   ids: string[];
@@ -13,9 +14,7 @@ export interface GridOrder {
 }
 
 export function gridOrderOf(shown: Card[], from: string): GridOrder {
-  const ids: string[] = [];
-  for (const c of shown) if (!ids.includes(c.platform.id)) ids.push(c.platform.id);
-  return { ids, from };
+  return { ids: shown.map((c) => c.platform.id), from };
 }
 
 /** The order carried in `location.state`, if a grid put one there. */
@@ -29,14 +28,8 @@ export function readGridOrder(state: unknown): GridOrder | null {
 
 /**
  * A detail opened directly (shared link, reload) has no grid behind it:
- * the arrows then walk the home grid's default order — Latest, as the
- * Directory sorts it (newest `added` first, ties A-Z; keep in step with
- * components/directory.tsx).
+ * the arrows then walk the home grid's default order, Popular.
  */
 export function defaultGridOrder(): GridOrder {
-  const byTitle = (a: string, b: string) => a.localeCompare(b, undefined, { ignorePunctuation: true });
-  const list = [...visibleCards].sort(
-    (a, b) => (b.added ?? "").localeCompare(a.added ?? "") || byTitle(a.title, b.title)
-  );
-  return gridOrderOf(list, "/");
+  return gridOrderOf(sortCards([...catalogCards], "popular"), "/");
 }

@@ -10,10 +10,12 @@ const webRoot = fileURLToPath(new URL(".", import.meta.url)).slice(0, -1);
 const platformsDir = resolve(webRoot, "../../platforms");
 
 /**
- * Dev-server-only maintainer convenience: the card context menu's "Open
- * in Finder" (icon-card.tsx, gated on import.meta.env.DEV) hits
+ * Dev-server-only maintainer convenience: the context menus' "Open
+ * icon.svg / .icon in Finder" rows (lib/asset-menus.ts, gated on
+ * import.meta.env.DEV) hit
  * GET /__reveal?platform=<id>&facet=glass|flat[&slug=<bundle>] and
- * the source file for that facet is revealed in Finder (`open -R`).
+ * the .icon bundle (glass) or icon.svg (flat) is revealed in Finder
+ * (`open -R`).
  * `apply: "serve"` keeps it out of the production build entirely; the
  * platform id is validated against the id grammar so the path can only
  * land inside platforms/. macOS only — elsewhere the endpoint says so.

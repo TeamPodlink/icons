@@ -64,8 +64,7 @@ export function useTransitionNavigate() {
 }
 
 /** `view-transition-name` for a card's artwork / the detail preview it
- *  morphs into. Keys are bundle slugs (or the platform id for glass-less
- *  platforms), unique per grid. */
+ *  morphs into. Keys are platform ids, unique per grid. */
 export function iconTransitionName(key: string): string {
   return `icon-${key}`;
 }

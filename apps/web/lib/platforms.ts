@@ -1,5 +1,6 @@
-import type { VectorShape } from "./vector-shape";
+import type { IconVariant, VectorShape } from "./icon-variant";
 import type { PlatformCategory } from "../../../packages/icons/src/core/types";
+import categoryList from "../../../packages/icons/src/data/platform-categories.json";
 import raw from "./platforms.gen.json";
 import { lensData } from "@/lib/dev-data";
 
@@ -16,7 +17,7 @@ export interface GlassBundle {
    *  and the flat icon, from the committed snapshot
    *  apps/web/lib/facet-drift.json (pipeline/audit-facet-drift.mjs
    *  --write). null when unmeasured (no flat, or snapshot predates the
-   *  bundle). Drives the dev-only "Drift" sort. */
+   *  bundle). Drives the /dev "Visual difference" sort. */
   drift: number | null;
   /** The same audit against the bundle rendered with its material off
    *  (audit-facet-drift.mjs --material-off): the artwork-only drift of a
@@ -31,18 +32,18 @@ export interface GlassBundle {
   /** Light Liquid Glass versus official App Store raster. */
   driftGlassStore: number | null;
   /** App Store id from meta.json, when the platform ships an iOS app we
-   *  have identified. Drives the detail's dev-only raster segment: the store's own
-   *  1024 marketing icon (pipeline/fetch-appstore-artwork.mjs →
+   *  have identified. Drives the /dev detail's Store segment: the store's
+   *  own 1024 marketing icon (pipeline/fetch-appstore-artwork.mjs →
    *  public/raster/<slug>.png, generated, gitignored). */
   appStoreId: number | null;
   /** Google Play package name, for an Android-only platform: the same
-   *  raster segment, the Play listing's 512 icon. */
+   *  segment, the Play listing's 512 icon. */
   playStoreId: string | null;
   /** What the drift IS, from the committed apps/web/lib/drift-diagnosis.json
    *  snapshot (pipeline/audit-drift-diagnosis.mjs --write): primary cause
    *  plus every cause that fired — material | artwork | plate | registration
    *  | geometry | shading, or floor when central <= 5. null when
-   *  undiagnosed. Drives the dev-only "drift: …" lenses. */
+   *  undiagnosed. Drives the /dev "drift: …" lenses. */
   diagnosis: { primary: DriftCause; causes: DriftCause[] } | null;
 }
 
@@ -64,23 +65,25 @@ export interface Platform {
   id: string;
   name: string;
   active: boolean;
+  /** Primary first (packages/icons/src/data/platform-categories.json). */
   categories: PlatformCategory[];
   /** Old/alternate spellings from meta.json — resolvePlatform() accepts
    *  them so /icon/<alias> deep links keep working. */
   aliases: string[];
   url: string | null;
   /** First-addition date (YYYY-MM-DD) from git history. Drives the
-   *  directory's "Sort by latest". */
+   *  directory's "Latest" sort. */
   added: string | null;
   /** OP3 top-apps download share (percent), from the committed
    *  apps/web/lib/op3-popularity.json snapshot
    *  (pipeline/fetch-popularity.mjs). null when OP3 has no data for
-   *  the platform. Drives the directory's "Sort by popular". */
+   *  the platform. */
   popularity: number | null;
   /** Position in the Popular sort: curated pins (snapshot adjustments) + OP3 share order. */
   popularityRank: number | null;
   guidelinesUrl: string | null;
   hasFlat: boolean;
+  /** Bytes of the glass-variant SVG per shape (static/icons/<id>[-shape].svg). */
   svgBytes: Record<VectorShape, number | null>;
   /** Where icon.svg came from — meta.json `flatSource`: "official" is a
    *  vector the brand published (brand kit, site logo, source repo);
@@ -88,11 +91,11 @@ export interface Platform {
    *  = not yet attested. Provenance only; the bundle's `source` says how
    *  the Liquid Glass bundle was BUILT, which is a different question. */
   flatSource: "official" | "drawn" | null;
-  /** Facets whose assets are pixels rather than vectors: "glass" when a
+  /** Sources whose assets are pixels rather than vectors: "glass" when a
    *  bundle's Assets/ holds anything but SVG, "flat" when icon.svg
-   *  embeds an <image>. Empty = every facet is vector. Derived by
-   *  pipeline/build-data.mjs; drives the dev-only "raster elements" lens. */
-  rasterFacets: Facet[];
+   *  embeds an <image>. Empty = all vector. Derived by
+   *  pipeline/build-data.mjs; drives the /dev "raster elements" lens. */
+  rasterFacets: ("glass" | "flat")[];
   bundles: GlassBundle[];
 }
 
@@ -152,220 +155,134 @@ export function resolvePlatform(input: string): Platform | undefined {
   return platformIdMap.get(normalizePlatformInput(input));
 }
 
-const SOURCE_LABEL: Record<string, string> = {
-  decanted: "decanted",
-  "catalog-artwork": "catalog artwork",
-  "appstore-artwork": "app store artwork",
-  "appstore-artwork-split": "artwork split",
-  "catalog-artwork-split": "artwork split",
-  "adaptive-icon": "adaptive icon",
-  "adaptive-icon-split": "adaptive icon split",
-  "flat-svg": "svg layer",
-  "flat-svg-split": "svg split",
-  "flat-svg-browser": "browser raster",
-  "flat-svg-raster": "browser raster",
-};
-
-/**
- * Human label for a bundle's provenance rung. Informational only —
- * provenance is shown on cards as a muted label, never as a lens.
- */
-export function sourceLabel(b: GlassBundle): string | null {
-  return b.source ? SOURCE_LABEL[b.source] ?? b.source : null;
-}
-
-/**
- * Lenses that describe the platform rather than a single bundle. They
- * chip on every one of the platform's cards (all facets) and are counted
- * by platform in getCategories(); bundle-level lenses count cards.
- */
-const PLATFORM_LENSES = new Set([
-  "raster elements",
-  "traced",
-  "missing flat",
-  "missing url",
-  "inactive",
-]);
-
-export function isPlatformLens(cat: string): boolean {
-  return PLATFORM_LENSES.has(cat);
-}
-
 /**
  * QA lenses are MAINTAINER TOOLING, not visitor-facing navigation: they
- * are worklists of our own gaps ("missing flat", "raster elements"),
- * and a released site has no use for them — so they are gated to dev by
- * default. `VITE_SHOW_LENSES=1` forces them on for a deployed preview.
+ * are worklists of our own gaps, served under /dev only. They are on for
+ * the dev server; `VITE_SHOW_LENSES=1` forces them on for a deployed
+ * preview.
  *
  * Both env reads fold to a constant at build time, so a production
- * build genuinely DROPS the lens machinery rather than merely hiding
- * it: with the flag off, `debugCategories` loses its only callers below
- * and the bundler shakes it out with its label strings (measured — the
- * lens labels are absent from dist/assets/index-*.js). Declared here,
- * above `cards`, because that eager `flatMap` reads it.
+ * build genuinely DROPS the lens machinery and the /dev routes rather
+ * than merely hiding them (src/app.tsx registers them only behind this
+ * flag). Declared here, above `cards`, because that eager `map` reads it.
  */
 export const lensesEnabled =
   import.meta.env.DEV || import.meta.env.VITE_SHOW_LENSES === "1";
 
 /**
- * QA lenses: every category is an actionable worklist of identifiable
+ * QA lenses: every lens is an actionable worklist of identifiable
  * problems — informational facts (provenance, feature coverage) are data
- * on the card, not lenses. Platform-level
- * (see PLATFORM_LENSES for count semantics): "raster elements" is the
- * vectorisation backlog — platforms with at least one facet built from
- * pixels (`rasterFacets` non-empty: a bundle with PNG layers, or a flat SVG
- * that embeds an <image>), to be replaced whenever a vector of
- * the mark turns up or can be measured off the raster; "traced" is the
- * re-sourcing backlog — flats with `flatSource: "drawn"`, drawn or
- * measured off a raster rather than taken from the developer's own
- * vector. A traced flat is finished artwork, but every one is a
- * candidate for replacement by the official vector when one turns up
- * (jiosaavn's site logo was byte-identical to ours; others' may not be),
- * so the list is a worklist again after a spell as card-only data;
- * "missing flat" lists platforms without a flat icon,
- * "missing url" the meta.json website-link backfill, and "inactive"
- * retired platforms (0 today; kept for future retirements).
+ * on the card, not lenses. "drift: <cause>" lists the pairs whose
+ * vector-vs-Liquid-Glass drift has that cause (every cause that fired);
+ * "raster elements" is the vectorisation backlog — platforms with a
+ * bundle built from PNG layers or a flat SVG that embeds an <image>;
+ * "traced" is the re-sourcing backlog — flats with `flatSource: "drawn"`,
+ * each a candidate for replacement by the official vector when one turns
+ * up; "missing flat" and "missing url" are the meta.json backfills.
  */
-export function debugCategories(p: Platform, b: GlassBundle | null): string[] {
-  const cats: string[] = [];
-  if (b) {
-    // Drift worklists by method (bundle-level): every cause that fired,
-    // so a pair that is both mis-registered and off-plate shows in both.
-    for (const cause of b.diagnosis?.causes ?? [])
-      if (cause !== "floor") cats.push(DRIFT_LENSES[cause]);
-  }
-  if (p.rasterFacets.length > 0) cats.push("raster elements");
-  if (p.flatSource === "drawn") cats.push("traced");
-  if (!p.hasFlat) cats.push("missing flat");
-  if (!p.url) cats.push("missing url");
-  if (!p.active) cats.push("inactive");
-  return cats;
+export function debugLenses(p: Platform, b: GlassBundle | null): string[] {
+  const lenses: string[] = [];
+  for (const cause of b?.diagnosis?.causes ?? [])
+    if (cause !== "floor") lenses.push(DRIFT_LENSES[cause]);
+  if (p.rasterFacets.length > 0) lenses.push("raster elements");
+  if (p.flatSource === "drawn") lenses.push("traced");
+  if (!p.hasFlat) lenses.push("missing flat");
+  if (!p.url) lenses.push("missing url");
+  return lenses;
 }
 
-/**
- * A directory card: one per liquid glass bundle, plus one per platform
- * that has no glass yet (flat-icon fallback).
- */
+/** A directory card: one per active platform. */
 export interface Card {
+  /** The platform id: unique per grid, and the view-transition key. */
   key: string;
   title: string;
   platform: Platform;
-  facet: "glass" | "flat";
+  /** The platform's Liquid Glass bundle (one per platform today), whose
+   *  audit figures the /dev grid sorts and compares by. */
   bundle: GlassBundle | null;
-  categories: string[];
-  /** Platform first-addition date (YYYY-MM-DD) — see Platform.added. */
-  added: string | null;
-  /** OP3 download share (percent) — see Platform.popularity. */
-  popularity: number | null;
-  /** Position in the Popular sort: curated pins (snapshot adjustments) + OP3 share order. */
-  popularityRank: number | null;
-  /** Facet drift of the card's bundle — see GlassBundle.drift; null for flat-only cards. */
-  drift: number | null;
-  /** See GlassBundle.driftMaterialOff. */
-  driftMaterialOff: number | null;
-  /** See GlassBundle.driftStore. */
-  driftStore: number | null;
-  /** Light Liquid Glass versus official App Store raster. */
-  driftGlassStore: number | null;
+  /** /dev lenses this card belongs to; empty on a released build. */
+  lenses: string[];
 }
 
-export const cards: Card[] = platforms.flatMap((p): Card[] => {
-  if (p.bundles.length > 0)
-    return p.bundles.map((b) => ({
-      key: b.slug,
-      title: b.title,
+/** Every active platform, including any without a flat yet (the /dev
+ *  "missing flat" lens shows those). Retired platforms appear nowhere. */
+export const cards: Card[] = platforms
+  .filter((p) => p.active)
+  .map((p) => {
+    const bundle = p.bundles[0] ?? null;
+    return {
+      key: p.id,
+      title: p.name,
       platform: p,
-      facet: "glass",
-      bundle: b,
-      categories: lensesEnabled ? debugCategories(p, b) : [],
-      added: p.added,
-      popularity: p.popularity,
-      popularityRank: p.popularityRank,
-      drift: b.drift,
-      driftMaterialOff: b.driftMaterialOff,
-      driftStore: b.driftStore,
-      driftGlassStore: b.driftGlassStore,
-    }));
-  if (p.hasFlat)
-    return [
-      {
-        key: p.id,
-        title: p.name,
-        platform: p,
-        facet: "flat",
-        bundle: null,
-        categories: lensesEnabled ? debugCategories(p, null) : [],
-        added: p.added,
-        popularity: p.popularity,
-        popularityRank: p.popularityRank,
-        drift: null,
-        driftMaterialOff: null,
-        driftStore: null,
-        driftGlassStore: null,
-      },
-    ];
-  return [];
-});
+      bundle,
+      lenses: lensesEnabled ? debugLenses(p, bundle) : [],
+    };
+  });
+
+/** The public grids' cards: every active platform with a flat icon. */
+export const catalogCards = cards.filter((c) => c.platform.hasFlat);
+
+/** Grid sort orders a category opens on (components/directory.tsx). */
+export type DefaultSort = "popular" | "alphabetical";
+
+export interface Category {
+  id: PlatformCategory;
+  label: string;
+  /** Grid route: the category id at the root (/podcasts, /social-video). */
+  path: string;
+  /** Popular where OP3 measures the platforms (podcast apps, and music
+   *  apps by their podcast listening); A-Z where it measures none or
+   *  almost none of them, since Popular would just be A-Z with the few
+   *  measured ones pinned on top. */
+  defaultSort: DefaultSort;
+  /** Every platform listing this category, primary or not. */
+  cards: Card[];
+}
+
+const POPULAR_CATEGORIES = new Set<string>(["podcasts", "music"]);
+
+export const categories: Category[] = (
+  categoryList as { id: PlatformCategory; label: string }[]
+).map(({ id, label }) => ({
+  id,
+  label,
+  path: `/${id}`,
+  defaultSort: POPULAR_CATEGORIES.has(id) ? "popular" : "alphabetical",
+  cards: catalogCards.filter((c) => c.platform.categories.includes(id)),
+}));
+
+/** Lenses with member counts, sorted by name; empty on a released build. */
+export function getLenses(): { name: string; slug: string; count: number }[] {
+  if (!lensesEnabled) return [];
+  const counts = new Map<string, number>();
+  for (const c of cards)
+    for (const lens of c.lenses) counts.set(lens, (counts.get(lens) ?? 0) + 1);
+  return [...counts.entries()]
+    .map(([name, count]) => ({ name, slug: lensSlug(name), count }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export function lensSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+export function cardsForLens(slug: string): Card[] {
+  if (!lensesEnabled) return [];
+  return cards.filter((c) => c.lenses.some((lens) => lensSlug(lens) === slug));
+}
 
 /**
- * Cards shown in the main directory and non-inactive lenses: inactive
- * platforms are hidden from the site and reachable only through the
- * "inactive" QA lens.
- */
-export const visibleCards = cards.filter((c) => c.platform.active);
-
-/**
- * Where liquid glass raster assets are served from. Production builds set
+ * Where Liquid Glass raster assets are served from. Production builds set
  * VITE_ASSET_BASE to the immutable R2 release prefix
  * (https://icon-assets.podlink.com/<version>); locally the pipeline syncs
  * rendered assets into public/library.
  */
 export const ASSET_BASE = import.meta.env.VITE_ASSET_BASE ?? "/library";
 
-/**
- * Nonzero lenses with truthful counts: platform-level lenses count
- * platforms (a multi-variant platform is one problem, not several);
- * bundle-level lenses count cards. Lens pages still list every card of a
- * member platform.
- */
-export function getCategories(): { name: string; count: number }[] {
-  if (!lensesEnabled) return [];
-  const members = new Map<string, Set<string>>();
-  for (const c of cards)
-    for (const cat of c.categories) {
-      if (!c.platform.active && cat !== "inactive") continue;
-      const key = isPlatformLens(cat) ? c.platform.id : c.key;
-      let set = members.get(cat);
-      if (!set) members.set(cat, (set = new Set()));
-      set.add(key);
-    }
-  return [...members.entries()]
-    .map(([name, set]) => ({ name, count: set.size }))
-    .sort((a, b) => a.name.localeCompare(b.name));
-}
-
-export function categorySlug(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/&/g, "and")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
-export function getCardsByCategory(slug: string): Card[] {
-  if (!lensesEnabled) return [];
-  return cards.filter(
-    (c) =>
-      c.categories.some((cat) => categorySlug(cat) === slug) &&
-      (slug === "inactive" || c.platform.active)
-  );
-}
-
-export function categoryNameFromSlug(slug: string): string | undefined {
-  return getCategories().find((c) => categorySlug(c.name) === slug)?.name;
-}
-
-/** Liquid glass raster path for a bundle slug (AVIF-primary asset set). */
+/** Liquid Glass raster path for a bundle slug (AVIF-primary asset set). */
 export function assetPath(
   slug: string,
   opts: {
@@ -378,42 +295,37 @@ export function assetPath(
     : `${ASSET_BASE}/${slug}.png`;
 }
 
-export function flatFilename(id: string, shape: VectorShape): string {
-  return `${id}${shape === "squircle" ? "" : `-${shape}`}.svg`;
+/** Static SVG name, as packages/icons/scripts/build-static.ts writes it:
+ *  `<id>[-flat][-ios|-square].svg` — the variant before the shape, and
+ *  the defaults (glass, superellipse) unsuffixed. */
+export function flatFilename(
+  id: string,
+  shape: VectorShape = "superellipse",
+  variant: IconVariant = "glass"
+): string {
+  return `${id}${variant === "flat" ? "-flat" : ""}${shape === "superellipse" ? "" : `-${shape}`}.svg`;
 }
 
-/** Flat SVG path for a platform id and shape. */
-export function flatPath(id: string, shape: VectorShape = "squircle"): string {
-  return `/flat/${flatFilename(id, shape)}`;
+/** Flat SVG path for a platform id, shape and variant. */
+export function flatPath(
+  id: string,
+  shape: VectorShape = "superellipse",
+  variant: IconVariant = "glass"
+): string {
+  return `/flat/${flatFilename(id, shape, variant)}`;
 }
 
-/**
- * Which artwork the directory grid shows. "glass" is the default (one
- * card per bundle). "flat" shows one icon per platform.
- */
-export type Facet = "glass" | "flat";
-
-/** What the detail view can show: the two facets plus, in dev only,
- *  "compare" — the facet-drift audit's 4×|glass − vector| panel
- *  (CompareArtwork) — and "raster", the store's own artwork. Not Facets:
- *  no assets of their own beyond the store PNG, gated like the QA lenses.
- *  The grid reaches the compare panels through its Comparison control. */
-export type GridFacet = Facet | "compare" | "raster";
-
-/** What a menu can act on: the two facets, or the dev-only store
- *  raster (its own PNG). */
-export type AssetFacet = Facet | "raster";
-
-/** The dev-only raster segment's image: the App Store's 1024 artwork, or
+/** The /dev Store segment's image: the App Store's 1024 artwork, or
  *  Google Play's 512 icon for an Android-only platform. */
 export function rasterPath(slug: string): string {
   return `/raster/${slug}.png`;
 }
 
-/** Comparison pairs, stored in the ref URL parameter on grid and detail. */
+/** Comparison pairs, stored in the ref URL parameter on the /dev grid and
+ *  detail. */
 export type CompareReference = "glass" | "store" | "glass-store";
-export const parseCompareReference = (raw: string | null): CompareReference =>
-  raw === "store" || raw === "glass-store" ? raw : "glass";
+export const parseCompareReference = (raw: string | null): CompareReference | null =>
+  raw === "glass" || raw === "store" || raw === "glass-store" ? raw : null;
 
 export const comparisonLabels: Record<CompareReference, string> = {
   glass: "Vector ↔ Liquid Glass",
@@ -421,51 +333,13 @@ export const comparisonLabels: Record<CompareReference, string> = {
   "glass-store": "Liquid Glass ↔ App Store",
 };
 
-/** The glass grid's dev-only App Store comparison (?ref=glass-store,
- *  toggled from the header): absent shows the Liquid Glass tiles;
- *  "glass-store" swaps in that pair's compare panels. "glass" and "store"
- *  stay detail-only references. */
-export type GridComparison = Extract<CompareReference, "glass-store">;
-export const parseGridComparison = (raw: string | null): GridComparison | null =>
-  lensesEnabled && raw === "glass-store" ? raw : null;
-
 export function comparisonScore(bundle: GlassBundle, reference: CompareReference): number | null {
   return reference === "glass-store" ? bundle.driftGlassStore : reference === "store" ? bundle.driftStore : bundle.drift;
 }
 
-/** Which store the dev-only raster segment's image came from, for captions. */
+/** Which store the /dev Store segment's image came from, for captions. */
 export function rasterSource(b: GlassBundle): string | null {
   if (b.appStoreId != null) return `App Store artwork · id ${b.appStoreId}`;
   if (b.playStoreId != null) return `Google Play artwork · ${b.playStoreId}`;
   return null;
-}
-
-export function parseFacet(raw: string | null): GridFacet {
-  if (raw === "vector" || raw === "flat" || raw === "badge") return "flat";
-  // "compare" and "raster" are detail segments only on the dev server.
-  if (raw === "compare" && lensesEnabled) return "compare";
-  if (raw === "raster" && lensesEnabled) return "raster";
-  return "glass";
-}
-
-/**
- * Facet coverage counts for the sidebar: glass counts directory cards
- * (one per bundle, flat fallbacks included); flat counts the active
- * platforms with a flat icon.
- */
-export const facetCounts: Record<Facet, number> = {
-  glass: visibleCards.length,
-  flat: platforms.filter((p) => p.active && p.hasFlat).length,
-};
-
-/** Glass keeps one card per bundle. Flat lists platforms that ship a
- *  flat icon once each. */
-export function facetCards(list: Card[], facet: Facet): Card[] {
-  if (facet === "glass") return list;
-  const seen = new Set<string>();
-  return list.filter((c) => {
-    if (!c.platform.hasFlat || seen.has(c.platform.id)) return false;
-    seen.add(c.platform.id);
-    return true;
-  });
 }

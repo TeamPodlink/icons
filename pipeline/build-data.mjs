@@ -95,7 +95,7 @@ const out = readPlatforms().map(({ id, dir, meta }) => ({
   guidelinesUrl: meta.guidelinesUrl ?? null,
   hasFlat: existsSync(join(dir, "icon.svg")),
   svgBytes: {
-    squircle: fileBytes(flatDir, `${id}.svg`),
+    superellipse: fileBytes(flatDir, `${id}.svg`),
     square: fileBytes(flatDir, `${id}-square.svg`),
     ios: fileBytes(flatDir, `${id}-ios.svg`),
   },

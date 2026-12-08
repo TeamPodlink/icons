@@ -47,9 +47,6 @@ importers:
       react-router:
         specifier: ^7.8.0
         version: 7.18.2(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
-      refraction-engine:
-        specifier: workspace:*
-        version: link:../../packages/engine
       sonner:
         specifier: ^2.0.7
         version: 2.0.8(@types/react@19.2.13)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)

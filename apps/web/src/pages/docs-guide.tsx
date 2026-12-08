@@ -10,36 +10,63 @@ export function GuideDocs() {
       title="Guide"
       intro="How to browse, download, and embed podcast platform icons."
     >
-      <Section title="Liquid Glass and Vector">
-        <Code>{`Liquid Glass  /         Default renditions from Apple's Icon Composer
-Vector        /vector   flat 32×32 SVGs in Superellipse, iOS, and Square shapes`}</Code>
+      <Section title="Categories">
+        <Code>{`All icons           /                    Popular
+Podcasts            /podcasts            Popular
+Music               /music               Popular
+Membership          /membership          A-Z
+Support             /support             A-Z
+Social & Video      /social-video        A-Z
+Podcast Resources   /podcast-resources   A-Z`}</Code>
+        <P>
+          A platform in several categories appears in each. The last column
+          is the default sort: Popular follows OP3 download share, which
+          measures podcast apps (and music apps by their podcast listening)
+          and none of the others, so those open A-Z.
+        </P>
       </Section>
 
       <Section title="Browse and search">
         <P>
-          Search matches platform names, ids, and aliases (fuzzy). Sort by
-          Popular (OP3 download-share order, the default), Latest
-          (first-addition date), A-Z, or File size (largest first; each
-          card shows the size of the file you'd download). Both persist in the URL as{" "}
-          <code>?search</code> and <code>?sort</code>, so filtered views are
-          shareable links.
+          Search matches platform names, ids, and aliases (fuzzy) within
+          the grid you are on. Sort by Popular, Latest (first-addition
+          date), A-Z, or File size (largest first; each card shows the size
+          of its SVG). Both persist in the URL as <code>?search</code> and{" "}
+          <code>?sort</code>, so filtered views are shareable links. On an
+          icon's page, ← and → step through the grid you opened it from.
+        </P>
+      </Section>
+
+      <Section title="Glass and Flat">
+        <P>
+          Every icon comes in two variants. <strong>Glass</strong>, the
+          default and the look of the grids, adds lighting that
+          approximates Apple's Liquid Glass. <strong>Flat</strong> is the
+          mark as the brand drew it, with no added effects. Many brand
+          guidelines forbid modified marks; use Flat there. Choose the
+          variant on an icon's page.
+        </P>
+        <P>
+          The site serves the superellipse shape. The iOS and Square shapes
+          are in the npm package; see <A href="/docs/packages">Packages</A>.
         </P>
       </Section>
 
       <Section title="Per-icon downloads">
         <P>
-          Right-click a Liquid Glass card to copy or download its 1024px
-          PNG or copy the embed HTML. Liquid Glass previews, downloads,
-          and embeds use the Default rendition in both color schemes.
-          Vector cards offer SVGs. The same actions appear when you open a card.
+          Open an icon to copy or download its SVG in the variant you
+          chose, or its Liquid Glass rendition: a 1024px PNG, AVIF and
+          WebP from 32 to 512px, and embed HTML. Right-click a card for the
+          same actions without opening it, with both SVG variants.
         </P>
       </Section>
 
       <Section title="Hotlinking">
         <P>
-          The fastest correct embed is <strong>Copy embed HTML</strong> —
-          right-click a Liquid Glass card (or use the button on its detail
-          page) and paste. You get a complete <code>&lt;picture&gt;</code>{" "}
+          The fastest correct Liquid Glass embed is{" "}
+          <strong>Liquid Glass embed HTML</strong> in an icon's Copy menu
+          (or a card's right-click menu). You get a complete{" "}
+          <code>&lt;picture&gt;</code>{" "}
           element with AVIF and WebP sources at 1x and 2x for a 64px icon,
           plus a lazy-loading <code>&lt;img&gt;</code> fallback.
         </P>

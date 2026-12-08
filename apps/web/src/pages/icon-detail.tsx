@@ -1,46 +1,26 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
+  Link,
   Navigate,
   useLocation,
   useParams,
   useSearchParams,
 } from "react-router";
-import {
-  ArrowLeft,
-  ChevronDown,
-  Image as ImageIcon,
-  PenTool,
-  ScanEye,
-  SquareArrowOutUpRight,
-} from "lucide-react";
+import { ArrowLeft, ChevronDown, SquareArrowOutUpRight } from "lucide-react";
 import {
   ContextMenu,
   type ContextMenuItem,
 } from "@/components/context-menu";
-import {
-  CompareArtwork,
-  FlatArtwork,
-  GlassArtwork,
-} from "@/components/icon-detail";
-import { FixedDetailControls } from "@/components/fixed-detail-controls";
-import { ComparisonControl } from "@/components/comparison-control";
-import { MaterialsIcon } from "@/components/materials-icon";
+import { FlatArtwork } from "@/components/artwork";
 import { PageCard } from "@/components/page-card";
-import { VectorShapeControl } from "@/components/vector-shape-control";
-import { parseVectorShape } from "@/lib/vector-shape";
 import { copyItemsFor, downloadItemsFor, menuItemsFor } from "@/lib/asset-menus";
 import {
-  lensesEnabled,
-  parseCompareReference,
-  parseFacet,
-  rasterPath,
-  rasterSource,
-  resolvePlatform,
-  type AssetFacet,
-  type CompareReference,
-  type GridFacet,
-  type Platform,
-} from "@/lib/platforms";
+  ICON_VARIANTS,
+  ICON_VARIANT_LABELS,
+  parseIconVariant,
+  type IconVariant,
+} from "@/lib/icon-variant";
+import { resolvePlatform, type Platform } from "@/lib/platforms";
 import { useTitle } from "@/lib/use-title";
 import {
   cardTransitionStyle,
@@ -51,29 +31,20 @@ import { cn } from "@/lib/cn";
 import { defaultGridOrder, readGridOrder } from "@/lib/grid-order";
 import { NotFound } from "@/src/pages/not-found";
 
-/** The grid-card key this platform's detail pairs with: its first
- *  bundle's slug, or the platform id for glass-less platforms — exactly
- *  how lib/platforms.ts keys the card. */
-function panelKey(platform: Platform): string {
-  return platform.bundles[0]?.slug ?? platform.id;
-}
-
 /** Square-hero sizing rule: fill the body column up to whichever bites
  *  first — the column width, the viewport height minus ~20rem of chrome
- *  and breathing room (header + toolbar + padding), or 512px, the
- *  largest sized rendition (the 1024px PNG serves 2x displays). */
-const SQUARE_HERO_WIDTH = "min(100%, calc(100vh - 20rem), 32rem)";
+ *  and breathing room (header + toolbar + caption + padding), or 512px. */
+export const SQUARE_HERO_WIDTH = "min(100%, calc(100vh - 20rem), 32rem)";
 
 const toolbarBtnCls =
   "flex cursor-pointer items-center space-x-1.5 rounded-md px-2 py-1.5 text-sm text-neutral-600 hover:bg-neutral-200 hover:text-black dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white";
 
 /** Toolbar action: a labeled button (Copy / Download; no leading icon —
  *  the centered segmented control needs the room). With one leaf option
- *  (vector: just the SVG) it's a one-click button firing that
- *  action directly; with more (glass) it grows a chevron and opens the
- *  menu anchored to the button's bottom-right edge (ContextMenu in
- *  alignRight mode). Driven by the shared builders' item count, so it
- *  stays correct if the trees change. */
+ *  it's a one-click button firing that action directly; with more it
+ *  grows a chevron and opens the menu anchored to the button's
+ *  bottom-right edge (ContextMenu in alignRight mode). Driven by the
+ *  shared builders' item count, so it stays correct if the trees change. */
 function ToolbarMenu({
   label,
   items,
@@ -137,38 +108,84 @@ function ToolbarMenu({
   );
 }
 
+/** A segmented control of text-labelled options, for the toolbar center. */
+export function Segmented<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: { value: T; label: string; title?: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="flex items-center rounded-md border border-neutral-200 p-0.5 text-sm dark:border-neutral-800"
+    >
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          aria-pressed={value === o.value}
+          title={o.title}
+          onClick={() => onChange(o.value)}
+          className={cn(
+            "cursor-pointer rounded px-2.5 py-0.5",
+            value === o.value
+              ? "bg-neutral-200 font-medium text-black dark:bg-neutral-800 dark:text-white"
+              : "text-neutral-500 hover:text-black dark:text-neutral-400 dark:hover:text-white"
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /**
- * Direct-load presentation of /icon/:id: the grid's PageCard chrome with
- * the sticky toolbar persisting into the detail state (svgl-style). The
- * toolbar hosts the back affordance (← platform name) on the left and a
- * segmented control of the platform's available variants on the right;
- * the body is the selected variant's hero. Variant selection is ?facet=
- * URL state, so variant views are shareable. Alias ids canonicalize with
- * a replace-navigation (keeping the query); unknown ids get the site 404.
- * The modal presentation below is untouched — minimal card, no toolbar.
+ * The detail chrome shared by /icon/:id and /dev/icon/:id: the grid's
+ * PageCard with a sticky toolbar — back arrow, the platform name (the
+ * page H1) and website link on the left, `center` in the middle, `actions`
+ * on the right — over the centered hero. Resolves the route's id (aliases
+ * canonicalize with a replace-navigation keeping the query; unknown ids
+ * get the site 404) and wires ← / → to step through the grid the detail
+ * was opened from. `home` is where Back goes on a direct load.
  */
-export function IconDetailPage() {
+export function DetailShell({
+  home,
+  children,
+}: {
+  home: string;
+  children: (platform: Platform, setParam: (key: string, value: string | null) => void) => {
+    center?: ReactNode;
+    actions?: ReactNode;
+    hero: ReactNode;
+    menu?: ContextMenuItem[];
+    caption?: ReactNode;
+  };
+}) {
   const { id = "" } = useParams();
   const location = useLocation();
   const navigate = useTransitionNavigate();
   const [params, setParams] = useSearchParams();
-  // Menu actions resolve to the rendition on screen (theme-scoped).
-  const [heroMenu, setHeroMenu] = useState<{ x: number; y: number } | null>(
-    null
-  );
-  const facetControlRef = useRef<HTMLDivElement>(null);
+  const [heroMenu, setHeroMenu] = useState<{ x: number; y: number } | null>(null);
   const platform = resolvePlatform(id);
   useTitle(platform ? `${platform.name} · Podlink Icons` : "Not found · Podlink Icons");
 
   // ← / → step to the previous / next platform of the grid this detail
-  // was opened from (router state from the card; the home grid's Latest
+  // was opened from (router state from the card; the home grid's Popular
   // order on a direct load). The step replaces the history entry, so
   // Back still returns to the grid in one hop, and carries the order on.
-  // Whatever segment, reference or theme the detail is showing travels
-  // with it (the query string is kept). Editable targets, modified keys
-  // and an open context menu are left alone.
+  // The query string (variant, comparison) travels with it. Editable
+  // targets, modified keys and an open menu are left alone.
   useEffect(() => {
     const grid = readGridOrder(location.state) ?? defaultGridOrder();
+    const base = location.pathname.slice(0, location.pathname.lastIndexOf("/"));
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
       if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
@@ -181,105 +198,53 @@ export function IconDetailPage() {
       if (!next) return;
       e.preventDefault();
       navigate(
-        { pathname: `/icon/${next}`, search: location.search },
+        { pathname: `${base}/${next}`, search: location.search },
         { state: { grid }, replace: true }
       );
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [id, location.state, location.search, navigate]);
+  }, [id, location.state, location.pathname, location.search, navigate]);
+
   if (!platform) return <NotFound />;
   if (platform.id !== id)
     return (
       <Navigate
-        to={{ pathname: `/icon/${platform.id}`, search: location.search }}
+        to={{
+          pathname: location.pathname.replace(/[^/]*$/, platform.id),
+          search: location.search,
+        }}
         replace
       />
     );
 
   const p = platform;
-  // Only the variants this platform actually ships become segments.
-  const segments: {
-    facet: GridFacet;
-    label: string;
-    icon: React.ComponentType<{ size?: number; strokeWidth?: number }>;
-  }[] = [
-    ...(p.bundles.length > 0
-      ? [{ facet: "glass" as const, label: "Liquid Glass", icon: MaterialsIcon }]
-      : []),
-    ...(p.hasFlat
-      ? [{ facet: "flat" as const, label: "Vector", icon: PenTool }]
-      : []),
-    ...(lensesEnabled && p.bundles.length > 0 && p.hasFlat
-      ? [{ facet: "compare" as const, label: "Compare artwork (dev)", icon: ScanEye }]
-      : []),
-    ...(lensesEnabled && p.bundles[0] && rasterSource(p.bundles[0]) !== null
-      ? [{ facet: "raster" as const, label: "Store artwork (dev)", icon: ImageIcon }]
-      : []),
-  ];
-  const requested = parseFacet(params.get("facet"));
-  // A ?facet the platform doesn't ship falls back to its first variant.
-  const facet = segments.some((s) => s.facet === requested)
-    ? requested
-    : segments[0]?.facet ?? "glass";
-
-  // Compare segment: ?ref=store diffs against the store raster when there is one.
-  const wantedRef = parseCompareReference(params.get("ref"));
-  const compareRef = wantedRef === "store" && p.bundles[0]?.driftStore == null
-    || wantedRef === "glass-store" && p.bundles[0]?.driftGlassStore == null ? "glass" : wantedRef;
-  const setCompareRef = (r: CompareReference) => {
+  const setParam = (key: string, value: string | null) => {
     const next = new URLSearchParams(params);
-    if (r === "glass") next.delete("ref"); else next.set("ref", r);
+    if (value === null) next.delete(key);
+    else next.set(key, value);
     setParams(next, { replace: true, preventScrollReset: true });
   };
-
-  const setFacet = (f: GridFacet) => {
-    const next = new URLSearchParams(params);
-    if (f === "glass") next.delete("facet");
-    else next.set("facet", f === "flat" ? "vector" : f);
-    setParams(next, { replace: true, preventScrollReset: true });
-  };
+  const { center, actions, hero, menu, caption } = children(p, setParam);
 
   // The back affordance: pop when there's in-app history to return to
-  // (replaying any recorded morph); on a direct load go to the directory
+  // (replaying any recorded morph); on a direct load go to `home`
   // instead. The router's history index is the truthful signal — a
-  // segment switch replaces (new location.key, same entry), so idx stays
+  // query switch replaces (new location.key, same entry), so idx stays
   // 0 on a direct-loaded page. Recording the return key first lets the
   // destination grid card name itself during the commit, so the hero
   // morphs back into its cell.
   const back = () => {
-    setPendingReturnKey(panelKey(p));
+    setPendingReturnKey(p.id);
     const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
     if (idx > 0) navigate(-1);
-    else navigate("/");
+    else navigate(home);
   };
-
-  // The compare view offers the glass rendition's assets (its left half);
-  // the raster view its own store PNG.
-  const assetFacet: AssetFacet = facet === "compare" ? "glass" : facet;
-  const shape = facet === "flat" ? parseVectorShape(params.get("shape")) : "squircle";
-  const copyItems = copyItemsFor(assetFacet, p, p.bundles[0] ?? null, shape);
-  const downloadItems = downloadItemsFor(
-    assetFacet,
-    p,
-    p.bundles[0] ?? null,
-    shape
-  );
-
-  // Right-click on the hero: the shared tree (Copy ▸ / Download ▸ / dev
-  // Open in Finder) — the grid card shows exactly this plus "Open
-  // details", which is meaningless here.
-  const heroMenuItems: ContextMenuItem[] = menuItemsFor(
-    assetFacet,
-    p,
-    p.bundles[0] ?? null,
-    shape
-  );
 
   return (
     <PageCard viewportClassName="flex flex-col">
-      <div className="sticky top-0 z-40 grid h-12 shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-neutral-200 bg-white/80 px-4 py-1.5 backdrop-blur-sm dark:border-neutral-800 dark:bg-neutral-900/40">
-        {/* Back is the arrow alone; the name beside it is the page H1. */}
+      {/* Narrow screens put the center control on a row of its own. */}
+      <div className="sticky top-0 z-40 grid min-h-12 shrink-0 grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1.5 border-b sm:grid-cols-[1fr_auto_1fr] border-neutral-200 bg-white/80 px-4 py-1.5 backdrop-blur-sm dark:border-neutral-800 dark:bg-neutral-900/40">
         <div className="flex min-w-0 items-center space-x-1.5">
           <button
             type="button"
@@ -304,99 +269,99 @@ export function IconDetailPage() {
             </a>
           )}
         </div>
-        {segments.length > 0 ? (
-          <div
-            ref={facetControlRef}
-            role="group"
-            aria-label="Variant"
-            className="flex items-center rounded-md border border-neutral-200 p-0.5 dark:border-neutral-800"
-          >
-            {segments.map(({ facet: f, label, icon: Icon }) => (
-              <button
-                key={f}
-                type="button"
-                aria-pressed={facet === f}
-                aria-label={label}
-                title={label}
-                onClick={() => setFacet(f)}
-                className={cn(
-                  "flex cursor-pointer items-center rounded px-2.5 py-1",
-                  facet === f
-                    ? "bg-neutral-200 font-medium text-black dark:bg-neutral-800 dark:text-white"
-                    : "text-neutral-500 hover:text-black dark:text-neutral-400 dark:hover:text-white"
-                )}
-              >
-                <Icon size={14} strokeWidth={1.8} />
-              </button>
-            ))}
-          </div>
-        ) : (
-          <div />
-        )}
-        <div className="flex items-center justify-end space-x-0.5">
-          {copyItems.length > 0 && (
-            <ToolbarMenu label="Copy" items={copyItems} />
-          )}
-          {downloadItems.length > 0 && (
-            <ToolbarMenu label="Download" items={downloadItems} />
-          )}
+        <div className="order-3 col-span-2 flex justify-center empty:hidden sm:order-none sm:col-span-1 sm:empty:block">
+          {center}
         </div>
+        <div className="flex items-center justify-end space-x-0.5">{actions}</div>
       </div>
-
-      {((facet === "flat" && p.hasFlat) || (facet === "compare" && p.bundles[0])) && (
-        <FixedDetailControls anchor={facetControlRef}>
-          {facet === "compare" ? (
-            <ComparisonControl value={compareRef} onChange={setCompareRef}
-              hasStore={p.bundles[0].driftStore !== null}
-              hasAppStore={p.bundles[0].driftGlassStore !== null} />
-          ) : <VectorShapeControl />}
-        </FixedDetailControls>
-      )}
 
       {/* Only artwork participates in centering within the detail viewport. */}
       <div
         onContextMenu={(e) => {
+          if (!menu?.length) return;
           e.preventDefault();
           setHeroMenu({ x: e.clientX, y: e.clientY });
         }}
         data-detail-artwork=""
-        className="flex min-h-0 flex-1 items-center justify-center px-6"
+        className="flex min-h-0 flex-1 flex-col items-center justify-center px-6"
       >
-        {facet === "glass" && p.bundles[0] ? (
-          <div style={{ ...cardTransitionStyle(panelKey(p)), width: SQUARE_HERO_WIDTH }}>
-            <GlassArtwork bundle={p.bundles[0]} />
-          </div>
-        ) : facet === "flat" && p.hasFlat ? (
-          <div style={{ ...cardTransitionStyle(panelKey(p)), width: SQUARE_HERO_WIDTH }}>
-            <FlatArtwork platform={p} transitionKey={panelKey(p)} shape={shape} />
-          </div>
-        ) : facet === "compare" && p.bundles[0] ? (
-          <div style={{ width: SQUARE_HERO_WIDTH }}>
-            <CompareArtwork platform={p} bundle={p.bundles[0]} reference={compareRef} />
-
-          </div>
-        ) : lensesEnabled && facet === "raster" && p.bundles[0] ? (
-          <div style={{ width: SQUARE_HERO_WIDTH }}>
-            <img
-              src={rasterPath(p.bundles[0].slug)}
-              alt={`${p.bundles[0].title} store icon`}
-              decoding="async"
-              className="aspect-square w-full select-none rounded-[22.5%]"
-            />
-
-          </div>
-        ) : null}
+        <div style={{ width: SQUARE_HERO_WIDTH }}>{hero}</div>
+        {caption}
       </div>
 
-      {heroMenu && (
+      {heroMenu && menu && (
         <ContextMenu
           x={heroMenu.x}
           y={heroMenu.y}
-          items={heroMenuItems}
+          items={menu}
           label={`${p.name} actions`}
           onClose={() => setHeroMenu(null)}
         />
       )}
     </PageCard>
+  );
+}
+
+const VARIANT_TITLES: Record<IconVariant, string> = {
+  glass: "With lighting that approximates Liquid Glass",
+  flat: "The mark as the brand drew it, with no added effects",
+};
+
+const VARIANT_CAPTIONS: Record<IconVariant, string> = {
+  glass:
+    "Glass adds lighting that approximates Liquid Glass. Where brand guidelines forbid modified marks, use Flat.",
+  flat: "Flat is the mark as the brand drew it, with no added effects.",
+};
+
+/**
+ * /icon/:id: the superellipse SVG in the chosen variant (?variant=flat;
+ * Glass is the default and stays out of the URL), with Copy and Download
+ * for that SVG and the platform's Liquid Glass rasters. Other shapes are
+ * in the npm package (said in the caption).
+ */
+export function IconDetailPage() {
+  const [params] = useSearchParams();
+  const variant = parseIconVariant(params.get("variant"));
+  return (
+    <DetailShell home="/">
+      {(p, setParam) => ({
+        center: p.hasFlat ? (
+          <Segmented
+            label="Variant"
+            value={variant}
+            onChange={(v) => setParam("variant", v === "glass" ? null : v)}
+            options={ICON_VARIANTS.map((v) => ({
+              value: v,
+              label: ICON_VARIANT_LABELS[v],
+              title: VARIANT_TITLES[v],
+            }))}
+          />
+        ) : undefined,
+        actions: p.hasFlat && (
+          <>
+            <ToolbarMenu label="Copy" items={copyItemsFor(p, [variant])} />
+            <ToolbarMenu label="Download" items={downloadItemsFor(p, [variant])} />
+          </>
+        ),
+        menu: menuItemsFor(p, [variant]),
+        hero: p.hasFlat && (
+          <div style={cardTransitionStyle(p.id)}>
+            <FlatArtwork platform={p} variant={variant} />
+          </div>
+        ),
+        caption: p.hasFlat && (
+          <p className="mt-2 max-w-md text-balance text-center text-sm text-neutral-500 dark:text-neutral-400">
+            {VARIANT_CAPTIONS[variant]} iOS and Square shapes are in the{" "}
+            <Link
+              to="/docs/packages"
+              className="underline decoration-neutral-400 underline-offset-2 hover:text-black dark:hover:text-white"
+            >
+              npm package
+            </Link>
+            .
+          </p>
+        ),
+      })}
+    </DetailShell>
   );
 }

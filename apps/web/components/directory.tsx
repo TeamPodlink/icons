@@ -1,28 +1,13 @@
-import { useLayoutEffect, useMemo, useRef } from "react";
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import Fuse from "fuse.js";
 import { ArrowDownUp, ArrowUpDown, Check, FileDown, Ruler, Search, TrendingUp } from "lucide-react";
-import { useEffect } from "react";
 import { IconCard } from "@/components/icon-card";
-import { VectorShapeControl } from "@/components/vector-shape-control";
 import { WarningBanner } from "@/components/warning-banner";
 import { PageCard } from "@/components/page-card";
-import {
-  facetCards,
-  lensesEnabled,
-  parseGridComparison,
-  type Card,
-  type Facet,
-  type GridComparison,
-} from "@/lib/platforms";
+import { lensesEnabled, type Card, type CompareReference } from "@/lib/platforms";
 import { gridOrderOf } from "@/lib/grid-order";
-import { parseGridShape, type VectorShape } from "@/lib/vector-shape";
-
-/** Alphabetical compare that ignores punctuation, so "’sodes" sorts
- *  under S instead of leading the list on its apostrophe. */
-const byTitle = (a: string, b: string) =>
-  a.localeCompare(b, undefined, { ignorePunctuation: true });
+import { PUBLIC_SORTS, sortCards, svgSize, type Sort } from "@/lib/sort";
 
 function useUrlState(key: string, initial: string) {
   const [params, setParams] = useSearchParams();
@@ -64,64 +49,28 @@ function useScrollMemory(anchorRef: React.RefObject<HTMLElement | null>) {
   }, [key, anchorRef]);
 }
 
-/** Public sort orders: Latest, A-Z, Popular, File size —
- *  and, dev-only like the QA lenses, Drift: highest facet drift first
- *  (central RMSE for the facet's comparison pair, from the committed
- *  apps/web/lib/facet-drift.json snapshot), the
- *  re-sourcing worklist in ranked form. ?sort=drift is refused on a
- *  production build the same way the lenses are absent from it. */
-const ALL_SORTS = ["latest", "alphabetical", "popular", "size", "drift", "artwork"] as const;
-type Sort = (typeof ALL_SORTS)[number];
-const SORTS: readonly Sort[] = lensesEnabled
-  ? ALL_SORTS
-  : ALL_SORTS.filter((s) => s !== "drift" && s !== "artwork");
-
-/** Dev builds open on the Drift sort (the worklist), production on Popular;
- *  the default stays out of the URL either way. */
-const DEFAULT_SORT: Sort = lensesEnabled ? "drift" : "popular";
-
-const parseSort = (raw: string): Sort =>
-  SORTS.find((sort) => sort === raw) ?? DEFAULT_SORT;
-
-const SORT_META: Record<Sort, { label: string; Icon: typeof ArrowUpDown }> = {
+/** The drift sorts' labels exist only where /dev does (lensesEnabled
+ *  folds to a constant, so a released build drops them). */
+const SORT_META: Partial<Record<Sort, { label: string; Icon: typeof ArrowUpDown }>> = {
   latest: { label: "Latest", Icon: ArrowUpDown },
   alphabetical: { label: "A-Z", Icon: ArrowDownUp },
   popular: { label: "Popular", Icon: TrendingUp },
   size: { label: "File size", Icon: FileDown },
-  drift: { label: "Visual difference", Icon: Ruler },
-  artwork: { label: "Artwork difference", Icon: Ruler },
+  ...(lensesEnabled && {
+    drift: { label: "Visual difference", Icon: Ruler },
+    artwork: { label: "Artwork difference", Icon: Ruler },
+  }),
 };
 
-/** Sorting and the card readout share the same metric and fallback. */
-function cardScore(card: Card, sort: Sort, facet: Facet, comparison: GridComparison | null) {
-  if (!lensesEnabled || (sort !== "drift" && sort !== "artwork")) return null;
-  const useGlassStore = comparison !== null || (facet === "glass" && sort === "drift");
-  const [value, label] = useGlassStore
-    ? [card.driftGlassStore, "Liquid Glass vs App Store"] as const
-    : sort === "artwork" && card.driftMaterialOff !== null
-        ? [card.driftMaterialOff, "Vector vs Liquid Glass with materials off"] as const
-        : [card.drift, "Vector vs Liquid Glass"] as const;
-  return value === null ? null : { value, label, unit: "rmse" as const };
-}
-
-function fileSizeScore(card: Card, facet: Facet, shape: VectorShape) {
-  const bundle = facet === "glass" ? card.bundle : null;
-  const value = bundle
-    ? bundle.pngBytes
-    : card.platform.svgBytes[shape];
-  return value === null ? null : {
-    value,
-    label: bundle ? "PNG file size" : "SVG file size",
-    unit: "bytes" as const,
-  };
-}
+/** A card's ranking figure, shown as its chip. */
+export type Score = { value: number; label: string; unit: "rmse" | "bytes" };
 
 /** Shows the CURRENT sort; tapping reveals the options with the current
  *  one checked. */
-function SortMenu({ sort, onChange, artwork }: { sort: Sort; onChange: (s: Sort) => void; artwork: boolean }) {
+function SortMenu({ sort, sorts, onChange }: { sort: Sort; sorts: readonly Sort[]; onChange: (s: Sort) => void }) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  const { label, Icon } = SORT_META[sort];
+  const { label, Icon } = SORT_META[sort]!;
 
   useEffect(() => {
     if (!open) return;
@@ -155,8 +104,8 @@ function SortMenu({ sort, onChange, artwork }: { sort: Sort; onChange: (s: Sort)
           aria-label="Sort order"
           className="absolute right-0 top-full z-50 mt-1 w-56 rounded-md border border-neutral-200 bg-white p-1 shadow-md dark:border-neutral-800 dark:bg-neutral-900"
         >
-          {SORTS.filter((s) => artwork || s !== "artwork").map((s) => {
-            const { label: l, Icon: I } = SORT_META[s];
+          {sorts.map((s) => {
+            const { label: l, Icon: I } = SORT_META[s]!;
             return (
               <button
                 key={s}
@@ -185,92 +134,61 @@ function SortMenu({ sort, onChange, artwork }: { sort: Sort; onChange: (s: Sort)
 
 export function Directory({
   cards,
-  heading,
-  facet = "glass",
+  defaultSort,
+  sorts = PUBLIC_SORTS,
+  metric,
+  toolbar,
+  linkBase,
+  comparison = null,
 }: {
   cards: Card[];
-  heading: string;
-  /** Which facet view to render — routed via the sidebar, not a toolbar control. */
-  facet?: Facet;
+  /** The sort this grid opens on; kept out of the URL. */
+  defaultSort: Sort;
+  /** The sort menu's options. */
+  sorts?: readonly Sort[];
+  /** /dev only: the figure the drift sorts rank by, also shown as the
+   *  card chip under those sorts. */
+  metric?: (card: Card, sort: Sort) => Score | null;
+  /** /dev only: controls centered in the toolbar. */
+  toolbar?: ReactNode;
+  /** Detail route prefix for the cards (IconCard). */
+  linkBase?: string;
+  /** /dev only: the comparison pair the cards show. */
+  comparison?: CompareReference | null;
 }) {
   const [query, setQuery] = useUrlState("search", "");
   const location = useLocation();
-  const [sortRaw] = useUrlState("sort", DEFAULT_SORT);
-  // The glass grid's dev-only App Store comparison (?ref=glass-store,
-  // toggled from the header) swaps the tiles for that pair's compare
-  // panels. The pair travels with card links into the detail's compare
-  // segment.
-  const [refRaw] = useUrlState("ref", "");
-  const comparison = facet === "glass" ? parseGridComparison(refRaw) : null;
-  const [params, setParams] = useSearchParams();
-  const shape = parseGridShape(facet, params.get("shape"));
-  const parsedSort = parseSort(sortRaw);
-  // Preserve old shared links; new selections use a single sort parameter.
-  // The artwork sort (materials off) belongs to the plain glass grid.
-  const sort = facet === "glass" && parsedSort === "drift" && params.get("material") === "off"
-    ? "artwork"
-    : parsedSort === "artwork" && (facet !== "glass" || comparison !== null) ? "drift" : parsedSort;
-  const changeSort = (value: Sort) => {
-    const next = new URLSearchParams(params);
-    next.delete("material");
-    if (value === DEFAULT_SORT) next.delete("sort"); else next.set("sort", value);
-    setParams(next, { replace: true, preventScrollReset: true });
-  };
+  const [sortRaw, setSort] = useUrlState("sort", defaultSort);
+  const sort = sorts.find((s) => s === sortRaw) ?? defaultSort;
   const inputRef = useRef<HTMLInputElement>(null);
   // Anchor inside the PageCard viewport, for scroll save/restore.
   const toolbarRef = useRef<HTMLDivElement>(null);
   useScrollMemory(toolbarRef);
 
-  // A comparison keeps only the cards the audit can score for its pair.
-  const base = useMemo(() => facetCards(cards, facet).filter((card) =>
-    comparison === null || (card.bundle !== null && card.driftGlassStore !== null)
-  ), [cards, facet, comparison]);
-
   const fuse = useMemo(
     () =>
-      new Fuse(base, {
-        keys: ["title", "platform.name", "platform.id"],
+      new Fuse(cards, {
+        keys: ["title", "platform.id", "platform.aliases"],
         threshold: 0.35,
         ignoreLocation: true,
       }),
-    [base]
+    [cards]
   );
 
-  const shown = useMemo(() => {
-    const list = query ? fuse.search(query).map((r) => r.item) : [...base];
+  const score = (card: Card): Score | null => {
     if (sort === "size") {
-      const bytes = (card: Card) => fileSizeScore(card, facet, shape)?.value ?? -1;
-      const title = (card: Card) => facet === "flat" ? card.platform.name : card.title;
-      return list.sort((a, b) => bytes(b) - bytes(a) || byTitle(title(a), title(b)));
+      const value = svgSize(card);
+      return value === null ? null : { value, label: "SVG file size", unit: "bytes" };
     }
-    if (query) return list; // search results stay relevance-ordered
-    if (sort === "alphabetical")
-      list.sort((a, b) => byTitle(a.title, b.title));
-    else if (sort === "popular")
-      // "popular": snapshot rank (curated pins for OP3-unmeasurable
-      // platforms like YouTube, then OP3 share order); unranked sink
-      // to the bottom; ties A-Z.
-      list.sort(
-        (a, b) =>
-          (a.popularityRank ?? Infinity) - (b.popularityRank ?? Infinity) ||
-          byTitle(a.title, b.title)
-      );
-    else if (sort === "drift" || sort === "artwork") {
-      const figure = (c: Card) => cardScore(c, sort, facet, comparison)?.value;
-      list.sort(
-        (a, b) => (figure(b) ?? -1) - (figure(a) ?? -1) || byTitle(a.title, b.title)
-      );
-    }
-    else
-      // "latest": newest first-addition date first (meta.json "added",
-      // mined from git history); undated sink to the bottom; ties A-Z.
-      list.sort(
-        (a, b) =>
-          (b.added ?? "").localeCompare(a.added ?? "") ||
-          byTitle(a.title, b.title)
-      );
-    return list;
-  }, [base, fuse, query, sort, facet, comparison, shape]);
+    return query ? null : metric?.(card, sort) ?? null;
+  };
+
+  const shown = useMemo(() => {
+    const list = query ? fuse.search(query).map((r) => r.item) : [...cards];
+    // Search results stay relevance-ordered, except under File size.
+    if (query && sort !== "size") return list;
+    return sortCards(list, sort, metric && ((card) => metric(card, sort)?.value ?? null));
+  }, [cards, fuse, query, sort, metric]);
 
   // The detail's ← / → walk this exact order (see lib/grid-order.ts).
   const gridOrder = useMemo(
@@ -288,7 +206,7 @@ export function Directory({
         <input
           ref={inputRef}
           type="search"
-          placeholder={`Search ${base.length} icons...`}
+          placeholder={`Search ${cards.length} icons...`}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === "Escape" && setQuery("")}
@@ -303,13 +221,11 @@ export function Directory({
           <p className="font-mono text-sm text-neutral-600 dark:text-neutral-400">
             {`${shown.length} ${shown.length === 1 ? "result" : "results"}`}
           </p>
-          {/* Facet-specific controls stay centered above the grid. */}
           <div className="order-3 col-span-2 flex items-center justify-center gap-2 sm:order-none sm:col-span-1">
-            {/* Compare panels have no shape to pick. */}
-            {comparison === null && <VectorShapeControl grid={facet} />}
+            {toolbar}
           </div>
           <div className="flex items-center justify-end">
-            <SortMenu sort={sort} onChange={changeSort} artwork={facet === "glass" && comparison === null} />
+            <SortMenu sort={sort} sorts={sorts} onChange={setSort} />
           </div>
         </div>
         <WarningBanner />
@@ -324,11 +240,8 @@ export function Directory({
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
               {shown.map((card) => (
-                <IconCard key={card.key} card={card} facet={facet} comparison={comparison}
-                  gridOrder={gridOrder}
-                  score={sort === "size"
-                    ? fileSizeScore(card, facet, shape)
-                    : query ? null : cardScore(card, sort, facet, comparison)} />
+                <IconCard key={card.key} card={card} linkBase={linkBase} comparison={comparison}
+                  gridOrder={gridOrder} score={score(card)} />
               ))}
             </div>
           )}

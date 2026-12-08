@@ -1,114 +1,142 @@
 import { Link, useLocation } from "react-router";
 import {
   BookOpen,
+  Crown,
+  FlaskConical,
   GitPullRequest,
+  HandHeart,
+  LayoutGrid,
+  Library,
   Megaphone,
+  Music,
   Package,
-  PenTool,
+  Podcast,
   Scale,
+  Users,
+  type LucideIcon,
 } from "lucide-react";
 
-import { MaterialsIcon } from "@/components/materials-icon";
-import { categorySlug, facetCounts, getCategories } from "@/lib/platforms";
+import type { PlatformCategory } from "../../../packages/icons/src/core/types";
 import { ScrollFade } from "@/components/scroll-fade";
 import { cn } from "@/lib/cn";
-import { setShapeParam, type ShapeGrid } from "@/lib/vector-shape";
+import { cards, catalogCards, categories, getLenses, lensesEnabled } from "@/lib/platforms";
 
 const itemBase =
-  "flex h-8 w-full items-center justify-between space-x-3 rounded-md px-2 py-1.5 text-sm text-neutral-600 hover:text-black dark:text-neutral-400 dark:hover:text-white";
+  "flex h-8 w-full items-center justify-between space-x-2 rounded-md px-2 py-1.5 text-sm text-neutral-600 hover:text-black dark:text-neutral-400 dark:hover:text-white";
 const itemActive =
   "rounded-lg border border-neutral-200 bg-white font-medium text-black shadow-sm dark:border-neutral-800 dark:bg-neutral-800 dark:text-white";
 
+const CATEGORY_ICONS: Record<PlatformCategory, LucideIcon> = {
+  podcasts: Podcast,
+  music: Music,
+  membership: Crown,
+  support: HandHeart,
+  "social-video": Users,
+  "podcast-resources": Library,
+};
+
+const GRIDS = [
+  { href: "/", label: "All icons", icon: LayoutGrid, count: catalogCards.length },
+  ...categories.map((c) => ({
+    href: c.path,
+    label: c.label,
+    icon: CATEGORY_ICONS[c.id],
+    count: c.cards.length,
+  })),
+];
+
+const DOCS = [
+  { href: "/docs/guide", label: "Guide", icon: BookOpen },
+  { href: "/docs/packages", label: "Packages", icon: Package },
+  { href: "/docs/legal", label: "Legal", icon: Scale },
+  { href: "/docs/contributing", label: "Contributing", icon: GitPullRequest },
+  { href: "/docs/showcase", label: "Showcase", icon: Megaphone },
+];
+
 function Count({ children }: { children: React.ReactNode }) {
   return (
-    <span className="rounded-lg border border-neutral-300 bg-white px-2 py-0.5 font-mono text-xs font-medium text-neutral-600 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400">
+    <span className="rounded-lg border border-neutral-300 bg-white px-1.5 py-0.5 font-mono text-xs font-medium text-neutral-600 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400">
       {children}
     </span>
   );
 }
 
-export function Sidebar() {
-  const { pathname, search } = useLocation();
-  // Facet switches keep the visitor's search/sort context (docs links
-  // stay clean). ?shape= carries only where the target grid offers it,
-  // and drops when it names that grid's default.
-  const carry = (href: string, grid: ShapeGrid) => {
-    const next = new URLSearchParams(search);
-    setShapeParam(next, grid, next.get("shape"));
-    const query = next.toString();
-    return query ? `${href}?${query}` : href;
-  };
-  const categories = getCategories();
+const Divider = () => <div className="h-px w-full shrink-0 bg-neutral-200 dark:bg-neutral-800" />;
 
-  const links = [
-    { href: "/", grid: "glass" as const, label: "Liquid Glass", icon: MaterialsIcon, count: facetCounts.glass },
-    { href: "/vector", grid: "flat" as const, label: "Vector", icon: PenTool, count: facetCounts.flat },
-  ];
-
-  const docs = [
-    { href: "/docs/guide", label: "Guide", icon: BookOpen },
-    { href: "/docs/packages", label: "Packages", icon: Package },
-    { href: "/docs/legal", label: "Legal", icon: Scale },
-    { href: "/docs/contributing", label: "Contributing", icon: GitPullRequest },
-    { href: "/docs/showcase", label: "Showcase", icon: Megaphone },
-  ];
-
+function NavItem({
+  href,
+  label,
+  icon: Icon,
+  count,
+  onNavigate,
+}: {
+  href: string;
+  label: string;
+  icon?: LucideIcon;
+  count?: number;
+  onNavigate?: () => void;
+}) {
+  const { pathname } = useLocation();
   return (
-    <aside className="w-54 hidden h-[calc(100vh-4.5rem)] flex-col space-y-3 overflow-x-hidden bg-neutral-100 px-2 md:fixed md:left-1 md:flex dark:bg-neutral-950">
-      <nav className="flex flex-col space-y-0.5">
-        {links.map(({ href, grid, label, icon: Icon, count }) => (
-          <Link
-            key={href}
-            to={carry(href, grid)}
-            className={cn(itemBase, pathname === href && itemActive)}
-          >
-            <span className="flex items-center space-x-2">
-              <Icon size={16} strokeWidth={1.8} />
-              <span>{label}</span>
-            </span>
-            <Count>{count}</Count>
-          </Link>
+    <Link
+      to={href}
+      onClick={onNavigate}
+      aria-current={pathname === href ? "page" : undefined}
+      className={cn(itemBase, pathname === href && itemActive)}
+    >
+      <span className="flex min-w-0 items-center space-x-2">
+        {Icon && <Icon size={16} strokeWidth={1.8} className="shrink-0" />}
+        <span className="truncate">{label}</span>
+      </span>
+      {count !== undefined && <Count>{count}</Count>}
+    </Link>
+  );
+}
+
+/**
+ * The site navigation — the grids (all icons, then the six categories),
+ * the docs and, on the dev server only, the /dev tools and their lenses.
+ * Rendered by the desktop sidebar and the header's mobile menu.
+ * `onNavigate` lets the mobile menu close on a pick.
+ */
+export function SiteNav({ onNavigate }: { onNavigate?: () => void }) {
+  const lenses = getLenses();
+  return (
+    <>
+      <nav aria-label="Icons" className="flex shrink-0 flex-col space-y-0.5">
+        {GRIDS.map((item) => (
+          <NavItem key={item.href} {...item} onNavigate={onNavigate} />
         ))}
       </nav>
-      <div className="h-px w-full bg-neutral-200 dark:bg-neutral-800" />
-      <nav className="flex flex-col space-y-0.5">
-        {docs.map(({ href, label, icon: Icon }) => (
-          <Link
-            key={href}
-            to={href}
-            className={cn(itemBase, pathname === href && itemActive)}
-          >
-            <span className="flex items-center space-x-2">
-              <Icon size={16} strokeWidth={1.8} />
-              <span>{label}</span>
-            </span>
-          </Link>
+      <Divider />
+      <nav aria-label="Docs" className="flex shrink-0 flex-col space-y-0.5">
+        {DOCS.map((item) => (
+          <NavItem key={item.href} {...item} onNavigate={onNavigate} />
         ))}
       </nav>
-      {/* QA lenses: maintainer worklists, empty (and unrouted) in a
-          released build — see lensesEnabled in lib/platforms. */}
-      {categories.length > 0 && (
+      {/* Maintainer tools: absent from a released build — see
+          lensesEnabled in lib/platforms. */}
+      {lensesEnabled && (
         <>
-          <div className="h-px w-full bg-neutral-200 dark:bg-neutral-800" />
+          <Divider />
           <ScrollFade className="min-h-0 flex-1" viewportClassName="pb-6">
-            <nav className="flex flex-col space-y-0.5">
-              {categories.map((c) => {
-                const href = `/directory/${categorySlug(c.name)}`;
-                return (
-                  <Link
-                    key={c.name}
-                    to={href}
-                    className={cn(itemBase, pathname === href && itemActive)}
-                  >
-                    <span className="truncate">{c.name}</span>
-                    <Count>{c.count}</Count>
-                  </Link>
-                );
-              })}
+            <nav aria-label="Dev" className="flex flex-col space-y-0.5">
+              <NavItem href="/dev" label="Dev" icon={FlaskConical} count={cards.length} onNavigate={onNavigate} />
+              {lenses.map((l) => (
+                <NavItem key={l.slug} href={`/dev/${l.slug}`} label={l.name} count={l.count} onNavigate={onNavigate} />
+              ))}
             </nav>
           </ScrollFade>
         </>
       )}
+    </>
+  );
+}
+
+export function Sidebar() {
+  return (
+    <aside className="w-54 hidden h-[calc(100vh-4.5rem)] flex-col space-y-3 overflow-x-hidden bg-neutral-100 px-2 md:fixed md:left-1 md:flex dark:bg-neutral-950">
+      <SiteNav />
     </aside>
   );
 }
