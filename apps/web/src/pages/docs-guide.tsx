@@ -19,9 +19,10 @@ Vector        /vector   flat 32×32 SVGs in Superellipse, iOS, and Square shapes
 
       <Section title="Browse and search">
         <P>
-          Search matches platform names, ids, and aliases (fuzzy). Sort
-          cycles Latest (first-addition date), A-Z, and Popular (OP3
-          download-share order). Both persist in the URL as{" "}
+          Search matches platform names, ids, and aliases (fuzzy). Sort by
+          Popular (OP3 download-share order, the default), Latest
+          (first-addition date), A-Z, or File size (largest first; each
+          card shows the size of the file you'd download). Both persist in the URL as{" "}
           <code>?search</code> and <code>?sort</code>, so filtered views are
           shareable links.
         </P>
