@@ -11,6 +11,7 @@
 
 ### Breaking
 
+- Removed the 23 legacy platforms deprecated in 0.7.0 (#14): apollo, breaker, breez, bullhorn, deepcast, fathom, google, instacast, itunes, jam, lnbeats, luminary, mixerbox, podhero, podknife, podvine, podyssey, radiopublic, resso, samsungfree, stenofm, stitcher and wondery. Their IDs and aliases no longer resolve and their icon exports are gone. Map stored references to another platform or drop them.
 - Removed `circle` from `IconShape`, the React `shape` prop, and static `<id>-circle.svg` exports. Use `square` or `superellipse` in React and `<id>-square.svg` or `<id>.svg` for static icons.
 - Removed `PlatformBadge`, the core badge helpers and data fields, badge metadata, and the `@podlink/icons/static/badges/*` exports.
 

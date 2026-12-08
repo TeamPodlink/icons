@@ -1,77 +1,14 @@
 {
-  "_comment": "display-p3 declarations whose triple is an exact n/255 in every channel — the same-triple signature (see 'The same-triple wrong-space law' in pipeline/README.md). Everything listed here predates the 2026-09-13 sweep and is NOT known to be a bug: 14 were measured consistent with their master by audit-declared-colors.mjs, the rest are either indeterminate (the two facets draw different artwork, so colour cannot be judged) or live in a flat-svg* bundle that is built from icon.svg and so cannot arbitrate its own source. validate.mjs rejects any NEW one. Before adding an entry, run: node pipeline/audit-declared-colors.mjs --only <slug> The 2026-11-29 sync from main restored 23 legacy platforms that @podlink/icons has shipped since 0.1.0–0.3.0 (consumers store their IDs); their declarations are allowlisted unchanged to keep that published artwork byte-identical, and they have no Liquid Glass master to audit against.",
+  "_comment": "display-p3 declarations whose triple is an exact n/255 in every channel — the same-triple signature (see 'The same-triple wrong-space law' in pipeline/README.md). Everything listed here predates the 2026-09-13 sweep and is NOT known to be a bug: 14 were measured consistent with their master by audit-declared-colors.mjs, the rest are either indeterminate (the two facets draw different artwork, so colour cannot be judged) or live in a flat-svg* bundle that is built from icon.svg and so cannot arbitrate its own source. validate.mjs rejects any NEW one. Before adding an entry, run: node pipeline/audit-declared-colors.mjs --only <slug>",
   "allow": {
-    "apollo/icon.svg": [
-      "0.0784 0.1569 0.3529"
-    ],
-    "breaker/icon.svg": [
-      "0.9451 0.9725 1",
-      "0.0706 0.4118 1",
-      "0.3608 0.6157 1",
-      "0.6196 0.7765 1",
-      "0.8196 0.8902 1",
-      "0 0.2392 0.6784"
-    ],
-    "breez/icon.svg": [
-      "0.051 0.4314 0.9922"
-    ],
-    "bullhorn/icon.svg": [
-      "0.9608 0.9608 0.9608",
-      "1 0.5255 0.4157",
-      "0.7569 0.2745 0.1725",
-      "1 0.3569 0.2118"
-    ],
     "fountain/icon.svg": [
       "1 0.7882 0"
     ],
     "goodpods/icon.svg": [
       "0.2 0.2 0.2"
     ],
-    "google/icon.svg": [
-      "0.9804 0.7255 0.0314",
-      "0.9176 0.2627 0.2078",
-      "0.2039 0.6588 0.3255",
-      "0.2588 0.5216 0.9569",
-      "0 0.4 0.851"
-    ],
     "icatcher/icon.svg": [
       "0.1647 0.3373 0.6549"
-    ],
-    "itunes/icon.svg": [
-      "0.9333 0.9333 0.9333",
-      "0.898 0.898 0.898",
-      "1 0.3686 0.3059",
-      "1 0.3608 0.4275",
-      "1 0.3686 0.451",
-      "1 0.3882 0.5216",
-      "1 0.3961 0.549",
-      "0.8941 0.4471 0.6235",
-      "0.8196 0.4863 0.6784",
-      "0.7922 0.498 0.698",
-      "0.6157 0.4235 1",
-      "0.5961 0.4392 1",
-      "0.5373 0.4784 0.9961",
-      "0.4392 0.549 0.9961",
-      "0.302 0.6431 0.9922",
-      "0.1725 0.7373 0.9882",
-      "0 0.7804 1"
-    ],
-    "jam/icon.svg": [
-      "0.4118 0 0.7373",
-      "0.8549 0.0039 0.7451"
-    ],
-    "lnbeats/icon.svg": [
-      "0.9922 0.6 0",
-      "0.898 0.5373 0",
-      "0.0667 0.1098 0.1961",
-      "0.8 0.8314 0.8235"
-    ],
-    "luminary/icon.svg": [
-      "0.0667 0.1098 0.1961",
-      "1 0.898 0"
-    ],
-    "mixerbox/icon.svg": [
-      "0 0.7333 0.9373"
     ],
     "pandora/icon.svg": [
       "0 0.4314 1",
@@ -90,12 +27,6 @@
       "0 0.6392 0.9961",
       "1 0 0.7176"
     ],
-    "podhero/icon.svg": [
-      "0 0.4039 1"
-    ],
-    "podknife/icon.svg": [
-      "0.3294 0.6275 0.6588"
-    ],
     "podlp/icon.svg": [
       "0 0.3373 0.3961",
       "0.0784 0.0745 0.0745",
@@ -107,32 +38,10 @@
     "podnews/icon.svg": [
       "0.6902 0.0706 0.0706"
     ],
-    "podvine/icon.svg": [
-      "0.4392 0 1",
-      "0 0.9255 0.8706"
-    ],
-    "podyssey/icon.svg": [
-      "0.9686 0.4235 0.4235",
-      "0.8353 0.6745 0.5176",
-      "0.4157 0.7725 0.9686",
-      "0.1373 0.1725 0.3294",
-      "1 1 0.9961",
-      "0.9725 0.8392 0.1294"
-    ],
-    "radiopublic/icon.svg": [
-      "0.8118 0.1373 0.1529",
-      "0.8235 0.8275 0.8353"
-    ],
     "rephonic/icon.svg": [
       "0 0.6392 1",
       "0.2078 0.8941 0.9176",
       "0.7373 0.8275 0.3294"
-    ],
-    "resso/icon.svg": [
-      "1 0 0.3804",
-      "1 0.3137 0.3686",
-      "0 0 0.2235",
-      "1 0 0.3725"
     ],
     "snipd/icon.svg": [
       "0.0078 0.0235 0.1333",
@@ -147,18 +56,6 @@
       "0.9059 0.8745 0.7647",
       "0.9451 0.749 0.2118",
       "0.9882 0.9451 0.8627"
-    ],
-    "stenofm/icon.svg": [
-      "0.9765 0.8078 0.2863",
-      "0.2 0.2 0.2",
-      "0.9961 0.9843 0.9098"
-    ],
-    "stitcher/icon.svg": [
-      "0.1961 0.5686 0.7765",
-      "0.3843 0.1176 0.4118",
-      "0.9843 0.7804 0",
-      "0.9294 0.5451 0.0039",
-      "0.7725 0.2118 0.1176"
     ],
     "subscribebyemail/icon.svg": [
       "0.1098 0.4667 0.8314"

@@ -61,12 +61,12 @@ describe('platform categories', () => {
     expect(getPlatform('substack')?.categories).toEqual(['membership', 'podcasts'])
   })
 
-  it('matches primary and secondary categories, including inactive platforms', () => {
+  it('matches primary and secondary categories', () => {
     const category: PlatformCategory = 'podcasts'
     const matches = getPlatformsByCategory(category)
     const ids = matches.map(({ id }) => id)
 
-    expect(ids).toEqual(expect.arrayContaining(['apple', 'amazonmusic', 'substack', 'google']))
+    expect(ids).toEqual(expect.arrayContaining(['apple', 'amazonmusic', 'substack', 'hungama']))
     expect(ids).not.toContain('patreon')
     expect(matches.every(({ categories }) => categories.includes(category))).toBe(true)
   })
