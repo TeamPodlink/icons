@@ -41,9 +41,9 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { root } from "./lib.mjs";
+import { glassAssetFiles, root } from "./lib.mjs";
 
 const args = process.argv.slice(2);
 const DRY = args.includes("--dry-run");
@@ -93,9 +93,13 @@ if (!existsSync(assetsDir) || !existsSync(manifestPath)) {
   process.exit(1);
 }
 
+if ("shapes" in JSON.parse(readFileSync(manifestPath, "utf8"))) {
+  console.error("Regenerate manifest.json with node pipeline/build-assets.mjs before packaging assets.");
+  process.exit(1);
+}
+
 const files = [
-  ...readdirSync(assetsDir)
-    .filter((f) => !f.startsWith("."))
+  ...glassAssetFiles(assetsDir)
     .sort()
     .map((f) => ({ path: join(assetsDir, f), key: PREFIX + f })),
   { path: manifestPath, key: `${PREFIX}manifest.json` },
@@ -108,8 +112,7 @@ const mb = (n) => (n / 1024 / 1024).toFixed(1) + " MB";
 if (ZIP_OUT) {
   const out = resolve(ZIP_OUT);
   // Flat archive: extract straight into e.g. public/refraction.
-  execFileSync("zip", ["-X", "-q", "-j", out, manifestPath]);
-  execFileSync("zip", ["-X", "-q", "-r", out, "."], { cwd: assetsDir });
+  execFileSync("zip", ["-X", "-q", "-j", "-FS", out, ...files.map((f) => f.path)]);
   console.log(`zip: ${out} (${mb(statSync(out).size)}) — attach to the ` +
     `v${version} GitHub Release as assets-${version}.zip`);
 }

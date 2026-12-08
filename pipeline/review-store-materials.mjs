@@ -151,20 +151,9 @@ function prepare(t, dir) {
           'image-name': 'material-plate.svg',
           name: 'plate',
           glass: false,
-          'position-specializations': [
-            { value: { scale: 32, 'translation-in-points': [0, 0] } },
-            { idiom: 'watchOS', value: { scale: 32 / 0.94, 'translation-in-points': [0, 0] } },
-          ],
+          position: { scale: 32, 'translation-in-points': [0, 0] },
         },
       ],
-    }
-    if (t.id === 'snipd') {
-      const l = foreground.layers[0]
-      delete l.position
-      l['position-specializations'] = [
-        { value: { scale: 32, 'translation-in-points': [0, 0] } },
-        { idiom: 'watchOS', value: { scale: 32 / 0.94, 'translation-in-points': [0, 0] } },
-      ]
     }
     for (const g of [foreground, backgroundGroup]) defaultOnly(g, 'hidden', false, true)
     doc.groups.unshift(foreground, backgroundGroup)

@@ -17,6 +17,6 @@ export function configureComponentSet(graph, set, { name, url, description }) {
   node.symbolLinks = [{ uri: url, displayName: `${name} website`, displayText: `${name} website` }]
   Object.assign(node.source.fig.rawNodeFields, {
     isStateGroup: true,
-    stateGroupPropertyValueOrders: [{ property: 'Shape', values: ['Square', 'Circle'] }],
+    stateGroupPropertyValueOrders: [{ property: 'Shape', values: ['Square'] }],
   })
 }

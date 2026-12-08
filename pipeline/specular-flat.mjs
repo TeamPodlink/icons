@@ -28,8 +28,7 @@
 //     Each selector names ONE glass group of the flat (the element whose
 //     painted silhouette is the glass layer group's). The rim is inserted
 //     right after it (after its masked wrapper, when it has one) as
-//     <g id="<id>-specular-<n>">, in the group's own coordinate system, so
-//     the circle variant's safe-area wrapper scales it with the artwork.
+//     <g id="<id>-specular-<n>">, in the group's own coordinate system.
 //     The shade over a plate that carries the group's shadow is the law of
 //     the plate as half-shadowed (a side edge sits on the blurred shadow's
 //     half-level contour); --shadow tells the tool which shadow that is.

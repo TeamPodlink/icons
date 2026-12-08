@@ -6,13 +6,10 @@ import { configureComponentSet } from './figma-component-set.mjs'
 test('component sets retain native Figma flags, variant order, documentation links, and example styling', async () => {
   const graph = new SceneGraph()
   const figma = new FigmaAPI(graph)
-  const variants = ['Square', 'Circle'].map((shape) => {
-    const component = figma.createComponent()
-    component.name = `Shape=${shape}`
-    component.resize(32, 32)
-    return component
-  })
-  const set = figma.combineAsVariants(variants, figma.currentPage)
+  const component = figma.createComponent()
+  component.name = 'Shape=Square'
+  component.resize(32, 32)
+  const set = figma.combineAsVariants([component], figma.currentPage)
   set.name = 'Spotify'
   configureComponentSet(graph, set, { name: 'Spotify', url: 'https://spotify.com', description: 'Spotify vector artwork.' })
   const bytes = await exportFigFile(graph)
@@ -20,7 +17,8 @@ test('component sets retain native Figma flags, variant order, documentation lin
   const result = [...parsed.nodes.values()].find((n) => n.type === 'COMPONENT_SET')
   // Check Figma's native fields, not just OpenPencil's own plugin marker.
   assert.equal(result.source.fig.rawNodeFields.isStateGroup, true)
-  assert.deepEqual(result.source.fig.rawNodeFields.stateGroupPropertyValueOrders, [{ property: 'Shape', values: ['Square', 'Circle'] }])
+  assert.deepEqual(result.source.fig.rawNodeFields.stateGroupPropertyValueOrders, [{ property: 'Shape', values: ['Square'] }])
+  assert.deepEqual(result.componentPropertyDefinitions[0].variantOptions, ['Square'])
   assert.equal(result.symbolLinks[0].uri, 'https://spotify.com')
   assert.equal(result.symbolLinks[0].displayName, 'Spotify website')
   assert.equal(result.symbolDescription, 'Spotify vector artwork.')
@@ -29,5 +27,5 @@ test('component sets retain native Figma flags, variant order, documentation lin
   assert.equal(result.strokeWeight, 1)
   assert.equal(result.strokeAlign, 'INSIDE')
   assert.equal(result.strokes.length, 1)
-  assert.deepEqual(result.childIds.map((id) => parsed.getNode(id).name), ['Shape=Square', 'Shape=Circle'])
+  assert.deepEqual(result.childIds.map((id) => parsed.getNode(id).name), ['Shape=Square'])
 })

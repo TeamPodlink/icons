@@ -33,12 +33,21 @@ export function readBundles() {
   );
 }
 
+/** List staged masters and sized renditions for the current catalog. */
+export function glassAssetFiles(dir) {
+  const stems = new Set(readBundles().flatMap(({ slug }) => [slug, `${slug}-dark`]));
+  return readdirSync(dir).filter((file) => {
+    const match = /^(.+?)(?:\.png|-\d+\.(?:avif|webp))$/.exec(file);
+    return match && stems.has(match[1]);
+  });
+}
+
 /**
- * Content hash of a .icon bundle: every non-dot file under it (icon.json,
- * Assets/*, circle-layout.json), by relative path, first 12 hex digits.
+ * Content hash of every non-dot file in a .icon bundle, ordered by relative
+ * path and truncated to 12 hex digits.
  * build-assets.mjs records it per bundle as meta.json `renderHash` after
- * rendering; validate.mjs recomputes it, so a bundle edited after its
- * last render fails validation instead of shipping a stale raster.
+ * rendering the macOS squircle. validate.mjs recomputes it to detect
+ * bundle edits that can leave a stale raster.
  */
 export function bundleHash(bundlePath) {
   const hash = createHash("sha256");

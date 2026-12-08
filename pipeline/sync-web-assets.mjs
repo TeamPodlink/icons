@@ -9,18 +9,16 @@
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { root } from "./lib.mjs";
+import { glassAssetFiles, root } from "./lib.mjs";
 
 const jobs = [
-  ...(process.env.VITE_ASSET_BASE
-    ? [] // rasters come from VITE_ASSET_BASE, not /library
-    : [
-        {
-          src: join(root, "packages/refraction/assets"),
-          dest: join(root, "apps/web/public/library"),
-          hint: "node pipeline/build-assets.mjs (macOS)",
-        },
-      ]),
+  {
+    src: join(root, "packages/refraction/assets"),
+    dest: join(root, "apps/web/public/library"),
+    hint: "node pipeline/build-assets.mjs (macOS)",
+    listFiles: glassAssetFiles,
+    skipCopy: Boolean(process.env.VITE_ASSET_BASE),
+  },
   {
     src: join(root, "packages/icons/static/icons"),
     dest: join(root, "apps/web/public/flat"),
@@ -33,25 +31,28 @@ const jobs = [
   },
 ];
 
-for (const { src, dest, hint } of jobs) {
-  if (!existsSync(src)) {
+for (const { src, dest, hint, listFiles = readdirSync, skipCopy = false } of jobs) {
+  const copy = !skipCopy && existsSync(src);
+  if (!copy && !skipCopy)
     console.warn(`skip: ${src} missing — run \`${hint}\``);
-    continue;
+  if (!copy && !existsSync(dest)) continue;
+  const keep = new Set(listFiles(copy ? src : dest));
+  if (copy) {
+    mkdirSync(dest, { recursive: true });
+    for (const file of keep)
+      cpSync(join(src, file), join(dest, file), { recursive: true });
   }
-  mkdirSync(dest, { recursive: true });
-  cpSync(src, dest, { recursive: true });
   // MIRROR, don't merge. cpSync only adds and overwrites, so a file the
   // source no longer has would linger here forever — and these dirs are
   // gitignored, so review never sees it while the site still ships it.
   // Measured 2026-09-14: splitting the generic RSS mark out of rssradio
   // left rssradio-{light,dark}.svg in public/badges, a badge for a
   // platform with no badge artwork.
-  const keep = new Set(readdirSync(src));
   let swept = 0;
   for (const f of readdirSync(dest))
     if (!keep.has(f)) { rmSync(join(dest, f), { recursive: true, force: true }); swept++; }
   console.log(
-    `synced ${src.replace(root + "/", "")} -> ${dest.replace(root + "/", "")}` +
+    (copy ? `synced ${src.replace(root + "/", "")} -> ` : "checked ") + dest.replace(root + "/", "") +
       (swept ? ` (${swept} stale file(s) swept)` : "")
   );
 }

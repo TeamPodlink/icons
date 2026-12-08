@@ -1,17 +1,15 @@
 // Render every liquid glass bundle through Apple's ictool (Default + Dark)
 // and emit the sized asset set into packages/refraction. macOS + Icon
-// Composer only. Sets per-bundle `hasDark` back into platforms/*/meta.json.
+// Composer only. Records per-bundle `hasDark` and `renderHash` in metadata.
 //
-// Usage: node pipeline/build-assets.mjs [--only <bundle-slug>] [--shape circle|squircle]
-// Default: both shapes. Circle uses the native watchOS renderer.
+// Usage: node pipeline/build-assets.mjs [--only <bundle-slug>]
 
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { parseArgs } from "node:util";
 import sharp from "sharp";
 import { bundleHash, readBundles, root } from "./lib.mjs";
-import { syncCircleSafeArea } from "./circle-layout.mjs";
 
 const ICTOOL = [
   "/Applications/Icon Composer.app/Contents/Executables/ictool",
@@ -29,48 +27,15 @@ const FORMATS = [
   ["webp", (s) => s.webp({ quality: 92 })],
 ];
 
-const only = process.argv.includes("--only")
-  ? process.argv[process.argv.indexOf("--only") + 1]
-  : null;
-
-const shapeArg = process.argv.includes("--shape")
-  ? process.argv[process.argv.indexOf("--shape") + 1]
-  : null;
-if (process.argv.includes("--shape") && !["squircle", "circle"].includes(shapeArg))
-  throw new Error("--shape must be squircle or circle");
-const shapes = shapeArg ? [shapeArg] : ["squircle", "circle"];
+const { values: { only } } = parseArgs({ options: { only: { type: "string" } } });
 mkdirSync(OUT, { recursive: true });
 
-// ictool silently renders a squircle for --platform watchOS unless the
-// document declares circle support. Layout overrides live in the source
-// bundle; safe-area policies refresh their native watchOS specialization.
-async function circleBundle(bundle) {
-  const fit = await syncCircleSafeArea(bundle);
-  if (fit) console.log(`safe area ${basename(bundle)}: radius ${fit.radius.toFixed(2)} → ${Math.min(fit.radius, fit.safeRadius).toFixed(2)}pt, scale ${fit.scale.toFixed(6)}`);
-  const temp = mkdtempSync(join(tmpdir(), "refraction-watchos-"));
-  try {
-    const path = join(temp, basename(bundle));
-    cpSync(bundle, path, { recursive: true });
-    const json = join(path, "icon.json");
-    const doc = JSON.parse(readFileSync(json, "utf8"));
-    doc["supported-platforms"] = {
-      ...doc["supported-platforms"],
-      circles: ["watchOS"],
-    };
-    writeFileSync(json, JSON.stringify(doc));
-    return { path, cleanup: () => rmSync(temp, { recursive: true, force: true }) };
-  } catch (error) {
-    rmSync(temp, { recursive: true, force: true });
-    throw error;
-  }
-}
-
-function render(bundle, out, rendition, shape) {
+function render(bundle, out, rendition) {
   execFileSync(ICTOOL, [
     bundle,
     "--export-image",
     "--output-file", out,
-    "--platform", shape === "circle" ? "watchOS" : "macOS",
+    "--platform", "macOS",
     "--rendition", rendition,
     "--width", "1024",
     "--height", "1024",
@@ -78,15 +43,6 @@ function render(bundle, out, rendition, shape) {
     // Keep delivery on the generation used for the refreshed store-material review.
     "--design-generation", "27",
   ]);
-}
-
-async function assertCircle(file) {
-  const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  // (10%, 10%) is inside an iOS squircle but outside the watchOS circle.
-  for (const [x, y] of [[.1,.1], [.9,.1], [.1,.9], [.9,.9]]) {
-    const alpha = data[(Math.floor(y * info.height) * info.width + Math.floor(x * info.width)) * info.channels + info.channels - 1];
-    if (alpha !== 0) throw new Error(`Expected native circle transparency: ${file}`);
-  }
 }
 
 async function pixelsEqual(a, b) {
@@ -125,8 +81,6 @@ async function squashMaster(file) {
 
 const bundles = readBundles();
 const hasDarkBySlug = new Map();
-const rendered = new Set();
-const hasCircleDarkBySlug = new Map();
 
 for (const b of bundles) {
   if (only && b.slug !== only) continue;
@@ -134,51 +88,37 @@ for (const b of bundles) {
     console.error(`SKIP ${b.slug}: bundle not found at ${b.bundlePath}`);
     continue;
   }
-  for (const shape of shapes) {
-    const prefix = `${b.slug}${shape === "circle" ? "-circle" : ""}`;
-    const light = join(OUT, `${prefix}.png`);
-    const dark = join(OUT, `${prefix}-dark.png`);
-    const staged = shape === "circle" ? await circleBundle(b.bundlePath) : null;
-    try {
-      render(staged?.path ?? b.bundlePath, light, "Default", shape);
-      render(staged?.path ?? b.bundlePath, dark, "Dark", shape);
-      if (shape === "circle") {
-        await assertCircle(light);
-        await assertCircle(dark);
-      }
-    } finally {
-      staged?.cleanup();
-    }
+  const light = join(OUT, `${b.slug}.png`);
+  const dark = join(OUT, `${b.slug}-dark.png`);
+  render(b.bundlePath, light, "Default");
+  render(b.bundlePath, dark, "Dark");
 
-    const hasDark = !(await pixelsEqual(light, dark));
-    (shape === "circle" ? hasCircleDarkBySlug : hasDarkBySlug).set(b.slug, hasDark);
-    if (!hasDark) {
-      rmSync(dark);
-      for (const size of SIZES)
-        for (const [ext] of FORMATS)
-          rmSync(join(OUT, `${prefix}-dark-${size}.${ext}`), { force: true });
-    }
-    await emitSizes(light, prefix);
-    await squashMaster(light);
-    if (hasDark) {
-      await emitSizes(dark, `${prefix}-dark`);
-      await squashMaster(dark);
-    }
-    console.log(`ok ${prefix}${hasDark ? " (+dark)" : ""}`);
+  const hasDark = !(await pixelsEqual(light, dark));
+  if (!hasDark) {
+    rmSync(dark);
+    for (const size of SIZES)
+      for (const [ext] of FORMATS)
+        rmSync(join(OUT, `${b.slug}-dark-${size}.${ext}`), { force: true });
   }
-  // Only a bundle rendered in BOTH shapes this run gets its hash
-  // refreshed: a --shape squircle run leaves the circle masters stale.
-  if (shapes.length === 2) rendered.add(b.slug);
+  await emitSizes(light, b.slug);
+  await squashMaster(light);
+  if (hasDark) {
+    await emitSizes(dark, `${b.slug}-dark`);
+    await squashMaster(dark);
+  }
+  hasDarkBySlug.set(b.slug, hasDark);
+  console.log(`ok ${b.slug}${hasDark ? " (+dark)" : ""}`);
 }
 
-// Write hasDark back into each platform's meta.json
+// Update metadata for bundles rendered this run.
 const byPlatform = new Map();
 for (const b of bundles) byPlatform.set(b.platformDir, b.platformMeta);
 for (const [dir, meta] of byPlatform) {
   let changed = false;
   for (const b of meta.liquidGlass?.bundles ?? []) {
     const measured = hasDarkBySlug.get(b.slug);
-    if (measured !== undefined && b.hasDark !== measured) {
+    if (measured === undefined) continue;
+    if (b.hasDark !== measured) {
       b.hasDark = measured;
       changed = true;
     }
@@ -186,21 +126,10 @@ for (const [dir, meta] of byPlatform) {
       delete b.darkStatus;
       changed = true;
     }
-    // Hashed after rendering: circleBundle() may rewrite the bundle's
-    // watchOS specialization in place.
-    if (rendered.has(b.slug)) {
-      const h = bundleHash(join(dir, b.file));
-      if (b.renderHash !== h) { b.renderHash = h; changed = true; }
-    }
-    const circleDark = hasCircleDarkBySlug.get(b.slug);
-    if (circleDark !== undefined) {
-      // Store an override only when watchOS differs from the squircle.
-      if (circleDark === b.hasDark) {
-        if (b.hasCircleDark !== undefined) { delete b.hasCircleDark; changed = true; }
-      } else if (b.hasCircleDark !== circleDark) {
-        b.hasCircleDark = circleDark;
-        changed = true;
-      }
+    const hash = bundleHash(join(dir, b.file));
+    if (b.renderHash !== hash) {
+      b.renderHash = hash;
+      changed = true;
     }
   }
   if (changed)
@@ -209,7 +138,6 @@ for (const [dir, meta] of byPlatform) {
 
 // Manifest for the assets package
 const manifest = {
-  shapes: ["squircle", "circle"],
   sizes: SIZES,
   formats: FORMATS.map(([ext]) => ext),
   bundles: bundles.map((b) => ({
@@ -217,7 +145,6 @@ const manifest = {
     title: b.title,
     platform: b.platformId,
     hasDark: hasDarkBySlug.get(b.slug) ?? b.hasDark ?? false,
-    hasCircleDark: hasCircleDarkBySlug.get(b.slug) ?? b.hasCircleDark ?? b.hasDark ?? false,
   })),
 };
 writeFileSync(
