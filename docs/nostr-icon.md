@@ -18,7 +18,7 @@ Source: [white-on-purple SVG](https://github.com/mbarulli/nostr-logo/blob/234544
 - White glyph path copied verbatim; uniform scale `0.125`, translation
   `(-0.43125, 0.2125)` into the package's 32×32 canvas. No tracing or raster assets.
 - Purple `#662482` comes from the author's supplied background. The plate
-  fills the canvas and receives the package's square/circle/superellipse mask.
+  fills the canvas and receives the package's square or superellipse mask.
 - Opaque purple and white work on both page themes; badge fallback reuses
   the same source without a separate dark variant.
 

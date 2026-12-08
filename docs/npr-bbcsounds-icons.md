@@ -21,7 +21,6 @@ the logo npr.org loads in its header (the same paths are inlined there as
 - Size: this matches NPR's own app icons, measured 2026-11-26. In the App Store
   artwork (1024 px) and the Google Play icon (512 px), the logo's bounding box
   is 75.0% of the icon width (768×256 and 384×128 px), 3:1, centred on white.
-  Its corners sit 12.65 units from the centre, inside the circle mask's 16.
 - SHA-256 of the six `d="…"` attributes, newline-joined:
   `1e90b8d6aa3dfa05572097121d07831d0bfb0a66a79541facc1c51a4e66355d1`.
 

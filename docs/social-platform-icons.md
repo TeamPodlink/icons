@@ -11,7 +11,7 @@ and carry official guideline URLs. The catalog now contains 106 IDs. The existin
 95 metadata entries, aliases, icon sources, API exports and rendered outputs
 remain unchanged. The normal generator discovers the new 32×32 SVG sources,
 adds them to `PlatformId`, and generates core data, static icons and light/dark
-badges. React supports square, circle and superellipse at arbitrary sizes.
+badges. React renders square and superellipse icons at arbitrary sizes.
 Generated code, static assets and library bundles remain gitignored.
 
 Like the previous ten additions, these use the existing badge fallback. No
@@ -19,9 +19,8 @@ separate badge artwork or dark source is needed because each icon has an opaque
 plate. An optional `badgeLabel` metadata field supplies “Follow on” for the six new
 social/community services and “Support on” for the five new supporter services.
 Static generation and React use it, while existing overrides/defaults are retained.
-React callers can still override `label`, including with an empty string. There are no per-icon named
-component exports, no separate static circle/square variants, and no standalone
-web app on this release branch. GitHub Pages publishes the `static/` build.
+React callers can override `label`, including with an empty string. This
+release branch exports shared React components and one static icon per platform. GitHub Pages publishes the `static/` build.
 The existing preview workflow discovers source directories automatically.
 
 ## Official vectors and placement

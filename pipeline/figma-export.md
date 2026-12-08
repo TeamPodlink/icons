@@ -12,14 +12,14 @@ pnpm export:figma --all
 ```
 
 Import `dist/figma/Podcast-Apps.fig` into Figma. Each platform has its own named
-component set with a **Shape** property: **Square** or **Circle**. Both variants
-are 32 × 32. The default collection has 65 component sets and 130 variants.
+component set with one 32 × 32 **Square** variant. The default collection has
+65 component sets.
 Use Figma's Scale tool to resize instances.
 
 Each component set has a clickable documentation link to the platform's `url`
 from `platforms/<id>/meta.json`, labeled with the platform name and “website”.
 The sets match the supplied `component-set-example.fig`: native Figma variant-set
-metadata, Square/Circle ordering, and a purple dashed outline with 5px corners.
+metadata and a purple dashed outline with 5 px corners.
 The exporter explicitly writes Figma's `isStateGroup` and
 `stateGroupPropertyValueOrders` fields because OpenPencil 0.16's default writer
 only marks newly created component sets through its own plugin metadata.
@@ -54,30 +54,20 @@ gPodder, podStation, CurioCaster, Wavlake, PodLP, Parasocial, Podcast Parrot,
 and Metacast are excluded from this scope by explicit user request. They remain
 in the full repository catalog; exclusion does not mark them discontinued.
 
-`--all` exports all 86 active repository platforms (172 variants) to
+`--all` exports every active repository platform to
 `dist/figma/Podcast-Apps-All.fig`. `--out` works with either scope. The website
 and icon packages continue to use the full catalog.
 
 ## Artwork and verification
 
-Apple Podcasts is the only raster exception, in both the default and `--all`
-exports. It embeds the existing 1024 × 1024 Liquid Glass PNG masters:
+Apple Podcasts embeds the 1024 × 1024 Liquid Glass master at
+`packages/refraction/assets/apple.png`. It displays at 32 × 32 with its
+native squircle silhouette, and the `.fig` preserves the original PNG bytes.
+If the master is missing, run `node pipeline/build-assets.mjs --only apple`
+before exporting.
 
-- `packages/refraction/assets/apple.png` for **Square**, retaining Apple's native
-  squircle silhouette rather than modifying the artwork to fill square corners.
-- `packages/refraction/assets/apple-circle.png` for **Circle**, rendered for watchOS.
-
-Both remain in the Apple Podcasts component set and display at 32 × 32. Their
-original resolution, transparency, and image bytes are preserved in the `.fig`.
-These are native renders from the repository's `ApplePodcasts.icon` bundle;
-they are not the App Store comparison rasters. If the masters are missing, run
-`node pipeline/build-assets.mjs --only apple` before exporting. The exporter
-fails rather than substituting vector artwork for Apple.
-
-Every other platform uses editable vector artwork. The command rebuilds the
-Vector package first, including platform-specific Circle
-scale and alignment choices. RSS and iCatcher use the safe-area policy saved
-inside their `.icon` bundles; codegen synchronizes their Vector Circle sources.
+The exporter rebuilds the static Square SVGs and imports them as editable
+vector artwork for every other platform.
 It outlines every SVG stroke before transforms and preserves its paint, caps,
 and joins. This includes inherited strokes on reused shapes. The source SVGs
 retain their authored strokes. It imports paths, gradients, clipping and masks as
@@ -92,11 +82,10 @@ Alongside the `.fig`, it writes:
   effects. Complex shadows on Castro, Queue, and Tunestr may differ from the SVG.
 
 The export validates each platform's native Figma component-set flag, variant
-ordering, documentation link, outline, and two Shape variants.
-After serialization, only Apple's two variants may contain image fills, and their
-embedded PNG bytes must match the source masters exactly. All other artwork must
-remain vector, without live vector strokes. The exporter uses the pinned OpenPencil `.fig`
-writer; these checks verify its round trip, not an import into Figma itself.
+metadata, documentation link, outline, and Square variant. It also checks
+that Apple's embedded PNG matches its master and that every other platform uses
+vector artwork with outlined strokes. The checks read the serialized file back
+through the pinned OpenPencil `.fig` library.
 
 Run the mask and gradient regression checks with:
 

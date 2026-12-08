@@ -21,10 +21,7 @@ assets/<slug>-dark*.png/avif/webp same set, Dark rendition — only present
                              when it differs from light
 ```
 
-Circle assets use `<slug>-circle` as their stem (including
-`<slug>-circle-dark-128.avif`), rendered natively for watchOS from the same
-bundle. The default squircle remains a macOS render. `--shape circle` on
-the build script refreshes circles without replacing squircle files.
+Icon Composer renders the macOS squircle for each bundle.
 
 Default bundles are named by platform id (`overcast`, `pocketcasts`);
 an alternate icon would append its variant (`-dark`, `-pride`).

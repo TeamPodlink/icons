@@ -141,8 +141,7 @@ Core consumers import `getIconData`, `getPlatform`, `hasPlatformIcon`, and type
 `PlatformId` from `@podlink/icons`. Static exports are
 `@podlink/icons/static/icons/<id>.svg` and
 `@podlink/icons/static/badges/<id>-light.svg` / `<id>-dark.svg`.
-This compatible base does **not** add static `<id>-square.svg` or
-`<id>-circle.svg` variants; request those shapes through React's existing prop.
+To request a shape in this release, use React's `shape` prop.
 
 The final review archive is explicitly **local-only**, version
 `0.2.1-local.live-platforms.3`, with `private: true` in its staged manifest to

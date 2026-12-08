@@ -34,7 +34,7 @@ uses the existing human-authored paths without generating artwork.
   `32 / 37.268597`; y origin `221.5818735` centers the slightly shorter plate
   inside a square without stretching. An opaque white underlay completes the
   canvas; the authored white plate and shadow remain above it.
-- The package's existing masks apply square, circle or superellipse shapes.
+- The package supports square and superellipse shapes.
   The Android launcher applies its own adaptive mask/inset, so this uses the
   source app-icon composition rather than imitating a particular device launcher.
 - No embedded images, external resources or filters are required.

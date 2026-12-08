@@ -22,8 +22,8 @@ Follow the existing conventions: `icon.svg` is a 32×32 (`viewBox="0 0
 32 32"`) square; badges follow the shapes in existing platforms. Run
 `pnpm --filter @podlink/icons validate`.
 
-Vector icons support square, squircle, and circle output. Optional
-`icon-circle.svg`, `icon-square.svg`, or `icon-superellipse.svg` files
+Vector icons support square and squircle output. Optional
+`icon-square.svg` and `icon-superellipse.svg` files
 override the artwork for that shape in both the React package and static
 downloads. Keep their viewBox at `0 0 32 32`; the build applies the outer
 mask. Scale the foreground independently of a full-bleed background when
