@@ -10282,3 +10282,25 @@ renders the file's 27 blur filters and blend modes. Source
 `official-svg`; the engine recipe was rebaked (RMSE 2.07, was 1.55 for
 the flat head). The Android robot is Google's work, shared under
 CC BY 3.0.
+
+## Social app icon stacks (2026-12-08)
+
+`ipatool` downloaded the current iPhone IPAs on 2026-12-08. Decant host
+mode (`00d10ad`) extracted each primary `IconImageStack` from `Assets.car`.
+The scratch copy of `build-icon.py` used frame size divided by the layer's
+natural PNG dimensions or SVG viewBox for its scale. The light renders
+match the width of the corresponding App Store mark within one pixel at
+1024 px. See the [iOS stack provenance](../docs/social-platform-icons.md#ios-icon-stacks)
+for build numbers, IPA timestamps, and foreground measurements.
+
+| Platform | IPA version | App Store ID | Stack and outcome |
+| --- | --- | --- | --- |
+| Bluesky | 1.139.0 | 6444370199 | `ios_icon_default` has a painted butterfly PNG on a blue canvas with a dark fill. Glass is disabled on the bitmap in all appearances. Disabling the group's specular, shadow, and translucency yielded identical Default render pixels. The existing bundle and recipe stay in use. |
+| Mastodon | 2026.08 | 1571998974 | `AppIcon` has a glass SVG mark and a dark and tinted glass PNG, with a purple light fill and a gray dark fill. CoreSVG omitted the SVG's inherited white fill on export. The decanted SVG restores it from the matching release source. The recipe builder skips the PNG. |
+| Threads | 458.0.0 | 6446901002 | `Prod` has one glass SVG glyph with specular lighting over a black automatic gradient and a gray dark fill. The recipe scored 4.27 RMSE, above the 3.00 adoption limit. |
+| Instagram | 458.0.0 | 389801252 | `Prod` has a glass PNG gradient layer for light appearance and two glass glyph layers. Light and tinted use the white SVG, and dark uses an SVG embedding the gradient glyph bitmap. The recipe builder skips the PNG. |
+
+Mastodon, Threads, and Instagram use `source: decanted` and carry their
+shipped dark specializations. `build-assets --only` refreshed their Default
+renders and hashes. The old Mastodon and Threads recipes were retired with
+the bundles they rendered.

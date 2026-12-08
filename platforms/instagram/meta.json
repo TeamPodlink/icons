@@ -13,9 +13,10 @@
         "title": "Instagram",
         "variant": null,
         "file": "Instagram.icon",
-        "source": "flat-svg-browser",
-        "hasDark": false,
-        "renderHash": "d1fc3db929b8"
+        "source": "decanted",
+        "hasDark": true,
+        "renderHash": "ba80077d9ad5",
+        "appStoreId": 389801252
       }
     ]
   }

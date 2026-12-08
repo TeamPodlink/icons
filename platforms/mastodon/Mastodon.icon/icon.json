@@ -1,36 +1,10 @@
 {
   "fill": {
-    "linear-gradient": [
-      "srgb:0.38824,0.39216,1.00000,1.00000",
-      "srgb:0.38824,0.39216,1.00000,1.00000"
-    ],
-    "orientation": {
-      "start": {
-        "x": 0.5,
-        "y": 0
-      },
-      "stop": {
-        "x": 0.5,
-        "y": 1
-      }
-    },
+    "solid": "srgb:0.38800,0.39200,1.00000,1.00000",
     "fill-specializations": [
       {
         "value": {
-          "linear-gradient": [
-            "srgb:0.38824,0.39216,1.00000,1.00000",
-            "srgb:0.38824,0.39216,1.00000,1.00000"
-          ],
-          "orientation": {
-            "start": {
-              "x": 0.5,
-              "y": 0
-            },
-            "stop": {
-              "x": 0.5,
-              "y": 1
-            }
-          }
+          "solid": "srgb:0.38800,0.39200,1.00000,1.00000"
         }
       },
       {
@@ -57,26 +31,72 @@
   "groups": [
     {
       "hidden": false,
-      "blend-mode": "normal",
-      "specular": false,
-      "translucency": {
-        "enabled": false,
-        "value": 0
-      },
       "layers": [
         {
-          "image-name": "icon.svg",
-          "name": "icon",
-          "glass": false,
+          "image-name": "mastodon-logo-white.svg",
+          "name": "mastodon-logo-white",
           "position": {
-            "scale": 32,
+            "scale": 10.0,
             "translation-in-points": [
-              0,
-              0
+              0.0,
+              0.0
             ]
-          }
+          },
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "srgb:0.38800,0.39200,1.00000,1.00000"
+              }
+            }
+          ],
+          "glass": true
+        },
+        {
+          "image-name": "Icon-Dark-1024x1024.png",
+          "name": "Icon-Dark-1024x1024",
+          "fill": {
+            "solid": "srgb:0.52200,0.54100,0.98000,1.00000"
+          },
+          "opacity-specializations": [
+            {
+              "value": 0
+            },
+            {
+              "appearance": "dark",
+              "value": 1
+            },
+            {
+              "appearance": "tinted",
+              "value": 1
+            }
+          ],
+          "glass-specializations": [
+            {
+              "value": false
+            },
+            {
+              "appearance": "dark",
+              "value": true
+            },
+            {
+              "appearance": "tinted",
+              "value": true
+            }
+          ]
         }
-      ]
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "blend-mode": "normal",
+      "lighting": "individual",
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.5
+      }
     }
   ],
   "supported-platforms": {

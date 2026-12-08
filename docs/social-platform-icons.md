@@ -184,3 +184,45 @@ Only SVG fill values changed. No pixels were traced or embedded, and no generati
 art was used. The original monogram vector geometry remains from PayPal's hosted
 SVG; its current Android palette is applied with the existing Podlink sizing and
 shape masks. The downloaded listing PNG is a reference, not a shipped asset.
+
+## iOS icon stacks
+
+The iPhone IPAs were retrieved on 2026-12-08. The package dates below
+come from the `Info.plist` entries in the IPA archives. Versions and builds
+come from those property lists.
+
+| App Store listing | iOS bundle ID | IPA version (build) | Package date | Primary stack |
+| --- | --- | --- | --- | --- |
+| [Bluesky, 6444370199](https://apps.apple.com/us/app/bluesky-social/id6444370199) | `xyz.blueskyweb.app` | 1.139.0 (2319) | 2026-12-03 | `ios_icon_default` |
+| [Mastodon, 1571998974](https://apps.apple.com/us/app/mastodon/id1571998974) | `org.joinmastodon.app` | 2026.08 (8272) | 2026-11-03 | `AppIcon` |
+| [Threads, 6446901002](https://apps.apple.com/us/app/threads/id6446901002) | `com.burbn.barcelona` | 458.0.0 (1131985825) | 2026-12-05 | `Prod` |
+| [Instagram, 389801252](https://apps.apple.com/us/app/instagram/id389801252) | `com.burbn.instagram` | 458.0.0 (1131889781) | 2026-12-05 | `Prod` |
+
+- **Bluesky** ships `iOS transparent.png`, a painted butterfly over a blue
+  automatic gradient. Dark uses the same artwork over a gray gradient.
+  The artwork layer has glass disabled in all appearances. The existing
+  vector-based Liquid Glass bundle remains in use.
+- **Mastodon** ships `mastodon-logo-white.svg` and `Icon-Dark-1024x1024.png`
+  in one group. The glass SVG glyph switches from white to purple in dark.
+  The PNG is visible in dark and tinted. The SVG's inherited white fill
+  was verified against the [2026.08 source](https://github.com/mastodon/mastodon-ios/blob/2026.08/AppIcon.icon/Assets/mastodon-logo-white.svg).
+- **Threads** ships `Glyph_iOS_macOS.svg` with glass, blur, specular lighting,
+  and shadow. The plate shifts from automatic black to a gray gradient in dark.
+  The App Store lists the IPA's `458.0.0` release as `458.0`.
+- **Instagram** ships `Mask_group_02.png` behind `Instagram_Glyph_White.svg`
+  in light. Dark hides the mask and swaps in `Instagram_Glyph_Gradient_Rozi.svg`,
+  which embeds a bitmap. All three layers enable glass. Tinted uses the white
+  glyph with its own translucency and hides the mask.
+
+The foreground width is the width of the largest connected region where
+all three sRGB channels reach the threshold below. The measurement excludes
+the outermost 96 px of the frame and divides the region width by the icon
+width through its center row. The comparison uses 1024 px Default ictool
+renders and 1024 px US App Store artwork.
+
+| Platform | Threshold (0–255) | Decanted render | App Store |
+| --- | ---: | ---: | ---: |
+| Bluesky (inspection) | 170 | 724 / 1024 | 724 / 1024 |
+| Mastodon | 150 | 740 / 1024 | 740 / 1024 |
+| Threads | 130 | 634 / 1024 | 633 / 1024 |
+| Instagram | 145 | 760 / 1024 | 760 / 1024 |

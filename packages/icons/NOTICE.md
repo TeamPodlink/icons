@@ -69,6 +69,14 @@ context, accessible names, and the clear space required by each brand (including
 Mastodon's published 36px guidance and Bluesky's external clear-space guidance).
 See docs/social-platform-icons.md for source hashes and placement measurements.
 
+## iOS Liquid Glass bundles
+
+The Mastodon 2026.08, Threads 458.0.0, and Instagram 458.0.0 bundles use the
+primary icon stacks from their iPhone App Store releases, retrieved 2026-12-08.
+The layered artwork belongs to the respective app owners and is reproduced
+for identification. See `docs/social-platform-icons.md` for the App Store IDs,
+package dates, and layer descriptions.
+
 ## Discord, Reddit, WhatsApp and supporter services
 
 The following official vectors were retrieved 2026-10-25 and uniformly scaled
