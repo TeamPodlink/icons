@@ -1,0 +1,10 @@
+{
+  "raster": "platforms/podcastparrot/PodcastParrot.icon/Assets/parrot.png",
+  "icon": "platforms/podcastparrot/PodcastParrot.icon/icon.json",
+  "plate": [
+    "#FFFFFF",
+    "#ECECEC"
+  ],
+  "g_lo": 3.0,
+  "header": "podcastparrot: traced from the bundle's own layer parrot.png (1024, full frame) by pipeline/trace-flat/trace.py, 2026-12-07: {hard} hard regions and {features} feature shapes, {paths} paths, {gradients} gradients. Every paint is a stack of gradients fitted to the layer over the declared plate; every border is the layer's own, measured to sub-pixel coverage. Central RMSE {rms} against that composite at 256. A derived drawing: flatSource drawn. Regenerate: python3 pipeline/trace-flat/trace.py podcastparrot"
+}

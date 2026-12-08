@@ -9449,3 +9449,113 @@ and still left AntennaPod above 700 kB. Exact path deduplication saved
 outline. Deflating the original recipe JSON before base64 encoding
 mainly moved compression from HTTP to the engine. AntennaPod's
 payload was still about 129 kB after gzip in that trial.
+
+## The two traced flats retraced from their layers (2026-12-07, `pipeline/trace-flat/`)
+
+airshow and podcastparrot were the two worst flats against glass after
+the regrade (8.50 and 5.72; the best other flats sit at 1–3), and the
+regrade had already said why: their colours were as good as their
+geometry allowed. Both are retraced from the bundle's own raster layer
+by a new tracer, `pipeline/trace-flat/trace.py`. No QuiverAI: there is
+no key and none will be added.
+
+| Central RMSE at 256 | glass before → after | store before → after | bytes before → after (gzip) |
+| --- | ---: | ---: | ---: |
+| airshow | 8.50 → **2.99** | 8.62 → **3.01** | 18,904 → 35,646 (9,305) |
+| podcastparrot | 5.72 → **2.62** | 5.69 → **2.58** | 10,475 → 18,860 (5,989) |
+
+podcastparrot with the material off also reads 2.62. airshow is 67
+paths and 55 gradients in 28 shapes; podcastparrot 29 paths and 23
+gradients in 15 shapes. No raster is embedded.
+
+```sh
+python3 pipeline/trace-flat/trace.py airshow
+python3 pipeline/trace-flat/trace.py podcastparrot
+```
+
+Each reads `pipeline/<id>-flat/trace.json` (layer, `icon.json`, plate,
+overrides) and writes `platforms/<id>/icon.svg`; a rerun is byte
+identical. Needs numpy, scipy, Pillow and contourpy from the shared
+Python environment, and Chrome for the closing measurement.
+
+**What the scores are made of.** The layer placed by the layer law over
+the declared plate is the tracing target, and that composite already
+reads 0.64 (airshow) and 0.73 (podcastparrot) against glass: glass
+adds almost nothing to these two bundles, so everything above that was
+the old traces' own error. Two measurements set the design:
+
+- Half a pixel of misplacement at 1024 costs about 2.7. Borders have to
+  be sub-pixel, so they are measured, not thresholded: a border pixel's
+  colour is a mix of the two paints either side, and the mixing
+  fraction is its coverage.
+- Exact borders with one linear gradient per region still read about
+  7.7 on both. The shading inside a region is two-dimensional and
+  matters as much as the shapes.
+
+**Method.** Stage by stage, all deterministic:
+
+1. *Segment.* Connected areas of low colour gradient seed a watershed
+   on the gradient magnitude, so every region border runs along an
+   edge the raster has. An edge can be followed below the seed
+   threshold (`g_lo`, hysteresis) and its small gaps sealed
+   (`edge_close`).
+2. *Paint.* Each region gets a stack of gradients fitted together by
+   least squares: an opaque linear base on its best axis, translucent
+   linear overlays on other axes, and radial overlays where the
+   residual is a blob. An overlay is kept only if it takes enough
+   squared error off its region.
+3. *Features.* Crisp low-contrast detail a stack cannot carry (a
+   fold's shadow, a chest feather) becomes a child shape painted as
+   overlays on its parent's paint, so it fades where the raster fades.
+4. *Matte and shapes.* Coverage fields per region, their 0.5 contours
+   fitted with cubic Béziers (corners kept, tolerance 0.3 px of the
+   1024 render on a visible border and 1 px on a hidden one). Regions
+   are drawn back to front, each extended a few px under the next.
+5. *Emit.* Coordinates in px of the 1024 render under one
+   `scale(.03125)` group. A region with several layers is a masked
+   group.
+
+**The material layer.** There is none to re-apply. Neither platform
+has a `VectorMaterial.json`, airshow's bundle has specular and glass
+off, and podcastparrot's material-off figure equals its central figure
+before and after. The plates are the ones the old flats declared.
+
+**Tried and not taken.**
+
+- *Solving the colours afterwards on Chrome renders*
+  (`regrade-flat/recolour.py`, against the target): podcastparrot
+  2.60 → 2.60. The paints are already least-squares fits to the same
+  target, so the stage was removed from the tracer.
+- *Residual-threshold shapes for the wing feathers.* Without `g_lo`
+  the wing is one region and its feathers come out as blotches
+  where the fit's residual is largest: 2.72, 23,071 bytes, and
+  visibly worse than the old flat's scallops. With `g_lo: 3` the two
+  feather rows are region borders: 2.57, 18,383 bytes, clean
+  scallops. (Figures against the target.)
+- *The same hysteresis on airshow* (`g_lo: 4`): 6.80, cause not
+  pursued. airshow keeps the single threshold, raised to 9; at the
+  default 6 the mauve rim along the silhouette becomes a hard strip.
+- *Features as regions with their own opaque paint*: a hard seam
+  wherever the raster's detail fades out. They are overlays now.
+- *`clip-path` groups, and layers stacked on the same edge*: Chrome
+  conflates their antialiasing (up to 64 levels on the border). A
+  `<mask>` group is exact, at the cost of a few bytes.
+- *Looser curves* (tolerance 0.3 → 0.5 px): about +0.25. *Fewer
+  stops or overlays*: +0.2 to +0.9 for a few KB. *Four stops for
+  regions under 8,000 px² instead of 3,000*: airshow 3.06 → 3.32.
+
+**What is left.** Most of the remaining residual sits within a few px
+of region borders, where the raster carries thin halo lines that no
+flat region holds. Both files are about twice the size of the traces
+they replace; that is the price of the two-dimensional shading.
+
+**Removed.** `pipeline/airshow-flat/gen.mjs` (the September primitive
+trace) and the eight stages of the podcastparrot refit
+(`run`, `lib`, `compose`, `masks`, `segment`, `register`, `fit`,
+`overlays`); both were last in the tree at `db82dab`. The
+maintainer's `supplied.svg` stays as a record.
+
+**Snapshot.** `apps/web/lib/facet-drift.json` patched for these two
+slugs only (`central`, `store`, podcastparrot's `materialOff`).
+airshow's `glassStore` read 14.1 and measures 1.12 today; it is
+corrected in the same patch.

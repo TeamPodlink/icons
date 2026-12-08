@@ -139,6 +139,14 @@ with these additions:
   least squares and reads through translucent stacks. Neither touches
   geometry. podcastparrot 9.12 → 5.72, airshow 13.44 → 8.50
   (pipeline/README.md, "The hardest flats against glass").
+- **Without the API** (`pipeline/trace-flat/trace.py <id>`): a local
+  tracer for the same case, a shaded raster-only layer. It reads
+  `pipeline/<id>-flat/trace.json` (layer, `icon.json`, plate), fits
+  sub-pixel borders and stacks of gradients to the layer over the
+  plate, and writes `icon.svg` byte-stably. It replaced both QuiverAI
+  traces on 2026-12-07: airshow 8.50 → 2.99, podcastparrot 5.72 → 2.62
+  (pipeline/README.md, "The two traced flats retraced from their
+  layers"). The trace rules above still apply: `flatSource: drawn`.
 - **Sanitise before shipping**: refuse a document with `<script>`,
   `<image>`, `<foreignObject>`, or any `http(s)` reference in `href` /
   `url()`. The tool's output line lists the element counts; the SVG

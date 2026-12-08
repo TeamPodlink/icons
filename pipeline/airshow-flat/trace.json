@@ -1,0 +1,11 @@
+{
+  "raster": "platforms/airshow/Airshow.icon/Assets/balloon.png",
+  "icon": "platforms/airshow/Airshow.icon/icon.json",
+  "plate": [
+    "#0C0715",
+    "#261444"
+  ],
+  "g0": 9.0,
+  "feature_halfwidth": 9,
+  "header": "airshow: traced from the bundle's own layer balloon.png (1024 x 1379, placed by the layer law: scale .588, translation 0 -0.5) by pipeline/trace-flat/trace.py, 2026-12-07: {hard} hard regions and {features} feature shapes, {paths} paths, {gradients} gradients. Every paint is a stack of gradients fitted to the layer over the declared plate; every border is the layer's own, measured to sub-pixel coverage. Central RMSE {rms} against that composite at 256. A derived drawing: flatSource drawn. Regenerate: python3 pipeline/trace-flat/trace.py airshow"
+}
