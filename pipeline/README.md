@@ -9584,3 +9584,186 @@ The plates now match glass (difference maps are black off the glyph). The
 audit's central crop is dominated by glyph edges, where Moon FM's and
 Overcast's remaining error lives, so it moves little or the wrong way there.
 TuneIn's store score rises because the store artwork is the flat solid colour.
+
+## Apple Podcasts: the rim shadow, and the laws on the real backdrop (2026-12-07, `pipeline/apple-flat/`)
+
+The Apple flat stood at 4.62 against glass with verbatim geometry, so
+the loss was material. Measured before touching anything (difference
+map against `packages/refraction/assets/apple.png`, shares of the
+squared error in the audit's central crop at 256):
+
+| region | share | RMSE |
+| --- | ---: | ---: |
+| person edge, ±10 px of 1024 | 41% | 12.3 |
+| inner ring edge | 24% | 8.5 |
+| outer ring edge | 7% | 7.1 |
+| inner ring interior | 13% | 3.2 |
+| person interior | 9% | 3.9 |
+| outer ring annulus | 4% | 1.5 |
+| plate | 0.3% | 1.3 |
+
+Three quarters of it sat on the three edges, and most of that was not
+the shadow: the rim's SHADE was painted in the plate's colour on all
+three layers, though the inner ring's side edges lie over the outer
+ring and the person's over both. The shadow came second.
+
+**The shader's shadow law, as read** (`packages/engine/tools/metal/`):
+
+- *Per group, each over what is beneath it.* `MetalPodcastsFull.swift`
+  :128 and :130 draw each disk over the running colour, so the inner
+  ring's shadow falls on the outer ring and the outer ring's on the
+  plate; the person's is applied after both (:187–190).
+- *The person: a blurred, shifted silhouette, outside the caster only.*
+  The header (:17) says σ 23, dy 33; the texture is the person mask
+  rolled down 29 px (the body's offset, not the header's) and
+  box-blurred three times at radius 23
+  (`build_displacement_field.py`:129–131, σ ≈ 23.5, isotropic, vertical
+  offset only). The kernel takes it times `(1 − pm)` (:188): nothing
+  under the person. The comment at :116–119 says why: the shadow "does
+  not composite under the translucency-0.4 glass".
+- *Neutral, and additive in the body.* :189 subtracts 17.385 per channel
+  at dy 29, the same from every backdrop: no tint by layer or plate, no
+  attenuation by translucency other than the knockout. The comment at
+  :183–186 already records that the December A/B supersedes this.
+- *The rings have no shadow term of their own.* `disk_layer` (:94–115)
+  is one affine response `k·bg + c` over d ∈ [−40, 70] around the
+  circle by angle, which "covers spec rims, dark contour, AND the drop
+  shadow" (:16, :96). The ring's shadow is a band about its edge, never
+  a filled disc seen through the ring.
+
+**What ictool does today** (`apple-flat/ablate.mjs` renders one group's
+shadow on and off with specular off; `shadow-law.py` fits the fractional
+darkening):
+
+1. *Black at an alpha.* The darkening is the same fraction of every
+   channel (person .082/.080/.083 on a 166,88,205 backdrop). The
+   additive constant stays refuted.
+2. *Per group, on everything beneath it, lower glass layers included.*
+   The colour is always black; nothing is tinted.
+3. *It is the layer's RIM that casts it, not the filled silhouette.*
+   Fits, rms of the darkening ×1000:
+
+   | layer | no shadow | filled σ 23 dy 33 | filled, knocked out | rim, best | rim at (14, 18, 33) |
+   | --- | ---: | ---: | ---: | ---: | ---: |
+   | outer ring | 2.68 | 2.56 | 2.07 | 1.51 | 1.51 |
+   | inner ring | 8.52 | 7.75 | 4.97 | 2.83 | 2.91 |
+   | person (outside it) | 28.22 | 6.40 | 6.40 | 2.97 | 3.12 |
+
+   rim = α · blur_σ( M · (1 − blur_s(M)) ) shifted down by dy, with M the
+   layer's alpha: a soft band just inside the edge, blurred and dropped.
+   One (s, σ, dy) = (14, 18, 33) px serves all three; (10, 16, 29) is
+   0.3% better and needs α ≈ 1 on the person, so it is not taken.
+   √(14² + 18²) = 22.8, so the header's σ 23 and dy 33 survive: they
+   describe the far field. Below the person the filled Gaussian at
+   α .15 matches from 20 px out (102/100, 84/71, 60/51, 30/30, 16/16
+   ×1000 at 20, 32, 40, 50 and 60 px) and is 2–3× too dark at contact (47 measured
+   against 133); beside it the field is 1.2× the Gaussian; above, nothing.
+   That is the "thinner at contact" of the earlier pass and the
+   negative tight term in the two-term fits.
+4. *Its strength follows the layer's own alpha.* α = .058 / .190 / .747
+   against shadow.opacity × layer alpha of .068 / .259 / .694 (ratios
+   .85, .73, 1.08). The rings' near-transparent white is why their
+   shadows are so faint at opacities of .4 and 1.44.
+5. *Seen through its own caster only near the edge.* Inside the person
+   the field reads about .35 of the filled Gaussian within 15 px of the
+   edge and falls to nothing in the middle; inside a ring it peaks 40 px
+   below the top edge at 1.7% and is gone by 85 px. A rim shadow drawn
+   beneath a translucent layer does exactly this, with no knockout.
+6. *A contact term.* In the first 3 px outside a side edge the backdrop
+   is darker than the rim model by 0.094 × α (person 7.0%, inner ring
+   1.8%, outer ring 0.8%). The shade band covers those pixels, so the
+   term goes into the shade's backdrop and nowhere else.
+
+**The generic law this replaces** for Apple: one filled Gaussian per
+bundle, σ 32, dy 40, black at .004 / .018 / .052. Its person shadow had
+a third of the measured strength and no rim.
+
+**The other two terms, on the backdrop that is really there.** Both
+frozen laws hold on this icon once they are given the right input:
+
+| band | backdrop (specular off) | ictool | law | error |
+| --- | --- | --- | --- | --- |
+| outer ring, side | 135, 53, 178 | 103, 2, 156 | 102, 1, 155 | ≤ 1 |
+| inner ring, side | 171, 91, 214 | 134, 36, 187 | 134, 35, 186 | ≤ 1 |
+| person, head side | 205, 127, 237 | 162, 68, 202 | 162, 66, 201 | ≤ 2 |
+| person, body side | 150, 80, 188 | 114, 28, 160 | 113, 26, 159 | ≤ 2 |
+
+The flat drew every one of them as the plate through the law
+(114, 5, 172 → 89, 0, 138), 30 levels too dark on the inner ring and the
+person. The light law on the layer's own surface gives the first two
+pixels inside an up-facing ring edge (outer ring 190, 100, 236 →
+ictool 250…255, 149…152, 255; law 255, 143, 255); white at .28 gave
+208, 143, 241. Opaque is the optimum on all three layers here (scanned
+.6 … 1), unlike the translucent coloured layers of the second pass.
+
+**What changed in `platforms/apple/icon.svg`** (`apple-flat/material.py`,
+from the rimmed flat the recorded `specular-flat.mjs` command still
+writes; paths, fades and band geometry are untouched except as noted):
+
+- Shadows: `feGaussianBlur(SourceAlpha, 14)` → `feComposite out` (the
+  rim) → `feGaussianBlur 18` → `feOffset dy 33` → `feFlood` black at
+  .058 / .19 / .747 → `feComposite in`. Still a shadow-only `<use>`
+  beneath each layer; no knockout mask.
+- Fills: per row, C = (T − (1 − a)·B) / a over each layer's interior, T
+  being ictool with specular off and nothing above the layer, B the
+  flat's own backdrop, a the layer's fade. The unrimmed flat then reads
+  1.43 against the spec-off render.
+- The inner ring's fade is raised to .998 … .706 where its fill would
+  pass 255: ictool's plus-lighter blue clips, a normal blend cannot.
+- Shade: the law on the flat's own backdrop beneath each band, under
+  the layer's shadow and contact term, as a vertical gradient (2, 3 and
+  14 stops; the person's crosses both ring edges).
+- Light: the law on the layer's own surface, opaque, as a gradient.
+- `pipeline/figma-svg.mjs` imports the rim chain as the filled shadow
+  fitted to the same field: .19 of the flood opacity, the two sigmas in
+  quadrature (reported as an approximation).
+
+**Scores** (audit, central RMSE):
+
+| | before | after |
+| --- | ---: | ---: |
+| vs glass | 4.62 | **1.97** |
+| vs store | 5.61 | **3.89** |
+
+Step by step, lab figures within 0.07 of the audit's: 4.69 → 3.55
+(shade on the real backdrop) → 3.26 (light through the law) → 2.60
+(person shadow at σ 23, dy 33, α .15, knocked out; fills refitted) →
+2.35 (inner ring's fade) → 2.10 (rim shadows on all three) → 1.96
+(contact term). The file grows from 9.6 to 12.3 KB. Chrome renders the
+filter the same on every run; the sheet at 256 and at 32/64/128 shows
+the halo and the softer rims, and no artefact at small sizes.
+
+**Tried and dropped.** A second, deeper light band for the 5–12 px
+glow inside the person's top and bottom edges (−0.03 for 0.5 KB). The
+person's interior as a function of the row alone, the cheap stand-in
+for refraction: worse (2.10 → 2.31); the translucent person over the
+real rings is closer than a bake. A hard knockout under the filled
+shadow: 2.60, beaten by the rim. Light and shade at partial opacity:
+the optimum is at the laws.
+
+**What is left** (each region set to ictool's own pixels, one at a
+time, from 2.10): person interior 1.79, person edge 1.75, inner ring
+edge 1.95, outer ring edge 1.98, ring interiors 1.96. No single term
+remains; the largest is the rings refracted through the person, which
+a flat does not carry.
+
+**Should it be the general law?** Not applied to any other platform
+here.
+
+- *The shade's backdrop: yes, now.* It is the existing law used
+  correctly. A glass layer over another glass layer takes shade from
+  that layer's surface, not the plate; `specular-flat.mjs` defaults to
+  the plate and nothing checks. Worth an audit of every flat with
+  stacked glass layers.
+- *The rim shadow: probably, after a held-out check.* It explains what
+  the earlier passes recorded on other bundles (flatter at the edge
+  than a Gaussian, the negative tight term, peak 20 px below the edge),
+  and the far field keeps the header's constants. But it is fitted on
+  one icon, two of whose layers are nearly transparent. Run
+  `shadow-law.py`'s three fits on youtube, kkbox and an opaque dark
+  layer (the `disk-shadow.py` instrument) before replacing
+  `--shadow dy,σ,a`; the amplitude rule to test is α ≈ shadow.opacity ×
+  layer alpha.
+- *The opaque light and the refitted fills: no.* The light at full
+  strength lost on the translucent coloured layers of the second pass,
+  and the fill refit needs per-icon ictool ablations.

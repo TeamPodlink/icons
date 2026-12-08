@@ -59,6 +59,12 @@ export async function importIconSVG(figma, source, report) {
     const flood = ops.find((e) => e.localName === "feFlood");
     const simpleShadow = tags.join() === "feGaussianBlur,feOffset,feFlood,feComposite";
     const simpleBlur = tags.every((t) => ["feGaussianBlur", "feOffset", "feFlood", "feBlend"].includes(t));
+    // The rim shadow (pipeline/apple-flat/material.py): the layer's alpha
+    // less its own blur, then the simple chain. Figma has no such effect,
+    // so it becomes the filled shadow fitted to the same field: 0.19 of
+    // the flood opacity under the two sigmas in quadrature.
+    const rimShadow = tags.join() === "feGaussianBlur,feComposite,feGaussianBlur,feOffset,feFlood,feComposite" &&
+      ops[1].getAttribute("operator") === "out";
     // A layer-colour shadow (specular-flat's --shadow "…,layer:<k>"): the
     // blurred artwork itself, RGB × k, alpha × a.
     const tint = tags.join() === "feGaussianBlur,feOffset,feColorMatrix" && blur.getAttribute("in") === "SourceGraphic"
@@ -74,17 +80,19 @@ export async function importIconSVG(figma, source, report) {
       node.effects = [{ type: "LAYER_BLUR", radius: number(blur, "stdDeviation") * 2 * scale, visible: true }];
       node.x += number(offset, "dx") * scale;
       node.y += number(offset, "dy") * scale;
-    } else if (simpleShadow || simpleBlur) {
-      if (simpleShadow) {
+    } else if (simpleShadow || simpleBlur || rimShadow) {
+      if (simpleShadow || rimShadow) {
         const color = (flood.getAttribute("flood-color") || "#000").toLowerCase();
         const parsed = parseColor(color);
         if (!parsed) throw new Error(`Unsupported shadow color ${color}`);
         for (const child of node.findAll((n) => n.type === "VECTOR")) {
           child.fills = [{ type: "SOLID", color: parsed }];
         }
-        node.opacity = number(flood, "flood-opacity", 1);
+        node.opacity = number(flood, "flood-opacity", 1) * (rimShadow ? 0.19 : 1);
       }
-      if (blur) node.effects = [{ type: "LAYER_BLUR", radius: number(blur, "stdDeviation") * 2 * scale, visible: true }];
+      const sigma = rimShadow ? Math.hypot(number(ops[0], "stdDeviation"), number(ops[2], "stdDeviation")) : number(blur, "stdDeviation");
+      if (blur) node.effects = [{ type: "LAYER_BLUR", radius: sigma * 2 * scale, visible: true }];
+      if (rimShadow) report.filterApproximations.push(filter.getAttribute("id"));
       node.x += number(offset, "dx") * scale;
       node.y += number(offset, "dy") * scale;
     } else {

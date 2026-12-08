@@ -67,3 +67,18 @@ test("nested SVG masks and gradients survive .fig serialization without a white 
   assert.ok([...parsed.nodes.values()].some((n) => n.fills.some((f) => f.type === "GRADIENT_LINEAR")));
   assert.ok(![...parsed.nodes.values()].some((n) => n.fills.some((f) => f.type === "IMAGE")));
 });
+
+test("apple: the rim shadow imports as a filled, blurred, dimmed copy of its layer", async () => {
+  const source = readFileSync(new URL("../platforms/apple/icon.svg", import.meta.url), "utf8");
+  const figma = new FigmaAPI(new SceneGraph());
+  const report = { masks: 0, filters: 0, filterApproximations: [] };
+  const artwork = await importIconSVG(figma, source, report);
+  assert.equal(report.filters, 3);
+  assert.deepEqual(report.filterApproximations, [1, 2, 3].map((n) => `apple-material-${n}-shadow`));
+  const shadows = artwork.findAll((n) => n.effects?.some((e) => e.type === "LAYER_BLUR"));
+  assert.equal(shadows.length, 3);
+  // 0.747 flood opacity on the person, 0.19 of it as a filled shadow; sigma hypot(14, 18) px of 1024
+  const person = shadows.reduce((a, b) => (a.opacity > b.opacity ? a : b));
+  assert.ok(Math.abs(person.opacity - 0.747 * 0.19) < 1e-6);
+  assert.ok(Math.abs(person.effects[0].radius - 2 * Math.hypot(14, 18) / 32) < 1e-3);
+});

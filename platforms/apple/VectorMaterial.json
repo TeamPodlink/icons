@@ -10,9 +10,9 @@
       "2_circle2.svg (inner ring)",
       "1_person.svg"
     ],
-    "composition": "Keep the existing fades and three group shadows. The rings and person each take shade from the purple plate.",
+    "composition": "Band geometry only since the material pass below: the rim tool still cuts the two bands per layer from the pre-rim flat, and pipeline/apple-flat/material.py repaints them.",
     "commands": [
-      "node pipeline/specular-flat.mjs apply --only apple --file icon.svg --src <(git show 63ec16c:platforms/apple/icon.svg) --layer \"#apple-material-1-layer\" --layer \"#apple-material-2-layer\" --layer \"#apple-material-3-layer\""
+      "node pipeline/specular-flat.mjs apply --only apple --file icon.svg --src <(git show 63ec16c:platforms/apple/icon.svg) --out <work>/rim.svg --layer \"#apple-material-1-layer\" --layer \"#apple-material-2-layer\" --layer \"#apple-material-3-layer\""
     ]
   },
   "verification": {
@@ -26,6 +26,42 @@
         "before": 6.6,
         "after": 5.61
       }
+    },
+    "material": {
+      "vectorVsGlass": {
+        "before": 4.62,
+        "after": 1.97
+      },
+      "vectorVsStore": {
+        "before": 5.61,
+        "after": 3.89
+      }
     }
+  },
+  "material": {
+    "date": "2026-12-07",
+    "method": "pipeline/apple-flat/material.py repaints the rimmed flat with the laws read off ictool on this icon (pipeline/README.md, “Apple Podcasts: the rim shadow, and the laws on the real backdrop”). Every colour is sampled from headless-Chrome renders of the flat as it is built, layer by layer.",
+    "shadow": {
+      "law": "cast by the layer's rim, not its filled silhouette: SourceAlpha out blur(SourceAlpha, rimSigma) → blur sigma → offset dy → black at alpha",
+      "rimSigma": 14,
+      "sigma": 18,
+      "dy": 33,
+      "units": "px of 1024",
+      "alpha": {
+        "3_circle1.svg (outer ring)": 0.058,
+        "2_circle2.svg (inner ring)": 0.19,
+        "1_person.svg": 0.747
+      },
+      "fit": "pipeline/apple-flat/shadow-law.py on single-shadow ictool pairs, specular off"
+    },
+    "fade": "The September translucency fades, kept. The inner ring's is raised where the fill it implies would exceed 255 (ictool's plus-lighter blue clips there).",
+    "fill": "Per row, C = (T − (1 − a)·B) / a over the layer's interior: the fill under which the unrimmed flat reads as ictool with specular off (T), given the flat's own backdrop B and fade a.",
+    "shade": "v′ = 1.225·v − 0.357·Y(v) − 34.8 on what is actually beneath the band (the plate for the outer ring, the outer ring for the inner one, both rings and the plate for the person), under the layer's own shadow and a contact term of 0.094 × its shadow alpha.",
+    "light": "v′ = 1.271·v − 0.273·Y(v) + 51.2 on the layer's own surface, opaque.",
+    "commands": [
+      "node pipeline/apple-flat/ablate.mjs <work>/abl",
+      "node pipeline/specular-flat.mjs apply --only apple --file icon.svg --src <(git show 63ec16c:platforms/apple/icon.svg) --out <work>/rim.svg --layer \"#apple-material-1-layer\" --layer \"#apple-material-2-layer\" --layer \"#apple-material-3-layer\"",
+      "python3 pipeline/apple-flat/material.py --rim <work>/rim.svg --abl <work>/abl --work <work> --out platforms/apple/icon.svg"
+    ]
   }
 }
