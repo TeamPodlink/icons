@@ -27,6 +27,12 @@ const SHOWCASE: ShowcaseEntry[] = [
     url: "https://kite.link",
     description: "One simple link for each podcast episode.",
   },
+  {
+    name: "Pod Engine",
+    url: "https://podengine.ai",
+    description:
+      "Podcast search across transcripts, with audience and chart data.",
+  },
 ];
 
 export function ShowcaseDocs() {
