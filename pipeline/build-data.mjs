@@ -3,7 +3,7 @@
 // fields in apps/web/lib/lenses.gen.json (both gitignored). Run before
 // web dev/build.
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { readPlatforms, root } from "./lib.mjs";
 
@@ -44,6 +44,21 @@ const driftStore = driftSnap.store ?? {};
 const diagPath = join(root, "apps/web/lib/drift-diagnosis.json");
 const diagnosis = existsSync(diagPath) ? JSON.parse(readFileSync(diagPath, "utf8")).bundles ?? {} : {};
 
+const fileBytes = (dir, file) => statSync(join(dir, file), { throwIfNoEntry: false })?.size ?? null;
+const flatDir = join(root, "packages/icons/static/icons");
+const stagedGlassDir = join(root, "packages/refraction/assets");
+const publicGlassDir = join(root, "apps/web/public/library");
+const assetBase = process.env.VITE_ASSET_BASE;
+const localGlassDir = !assetBase && existsSync(stagedGlassDir) ? stagedGlassDir : publicGlassDir;
+// CI has no local renders. Match the snapshot to the immutable release the site serves.
+const releaseSizes = JSON.parse(readFileSync(join(root, "packages/refraction/png-sizes.json"), "utf8"));
+const pngBytes = (file) => {
+  if (!assetBase || assetBase === "/library") return fileBytes(localGlassDir, file);
+  return assetBase === `https://icon-assets.podlink.com/${releaseSizes.version}`
+    ? releaseSizes.bytes[file] ?? null
+    : null;
+};
+
 // Which of a platform's facets carry raster (pixel) assets rather than
 // vectors: a Liquid Glass bundle whose Assets/ holds anything but SVG, or
 // a flat SVG that embeds an <image>. Drives the dev-only "raster
@@ -78,6 +93,11 @@ const out = readPlatforms().map(({ id, dir, meta }) => ({
   popularityRank: popularityRank[id] ?? null,
   guidelinesUrl: meta.guidelinesUrl ?? null,
   hasFlat: existsSync(join(dir, "icon.svg")),
+  svgBytes: {
+    squircle: fileBytes(flatDir, `${id}.svg`),
+    square: fileBytes(flatDir, `${id}-square.svg`),
+    ios: fileBytes(flatDir, `${id}-ios.svg`),
+  },
   flatSource: meta.flatSource ?? null,
   rasterFacets: rasterFacets(dir, meta),
   bundles: (meta.liquidGlass?.bundles ?? []).map((b) => ({
@@ -87,6 +107,10 @@ const out = readPlatforms().map(({ id, dir, meta }) => ({
     recipe: b.recipe ?? false,
     rmse: b.rmse ?? null,
     hasDark: b.hasDark ?? false,
+    pngBytes: {
+      light: pngBytes(`${b.slug}.png`),
+      dark: b.hasDark ? pngBytes(`${b.slug}-dark.png`) : null,
+    },
     darkStatus: b.darkStatus ?? null,
     source: b.source ?? null,
   })),

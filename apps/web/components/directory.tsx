@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from "react";
 import { useState } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import Fuse from "fuse.js";
-import { ArrowDownUp, ArrowUpDown, Check, Ruler, Search, TrendingUp } from "lucide-react";
+import { ArrowDownUp, ArrowUpDown, Check, FileDown, Ruler, Search, TrendingUp } from "lucide-react";
 import { useEffect } from "react";
 import { GridComparisonControl } from "@/components/comparison-control";
 import { IconCard } from "@/components/icon-card";
@@ -18,6 +18,8 @@ import {
   type GridComparison,
 } from "@/lib/platforms";
 import { gridOrderOf } from "@/lib/grid-order";
+import { useTheme } from "@/lib/theme";
+import { parseVectorShape, type VectorShape } from "@/lib/vector-shape";
 
 /** Alphabetical compare that ignores punctuation, so "’sodes" sorts
  *  under S instead of leading the list on its apostrophe. */
@@ -64,13 +66,13 @@ function useScrollMemory(anchorRef: React.RefObject<HTMLElement | null>) {
   }, [key, anchorRef]);
 }
 
-/** Sort orders: Latest, A-Z, Popular (production default, stays out of the URL) —
+/** Public sort orders: Latest, A-Z, Popular, File size —
  *  and, dev-only like the QA lenses, Drift: highest facet drift first
  *  (central RMSE for the facet's comparison pair, from the committed
  *  apps/web/lib/facet-drift.json snapshot), the
  *  re-sourcing worklist in ranked form. ?sort=drift is refused on a
  *  production build the same way the lenses are absent from it. */
-const ALL_SORTS = ["latest", "alphabetical", "popular", "drift", "artwork"] as const;
+const ALL_SORTS = ["latest", "alphabetical", "popular", "size", "drift", "artwork"] as const;
 type Sort = (typeof ALL_SORTS)[number];
 const SORTS: readonly Sort[] = lensesEnabled
   ? ALL_SORTS
@@ -81,14 +83,13 @@ const SORTS: readonly Sort[] = lensesEnabled
 const DEFAULT_SORT: Sort = lensesEnabled ? "drift" : "popular";
 
 const parseSort = (raw: string): Sort =>
-  raw === "alphabetical" || raw === "popular" || raw === "latest" || ((raw === "drift" || raw === "artwork") && lensesEnabled)
-    ? raw
-    : DEFAULT_SORT;
+  SORTS.find((sort) => sort === raw) ?? DEFAULT_SORT;
 
 const SORT_META: Record<Sort, { label: string; Icon: typeof ArrowUpDown }> = {
   latest: { label: "Latest", Icon: ArrowUpDown },
   alphabetical: { label: "A-Z", Icon: ArrowDownUp },
   popular: { label: "Popular", Icon: TrendingUp },
+  size: { label: "File size", Icon: FileDown },
   drift: { label: "Visual difference", Icon: Ruler },
   artwork: { label: "Artwork difference", Icon: Ruler },
 };
@@ -104,7 +105,19 @@ function cardScore(card: Card, sort: Sort, facet: Facet, comparison: GridCompari
     : sort === "artwork" && card.driftMaterialOff !== null
         ? [card.driftMaterialOff, "Vector vs Liquid Glass with materials off"] as const
         : [card.drift, "Vector vs Liquid Glass"] as const;
-  return value === null ? null : { value, label };
+  return value === null ? null : { value, label, unit: "rmse" as const };
+}
+
+function fileSizeScore(card: Card, facet: Facet, shape: VectorShape, darkTheme: boolean) {
+  const bundle = facet === "glass" ? card.bundle : null;
+  const value = bundle
+    ? bundle.pngBytes[darkTheme && bundle.hasDark ? "dark" : "light"]
+    : card.platform.svgBytes[shape];
+  return value === null ? null : {
+    value,
+    label: bundle ? "PNG file size" : "SVG file size",
+    unit: "bytes" as const,
+  };
 }
 
 /** Shows the CURRENT sort; tapping reveals the options with the current
@@ -193,6 +206,8 @@ export function Directory({
   const [refRaw, setRef] = useUrlState("ref", "");
   const comparison = facet === "glass" ? parseGridComparison(refRaw) : null;
   const [params, setParams] = useSearchParams();
+  const shape = facet === "flat" ? parseVectorShape(params.get("shape")) : "squircle";
+  const darkTheme = useTheme().resolvedTheme === "dark";
   const parsedSort = parseSort(sortRaw);
   // Preserve old shared links; new selections use a single sort parameter.
   // The artwork sort (materials off) belongs to the plain glass grid.
@@ -230,6 +245,11 @@ export function Directory({
 
   const shown = useMemo(() => {
     const list = query ? fuse.search(query).map((r) => r.item) : [...base];
+    if (sort === "size") {
+      const bytes = (card: Card) => fileSizeScore(card, facet, shape, darkTheme)?.value ?? -1;
+      const title = (card: Card) => facet === "flat" ? card.platform.name : card.title;
+      return list.sort((a, b) => bytes(b) - bytes(a) || byTitle(title(a), title(b)));
+    }
     if (query) return list; // search results stay relevance-ordered
     if (sort === "alphabetical")
       list.sort((a, b) => byTitle(a.title, b.title));
@@ -257,7 +277,7 @@ export function Directory({
           byTitle(a.title, b.title)
       );
     return list;
-  }, [base, fuse, query, sort, facet, comparison]);
+  }, [base, fuse, query, sort, facet, comparison, shape, darkTheme]);
 
   // The detail's ← / → walk this exact order (see lib/grid-order.ts).
   const gridOrder = useMemo(
@@ -315,7 +335,9 @@ export function Directory({
               {shown.map((card) => (
                 <IconCard key={card.key} card={card} facet={facet} comparison={comparison}
                   gridOrder={gridOrder}
-                  score={query ? null : cardScore(card, sort, facet, comparison)} />
+                  score={sort === "size"
+                    ? fileSizeScore(card, facet, shape, darkTheme)
+                    : query ? null : cardScore(card, sort, facet, comparison)} />
               ))}
             </div>
           )}

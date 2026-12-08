@@ -8,6 +8,7 @@ export interface GlassBundle {
   variant: string | null;
   recipe: boolean;
   rmse: number | null;
+  pngBytes: Record<"light" | "dark", number | null>;
   hasDark: boolean;
   /** Distinct dark rendition measured from the native watchOS render. */
   /**
@@ -89,6 +90,7 @@ export interface Platform {
   popularityRank: number | null;
   guidelinesUrl: string | null;
   hasFlat: boolean;
+  svgBytes: Record<VectorShape, number | null>;
   /** Where icon.svg came from — meta.json `flatSource`: "official" is a
    *  vector the brand published (brand kit, site logo, source repo);
    *  "drawn" is ours, whether hand-drawn or measured off a raster. null

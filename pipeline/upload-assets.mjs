@@ -22,6 +22,7 @@
 // against the local files; a missing or mismatched object fails the run.
 // (0.3.0 shipped without its 251 PNG masters and nothing noticed until the
 // site's detail view 404'd — this check exists so that can't recur.)
+// A successful release refreshes the committed PNG size snapshot for the site.
 //
 // The bucket also needs a CORS rule so the site can fetch() rasters for
 // copy/download and the Compare canvases — see "Asset hosting (R2)" in
@@ -41,7 +42,7 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { glassAssetFiles, root } from "./lib.mjs";
 
@@ -150,7 +151,7 @@ const s3 = new S3Client({
 });
 
 async function listPrefix() {
-  const keys = new Map(); // key -> ETag
+  const keys = new Map();
   let token;
   do {
     const res = await s3.send(
@@ -160,7 +161,8 @@ async function listPrefix() {
         ContinuationToken: token,
       })
     );
-    for (const o of res.Contents ?? []) keys.set(o.Key, o.ETag?.replaceAll('"', ""));
+    for (const o of res.Contents ?? [])
+      keys.set(o.Key, { etag: o.ETag?.replaceAll('"', ""), size: o.Size });
     token = res.IsTruncated ? res.NextContinuationToken : undefined;
   } while (token);
   return keys;
@@ -172,7 +174,7 @@ async function listPrefix() {
 function compare(remote) {
   const result = { ok: 0, mismatched: [], missing: [], extra: [] };
   for (const f of files) {
-    const etag = remote.get(f.key);
+    const etag = remote.get(f.key)?.etag;
     if (!etag) {
       result.missing.push(f);
       continue;
@@ -264,7 +266,8 @@ console.log(
 // ------------------------------------------------------- post-upload verify
 // Re-list and checksum-compare the whole prefix: a release is only done
 // when every local file is published byte-for-byte.
-const verified = report(compare(await listPrefix()));
+const published = await listPrefix();
+const verified = report(compare(published));
 console.log(`release base URL: ${PUBLIC_BASE}/`);
 if (!verified) {
   console.error(
@@ -272,3 +275,9 @@ if (!verified) {
   );
   process.exit(1);
 }
+
+const bytes = Object.fromEntries(files
+  .filter(({ key }) => key.endsWith(".png"))
+  .map(({ key }) => [key.slice(PREFIX.length), published.get(key).size]));
+writeFileSync(join(pkgDir, "png-sizes.json"), JSON.stringify({ version, bytes }, null, 2) + "\n");
+console.log("Updated packages/refraction/png-sizes.json — commit it with the release version.");

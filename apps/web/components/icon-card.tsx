@@ -33,6 +33,11 @@ const previewCommon = {
   decoding: "async" as const,
 };
 
+function formatKilobytes(bytes: number) {
+  const kb = bytes / 1000;
+  return `${kb.toFixed(kb < 10 ? 1 : 0)} KB`;
+}
+
 function GlassPreview({ card }: { card: Card }) {
   const cls = previewCls;
   const b = card.bundle!;
@@ -122,7 +127,7 @@ export function IconCard({
   /** The grid's order, carried to the detail so ← / → step through it. */
   gridOrder?: GridOrder;
   /** The value currently used to rank this card; absent for other sort orders. */
-  score?: { value: number; label: string } | null;
+  score?: { value: number; label: string; unit: "rmse" | "bytes" } | null;
 }) {
   const navigate = useTransitionNavigate();
   // Menu actions resolve to the rendition on screen (theme-scoped).
@@ -170,6 +175,13 @@ export function IconCard({
   const missing = shown === "flat" && !p.hasFlat;
 
   const title = facet === "flat" ? p.name : card.title;
+  const isFileSize = score?.unit === "bytes";
+  const scoreText = score && (isFileSize ? formatKilobytes(score.value) : score.value.toFixed(2));
+  const scoreLabel = score
+    ? isFileSize
+      ? `${score.label}: ${score.value.toLocaleString("en-US")} bytes`
+      : `${score.label}: ${scoreText} RMSE`
+    : undefined;
 
   /** Right-click menu: "Open details", then exactly the detail hero's
    *  menu (lib/asset-menus.ts menuItemsFor — Copy ▸ / Download ▸ / dev
@@ -196,16 +208,18 @@ export function IconCard({
       <div className="flex h-6 w-full items-center justify-end space-x-2 pb-0.5">
         {score !== null && (
           <span
-            title={`${score.label}: ${score.value.toFixed(2)} RMSE. Lower means a closer match.`}
-            aria-label={`${score.label}: ${score.value.toFixed(2)} RMSE`}
+            title={isFileSize ? scoreLabel : `${scoreLabel}. Lower means a closer match.`}
+            aria-label={scoreLabel}
             className={cn(
               "relative z-10 rounded-full border px-2 py-0.5 font-mono text-[11px] tabular-nums",
-              score.value <= 5
-                ? "border-emerald-300 text-emerald-600 dark:border-emerald-900 dark:text-emerald-500"
-                : "border-neutral-300 text-neutral-400 dark:border-neutral-800 dark:text-neutral-500"
+              isFileSize
+                ? "border-neutral-300 text-neutral-600 dark:border-neutral-800 dark:text-neutral-400"
+                : score.value <= 5
+                  ? "border-emerald-300 text-emerald-600 dark:border-emerald-900 dark:text-emerald-500"
+                  : "border-neutral-300 text-neutral-400 dark:border-neutral-800 dark:text-neutral-500"
             )}
           >
-            {score.value.toFixed(2)}
+            {scoreText}
           </span>
         )}
         {shown === "flat" && facet === "glass" && (
