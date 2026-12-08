@@ -15,11 +15,10 @@
         "title": "Bluesky",
         "variant": null,
         "file": "Bluesky.icon",
-        "source": "flat-svg-split",
+        "source": "decanted",
         "hasDark": true,
-        "renderHash": "2cdb1f444ba3",
-        "recipe": true,
-        "rmse": 1.62
+        "renderHash": "52b85215cda3",
+        "appStoreId": 6444370199
       }
     ]
   }

@@ -71,8 +71,9 @@ See docs/social-platform-icons.md for source hashes and placement measurements.
 
 ## iOS Liquid Glass bundles
 
-The Mastodon 2026.08, Threads 458.0.0, and Instagram 458.0.0 bundles use the
-primary icon stacks from their iPhone App Store releases, retrieved 2026-12-08.
+The Bluesky 1.139.0, Mastodon 2026.08, Threads 458.0.0, and Instagram 458.0.0
+bundles use the primary icon stacks from their iPhone App Store releases,
+retrieved 2026-12-08.
 The layered artwork belongs to the respective app owners and is reproduced
 for identification. See `docs/social-platform-icons.md` for the App Store IDs,
 package dates, and layer descriptions.

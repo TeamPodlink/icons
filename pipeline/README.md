@@ -10295,12 +10295,16 @@ for build numbers, IPA timestamps, and foreground measurements.
 
 | Platform | IPA version | App Store ID | Stack and outcome |
 | --- | --- | --- | --- |
-| Bluesky | 1.139.0 | 6444370199 | `ios_icon_default` has a painted butterfly PNG on a blue canvas with a dark fill. Glass is disabled on the bitmap in all appearances. Disabling the group's specular, shadow, and translucency yielded identical Default render pixels. The existing bundle and recipe stay in use. |
+| Bluesky | 1.139.0 | 6444370199 | `ios_icon_default` has a shaded butterfly PNG over a blue automatic gradient and a gray dark gradient. The adopted stack preserves the baked shading and the disabled glass setting on the bitmap. The recipe builder skips the PNG. |
 | Mastodon | 2026.08 | 1571998974 | `AppIcon` has a glass SVG mark and a dark and tinted glass PNG, with a purple light fill and a gray dark fill. CoreSVG omitted the SVG's inherited white fill on export. The decanted SVG restores it from the matching release source. The recipe builder skips the PNG. |
 | Threads | 458.0.0 | 6446901002 | `Prod` has one glass SVG glyph with specular lighting over a black automatic gradient and a gray dark fill. The recipe scored 4.27 RMSE, above the 3.00 adoption limit. |
 | Instagram | 458.0.0 | 389801252 | `Prod` has a glass PNG gradient layer for light appearance and two glass glyph layers. Light and tinted use the white SVG, and dark uses an SVG embedding the gradient glyph bitmap. The recipe builder skips the PNG. |
 
-Mastodon, Threads, and Instagram use `source: decanted` and carry their
-shipped dark specializations. `build-assets --only` refreshed their Default
-renders and hashes. The old Mastodon and Threads recipes were retired with
-the bundles they rendered.
+Against the App Store artwork, Bluesky's Default render improved from 68.52
+to 14.53 RGB RMSE on the central 768 × 768 px crop of the 1024 px images
+in sRGB.
+
+All four bundles use `source: decanted` and carry their shipped dark
+specializations. `build-assets --only` refreshed their Default renders and
+hashes. The old Bluesky, Mastodon, and Threads recipes were retired with the
+bundles they rendered.
