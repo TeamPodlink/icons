@@ -1,24 +1,23 @@
 import { useId } from "react";
-import { CircleDashed, SquareDashed, SquircleDashed } from "lucide-react";
+import { SquareDashed, SquircleDashed } from "lucide-react";
 import { useLocation, useSearchParams } from "react-router";
-import { parseGlassShape, parseVectorShape, GLASS_SHAPES, VECTOR_SHAPES } from "@/lib/vector-shape";
+import { parseVectorShape, VECTOR_SHAPES } from "@/lib/vector-shape";
 
-const SHAPE_ICONS = { square: SquareDashed, squircle: SquircleDashed, circle: CircleDashed };
+const SHAPE_ICONS = { square: SquareDashed, squircle: SquircleDashed };
 
-export function VectorShapeControl({ facet = "flat" }: { facet?: "flat" | "glass" }) {
+export function VectorShapeControl() {
   const [params, setParams] = useSearchParams();
   const location = useLocation();
-  const shape = facet === "glass" ? parseGlassShape(params.get("shape")) : parseVectorShape(params.get("shape"));
-  const shapes = facet === "glass" ? GLASS_SHAPES : VECTOR_SHAPES;
+  const shape = parseVectorShape(params.get("shape"));
   const name = useId();
 
   return (
     <div
       role="radiogroup"
-      aria-label={facet === "glass" ? "Liquid Glass shape" : "Vector shape"}
+      aria-label="Vector shape"
       className="inline-flex rounded-md border border-neutral-200 bg-neutral-100/60 p-0.5 text-xs dark:border-neutral-800 dark:bg-neutral-950/40"
     >
-      {shapes.map((value) => {
+      {VECTOR_SHAPES.map((value) => {
         const Icon = SHAPE_ICONS[value];
         const label = value[0].toUpperCase() + value.slice(1);
         return (

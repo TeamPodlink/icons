@@ -29,7 +29,7 @@ import { ComparisonControl } from "@/components/comparison-control";
 import { MaterialsIcon } from "@/components/materials-icon";
 import { PageCard } from "@/components/page-card";
 import { VectorShapeControl } from "@/components/vector-shape-control";
-import { parseGlassShape, parseVectorShape } from "@/lib/vector-shape";
+import { parseVectorShape } from "@/lib/vector-shape";
 import { copyItemsFor, downloadItemsFor, menuItemsFor } from "@/lib/asset-menus";
 import { lensesEnabled, parseCompareReference, rasterPath, rasterSource, resolvePlatform, type CompareReference, type AssetFacet, type Facet, type Platform } from "@/lib/platforms";
 import { useTheme } from "@/lib/theme";
@@ -270,7 +270,7 @@ export function IconDetailPage() {
   // The compare view offers the glass rendition's assets (its left half);
   // the raster view its own store PNG.
   const assetFacet: AssetFacet = facet === "compare" ? "glass" : facet;
-  const shape = facet === "flat" ? parseVectorShape(params.get("shape")) : facet === "glass" ? parseGlassShape(params.get("shape")) : "squircle";
+  const shape = facet === "flat" ? parseVectorShape(params.get("shape")) : "squircle";
   const copyItems = copyItemsFor(assetFacet, p, p.bundles[0] ?? null, darkTheme, shape);
   const downloadItems = downloadItemsFor(
     assetFacet,
@@ -358,13 +358,13 @@ export function IconDetailPage() {
         </div>
       </div>
 
-      {((facet === "flat" && p.hasFlat) || (facet === "glass" && p.bundles[0]) || (facet === "compare" && p.bundles[0])) && (
+      {((facet === "flat" && p.hasFlat) || (facet === "compare" && p.bundles[0])) && (
         <FixedDetailControls anchor={facetControlRef}>
           {facet === "compare" ? (
             <ComparisonControl value={compareRef} onChange={setCompareRef}
               hasStore={p.bundles[0].driftStore !== null}
               hasAppStore={p.bundles[0].driftGlassStore !== null} />
-          ) : <VectorShapeControl facet={facet === "glass" ? "glass" : "flat"} />}
+          ) : <VectorShapeControl />}
         </FixedDetailControls>
       )}
 
@@ -379,7 +379,7 @@ export function IconDetailPage() {
       >
         {facet === "glass" && p.bundles[0] ? (
           <div style={{ ...cardTransitionStyle(panelKey(p)), width: SQUARE_HERO_WIDTH }}>
-            <GlassArtwork bundle={p.bundles[0]} shape={parseGlassShape(shape)} />
+            <GlassArtwork bundle={p.bundles[0]} />
           </div>
         ) : facet === "flat" && p.hasFlat ? (
           <div style={{ ...cardTransitionStyle(panelKey(p)), width: SQUARE_HERO_WIDTH }}>

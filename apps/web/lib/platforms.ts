@@ -1,4 +1,4 @@
-import type { GlassShape, VectorShape } from "./vector-shape";
+import type { VectorShape } from "./vector-shape";
 import raw from "./platforms.gen.json";
 import { lensData } from "@/lib/dev-data";
 
@@ -10,7 +10,6 @@ export interface GlassBundle {
   rmse: number | null;
   hasDark: boolean;
   /** Distinct dark rendition measured from the native watchOS render. */
-  hasCircleDark: boolean;
   /**
    * For hasDark:false bundles (identical light/dark renditions), the
    * measured classification from pipeline/audit-dark-status.mjs:
@@ -389,10 +388,9 @@ export function assetPath(
     size?: 32 | 64 | 128 | 256 | 512;
     dark?: boolean;
     format?: "avif" | "webp";
-    shape?: GlassShape;
   } = {}
 ): string {
-  const d = `${opts.shape === "circle" ? "-circle" : ""}${opts.dark ? "-dark" : ""}`;
+  const d = opts.dark ? "-dark" : "";
   return opts.size
     ? `${ASSET_BASE}/${slug}${d}-${opts.size}.${opts.format ?? "avif"}`
     : `${ASSET_BASE}/${slug}${d}.png`;

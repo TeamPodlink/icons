@@ -19,7 +19,7 @@ import {
   type GridFacet,
 } from "@/lib/platforms";
 import type { GridOrder } from "@/lib/grid-order";
-import { parseGlassShape, parseVectorShape, type GlassShape, type VectorShape } from "@/lib/vector-shape";
+import { parseVectorShape, type VectorShape } from "@/lib/vector-shape";
 import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/cn";
 import {
@@ -36,17 +36,17 @@ const previewCommon = {
   decoding: "async" as const,
 };
 
-function GlassPreview({ card, shape }: { card: Card; shape: GlassShape }) {
+function GlassPreview({ card }: { card: Card }) {
   const cls = previewCls;
   const b = card.bundle!;
   const alt = `${card.title} app icon`;
   // 96px box: 128 rendition on 1x displays, 256 on 2x.
   const sized = (dark: boolean) => ({
-    src: assetPath(b.slug, { size: 128, dark, shape }),
-    srcSet: `${assetPath(b.slug, { size: 128, dark, shape })} 1x, ${assetPath(b.slug, { size: 256, dark, shape })} 2x`,
+    src: assetPath(b.slug, { size: 128, dark }),
+    srcSet: `${assetPath(b.slug, { size: 128, dark })} 1x, ${assetPath(b.slug, { size: 256, dark })} 2x`,
   });
   const common = { ...previewCommon, width: 96, height: 96 };
-  if (!(shape === "circle" ? b.hasCircleDark : b.hasDark))
+  if (!b.hasDark)
     return (
       <img {...sized(false)} alt={alt} {...common} className={cls} />
     );
@@ -184,10 +184,10 @@ export function IconCard({
   // so the detail's compare segment opens against the same reference.
   const [params] = useSearchParams();
   const ref = facet === "compare" ? parseCompareReference(params.get("ref")) : "glass";
-  const shape = facet === "flat" ? parseVectorShape(params.get("shape")) : facet === "glass" ? parseGlassShape(params.get("shape")) : "squircle";
+  const shape = facet === "flat" ? parseVectorShape(params.get("shape")) : "squircle";
   const detailHref =
     facet === "glass"
-      ? `/icon/${p.id}${shape === "circle" ? "?shape=circle" : ""}`
+      ? `/icon/${p.id}`
       : `/icon/${p.id}?facet=${facet === "flat" ? "vector" : facet}${ref !== "glass" ? `&ref=${ref}` : ""}${facet === "flat" && shape !== "squircle" ? `&shape=${shape}` : ""}`;
 
   const navState = gridOrder ? { grid: gridOrder } : undefined;
@@ -272,7 +272,7 @@ export function IconCard({
               label={shown === "flat" ? "missing flat" : "missing badge"}
             />
           ) : shown === "glass" ? (
-            <GlassPreview card={card} shape={parseGlassShape(shape)} />
+            <GlassPreview card={card} />
           ) : shown === "badge" ? (
             <BadgePreview card={card} />
           ) : shown === "compare" ? (

@@ -24,7 +24,6 @@ import {
   downloadAsset,
 } from "@/lib/asset-actions";
 import { embedHtml } from "@/lib/embed-html";
-import type { GlassShape } from "@/lib/vector-shape";
 import { useLiquidRender } from "@/lib/use-liquid-render";
 import { useParallax } from "@/lib/use-parallax";
 import { cn } from "@/lib/cn";
@@ -83,22 +82,22 @@ function formatAdded(added: string): string {
  *  parallax. Fills its container's width as a square — the detail page
  *  sizes the container to fit the available space — so it serves the
  *  512px rendition (1024px PNG covers 2x displays). */
-export function GlassArtwork({ bundle, shape = "squircle" }: { bundle: GlassBundle; shape?: GlassShape }) {
+export function GlassArtwork({ bundle }: { bundle: GlassBundle }) {
   const [live, setLive] = useState(false);
-  const showLive = shape === "squircle" && live && bundle.recipe;
+  const showLive = live && bundle.recipe;
   const liveUri = useLiquidRender(bundle.slug, 512, showLive);
   const parallax = useParallax<HTMLDivElement>();
   const alt = `${bundle.title} app icon`;
   const sized = (dark: boolean) => ({
-    src: assetPath(bundle.slug, { size: 512, dark, shape }),
-    srcSet: `${assetPath(bundle.slug, { size: 512, dark, shape })} 1x, ${assetPath(bundle.slug, { dark, shape })} 2x`,
+    src: assetPath(bundle.slug, { size: 512, dark }),
+    srcSet: `${assetPath(bundle.slug, { size: 512, dark })} 1x, ${assetPath(bundle.slug, { dark })} 2x`,
   });
   const imgCls = "h-full w-full select-none";
   const common = { decoding: "async" as const, width: 512, height: 512 };
 
   return (
     <div className="relative w-full py-2">
-      {DETAIL_SECTIONS && bundle.recipe && shape === "squircle" && (
+      {DETAIL_SECTIONS && bundle.recipe && (
         <div className="absolute right-0 top-0">
           <LiveChip
             live={live}
@@ -116,7 +115,7 @@ export function GlassArtwork({ bundle, shape = "squircle" }: { bundle: GlassBund
       >
         {showLive && liveUri ? (
           <img src={liveUri} alt={alt} {...common} className={imgCls} />
-        ) : !(shape === "circle" ? bundle.hasCircleDark : bundle.hasDark) ? (
+        ) : !bundle.hasDark ? (
           <img {...sized(false)} alt={alt} {...common} className={imgCls} />
         ) : (
           <>
@@ -139,7 +138,7 @@ export function GlassArtwork({ bundle, shape = "squircle" }: { bundle: GlassBund
         <div
           ref={parallax.shineRef}
           aria-hidden="true"
-          className={cn("pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300", shape === "circle" ? "rounded-full" : "rounded-[22.5%]")}
+          className="pointer-events-none absolute inset-0 rounded-[22.5%] opacity-0 transition-opacity duration-300"
         />
       </div>
     </div>

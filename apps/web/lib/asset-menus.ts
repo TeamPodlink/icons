@@ -39,79 +39,70 @@ import {
 
 const SIZES = [32, 64, 128, 256, 512] as const;
 
-/** Whether the glass artwork on screen is the dark rendition: dark theme
- *  AND the bundle actually ships one (light-only bundles show the same
- *  asset in both themes). */
-const glassDark = (bundle: GlassBundle, darkTheme: boolean, circle: boolean) =>
-  darkTheme && (circle ? bundle.hasCircleDark : bundle.hasDark);
-
 /** One AVIF/WebP size submenu: 32…512 of the visible rendition. */
 function sizeRows(
   bundle: GlassBundle,
   format: "avif" | "webp",
-  dark: boolean,
-  circle = false
+  dark: boolean
 ): ContextMenuItem[] {
   return SIZES.map((size) => ({
     label: `${size} px`,
     onSelect: () =>
       downloadAsset(
-        assetPath(bundle.slug, { size, dark, format, shape: circle ? "circle" : "squircle" }),
-        `${bundle.slug}${circle ? "-circle" : ""}${dark ? "-dark" : ""}-${size}.${format}`
+        assetPath(bundle.slug, { size, dark, format }),
+        `${bundle.slug}${dark ? "-dark" : ""}-${size}.${format}`
       ),
   }));
 }
 
 function glassCopyItems(
   bundle: GlassBundle,
-  darkTheme: boolean,
-  circle = false
+  darkTheme: boolean
 ): ContextMenuItem[] {
-  const dark = glassDark(bundle, darkTheme, circle);
+  const dark = darkTheme && bundle.hasDark;
   return [
     {
       label: "PNG 1024",
       icon: ImageIcon,
       onSelect: () =>
         copyImage(
-          assetPath(bundle.slug, { dark, shape: circle ? "circle" : "squircle" }),
-          `${bundle.title} — 1024px ${circle ? "circle " : ""}PNG${dark ? " (dark)" : ""}`
+          assetPath(bundle.slug, { dark }),
+          `${bundle.title} — 1024px PNG${dark ? " (dark)" : ""}`
         ),
     },
     {
       label: "Embed HTML",
       icon: CodeXml,
       onSelect: () =>
-        copyText(embedHtml(bundle, undefined, circle), `${bundle.title} — <picture> embed`),
+        copyText(embedHtml(bundle), `${bundle.title} — <picture> embed`),
     },
   ];
 }
 
 function glassDownloadItems(
   bundle: GlassBundle,
-  darkTheme: boolean,
-  circle = false
+  darkTheme: boolean
 ): ContextMenuItem[] {
-  const dark = glassDark(bundle, darkTheme, circle);
+  const dark = darkTheme && bundle.hasDark;
   return [
     {
       label: "PNG 1024",
       icon: ImageIcon,
       onSelect: () =>
         downloadAsset(
-          assetPath(bundle.slug, { dark, shape: circle ? "circle" : "squircle" }),
-          `${bundle.slug}${circle ? "-circle" : ""}${dark ? "-dark" : ""}.png`
+          assetPath(bundle.slug, { dark }),
+          `${bundle.slug}${dark ? "-dark" : ""}.png`
         ),
     },
     {
       label: "AVIF",
       icon: FileImage,
-      children: sizeRows(bundle, "avif", dark, circle),
+      children: sizeRows(bundle, "avif", dark),
     },
     {
       label: "WebP",
       icon: FileImage,
-      children: sizeRows(bundle, "webp", dark, circle),
+      children: sizeRows(bundle, "webp", dark),
     },
   ];
 }
@@ -203,7 +194,7 @@ export function copyItemsFor(
   shape: VectorShape = "squircle"
 ): ContextMenuItem[] {
   if (facet === "raster") return bundle && (bundle.appStoreId != null || bundle.playStoreId != null) ? rasterCopyItems(bundle) : [];
-  if (facet === "glass") return bundle ? glassCopyItems(bundle, darkTheme, shape === "circle") : [];
+  if (facet === "glass") return bundle ? glassCopyItems(bundle, darkTheme) : [];
   if (facet === "badge") return badgeCopyItems(platform, darkTheme);
   return vectorCopyItems(platform, shape);
 }
@@ -262,7 +253,7 @@ export function downloadItemsFor(
 ): ContextMenuItem[] {
   if (facet === "raster") return bundle && (bundle.appStoreId != null || bundle.playStoreId != null) ? rasterDownloadItems(bundle) : [];
   if (facet === "glass")
-    return bundle ? glassDownloadItems(bundle, darkTheme, shape === "circle") : [];
+    return bundle ? glassDownloadItems(bundle, darkTheme) : [];
   if (facet === "badge") return badgeDownloadItems(platform, darkTheme);
   return vectorDownloadItems(platform, shape);
 }

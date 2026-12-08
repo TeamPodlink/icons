@@ -20,12 +20,12 @@ export function PackagesDocs() {
         <Code>{`import { PlatformIcon, PlatformBadge } from "@podlink/icons/react";
 
 <PlatformIcon platform="overcast" size={32} />
-<PlatformIcon platform="pocketcasts" shape="circle" />
+<PlatformIcon platform="pocketcasts" shape="square" />
 <PlatformBadge platform="applepodcasts" theme="dark" height={40} />`}</Code>
         <P>
           <code>PlatformIcon</code> renders the flat vector clipped to a{" "}
-          <code>shape</code> — <code>superellipse</code> (default),{" "}
-          <code>circle</code>, or <code>square</code>.{" "}
+          <code>shape</code> — <code>superellipse</code> (default) or{" "}
+          <code>square</code>.{" "}
           <code>PlatformBadge</code> renders the &ldquo;Listen on …&rdquo;
           badge (<code>theme</code>, <code>label</code>, <code>dir</code>,{" "}
           <code>height</code> props). Both accept any platform id or alias

@@ -280,7 +280,7 @@ export function Directory({
           </p>
           {/* Facet-specific controls stay centered above the grid. */}
           <div className={`flex items-center justify-center gap-2 ${facet === "flat" || facet === "glass" || facet === "compare" ? "order-3 col-span-2 sm:order-none sm:col-span-1" : ""}`}>
-            {(facet === "flat" || facet === "glass") && <VectorShapeControl facet={facet} />}
+            {facet === "flat" && <VectorShapeControl />}
             {facet === "compare" && (
               <ComparisonControl value={parseCompareReference(refRaw)} onChange={setRef} />
             )}
