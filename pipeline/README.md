@@ -9559,3 +9559,28 @@ maintainer's `supplied.svg` stays as a record.
 slugs only (`central`, `store`, podcastparrot's `materialOff`).
 airshow's `glassStore` read 14.1 and measures 1.12 today; it is
 corrected in the same patch.
+
+## Plate gradients fitted to glass: Moon FM, TuneIn, Overcast (2026-12-07)
+
+The three flats carried the bundle's declared fill (or, for TuneIn, the
+automatic-gradient's base colour as a solid), but ictool's lighting brightens
+the plate: Moon FM's glass runs 254 → 245 where the flat ran 255 → 236; TuneIn's
+automatic gradient lifts the top to ≈ (36,41,75) over a solid (27,31,64);
+Overcast's glass is lighter at the top and redder at the bottom. Each plate is
+now a vertical linear gradient whose stops (5, 3 and 5 knots, at even offsets
+over 0–32) are a least-squares piecewise-linear fit to the glass master's
+background, sampled row by row (60–965 px) on glyph-free columns — Moon FM and
+Overcast on x 70–240, TuneIn on x 110–914 — with rows that leave the plate's
+colour rejected by a robust quadratic. Fit residual: Moon FM 0.9, TuneIn 0.7,
+Overcast 2.5 levels.
+
+| | interior RMSE (40 px inset, 1024) | audit central vs glass | vs store |
+|---|---:|---:|---:|
+| moonfm | 7.25 → 6.35 | 6.97 → 7.31 | 7.10 → 7.54 |
+| tunein | 5.61 → 1.93 | 4.97 → 1.22 | 1.45 → 5.50 |
+| overcast | 6.50 → 6.18 | 3.68 → 3.79 | 4.43 → 4.43 |
+
+The plates now match glass (difference maps are black off the glyph). The
+audit's central crop is dominated by glyph edges, where Moon FM's and
+Overcast's remaining error lives, so it moves little or the wrong way there.
+TuneIn's store score rises because the store artwork is the flat solid colour.
