@@ -14,11 +14,11 @@
         "title": "Subscribe on Android",
         "variant": null,
         "file": "SubscribeonAndroid.icon",
-        "source": "flat-svg-split",
+        "source": "official-svg",
         "hasDark": true,
-        "renderHash": "90e8f23a31ca",
+        "renderHash": "bb67ee1d95e0",
         "recipe": true,
-        "rmse": 1.55
+        "rmse": 2.07
       }
     ]
   }

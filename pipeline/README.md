@@ -10264,3 +10264,21 @@ with their fades, so they have no earlier version. The flats total
 rebuild would hand ictool our rims and shadows on top of its own; it
 should read `sourceVariant(svg, 'flat')`. Untested here: no ictool on
 this machine.
+
+## Subscribe on Android: the 3D Android head in Liquid Glass (2026-12-08)
+
+The bundle's one layer (`SubscribeonAndroid.icon/Assets/icon.svg`) is now
+Google's 3D Android head,
+<https://developer.android.com/static/images/brand/android-head_3D.svg>,
+in place of the flat head; the flat `icon.svg` is unchanged. The 3D
+file's mask silhouette is the flat head's outline (aspect 1.718 vs
+1.716), so it is placed by matching bounding boxes:
+`translate(-.029 13.2818) scale(32/430)` on the white plate. Ids are
+prefixed `aw3d-`. One fix for ictool: the five masks are
+`mask-type:alpha` but filled `#34A853`; CoreSVG reads them as luminance
+masks, which rendered the head at about half opacity (pale mint), so the
+mask shapes are filled `#fff` (identical under alpha masking). ictool
+renders the file's 27 blur filters and blend modes. Source
+`official-svg`; the engine recipe was rebaked (RMSE 2.07, was 1.55 for
+the flat head). The Android robot is Google's work, shared under
+CC BY 3.0.
