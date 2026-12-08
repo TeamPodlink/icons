@@ -24,6 +24,12 @@ const added = [
   // 0.6.0
   'npr',
   'bbcsounds',
+  // Membership platforms
+  'supercast',
+  'memberful',
+  'supportingcast',
+  'glow',
+  'acastplus',
 ]
 
 describe('released platform IDs', () => {

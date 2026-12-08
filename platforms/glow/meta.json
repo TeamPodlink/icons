@@ -1,0 +1,22 @@
+{
+  "name": "Glow",
+  "active": true,
+  "url": "https://glow.fm",
+  "added": "2026-12-08",
+  "flatSource": "official",
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "glow",
+        "title": "Glow",
+        "variant": null,
+        "file": "Glow.icon",
+        "source": "flat-svg-split",
+        "hasDark": true,
+        "renderHash": "f45b827ce0cf",
+        "recipe": true,
+        "rmse": 1.65
+      }
+    ]
+  }
+}

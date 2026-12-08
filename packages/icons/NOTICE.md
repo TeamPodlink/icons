@@ -186,3 +186,22 @@ not covered by this package's MIT code license.
   wordmark in the site's accent orange (#FA6400) on black.
 
 See docs/npr-bbcsounds-icons.md for source hashes and placement.
+
+## Membership platforms
+
+The marks below identify their respective services. Each owner retains its
+rights, and the package's MIT code license excludes these marks.
+
+- **Supercast** (Supercast Podcast Corp.) uses the white waveform and coral
+  plate from `sc-logo-1.svg`, served by https://www.supercast.com/.
+- **Memberful** (Memberful LLC) uses the standalone M from `memberful-brand.zip`
+  on a white plate matching its touch icon. See https://memberful.com/brand
+  for use and clear-space rules.
+- **Supporting Cast** (The Slate Group LLC) uses the six-shape symbol from
+  `SC_logo_white.svg`, served by https://developers.supportingcast.fm/.
+- **Glow** (Libsyn) uses the lowercase g outlines from the SVG served by the
+  archived Glow homepage and the colors from its touch icon.
+- **Acast+** (Acast AB) uses the A from the sign-in page linked by
+  https://plus.acast.com/ and the colors from its favicon.
+
+See docs/membership-platform-icons.md for source links, hashes, and placement.

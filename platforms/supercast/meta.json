@@ -1,0 +1,22 @@
+{
+  "name": "Supercast",
+  "active": true,
+  "url": "https://supercast.com",
+  "added": "2026-12-08",
+  "flatSource": "official",
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "supercast",
+        "title": "Supercast",
+        "variant": null,
+        "file": "Supercast.icon",
+        "source": "flat-svg-split",
+        "hasDark": true,
+        "renderHash": "1edba62b0b69",
+        "recipe": true,
+        "rmse": 1.6
+      }
+    ]
+  }
+}

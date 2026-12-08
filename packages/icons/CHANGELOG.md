@@ -5,6 +5,7 @@
 ### Added
 
 - Added the `ios` shape to `PlatformIcon` and static `<id>-ios.svg` exports. The default remains `superellipse`.
+- Add Supercast, Memberful, Supporting Cast, Glow, and Acast+ to the core, React, and static icon exports.
 
 ### Breaking
 
