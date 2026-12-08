@@ -1,0 +1,27 @@
+{
+  "name": "The Podcast App",
+  "active": true,
+  "categories": [
+    "podcasts"
+  ],
+  "url": "https://thepodcastapp.dev",
+  "guidelinesUrl": "https://thepodcastapp.dev/press",
+  "added": "2026-12-08",
+  "flatSource": "drawn",
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "thepodcastapp",
+        "title": "The Podcast App",
+        "variant": null,
+        "file": "ThePodcastApp.icon",
+        "source": "flat-svg",
+        "appStoreId": 6754806244,
+        "playStoreId": "com.magnolia.thepodcastapp",
+        "renderHash": "369c192184f6",
+        "recipe": true,
+        "rmse": 2.03
+      }
+    ]
+  }
+}

@@ -205,3 +205,21 @@ rights, and the package's MIT code license excludes these marks.
   from Acast's "Acast+ Access" lockup, and the navy from Acast's favicon.
 
 See docs/membership-platform-icons.md for source links, hashes, and placement.
+
+## Podlink and podcast players
+
+The marks identify their respective services. The artwork remains the property
+of each owner and falls outside the package's MIT code license.
+
+- **Podlink** uses the original white glyph and blue plate color from
+  `TeamPodlink/podlink-v3/src/app/icon.svg`.
+- **The Podcast App** (Magnolia Apps) uses a vector trace of its App Store
+  illustration. Magnolia Apps publishes usage guidance and the original
+  press PNG at https://thepodcastapp.dev/press.
+- **SoundCarrot** uses the original square brand artwork from
+  https://soundcarrot.com/about/linking-to-us/, with its outer clip removed.
+- **Podcasts Tracker** uses Jonathan Antoine's developer-supplied vector
+  from https://github.com/TeamPodlink/badges/pull/9, with a full-bleed plate.
+
+See docs/podcast-platform-icons.md for source URLs, SHA-256 hashes, and
+comparisons with the distributed artwork.

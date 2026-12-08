@@ -4,6 +4,7 @@
 
 ### Added
 
+- Add Podlink, The Podcast App, SoundCarrot, and Podcasts Tracker to the core, React, and static icon exports.
 - Add `Platform.categories` with the primary category first, the ordered `PLATFORM_CATEGORIES` list, the `PlatformCategory` type, and `getPlatformsByCategory()` to the core API. Categories: `podcasts`, `music`, `membership`, `support`, `social`, `video`, `resources`.
 - Added the `ios` shape to `PlatformIcon` and static `<id>-ios.svg` exports. The default remains `superellipse`.
 - Add Supercast, Memberful, Supporting Cast, Glow, and Acast+ to the core, React, and static icon exports.
