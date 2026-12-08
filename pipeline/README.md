@@ -10174,17 +10174,23 @@ as its flat fallback; that is the one kind of effect no heuristic can
 see, so declare it when fitting.
 
 **The one exception: Apple Podcasts' see-through person** (2026-12-08,
-maintainer's call). In Apple's flat the rings show through the person:
-the inner circle's edge across the shoulders, the outer ring's edge at
-the foot. `apple-person-flat` is the glass person's own fill
-(`apple-person`) with the glass person's fade
-(`apple-material-3-fade`) baked in as `stop-opacity`, sampled at 17 stops
-over the fade's span (y 368–921 in the person's 1024 space). It is a
-plain translucent gradient, not a mask, so the Figma export stays exact.
-The refraction, shadows and rims stay glass-only, so the edges are drawn
-where the rings are, not where glass bends them. `apple-flat/material.py`
-writes an opaque `apple-person-flat`; rerunning it undoes this, so
-re-derive the gradient afterwards.
+maintainer's call). Apple's flat is glass with the specular highlights and
+shadows off but the refraction kept. Two flat-only pieces do it:
+- Under the person, the refraction's own three fills, clipped to the
+  whole body (`apple-person-body`) instead of the glass rim band: the body
+  in `apple-refraction-outer` (the outer ring), the region above the
+  notched shoulder line in `apple-refraction-inner` (the inner circle) and
+  the foot's U in `apple-refraction-plate` (the plate). The refraction's
+  two thin highlight outlines stay glass-only. The three gradients are
+  listed in `brand-effects.json`.
+- `apple-person-flat` is the glass person's own fill (`apple-person`)
+  with the glass person's fade (`apple-material-3-fade`) baked in as
+  `stop-opacity`, sampled at 17 stops over the fade's span (y 368–921 in
+  the person's 1024 space). It is a plain translucent gradient, not a
+  mask, so the Figma export stays exact.
+
+`apple-flat/material.py` writes an opaque `apple-person-flat` and no
+backdrop; rerunning it undoes this, so re-derive both afterwards.
 
 **Validation.** `validate.mjs` derives the flat variant of every source
 and fails on effect-looking markup that survives it: any `<filter>`, any

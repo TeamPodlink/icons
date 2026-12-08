@@ -117,7 +117,8 @@ test("apple: the rim shadow imports as a filled, blurred, dimmed copy of its lay
 });
 
 test("apple: the refraction band imports as paths under its own mask", async () => {
-  const source = readFileSync(new URL("../platforms/apple/icon.svg", import.meta.url), "utf8");
+  const { sourceVariant } = await import("../packages/icons/scripts/variants.ts");
+  const source = sourceVariant(readFileSync(new URL("../platforms/apple/icon.svg", import.meta.url), "utf8"), "glass");
   const figma = new FigmaAPI(new SceneGraph());
   const report = { masks: 0, filters: 0, filterApproximations: [] };
   const artwork = await importIconSVG(figma, source, report);
@@ -144,7 +145,9 @@ test("apple flat: the glass effects stay out of the .fig and the artwork keeps i
   component.name = "Fixture"; component.resize(32, 32); component.fills = []; component.clipsContent = true;
   component.appendChild(await importIconSVG(figma, source, report));
   assert.equal(report.filters, 0);
-  assert.equal(report.masks, 0);
+  // One alpha mask: the refraction seen through the person, clipped to the
+  // body (Apple's one kept glass effect, pipeline/README.md).
+  assert.equal(report.masks, 1);
   const bytes = await exportFigFile(graph);
   const parsed = await parseFigFile(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
   assert.ok(![...parsed.nodes.values()].some((n) => /-specular-|-refraction/.test(n.name ?? "")));

@@ -67,10 +67,14 @@ describe('icon variants', () => {
       const flat = getIconData(id, 'flat')!
       expect(glass.content).toMatch(/-specular-|-material-/)
       expect(flat.content).not.toBe(glass.content)
-      expect(flat.content).not.toMatch(EFFECT)
+      // Apple's flat keeps the refraction's three fills, seen through the
+      // person (pipeline/brand-effects.json); nothing else.
+      const kept = id === 'apple' ? /apple-refraction-(outer|inner|plate)/g : null
+      const strip = (svg: string) => (kept ? svg.replace(kept, '') : svg)
+      expect(strip(flat.content)).not.toMatch(EFFECT)
       expect(flat.content).not.toMatch(/<filter|data-variant|data-flat-/)
       expect(glass.content).not.toMatch(/data-variant|data-flat-|-flat"/)
-      expect(staticIcon(`${id}-flat`)).not.toMatch(EFFECT)
+      expect(strip(staticIcon(`${id}-flat`))).not.toMatch(EFFECT)
     })
   }
 
@@ -128,6 +132,8 @@ describe('icon variants', () => {
       expect(sourceVariant(src, 'glass')).toBe(
         src
           .replace(/<linearGradient[^>]*data-variant="flat"[\s\S]*?<\/linearGradient>/g, '')
+          .replace(/<mask[^>]*data-variant="flat"[\s\S]*?<\/mask>/g, '')
+          .replace(/<g[^>]*data-variant="flat"><g[^>]*>[\s\S]*?<\/g><\/g>/g, '')
           .replace(/\sdata-(?:variant|flat-[a-z-]+)="[^"]*"/g, ''),
       )
     }

@@ -24,5 +24,10 @@
   "yoto": {
     "yoto-baked-shadow": "The developer's drop shadow under the face, baked into the iOS icon (\"The Yoto shadow, recreated\", 2026-09-19).",
     "yoto-shadow-knockout": "Knockout mask of that same brand shadow."
+  },
+  "apple": {
+    "apple-refraction-outer": "Maintainer exception (2026-12-08): Apple Podcasts' flat keeps the refraction seen through the see-through person — the shoulder region (inner circle), the body (outer ring) and the foot (plate) fill the whole body under it. Pipeline/README.md, 'The one exception'.",
+    "apple-refraction-inner": "Maintainer exception (2026-12-08): Apple Podcasts' flat keeps the refraction seen through the see-through person — the shoulder region (inner circle), the body (outer ring) and the foot (plate) fill the whole body under it. Pipeline/README.md, 'The one exception'.",
+    "apple-refraction-plate": "Maintainer exception (2026-12-08): Apple Podcasts' flat keeps the refraction seen through the see-through person — the shoulder region (inner circle), the body (outer ring) and the foot (plate) fill the whole body under it. Pipeline/README.md, 'The one exception'."
   }
 }
