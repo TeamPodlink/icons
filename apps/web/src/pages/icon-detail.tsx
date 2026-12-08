@@ -14,12 +14,8 @@ import {
 import { FlatArtwork } from "@/components/artwork";
 import { PageCard } from "@/components/page-card";
 import { copyItemsFor, downloadItemsFor, menuItemsFor } from "@/lib/asset-menus";
-import {
-  ICON_VARIANTS,
-  ICON_VARIANT_LABELS,
-  parseIconVariant,
-  type IconVariant,
-} from "@/lib/icon-variant";
+import { parseIconVariant } from "@/lib/icon-variant";
+import { VariantToggle } from "@/components/segmented";
 import { resolvePlatform, type Platform } from "@/lib/platforms";
 import { useTitle } from "@/lib/use-title";
 import {
@@ -109,44 +105,6 @@ function ToolbarMenu({
 }
 
 /** A segmented control of text-labelled options, for the toolbar center. */
-export function Segmented<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  options: { value: T; label: string; title?: string }[];
-  value: T;
-  onChange: (value: T) => void;
-}) {
-  return (
-    <div
-      role="group"
-      aria-label={label}
-      className="flex items-center rounded-md border border-neutral-200 p-0.5 text-sm dark:border-neutral-800"
-    >
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          aria-pressed={value === o.value}
-          title={o.title}
-          onClick={() => onChange(o.value)}
-          className={cn(
-            "cursor-pointer rounded px-2.5 py-0.5",
-            value === o.value
-              ? "bg-neutral-200 font-medium text-black dark:bg-neutral-800 dark:text-white"
-              : "text-neutral-500 hover:text-black dark:text-neutral-400 dark:hover:text-white"
-          )}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /**
  * The detail chrome shared by /icon/:id and /dev/icon/:id: the grid's
  * PageCard with a sticky toolbar — back arrow, the platform name (the
@@ -302,22 +260,10 @@ export function DetailShell({
   );
 }
 
-const VARIANT_TITLES: Record<IconVariant, string> = {
-  glass: "With lighting that approximates Liquid Glass",
-  flat: "The mark as the brand drew it, with no added effects",
-};
-
-const VARIANT_CAPTIONS: Record<IconVariant, string> = {
-  glass:
-    "Glass adds lighting that approximates Liquid Glass. Where brand guidelines forbid modified marks, use Flat.",
-  flat: "Flat is the mark as the brand drew it, with no added effects.",
-};
-
 /**
  * /icon/:id: the superellipse SVG in the chosen variant (?variant=flat;
  * Glass is the default and stays out of the URL), with Copy and Download
- * for that SVG and the platform's Liquid Glass rasters. Other shapes are
- * in the npm package (said in the caption).
+ * for that SVG and the platform's Liquid Glass rasters.
  */
 export function IconDetailPage() {
   const [params] = useSearchParams();
@@ -326,15 +272,9 @@ export function IconDetailPage() {
     <DetailShell home="/">
       {(p, setParam) => ({
         center: p.hasFlat ? (
-          <Segmented
-            label="Variant"
+          <VariantToggle
             value={variant}
             onChange={(v) => setParam("variant", v === "glass" ? null : v)}
-            options={ICON_VARIANTS.map((v) => ({
-              value: v,
-              label: ICON_VARIANT_LABELS[v],
-              title: VARIANT_TITLES[v],
-            }))}
           />
         ) : undefined,
         actions: p.hasFlat && (
@@ -348,18 +288,6 @@ export function IconDetailPage() {
           <div style={cardTransitionStyle(p.id)}>
             <FlatArtwork platform={p} variant={variant} />
           </div>
-        ),
-        caption: p.hasFlat && (
-          <p className="mt-2 max-w-md text-balance text-center text-sm text-neutral-500 dark:text-neutral-400">
-            {VARIANT_CAPTIONS[variant]} iOS and Square shapes are in the{" "}
-            <Link
-              to="/docs/packages"
-              className="underline decoration-neutral-400 underline-offset-2 hover:text-black dark:hover:text-white"
-            >
-              npm package
-            </Link>
-            .
-          </p>
         ),
       })}
     </DetailShell>

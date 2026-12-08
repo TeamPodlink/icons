@@ -94,10 +94,10 @@ const out = readPlatforms().map(({ id, dir, meta }) => ({
   popularityRank: popularityRank[id] ?? null,
   guidelinesUrl: meta.guidelinesUrl ?? null,
   hasFlat: existsSync(join(dir, "icon.svg")),
+  // The superellipse SVG the site serves, per variant (glass | flat).
   svgBytes: {
-    superellipse: fileBytes(flatDir, `${id}.svg`),
-    square: fileBytes(flatDir, `${id}-square.svg`),
-    ios: fileBytes(flatDir, `${id}-ios.svg`),
+    glass: fileBytes(flatDir, `${id}.svg`),
+    flat: fileBytes(flatDir, `${id}-flat.svg`),
   },
   flatSource: meta.flatSource ?? null,
   rasterFacets: rasterFacets(dir, meta),

@@ -23,7 +23,8 @@ import {
 import { PUBLIC_SORTS, type Sort } from "@/lib/sort";
 import { useTitle } from "@/lib/use-title";
 import { cardTransitionStyle } from "@/lib/view-transition";
-import { DetailShell, Segmented } from "@/src/pages/icon-detail";
+import { DetailShell } from "@/src/pages/icon-detail";
+import { Segmented } from "@/components/segmented";
 import { NotFound } from "@/src/pages/not-found";
 
 const REFERENCES = Object.keys(comparisonLabels) as CompareReference[];

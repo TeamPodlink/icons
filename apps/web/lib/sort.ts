@@ -1,4 +1,5 @@
 import type { Card } from "@/lib/platforms";
+import type { IconVariant } from "@/lib/icon-variant";
 
 /** Grid sort orders. The public grids offer the first four; Visual and
  *  Artwork difference rank the /dev grid's drift worklist. */
@@ -11,7 +12,10 @@ export const byTitle = (a: string, b: string) =>
   a.localeCompare(b, undefined, { ignorePunctuation: true });
 
 /** Bytes of the SVG a grid card shows (glass variant, superellipse). */
-export const svgSize = (card: Card) => card.platform.svgBytes.superellipse;
+/** The served superellipse SVG's size in the given variant; null when
+ *  the data has none (e.g. stale generated data). */
+export const svgSize = (card: Card, variant: IconVariant = "glass") =>
+  card.platform.svgBytes?.[variant] ?? null;
 
 /**
  * Sort a card list in place and return it. `metric` ranks the /dev drift
@@ -20,11 +24,12 @@ export const svgSize = (card: Card) => card.platform.svgBytes.superellipse;
 export function sortCards(
   list: Card[],
   sort: Sort,
-  metric?: (card: Card) => number | null
+  metric?: (card: Card) => number | null,
+  variant: IconVariant = "glass"
 ): Card[] {
   const by = (value: (card: Card) => number | null, fallback: number) => (a: Card, b: Card) =>
     (value(b) ?? fallback) - (value(a) ?? fallback) || byTitle(a.title, b.title);
-  if (sort === "size") return list.sort(by(svgSize, -1));
+  if (sort === "size") return list.sort(by((card) => svgSize(card, variant), -1));
   if (sort === "popular")
     // Snapshot rank (curated pins for OP3-unmeasurable platforms like
     // YouTube, then OP3 share order); unranked sink to the bottom; ties A-Z.

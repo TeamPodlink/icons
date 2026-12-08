@@ -14,6 +14,7 @@ import {
   type CompareReference,
 } from "@/lib/platforms";
 import type { GridOrder } from "@/lib/grid-order";
+import type { IconVariant } from "@/lib/icon-variant";
 import { cn } from "@/lib/cn";
 import {
   CARD_VT_ATTR,
@@ -30,11 +31,11 @@ function formatKilobytes(bytes: number) {
   return `${kb.toFixed(kb < 10 ? 1 : 0)} KB`;
 }
 
-/** The grid artwork: the glass-variant superellipse SVG. */
-function FlatPreview({ card }: { card: Card }) {
+/** The grid artwork: the superellipse SVG in the grid's variant. */
+function FlatPreview({ card, variant }: { card: Card; variant: IconVariant }) {
   return (
     <img
-      src={flatPath(card.platform.id)}
+      src={flatPath(card.platform.id, "superellipse", variant)}
       alt={`${card.platform.name} icon`}
       loading="lazy"
       decoding="async"
@@ -78,6 +79,7 @@ export function IconCard({
   comparison = null,
   gridOrder,
   score = null,
+  variant = "glass",
 }: {
   card: Card;
   /** Detail route prefix: /icon, or /dev/icon from the /dev grid. */
@@ -89,6 +91,8 @@ export function IconCard({
   gridOrder?: GridOrder;
   /** The value currently used to rank this card; absent for other sort orders. */
   score?: { value: number; label: string; unit: "rmse" | "bytes" } | null;
+  /** The grid's Liquid Glass / Vector choice; the detail opens on it. */
+  variant?: IconVariant;
 }) {
   const navigate = useTransitionNavigate();
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
@@ -102,7 +106,7 @@ export function IconCard({
   const detailHref =
     comparison !== null
       ? `${linkBase}/${p.id}?view=compare&ref=${comparison}`
-      : `${linkBase}/${p.id}`;
+      : `${linkBase}/${p.id}${variant === "flat" ? "?variant=flat" : ""}`;
 
   const navState = gridOrder ? { grid: gridOrder } : undefined;
   const openDetails = () => {
@@ -171,7 +175,7 @@ export function IconCard({
           {lensesEnabled && comparison !== null && card.bundle ? (
             <ComparePreview card={card} comparison={comparison} />
           ) : p.hasFlat ? (
-            <FlatPreview card={card} />
+            <FlatPreview card={card} variant={variant} />
           ) : (
             <MissingFlatPreview />
           )}

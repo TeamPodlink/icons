@@ -8,6 +8,8 @@ import { PageCard } from "@/components/page-card";
 import { lensesEnabled, type Card, type CompareReference } from "@/lib/platforms";
 import { gridOrderOf } from "@/lib/grid-order";
 import { PUBLIC_SORTS, sortCards, svgSize, type Sort } from "@/lib/sort";
+import { VariantToggle } from "@/components/segmented";
+import { parseIconVariant } from "@/lib/icon-variant";
 
 function useUrlState(key: string, initial: string) {
   const [params, setParams] = useSearchParams();
@@ -149,7 +151,8 @@ export function Directory({
   /** /dev only: the figure the drift sorts rank by, also shown as the
    *  card chip under those sorts. */
   metric?: (card: Card, sort: Sort) => Score | null;
-  /** /dev only: controls centered in the toolbar. */
+  /** /dev only: controls centered in the toolbar, replacing the
+   *  Liquid Glass / Vector switch. */
   toolbar?: ReactNode;
   /** Detail route prefix for the cards (IconCard). */
   linkBase?: string;
@@ -160,6 +163,8 @@ export function Directory({
   const location = useLocation();
   const [sortRaw, setSort] = useUrlState("sort", defaultSort);
   const sort = sorts.find((s) => s === sortRaw) ?? defaultSort;
+  const [variantRaw, setVariant] = useUrlState("variant", "glass");
+  const variant = parseIconVariant(variantRaw);
   const inputRef = useRef<HTMLInputElement>(null);
   // Anchor inside the PageCard viewport, for scroll save/restore.
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -177,7 +182,7 @@ export function Directory({
 
   const score = (card: Card): Score | null => {
     if (sort === "size") {
-      const value = svgSize(card);
+      const value = svgSize(card, variant);
       return value === null ? null : { value, label: "SVG file size", unit: "bytes" };
     }
     return query ? null : metric?.(card, sort) ?? null;
@@ -187,8 +192,8 @@ export function Directory({
     const list = query ? fuse.search(query).map((r) => r.item) : [...cards];
     // Search results stay relevance-ordered, except under File size.
     if (query && sort !== "size") return list;
-    return sortCards(list, sort, metric && ((card) => metric(card, sort)?.value ?? null));
-  }, [cards, fuse, query, sort, metric]);
+    return sortCards(list, sort, metric && ((card) => metric(card, sort)?.value ?? null), variant);
+  }, [cards, fuse, query, sort, metric, variant]);
 
   // The detail's ← / → walk this exact order (see lib/grid-order.ts).
   const gridOrder = useMemo(
@@ -222,7 +227,7 @@ export function Directory({
             {`${shown.length} ${shown.length === 1 ? "result" : "results"}`}
           </p>
           <div className="order-3 col-span-2 flex items-center justify-center gap-2 sm:order-none sm:col-span-1">
-            {toolbar}
+            {toolbar ?? <VariantToggle value={variant} onChange={setVariant} />}
           </div>
           <div className="flex items-center justify-end">
             <SortMenu sort={sort} sorts={sorts} onChange={setSort} />
@@ -241,7 +246,7 @@ export function Directory({
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
               {shown.map((card) => (
                 <IconCard key={card.key} card={card} linkBase={linkBase} comparison={comparison}
-                  gridOrder={gridOrder} score={score(card)} />
+                  gridOrder={gridOrder} score={score(card)} variant={variant} />
               ))}
             </div>
           )}

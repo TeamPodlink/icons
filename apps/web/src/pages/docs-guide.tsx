@@ -43,8 +43,9 @@ Podcast Resources   /podcast-resources   A-Z`}</Code>
           default and the look of the grids, adds lighting that
           approximates Apple's Liquid Glass. <strong>Flat</strong> is the
           mark as the brand drew it, with no added effects. Many brand
-          guidelines forbid modified marks; use Flat there. Choose the
-          variant on an icon's page.
+          guidelines forbid modified marks; use Flat there. Switch with
+          the Liquid Glass and Vector buttons above any grid or on an
+          icon's page.
         </P>
         <P>
           The site serves the superellipse shape. The iOS and Square shapes

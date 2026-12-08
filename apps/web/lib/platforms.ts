@@ -84,7 +84,7 @@ export interface Platform {
   guidelinesUrl: string | null;
   hasFlat: boolean;
   /** Bytes of the glass-variant SVG per shape (static/icons/<id>[-shape].svg). */
-  svgBytes: Record<VectorShape, number | null>;
+  svgBytes: Record<IconVariant, number | null>;
   /** Where icon.svg came from — meta.json `flatSource`: "official" is a
    *  vector the brand published (brand kit, site logo, source repo);
    *  "drawn" is ours, whether hand-drawn or measured off a raster. null
