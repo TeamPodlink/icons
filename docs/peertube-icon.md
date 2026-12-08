@@ -1,11 +1,29 @@
 # PeerTube icon
 
+## Current mobile app artwork
+
+PeerTube 3.0.0 replaced Sepia with the three-piece play mark that
+Framasoft introduced with PeerTube v9. [Release announcement](https://joinpeertube.org/news/release-9.0).
+
+The flat and Liquid Glass bundle use the official SVG's three paths and colors.
+The placement was fitted to the 1024 px App Store icon, which matches the
+v3.0.0 mobile source pixel for pixel.
+The `#E9DFDF` background is the flat's full-bleed plate and the bundle's canvas fill.
+[JoinPeerTube logo SVG](https://joinpeertube.org/img/logo.svg),
+[App Store icon](https://apps.apple.com/us/app/peertube/id6737834858),
+[mobile source](https://framagit.org/framasoft/peertube/mobile-application/-/blob/v3.0.0/assets/icon_with_background.png).
+
+- The official logo SVG has SHA-256 `c080efcf200e240ea5dd3d921ecc3845e22722e1a773086393929b925a5dbdc4`.
+- The mobile source PNG has SHA-256 `552df87e48759850a28722a7cc2348400da93ae4fe86f2178fb8a045394f6de9`.
+
+## Original package addition in 0.5.0
+
 Adds canonical ID `peertube` to the main package catalog (108 IDs with Nostr).
 The normal generator includes it in `PlatformId`, core lookup, React
 `PlatformIcon` / `PlatformBadge`, and static icons and light/dark badges.
 The default badge reads “Watch on PeerTube”. Available in the 0.5.0 release alongside Nostr; package dependencies are unchanged.
 
-## Original Android app artwork and license
+### Original Android app artwork and license
 
 The icon is David Revoy's Sepia mascot from his
 [2025-04-15 Sepia-vector source collection](https://www.peppercarrot.com/en/viewer/framasoft__2025-04-15_Sepia-vector_by-David-Revoy.html).
@@ -39,7 +57,7 @@ uses the existing human-authored paths without generating artwork.
   source app-icon composition rather than imitating a particular device launcher.
 - No embedded images, external resources or filters are required.
 
-## Verification
+### Original release verification
 
 [Rendered contact sheet](review/peertube.png) shows React's three shapes, static
 output, and both badge themes at 16, 20, 24, 32, 48 and 64px.

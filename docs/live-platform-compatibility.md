@@ -98,6 +98,11 @@ Substack/Patreon hashes refer to the original inline SVG plus a final newline;
 Kick's hash refers to the complete source wordmark. Original downloaded sources
 are retained among local review artifacts.
 
+The current Substack and Patreon icons retain those SVG paths. Their colors
+follow the App Store artwork, with white marks on an orange gradient and a black
+plate, respectively. [Substack on the App Store](https://apps.apple.com/us/app/substack/id1581650857)
+and [Patreon on the App Store](https://apps.apple.com/us/app/patreon/id1044456188).
+
 The packaged `NOTICE.md` distinguishes MIT code from platform-owned artwork.
 Substack's guidelines do not themselves grant trademark permission and allow
 accurate reference where permitted by law. Patreon permits digital identification

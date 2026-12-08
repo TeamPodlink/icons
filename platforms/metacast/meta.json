@@ -16,10 +16,10 @@
         "file": "Metacast.icon",
         "source": "flat-svg-split",
         "appStoreId": 6462012536,
-        "hasDark": true,
-        "renderHash": "bd81f175d882",
+        "hasDark": false,
+        "renderHash": "a10c33c852f3",
         "recipe": true,
-        "rmse": 1.84
+        "rmse": 1.94
       }
     ]
   }

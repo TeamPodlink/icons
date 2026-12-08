@@ -49,7 +49,6 @@
             }
           ],
           "name": "icon",
-          "glass": false,
           "position": {
             "scale": 32,
             "translation-in-points": [
@@ -64,6 +63,15 @@
             {
               "appearance": "dark",
               "value": 1
+            }
+          ],
+          "glass-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "dark",
+              "value": false
             }
           ]
         }

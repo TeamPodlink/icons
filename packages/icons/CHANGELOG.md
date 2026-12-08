@@ -11,6 +11,11 @@
 - The `superellipse` and `ios` shapes now carry the Liquid Glass canvas rim: light along the top and bottom edges and shade along the sides, as plain strokes and gradients inside the shape. It is on by default in `PlatformIcon` (`specular={false}` turns it off) and in static `<id>.svg` and `<id>-ios.svg`; `square` and `<id>-square.svg` are unchanged. `shapes.superellipse.specularRim(size, idPrefix)` and `shapes.ios.specularRim(size, idPrefix)` return the markup for custom renderers.
 - A `flat` variant of every icon, beside the default `glass`: the same artwork without the effects added to approximate Liquid Glass (specular rims, material shadows, translucency fades, drawn refraction, plate fills fitted to glass renders) and without the canvas rim. Brand-authored shading stays. `<PlatformIcon variant="flat">`, `getIconData(id, 'flat')`, the `IconVariant` type, and static `<id>-flat.svg`, `<id>-flat-ios.svg` and `<id>-flat-square.svg`. Glass output is unchanged.
 
+### Changed
+
+- Replace PeerTube's Sepia artwork with the current mobile app's play mark.
+- Match the App Store colors in the Patreon, Substack, and Metacast icons.
+
 ### Breaking
 
 - Removed the 23 legacy platforms deprecated in 0.7.0 (#14): apollo, breaker, breez, bullhorn, deepcast, fathom, google, instacast, itunes, jam, lnbeats, luminary, mixerbox, podhero, podknife, podvine, podyssey, radiopublic, resso, samsungfree, stenofm, stitcher and wondery. Their IDs and aliases no longer resolve and their icon exports are gone. Map stored references to another platform or drop them.

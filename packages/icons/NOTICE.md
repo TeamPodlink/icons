@@ -16,12 +16,12 @@ centered on a black plate. The source, https://static.kick.com/kick-logo.svg,
 is linked by https://about.kick.com/brand and was retrieved 2026-10-24. Its green
 and black treatment matches the official site's favicon.
 
-Substack uses the unmodified orange logo paths embedded on its official brand
-page, https://substack.com/brand. Patreon uses the unmodified symbol path
-embedded on https://www.patreon.com/brand, resolving its inherited color to the
-official black treatment. Both were retrieved 2026-10-24, uniformly scaled and
-centered with whitespace on a white plate. Their marks are not redrawn, distorted,
-or cropped. The existing package applies its outer shape only to the plate.
+Substack and Patreon use the logo paths from their official brand pages,
+https://substack.com/brand and https://www.patreon.com/brand, retrieved 2026-10-24.
+The paths keep their original geometry and use the App Store color treatments.
+Substack has a white mark on an orange gradient, and Patreon has a white mark on
+black. [Substack on the App Store](https://apps.apple.com/us/app/substack/id1581650857)
+and [Patreon on the App Store](https://apps.apple.com/us/app/patreon/id1044456188).
 
 Substack's guidelines permit accurate references where allowed by law and do
 not themselves grant a trademark license. Patreon's guidelines permit digital
@@ -148,23 +148,24 @@ Source license: https://github.com/mbarulli/nostr-logo/blob/234544f9308c48afe0f4
 
 ## PeerTube
 
-The Sepia / PeerTube mobile app icon is by David Revoy, framasoft.org,
+The current PeerTube icon uses the play mark credited to Bennett Purdy and
+La Coopérative des Internets. The three paths and their fills come from the
+official logo SVG.
+They are uniformly scaled and positioned on a full-bleed plate to match the
+PeerTube 3.0.0 mobile icon. [PeerTube v9 announcement](https://joinpeertube.org/news/release-9.0),
+[JoinPeerTube logo SVG](https://joinpeertube.org/img/logo.svg),
+[App Store artwork](https://apps.apple.com/us/app/peertube/id6737834858).
+
+Earlier releases used the Sepia mobile app icon by David Revoy, framasoft.org,
 licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
 Source: [Sepia-vector, 2025-04-15](https://www.peppercarrot.com/en/viewer/framasoft__2025-04-15_Sepia-vector_by-David-Revoy.html),
 retrieved 2026-10-30. Framasoft's [app-v1 announcement](https://joinpeertube.org/news/app-v1)
 credits David Revoy and expressly identifies this app icon's CC BY 4.0 license.
 
-Changes: extracted the existing app-icon composition from the source sheet,
-uniformly scaled and centered it on an opaque white 32×32 canvas, and removed
-editor metadata. Original mascot paths, colors and gradient shadow are retained;
-the source gradient's linked stops are resolved directly. No tracing, redrawing
-or generative artwork was used.
-
-This artwork remains CC BY 4.0, separately from the package's MIT code.
-Attribution, source and license links and a change notice are preserved in the
-generated core, React and static SVG artwork. Retain these notices and indicate
-further modifications when redistributing. PeerTube and Framasoft names and
-marks do not imply endorsement or affiliation.
+For those releases, the app-icon composition was extracted, uniformly scaled and
+centered on a white 32×32 canvas. The gradient's linked stops were resolved, and
+editor metadata was removed. The Sepia artwork remains CC BY 4.0. Retain its
+attribution and change notices when redistributing those releases.
 
 ## NPR and BBC Sounds
 

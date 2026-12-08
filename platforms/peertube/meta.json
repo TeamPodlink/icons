@@ -15,11 +15,12 @@
         "title": "PeerTube",
         "variant": null,
         "file": "PeerTube.icon",
-        "source": "flat-svg",
+        "source": "flat-svg-split",
         "hasDark": false,
-        "renderHash": "a5d46d9a7367",
+        "renderHash": "934768302ec5",
         "recipe": true,
-        "rmse": 1.56
+        "rmse": 1.65,
+        "appStoreId": 6737834858
       }
     ]
   }

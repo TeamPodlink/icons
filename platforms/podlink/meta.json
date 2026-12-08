@@ -18,9 +18,9 @@
         "variant": null,
         "file": "Podlink.icon",
         "source": "flat-svg-split",
-        "renderHash": "0b432f9f5479",
+        "renderHash": "d8576ef0ef55",
         "recipe": true,
-        "rmse": 1.72
+        "rmse": 2.23
       }
     ]
   }

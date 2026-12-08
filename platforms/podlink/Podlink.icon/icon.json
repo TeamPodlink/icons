@@ -1,36 +1,10 @@
 {
   "fill": {
-    "linear-gradient": [
-      "srgb:0.20000,0.37255,1.00000,1.00000",
-      "srgb:0.20000,0.37255,1.00000,1.00000"
-    ],
-    "orientation": {
-      "start": {
-        "x": 0.5,
-        "y": 0
-      },
-      "stop": {
-        "x": 0.5,
-        "y": 1
-      }
-    },
+    "solid": "srgb:0.20000,0.37255,1.00000,1.00000",
     "fill-specializations": [
       {
         "value": {
-          "linear-gradient": [
-            "srgb:0.20000,0.37255,1.00000,1.00000",
-            "srgb:0.20000,0.37255,1.00000,1.00000"
-          ],
-          "orientation": {
-            "start": {
-              "x": 0.5,
-              "y": 0
-            },
-            "stop": {
-              "x": 0.5,
-              "y": 1
-            }
-          }
+          "solid": "srgb:0.20000,0.37255,1.00000,1.00000"
         }
       },
       {
@@ -67,7 +41,7 @@
         {
           "image-name": "icon.svg",
           "name": "icon",
-          "glass": false,
+          "glass": true,
           "position": {
             "scale": 32,
             "translation-in-points": [
