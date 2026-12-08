@@ -75,6 +75,12 @@ pipeline/                  lib.mjs (readPlatforms/readBundles) + generators.
   in React; `square` has none). It is the canvas's own law, not the
   in-artwork specular rim. See pipeline/README.md, "The canvas rim on
   the flat shapes".
+- Variants: every flat source builds `glass` (default) and `flat`.
+  Effects added to approximate Liquid Glass carry `data-variant="glass"`
+  / `data-flat-<attr>` markers in icon.svg; flat drops them and the
+  canvas rim (`<id>-flat*.svg`, `variant="flat"`, `getIconData(id, 'flat')`).
+  Brand-authored effects go in `pipeline/brand-effects.json`. See
+  pipeline/README.md, "Glass and flat variants: the markers".
 - Color: ictool renders are P3-coded sRGB-gamut content. Everything
   shipped (rasters, engine output) is converted P3→sRGB untagged; only
   the calibration/scoring loop stays in P3 coded space

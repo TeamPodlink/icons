@@ -31,12 +31,18 @@ export function PackagesDocs() {
           top and bottom edges, shade along the sides. Pass{" "}
           <code>specular={"{false}"}</code> for the plain shape.
         </P>
+        <P>
+          <code>variant="flat"</code> draws the artwork without the effects
+          that approximate Liquid Glass (rims, shadows, fades) and without the
+          canvas rim. The default is <code>glass</code>.
+        </P>
       </Section>
 
       <Section title="Framework-agnostic core">
         <Code>{`import { getIconData, getPlatform, resolvePlatformId } from "@podlink/icons";
 
 const data = getIconData("overcast"); // { viewBox, content } SVG strings
+const flat = getIconData("overcast", "flat"); // without the glass effects
 const p = getPlatform("pocket casts"); // aliases resolve too`}</Code>
         <P>
           The core entry exposes the platform list, alias resolution, and raw
@@ -51,6 +57,11 @@ const music = getPlatformsByCategory("music").filter((platform) => platform.acti
         <Code>{`@podlink/icons/static/icons/<id>.svg         superellipse
 @podlink/icons/static/icons/<id>-ios.svg     iOS squircle
 @podlink/icons/static/icons/<id>-square.svg  square`}</Code>
+        <P>
+          Each has a flat twin: <code>&lt;id&gt;-flat.svg</code>,{" "}
+          <code>&lt;id&gt;-flat-ios.svg</code>,{" "}
+          <code>&lt;id&gt;-flat-square.svg</code>.
+        </P>
       </Section>
 
       <Section title="Liquid Glass rasters">

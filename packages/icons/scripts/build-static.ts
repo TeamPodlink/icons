@@ -1,12 +1,22 @@
 #!/usr/bin/env tsx
 
-/** Generate all flat icon shapes in static/icons/. */
+/**
+ * Generate every flat icon shape in both variants in static/icons/:
+ *
+ *   <id>.svg  <id>-ios.svg  <id>-square.svg                 glass (default)
+ *   <id>-flat.svg  <id>-flat-ios.svg  <id>-flat-square.svg  flat
+ *
+ * The variant comes before the shape: unsuffixed stays the default, and the
+ * flat set shares one `<id>-flat` prefix. Flat drops the glass effects
+ * marked in the source (scripts/variants.ts) and the canvas rim.
+ */
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync, unlinkSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { shapes } from '../src/core/shapes.js'
-import { ICON_SHAPES, type IconShape } from '../src/core/types.js'
+import { ICON_SHAPES, ICON_VARIANTS, type IconShape, type IconVariant } from '../src/core/types.js'
+import { sourceVariant } from './variants.js'
 import {
   extractSvgContent,
   extractViewBox,
@@ -34,14 +44,20 @@ function assertNoMaskIdCollision(content: string, maskId: string, source: string
     )
 }
 
-function generateIcon(sourceSvg: string, name: string, shape: IconShape): string {
+function generateIcon(
+  source: string,
+  name: string,
+  shape: IconShape,
+  variant: IconVariant,
+): string {
+  const sourceSvg = sourceVariant(source, variant)
   const content = prefixIds(extractSvgContent(sourceSvg), name)
   assertNoMaskIdCollision(content, `${name}_m`, `${name}/icon.svg`)
   const viewBox = extractViewBox(sourceSvg)
   const fill = extractRootFill(sourceSvg)
   const fillAttr = fill ? ` fill="${fill}"` : ''
   // prefixIds joins with "_", so no artwork id can start with "<name>-rim-".
-  const rimMarkup = shapes[shape].specularRim?.(32, `${name}-rim-`)
+  const rimMarkup = variant === 'glass' ? shapes[shape].specularRim?.(32, `${name}-rim-`) : undefined
   const rim = rimMarkup ? `<g>${rimMarkup}</g>` : ''
 
   return minifySvg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
@@ -86,10 +102,14 @@ function main() {
       for (const shape of ICON_SHAPES) {
         const variant = join(dir, `icon-${shape}.svg`)
         const source = existsSync(variant) ? readFileSync(variant, 'utf-8') : iconSvg
-        const stem = shape === 'superellipse' ? name : `${name}-${shape}`
-        const filename = `${stem}.svg`
-        writeFileSync(join(ICONS_DIR, filename), generateIcon(source, stem, shape))
-        writtenIcons.add(filename)
+        for (const variant of ICON_VARIANTS) {
+          const stem = [name, variant === 'flat' && 'flat', shape !== 'superellipse' && shape]
+            .filter(Boolean)
+            .join('-')
+          const filename = `${stem}.svg`
+          writeFileSync(join(ICONS_DIR, filename), generateIcon(source, stem, shape, variant))
+          writtenIcons.add(filename)
+        }
       }
       icons++
 

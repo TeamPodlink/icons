@@ -8550,7 +8550,8 @@ strokes under their transforms):
   backdrop — a colour, or a clone of the plate's linearGradient with
   every stop darkened (`<id>-specular-<n>-shade`).
 - d = 0.125, both drawn after the group's masked wrapper as
-  `<g id="<id>-specular-<n>">`. No filter, no mask, no stroke, no
+  `<g id="<id>-specular-<n>" data-variant="glass">` (the marker since
+  2026-12-08: "Glass and flat variants: the markers"). No filter, no mask, no stroke, no
   blend mode; the official paths are untouched. `--hole` subtracts
   artwork the flat paints over a cutout of the glass (youtube's play
   mark); `--backdrop`/`--parts` name what lies under a layer that sits
@@ -10127,10 +10128,120 @@ comparison at 256, 32 and 16 px on both pages).
 **Decision: on by default.** The rim is part of the two rounded shapes
 in the static files and in `<PlatformIcon>`; `specular={false}` is the
 React opt-out and `-square` the plain static file. No plain rounded
-static file is kept.
+static file is kept. (Since the variants, below: the `flat` variant, `<id>-flat*.svg`
+and `variant="flat"`, never draws it.)
 
 **Not carried.** The tail's own angular lobe (it is wider than the
 band's; the drawn tail borrows the band's). The P3 clip's extra
 brightening on saturated plates. A backdrop-true rim (the additive
 amount as a colour per plate, as the in-artwork shade does): the shape
 does not know what artwork lies under its edge.
+
+## Glass and flat variants: the markers (2026-12-08, `packages/icons/scripts/variants.ts`)
+
+Every flat source (`platforms/<id>/icon.svg`) now ships in two variants.
+**glass** (the default everywhere) is the source as it was: the artwork
+plus the effects added on the ledger above to approximate Liquid Glass —
+the in-artwork specular rims, the material shadows and translucency
+fades, the shadows in the cutouts, Apple's drawn refraction, the plate
+and layer fills refitted to glass renders — and, on the rounded shapes,
+the canvas rim. **flat** is the same artwork without any of them and
+without the canvas rim. Brand-authored shading stays in both. Many brand
+guidelines forbid altering marks, and 62 of 115 active flats are
+`official`; the flat variant is the one that leaves them as drawn.
+
+**The markers.** Three attributes, on the elements that carry an effect:
+
+| marker | glass variant | flat variant | used for |
+| --- | --- | --- | --- |
+| `data-variant="glass"` | kept | dropped, with its subtree | rim groups (`<id>-specular-<n>`), shadow `<use>`s, the refraction band |
+| `data-variant="flat"` | dropped | kept | the brand fill a glass-fitted one replaced: a twin gradient `<gid>-flat` |
+| `data-flat-<attr>="<value>"` | — | sets `<attr>`; an empty value removes it | `data-flat-mask=""` on a fade wrapper, `data-flat-filter=""` on a cutout-shadow wrapper, `data-flat-fill="url(#<gid>-flat)"` or a colour on a refitted fill |
+
+Both variants strip the markers. glass is otherwise the source byte for
+byte; flat also drops every resource (gradient, mask, filter, anything
+in `<defs>`) that the source referenced and the flat no longer does.
+String surgery, no DOM, so an unmarked source gives two identical
+variants. A def is never marked: the pruning follows the references.
+
+**Writing new effects.** `specular-flat.mjs` (rim group, shadow `<use>`,
+cutout wrapper), `material-flat.mjs` (shadow `<use>`, fade wrapper) and
+`apple-flat/material.py` (all of those, the refraction band, and a
+flat-only twin of each fill it refits, taken from the rimmed flat before
+the refit) emit the markers themselves. Anything added by hand takes
+them by hand. A fill fitted to a glass render keeps the fill it replaced
+as its flat fallback; that is the one kind of effect no heuristic can
+see, so declare it when fitting.
+
+**Validation.** `validate.mjs` derives the flat variant of every source
+and fails on effect-looking markup that survives it: any `<filter>`, any
+id naming a specular or refraction element, any `filter`/`mask`/
+`clip-path` that points at an id naming a material, specular,
+refraction, shadow, glow or baked effect (`pipeline/glass-markers.mjs`).
+Brand-authored effects are listed in `pipeline/brand-effects.json` by
+platform and element id, with the reason; a listed id the source no
+longer has fails too.
+
+**Outputs.** `codegen` writes `flatIconDataMap` beside `iconDataMap`,
+only for the icons whose flat differs (ids prefixed `<id>-flat_` so both
+variants can share a page); `getIconData(id, 'flat')` falls back to the
+glass entry otherwise. `<PlatformIcon variant="flat">` never draws the
+rim; `specular` stays the glass rim's switch. `build-static` writes
+`<id>-flat.svg`, `<id>-flat-ios.svg` and `<id>-flat-square.svg` for
+every platform, beside the unchanged `<id>.svg`, `<id>-ios.svg`,
+`<id>-square.svg`. The variant precedes the shape: unsuffixed stays the
+default, the shape stays the last modifier as it was, and the flat set
+shares one `<id>-flat` prefix. `sync-web-assets.mjs` mirrors the whole
+directory, so the site already serves `/flat/<id>-flat*.svg`.
+
+**The audit.** Every active icon.svg with a filter, mask, or an effect
+id, checked against the ledger and `git log` of the file (effects added
+on 2026-09-19, b5aa3f9; 2026-10-21, 572dc03; 2026-12-06/07, 4305868,
+e538925, 4a1db02, cf34844, 8339fc3, 9223414, 404e67b, 55ba76d, 4caaab1;
+2026-12-08, c2fff77):
+
+| platform (flatSource) | added by us — marked | brand-authored — kept |
+| --- | --- | --- |
+| apple (official) | 3 shadows, 3 fades, 3 rims, refraction band; ring 1, ring 2 and person fills refitted to glass (flat: the 079a580 material-off fills) | plate |
+| overcast (official) | 2 shadows, 2 fades, 3 rims; plate gradient fitted to glass (flat: the bundle's P3 gradient) | |
+| moonfm (official) | shadow, fade, 3 rims; plate gradient fitted to glass (flat: the developer's 255 → 236 gradient) | |
+| tunein (official) | plate gradient fitted to glass (flat: the bundle's solid) | |
+| castamatic (official) | 3 shadows, 3 fades, 2 rims | |
+| xiaoyuzhou (official) | 2 shadows, 2 fades, 2 rims | |
+| youtube (—), youtubemusic (drawn) | shadow, fade, cutout shadow, rim | |
+| audible (official) | shadow, fade, rim | plate from the iOS icon |
+| yoto (official) | shadow, fade, rim | the iOS icon's drop shadow and its knockout |
+| castro, ivoox, listnr, pocketcasts, podcastapp, podimo, rss, sodes (official); kkbox, playerfm, podcastrepublic, radiothmanyah, rssradio, snipd (drawn); audacy, gaana, siriusxm (—) | shadow, fade, rim | |
+| pandora (official) | layer-colour shadow, rim | |
+| audiomack (drawn) | shadow, rim | |
+| netflix (official) | 2 rims | the diagonal's shadow from the shipped stack |
+| tidal (drawn) | fade, rim | |
+| castbox (drawn) | rim | |
+| icatcher (drawn), podhome, wavlake (official) | fade | |
+| antennapod, gpodder, jiosaavn (official); queue (drawn); tunestr (—) | — | AntennaPod's shadow, gPodder's mascot blur, the store halo, Queue's emboss and inner shadow, Tunestr's filters |
+| kofi (official); airshow, podcastparrot (drawn) | — | Ko-fi's own mask; the tracer's masked region stacks (`trace-flat/` traces the bundle layer over the declared plate, not the glass render) |
+
+35 sources marked; 20 of them `official`. Netflix is the judgment call:
+its shadow gradient carries the shipped stop-opacities × 0.353, ictool's
+luminance of the mask colour, which is how the developer's own stack
+renders in Icon Composer and on the store; it is kept as the brand's.
+
+**Verification.** Glass: the 35 marked sources render identically to
+the unmarked ones in headless Chrome at 256 and 32 px (max channel
+difference 0), the 414 glass static files and `iconDataMap` are byte
+identical to the build before the variants, and `sourceVariant(src,
+'glass')` equals the old source for all 138. Flat: each marked source's
+flat against the same file as it stood before its first effect commit
+(Chrome, 256 px): 27 of 35 are pixel-identical (max 0). The rest differ
+by later brand changes, not by effects — audible's plate from the iOS
+icon (RMSE 3.95), castro's stale baked glow dropped (8.68), icatcher's
+and podcastrepublic's plates moved to their declared fills (9.03, 10.15),
+radiothmanyah re-registered (6.71) — and kkbox, listnr and tidal arrived
+with their fades, so they have no earlier version. The flats total
+106 KB against the glass sources' 262 KB for the 35.
+
+**Not done.** `build-svg-icons.mjs` still splits the raw icon.svg into a
+`flat-svg-split` bundle. Today's bundles predate the effects, but a
+rebuild would hand ictool our rims and shadows on top of its own; it
+should read `sourceVariant(svg, 'flat')`. Untested here: no ictool on
+this machine.

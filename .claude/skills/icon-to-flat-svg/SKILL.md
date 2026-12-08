@@ -228,6 +228,29 @@ which matches how the app renders its glyph in flat contexts. If a
 layer has no fill-specialization, its SVG's own fills apply (copy them
 through unchanged). Use the light appearance for the flat icon.
 
+## Glass effects are marked, never baked in
+
+icon.svg builds two variants: `glass` (default) and `flat`. Anything you
+add to approximate Liquid Glass — a specular rim, a material shadow, a
+translucency fade, a shadow in a cutout, refraction, a fill fitted to a
+glass render — must carry a marker so the flat variant can drop it:
+
+- `data-variant="glass"` on an element that is only an effect (dropped
+  in flat, with its subtree);
+- `data-flat-<attr>="<value>"` on artwork that wears an effect attribute:
+  `data-flat-mask=""` on a fade wrapper, `data-flat-filter=""` on a
+  shadow wrapper, `data-flat-fill="url(#<gid>-flat)"` on a refitted fill;
+- `data-variant="flat"` on the flat-only twin `<gid>-flat` of a fill a
+  glass fit replaced — keep the declared or measured fill it had.
+
+`specular-flat.mjs`, `material-flat.mjs` and `apple-flat/material.py`
+emit these themselves. Gradients, masks and filters need no marker: the
+flat variant prunes the defs it orphans. A brand-authored effect (a drop
+shadow in the developer's own artwork) stays unmarked and is listed in
+`pipeline/brand-effects.json` with its reason. `node pipeline/validate.mjs`
+fails on an effect the flat variant still carries. Details:
+pipeline/README.md, "Glass and flat variants: the markers".
+
 ## Layer geometry → 32×32 placement (scale-1 placement law)
 
 A layer renders at `natural_size × position.scale`, **centered** on the
@@ -295,7 +318,9 @@ same samples. See "The three shapes" in `pipeline/README.md`.
 3. `node pipeline/validate.mjs` — exit 0.
 4. Visual: render a review sheet against the ictool 1024 master
    (`packages/refraction/assets/<slug>.png`) — master | icon.svg @256 |
-   icon.svg @32. Check the Square, Squircle, and iOS outputs. Rasterize the SVGs with **headless
+   icon.svg @32. Check the Square, Squircle, and iOS outputs, and the
+   flat variant (`static/icons/<id>-flat*.svg`) when the file carries
+   glass effects. Rasterize the SVGs with **headless
    Chrome** (copy `chromeRasterize` from `pipeline/build-svg-icons.mjs`)
    — librsvg (sharp) drops `color(display-p3 …)` to transparent, so a
    sharp-rendered sheet lies about every P3 icon. If you must use

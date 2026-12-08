@@ -4,6 +4,14 @@ export const ICON_SHAPES = ['superellipse', 'ios', 'square'] as const
 export type IconShape = (typeof ICON_SHAPES)[number]
 export type PlatformCategory = (typeof PLATFORM_CATEGORIES)[number]['id']
 
+/**
+ * `glass` (the default) carries the effects added to approximate Liquid Glass
+ * and draws the canvas rim on the rounded shapes; `flat` is the same artwork
+ * without them, and without the rim.
+ */
+export const ICON_VARIANTS = ['glass', 'flat'] as const
+export type IconVariant = (typeof ICON_VARIANTS)[number]
+
 export interface Platform {
   id: string
   name: string

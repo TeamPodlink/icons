@@ -2,16 +2,22 @@ import { useId, type CSSProperties } from 'react'
 import { getIconData } from '../core/index.js'
 import { getPlatform } from '../core/platforms.js'
 import { shapes } from '../core/shapes.js'
-import type { IconShape } from '../core/types.js'
+import type { IconShape, IconVariant } from '../core/types.js'
 
 export interface PlatformIconProps {
   platform: string
   shape?: IconShape
   size?: number
   /**
-   * Draw the Liquid Glass rim on the `superellipse` and `ios` shapes: light
-   * along the top and bottom edges, shade along the sides. Defaults to true;
-   * `square` never has one.
+   * `glass` (default) draws the artwork with the effects that approximate
+   * Liquid Glass, plus the canvas rim; `flat` draws the artwork without them
+   * and never draws the rim.
+   */
+  variant?: IconVariant
+  /**
+   * The glass variant's canvas rim on the `superellipse` and `ios` shapes:
+   * light along the top and bottom edges, shade along the sides. Defaults to
+   * true; `square` never has one, and `variant="flat"` ignores it.
    */
   specular?: boolean
   className?: string
@@ -24,6 +30,7 @@ export function PlatformIcon({
   platform,
   shape: shapeProp,
   size: sizeProp,
+  variant = 'glass',
   specular = true,
   className,
   style,
@@ -35,7 +42,7 @@ export function PlatformIcon({
 
   const clipId = useId()
 
-  const data = getIconData(platform)
+  const data = getIconData(platform, variant)
   if (!data) return null
   const artwork = data.shapeVariants?.[shape] ?? data
 
@@ -43,7 +50,8 @@ export function PlatformIcon({
   const label = ariaLabel ?? `${platformInfo?.name ?? platform} icon`
   const needsClip = shape !== 'square'
   const shapeDef = shapes[shape]
-  const rim = specular ? shapeDef.specularRim?.(size, `${clipId}-rim-`) : undefined
+  const rim =
+    variant === 'glass' && specular ? shapeDef.specularRim?.(size, `${clipId}-rim-`) : undefined
 
   return (
     <svg

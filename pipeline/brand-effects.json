@@ -1,0 +1,28 @@
+{
+  "_comment": "Brand-authored effects that stay in the flat variant. validate.mjs fails on any effect-looking element (a <filter>, or a filter/mask/clip-path on an id naming a specular, material, refraction, shadow or glow) that survives the flat variant of icon.svg unless it is listed here by platform and element id, with the reason. Effects WE add to approximate Liquid Glass are marked in the source instead (data-variant=\"glass\", data-flat-<attr>): pipeline/README.md, \"Glass and flat variants: the markers\".",
+  "antennapod": {
+    "antennapod-baked-shadow": "AntennaPod's official branding SVG carries the shadow (\"antennapod: the official shadow without a filter\", 2026-09-19)."
+  },
+  "gpodder": {
+    "gpodder-unmasked__d": "The official gPodder SVG's own mascot blur, verbatim (\"gpodder and castro off the raster lens\", 2026-09-19)."
+  },
+  "jiosaavn": {
+    "jiosaavn-baked-shadow": "The App Store artwork's own halo, measured from the store raster (\"The JioSaavn halo, recreated\", 2026-09-19).",
+    "jiosaavn-baked-glow": "The App Store artwork's own halo, measured from the store raster (\"The JioSaavn halo, recreated\", 2026-09-19)."
+  },
+  "netflix": {
+    "netflix-shadow-mask0_82_78": "The diagonal's shadow from Netflix's shipped Liquid Glass stack (Shadow Mid Layer 4.svg), part of the N (\"netflix: the diagonal's shadow\", 2026-09-19)."
+  },
+  "queue": {
+    "is": "Inner shadow on the blue, fitted to the App Store artwork's own shading (3295126).",
+    "pe": "Pillow emboss on the plate, fitted to the App Store artwork's own shading (3d5bee0)."
+  },
+  "tunestr": {
+    "tunestr-unmasked__b": "Filter in Tunestr's own artwork (\"Tunestr: rebuild through the dropped-filter divert\").",
+    "tunestr-unmasked__c": "Filter in Tunestr's own artwork (\"Tunestr: rebuild through the dropped-filter divert\")."
+  },
+  "yoto": {
+    "yoto-baked-shadow": "The developer's drop shadow under the face, baked into the iOS icon (\"The Yoto shadow, recreated\", 2026-09-19).",
+    "yoto-shadow-knockout": "Knockout mask of that same brand shadow."
+  }
+}

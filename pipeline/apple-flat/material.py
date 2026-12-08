@@ -23,6 +23,13 @@ real backdrop"):
           person), less the layer's own shadow, with its contact term
   light   the light law on the layer's own surface, opaque
 
+Everything this adds is marked for the flat variant (pipeline/README.md,
+"Glass and flat variants: the markers"): the shadow <use>s, rims and the
+refraction band carry data-variant="glass", the fade wrappers
+data-flat-mask="", and each refitted fill keeps the rimmed flat's own fill
+as a flat-only twin (<id>-flat, data-variant="flat") named by the path's
+data-flat-fill.
+
 Every colour is sampled from headless-Chrome renders of the flat as it is
 being built (rsvg mishandles display-p3, and Chrome is what the audit
 scores), layer by layer, so each law sees the backdrop the flat really has.
@@ -114,12 +121,31 @@ def parse(svg):
     parts["plate"], rest = m.groups()
     for n in LAYERS:
         m = re.match(rf'(<use href="#{ID}-material-{n}-layer"[^>]*/>)(<g mask=.*?</g></g></g>)'
-                     rf'<g id="{ID}-specular-{n}">(<path [^>]*/>)(<path [^>]*/>)</g>(.*)$', rest, re.S)
+                     rf'<g id="{ID}-specular-{n}"[^>]*>(<path [^>]*/>)(<path [^>]*/>)</g>(.*)$', rest, re.S)
         if not m:
             raise SystemExit(f"unexpected flat: layer {n} is not shadow / masked layer / rim")
         parts[f"use{n}"], parts[f"layer{n}"], parts[f"shade{n}"], parts[f"light{n}"], rest = m.groups()
     if rest:
         raise SystemExit("unexpected flat: trailing elements")
+    return mark(parts)
+
+
+def mark(parts):
+    """The flat-variant markers on the parts the material owns, before any
+    fill is refitted: the fill each layer has now is its flat fill."""
+    def ensure(tag, attr):
+        return tag if attr.split("=")[0] in tag else re.sub(r"\s*(/?)>$", lambda m: f" {attr}{m.group(1)}>", tag)
+    for n in LAYERS:
+        parts[f"use{n}"] = ensure(parts[f"use{n}"], 'data-variant="glass"')
+        parts[f"layer{n}"] = re.sub(r"^<g mask=[^>]*>", lambda m: ensure(m.group(0), 'data-flat-mask=""'), parts[f"layer{n}"])
+        gid = FILL[n]
+        if f'id="{gid}-flat"' not in parts["defs"]:
+            grad = re.search(rf'<linearGradient id="{re.escape(gid)}".*?</linearGradient>', parts["defs"], re.S).group(0)
+            twin = grad.replace(f'id="{gid}"', f'id="{gid}-flat" data-variant="flat"', 1)
+            parts["defs"] = parts["defs"].replace(grad, grad + twin, 1)
+        if "data-flat-fill" not in parts[f"layer{n}"]:
+            parts[f"layer{n}"] = parts[f"layer{n}"].replace(
+                f'fill="url(#{gid})"', f'fill="url(#{gid})" data-flat-fill="url(#{gid}-flat)"', 1)
     return parts
 
 
@@ -139,7 +165,7 @@ def build(parts, upto=3, stage="full"):
         out.append(parts[f"layer{n}"])
         if n == upto and stage == "layer":
             break
-        out += [f'<g id="{ID}-specular-{n}">', parts[f"shade{n}"], parts[f"light{n}"], "</g>"]
+        out += [f'<g id="{ID}-specular-{n}" data-variant="glass">', parts[f"shade{n}"], parts[f"light{n}"], "</g>"]
     out.append("</svg>")
     return "".join(out)
 
@@ -296,7 +322,7 @@ def refraction(parts, cache):
     for ring in ("outer", "inner"):  # each ring's light band where the body shows it: one colour, the mean of what the law samples
         c = seen[masks[f"{ring}-light"]].mean(0)
         lights += f'<path fill="#{int(round(c[0])):02x}{int(round(c[1])):02x}{int(round(c[2])):02x}" d="{d[f"{ring}-light"]}"/>'
-    parts["refraction"] = (f'<g id="{ID}-refraction" transform="scale(.03125)"><g mask="url(#{ID}-refraction-band)">'
+    parts["refraction"] = (f'<g id="{ID}-refraction" transform="scale(.03125)" data-variant="glass"><g mask="url(#{ID}-refraction-band)">'
                            f'<path fill="url(#{ID}-refraction-outer)" d="M{x0} {y0}h{x1 - x0}v{y1 - y0}h{x0 - x1}z"/>'
                            f'<path fill="url(#{ID}-refraction-plate)" d="{d["plate"]}"/>'
                            f'<path fill="url(#{ID}-refraction-inner)" d="{d["inner"]}"/>{lights}</g></g>')

@@ -133,3 +133,28 @@ test("apple: the refraction band imports as paths under its own mask", async () 
     ["GRADIENT_LINEAR"], ["GRADIENT_LINEAR"], ["GRADIENT_LINEAR"], ["SOLID"], ["SOLID"],
   ]);
 });
+
+test("apple flat: the glass effects stay out of the .fig and the artwork keeps its appearance", async () => {
+  const { sourceVariant } = await import("../packages/icons/scripts/variants.ts");
+  const source = sourceVariant(readFileSync(new URL("../platforms/apple/icon.svg", import.meta.url), "utf8"), "flat");
+  const graph = new SceneGraph();
+  const figma = new FigmaAPI(graph);
+  const report = { masks: 0, filters: 0, filterApproximations: [] };
+  const component = figma.createComponent();
+  component.name = "Fixture"; component.resize(32, 32); component.fills = []; component.clipsContent = true;
+  component.appendChild(await importIconSVG(figma, source, report));
+  assert.equal(report.filters, 0);
+  assert.equal(report.masks, 0);
+  const bytes = await exportFigFile(graph);
+  const parsed = await parseFigFile(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+  assert.ok(![...parsed.nodes.values()].some((n) => /-specular-|-refraction/.test(n.name ?? "")));
+  assert.ok(![...parsed.nodes.values()].some((n) => n.effects?.length));
+  const node = [...parsed.nodes.values()].find((n) => n.name === "Fixture");
+  const page = [...parsed.nodes.values()].find((n) => n.type === "CANVAS" && !n.internalOnly);
+  const rendered = await renderFixture(parsed, page.id, [node.id], { scale: 8, trimTransparent: false });
+  const actual = await sharp(rendered).flatten({ background: "white" }).raw().toBuffer();
+  const expected = await sharp(Buffer.from(source), { density: 576 }).flatten({ background: "white" }).raw().toBuffer();
+  assert.equal(actual.length, expected.length);
+  const rmse = Math.sqrt(actual.reduce((sum, value, i) => sum + (value - expected[i]) ** 2, 0) / actual.length);
+  assert.ok(rmse < 2.5, `source/export pixel RMSE ${rmse.toFixed(3)} exceeds 2.5/255`);
+});

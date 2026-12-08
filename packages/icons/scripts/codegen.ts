@@ -2,7 +2,8 @@
 
 /**
  * Codegen script: reads platforms/ and generates:
- * - src/generated/icons.ts     — map of platform id → IconData (viewBox, content, rootFill?, shapeVariants?)
+ * - src/generated/icons.ts     — map of platform id → IconData (viewBox, content, rootFill?, shapeVariants?),
+ *                                and the flat variant for the icons whose flat differs (scripts/variants.ts)
  * - src/generated/platform-ids.ts — TypeScript union type for autocomplete
  * - src/generated/platform-categories.ts — typed category definitions
  */
@@ -11,8 +12,9 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSy
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { extractSvgContent, extractViewBox, extractRootFill, prefixIds } from '../src/core/svg.js'
-import { ICON_SHAPES, type IconData } from '../src/core/types.js'
+import { ICON_SHAPES, type IconData, type IconVariant } from '../src/core/types.js'
 import platformCategories from '../src/data/platform-categories.json'
+import { sourceVariant } from './variants.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(__dirname, '..')
@@ -53,6 +55,11 @@ function processSvg(raw: string, prefix: string): Processed {
   const rootFill = extractRootFill(raw)
   const content = prefixIds(extractSvgContent(raw), prefix)
   return { viewBox, content, rootFill }
+}
+
+interface Sources {
+  icon: string
+  shapes: Partial<Record<(typeof ICON_SHAPES)[number], string>>
 }
 
 function escapeForTemplate(s: string): string {
@@ -115,35 +122,54 @@ function main() {
     .sort()
 
   const entries: string[] = []
+  const flatEntries: string[] = []
+
+  // One IconData entry for a variant of the platform's sources. The flat
+  // variant's ids take a `-flat` prefix so both variants can share a page.
+  function iconEntry(id: string, sources: Sources, variant: IconVariant): string {
+    const prefix = variant === 'flat' ? `${id}-flat` : id
+    const icon = processSvg(sourceVariant(sources.icon, variant), prefix)
+    let entry = `  '${id}': {\n`
+    entry += `    viewBox: '${icon.viewBox}',\n`
+    entry += `    content: \`${escapeForTemplate(icon.content)}\`,\n`
+    if (icon.rootFill) {
+      entry += `    rootFill: '${icon.rootFill}',\n`
+    }
+    const shapeVariants: NonNullable<IconData['shapeVariants']> = {}
+    for (const [shape, raw] of Object.entries(sources.shapes)) {
+      const { viewBox, content, rootFill } = processSvg(
+        sourceVariant(raw, variant),
+        `${prefix}-${shape}`,
+      )
+      shapeVariants[shape as keyof typeof sources.shapes] = {
+        viewBox,
+        content,
+        ...(rootFill && { rootFill }),
+      }
+    }
+    if (Object.keys(shapeVariants).length) {
+      entry += `    shapeVariants: ${JSON.stringify(shapeVariants)},\n`
+    }
+    return entry + `  }`
+  }
 
   for (const id of platformIds) {
     const dir = join(SOURCE_DIR, id)
 
     try {
-      // Process icon.svg (required)
-      const iconRaw = readFileSync(join(dir, 'icon.svg'), 'utf-8')
-      const icon = processSvg(iconRaw, id)
-
-      let entry = `  '${id}': {\n`
-      entry += `    viewBox: '${icon.viewBox}',\n`
-      entry += `    content: \`${escapeForTemplate(icon.content)}\`,\n`
-      if (icon.rootFill) {
-        entry += `    rootFill: '${icon.rootFill}',\n`
-      }
-      const shapeVariants: NonNullable<IconData['shapeVariants']> = {}
+      // icon.svg (required) and any reviewed per-shape artwork
+      const sources: Sources = { icon: readFileSync(join(dir, 'icon.svg'), 'utf-8'), shapes: {} }
       for (const shape of ICON_SHAPES) {
         const raw = readSvgFile(join(dir, `icon-${shape}.svg`))
-        if (raw) {
-          const { viewBox, content, rootFill } = processSvg(raw, `${id}-${shape}`)
-          shapeVariants[shape] = { viewBox, content, ...(rootFill && { rootFill }) }
-        }
+        if (raw) sources.shapes[shape] = raw
       }
-      if (Object.keys(shapeVariants).length) {
-        entry += `    shapeVariants: ${JSON.stringify(shapeVariants)},\n`
-      }
-      entry += `  }`
 
-      entries.push(entry)
+      entries.push(iconEntry(id, sources, 'glass'))
+      // The flat entry only where the flat artwork differs; the library
+      // falls back to the glass entry otherwise.
+      const raws = [sources.icon, ...Object.values(sources.shapes)]
+      if (raws.some((raw) => sourceVariant(raw, 'flat') !== sourceVariant(raw, 'glass')))
+        flatEntries.push(iconEntry(id, sources, 'flat'))
       console.log(`  ${id}`)
     } catch (e: unknown) {
       console.error(`  ${id}: ${e instanceof Error ? e.message : e}`)
@@ -156,6 +182,11 @@ import type { IconData } from '../core/types.js'
 
 export const iconDataMap: Record<string, IconData> = {
 ${entries.join(',\n')}
+}
+
+/** The flat variant, for the icons whose flat artwork differs from iconDataMap's. */
+export const flatIconDataMap: Record<string, IconData> = {
+${flatEntries.join(',\n')}
 }
 `
 
@@ -171,7 +202,7 @@ ${unionType}
 
   writeFileSync(join(GENERATED_DIR, 'platform-ids.ts'), platformIdsTs)
 
-  console.log(`\n${platformIds.length} platforms generated`)
+  console.log(`\n${platformIds.length} platforms generated, ${flatEntries.length} with a distinct flat variant`)
 }
 
 main()

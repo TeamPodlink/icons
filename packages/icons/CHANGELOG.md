@@ -8,6 +8,7 @@
 - Added the `ios` shape to `PlatformIcon` and static `<id>-ios.svg` exports. The default remains `superellipse`.
 - Add Supercast, Memberful, Supporting Cast, Glow, and Acast+ to the core, React, and static icon exports.
 - The `superellipse` and `ios` shapes now carry the Liquid Glass canvas rim: light along the top and bottom edges and shade along the sides, as plain strokes and gradients inside the shape. It is on by default in `PlatformIcon` (`specular={false}` turns it off) and in static `<id>.svg` and `<id>-ios.svg`; `square` and `<id>-square.svg` are unchanged. `shapes.superellipse.specularRim(size, idPrefix)` and `shapes.ios.specularRim(size, idPrefix)` return the markup for custom renderers.
+- A `flat` variant of every icon, beside the default `glass`: the same artwork without the effects added to approximate Liquid Glass (specular rims, material shadows, translucency fades, drawn refraction, plate fills fitted to glass renders) and without the canvas rim. Brand-authored shading stays. `<PlatformIcon variant="flat">`, `getIconData(id, 'flat')`, the `IconVariant` type, and static `<id>-flat.svg`, `<id>-flat-ios.svg` and `<id>-flat-square.svg`. Glass output is unchanged.
 
 ### Breaking
 

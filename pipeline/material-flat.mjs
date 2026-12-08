@@ -29,6 +29,9 @@
 //     vertical gradient carries 1 − weight(decile). Ids are prefixed
 //     `<id>-material-`. The plate and every non-glass element are left
 //     alone. Re-running apply on an already-materialised flat is refused.
+//     The shadow <use> carries data-variant="glass" and the masked wrapper
+//     data-flat-mask="", so the flat variant drops both (pipeline/README.md,
+//     "Glass and flat variants: the markers").
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -265,10 +268,10 @@ async function apply() {
       const flood = d.createElementNS(NS, "feFlood"); flood.setAttribute("flood-color", "#000"); flood.setAttribute("flood-opacity", String(L.shadow.opacity)); flood.setAttribute("result", "c");
       const comp = d.createElementNS(NS, "feComposite"); comp.setAttribute("in", "c"); comp.setAttribute("in2", "o"); comp.setAttribute("operator", "in");
       f.append(blur, off, flood, comp); defs.appendChild(f);
-      shadowUse = d.createElementNS(NS, "use"); shadowUse.setAttribute("href", `#${id}-layer`); shadowUse.setAttribute("filter", `url(#${id}-shadow)`);
+      shadowUse = d.createElementNS(NS, "use"); shadowUse.setAttribute("href", `#${id}-layer`); shadowUse.setAttribute("filter", `url(#${id}-shadow)`); shadowUse.setAttribute("data-variant", "glass");
     }
     const layer = d.createElementNS(NS, "g"); layer.setAttribute("id", `${id}-layer`);
-    const masked = d.createElementNS(NS, "g"); masked.setAttribute("mask", `url(#${id}-mask)`); masked.appendChild(layer);
+    const masked = d.createElementNS(NS, "g"); masked.setAttribute("mask", `url(#${id}-mask)`); masked.setAttribute("data-flat-mask", ""); masked.appendChild(layer);
     // The mask and the shadow filter are authored in ROOT units. An element
     // nested under transformed groups would read them in its own user
     // space (the userSpaceOnUse trap), so nested elements are LIFTED: the

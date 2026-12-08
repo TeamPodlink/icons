@@ -48,6 +48,9 @@
 //     --hole elements are wrapped (path data untouched) in a <g> carrying the
 //     inner-shadow chain the Figma importer already reads (Queue's): flood →
 //     out SourceAlpha → blur → offset → in SourceAlpha, merged over the source.
+//     Everything this adds is marked for the flat variant (pipeline/README.md,
+//     "Glass and flat variants: the markers"): the rim group and the shadow
+//     <use> carry data-variant="glass", the hole wrapper data-flat-filter="".
 //     Re-running on a flat that already carries a specular group is refused.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -492,7 +495,7 @@ targets.forEach((el, k) => {
   // SHADE, outside: within D of a left- or right-facing edge, and not within
   // E above or below the silhouette — (S→D ∪ S←D) − (S ∪ S↓E ∪ S↑E)
   const { light, shade, inside } = bands(S, layers[k], occluder, leaves);
-  const g = d.createElementNS(NS, "g"); g.setAttribute("id", id);
+  const g = d.createElementNS(NS, "g"); g.setAttribute("id", id); g.setAttribute("data-variant", "glass");
   const mk = (p, attrs) => { const e = d.createElementNS(NS, "path"); for (const [a, v] of Object.entries(attrs)) e.setAttribute(a, v); if (p.getFillType() === ck.FillType.EvenOdd) e.setAttribute("fill-rule", "evenodd"); e.setAttribute("d", fmt(p)); g.appendChild(e); };
   if (!defs) { defs = d.createElementNS(NS, "defs"); svg.insertBefore(defs, svg.firstChild); }
   const { base: basePaint, regions } = backdropSpecs[k];
@@ -547,7 +550,7 @@ targets.forEach((el, k) => {
       f.append(blur, off, flood, comp);
     }
     defs.appendChild(f);
-    const use = d.createElementNS(NS, "use"); use.setAttribute("href", `#${layer.getAttribute("id")}`); use.setAttribute("filter", `url(#${fid})`);
+    const use = d.createElementNS(NS, "use"); use.setAttribute("href", `#${layer.getAttribute("id")}`); use.setAttribute("filter", `url(#${fid})`); use.setAttribute("data-variant", "glass");
     anchor.parentNode.insertBefore(use, anchor);
   }
   if (HOLE_SHADOW && holeEls.length) {
@@ -569,7 +572,7 @@ targets.forEach((el, k) => {
     const merge = mkf("feMerge", {}); for (const src of ["SourceGraphic", "s"]) { const e = d.createElementNS(NS, "feMergeNode"); e.setAttribute("in", src); merge.appendChild(e); }
     if (!defs) { defs = d.createElementNS(NS, "defs"); svg.insertBefore(defs, svg.firstChild); }
     defs.appendChild(f);
-    const wrap = d.createElementNS(NS, "g"); wrap.setAttribute("id", `${only}-material-${n}-hole`); wrap.setAttribute("filter", `url(#${fid})`);
+    const wrap = d.createElementNS(NS, "g"); wrap.setAttribute("id", `${only}-material-${n}-hole`); wrap.setAttribute("filter", `url(#${fid})`); wrap.setAttribute("data-flat-filter", "");
     parent.insertBefore(wrap, holeEls[0]); for (const h of holeEls) wrap.appendChild(h);
   }
   console.log(`${layers[k]} → ${id}: ${insideN ? `inside shade ×${insideN} @${insideA}, ` : ""}${HOLE_SHADOW && holeEls.length ? `hole shadow ${HOLE_SHADOW}, ` : ""}light ${lightA > 0 && part !== "shade" ? `${fmt(light).length} B @${lightA}` : "none"}, shade ${shadeFills.join(", ") || "none"}${shadows[k] ? `, shadow ${shadows[k]}` : ""}`);

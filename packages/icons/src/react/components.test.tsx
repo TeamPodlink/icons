@@ -67,6 +67,18 @@ describe('PlatformIcon', () => {
     expect(square.container.innerHTML).not.toContain('-rim-')
   })
 
+  it('draws the flat variant without glass effects or rim, whatever specular says', () => {
+    for (const shape of ['superellipse', 'ios'] as const) {
+      const flat = render(<PlatformIcon platform="youtube" shape={shape} variant="flat" specular />)
+      expect(flat.container.innerHTML).not.toContain('-rim-')
+      expect(flat.container.innerHTML).not.toMatch(/-specular-|<filter/)
+      expect(flat.container.innerHTML).toContain('#FF0033')
+    }
+    const glass = render(<PlatformIcon platform="youtube" variant="glass" />)
+    expect(glass.container.innerHTML).toContain('-rim-')
+    expect(glass.container.innerHTML).toContain('youtube-specular-1')
+  })
+
   it("keeps two icons' rim ids apart", () => {
     const { container } = render(
       <>

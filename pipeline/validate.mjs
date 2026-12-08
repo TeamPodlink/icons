@@ -6,6 +6,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { bundleHash, readPlatforms, root } from "./lib.mjs";
+import { staleBrandEffects, unmarkedEffects } from "./glass-markers.mjs";
 
 const BUNDLE_SIZE_CAP = 8 * 1024 * 1024; // 8 MB per .icon bundle
 const categoryIds = new Set(
@@ -72,6 +73,8 @@ for (const { id, dir, meta } of platforms) {
     if (!existsSync(fp)) continue;
     for (const m of readFileSync(fp, "utf8").matchAll(/<!--([\s\S]*?)-->/g))
       if (m[1].includes("--")) err(`${id}/${f}: "--" inside an XML comment (invalid XML; renderers reject the file)`);
+    // Glass-approximation effects must be marked so the flat variant drops them.
+    for (const problem of unmarkedEffects(id, readFileSync(fp, "utf8"))) err(`${id}/${f}: ${problem}`);
   }
   if (meta.flatSource !== undefined && !["official", "drawn"].includes(meta.flatSource))
     err(`${id}: flatSource must be "official" or "drawn", got ${JSON.stringify(meta.flatSource)}`);
@@ -234,6 +237,11 @@ for (const { id, dir, meta } of platforms) {
     }
   }
 }
+
+for (const problem of staleBrandEffects((id) => {
+  const fp = join(root, "platforms", id, "icon.svg");
+  return existsSync(fp) ? readFileSync(fp, "utf8") : null;
+})) err(problem);
 
 if (errors.length) {
   console.error(`✗ ${errors.length} problem(s):`);
