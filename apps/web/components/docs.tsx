@@ -64,6 +64,12 @@ function TocLinks({
   );
 }
 
+/** The shell every docs page renders into: card toolbar (title + Copy
+ *  Page), h1 + intro, the article column, and the table of contents. A
+ *  page passes only its content; each `<Section>` heading becomes a TOC
+ *  entry, shown as a sticky right-hand rail from lg (1024px) up and as a
+ *  collapsible "On this page" bar below it. Pages carry no layout of their
+ *  own. */
 export function DocsPage({
   title,
   intro,
@@ -229,13 +235,21 @@ export function DocsPage({
         </div>
       )}
 
-      {/* svgl's docs row: the article centers itself inside the free
-          space (mx-auto + its own padding) while the rail hugs the card's
-          right edge — no shared max-width wrapper around the pair. */}
-      <div className="flex gap-8 lg:gap-12">
+      {/* The docs row: from lg up, a fixed TOC rail hugs the card's right
+          edge and the article takes the rest, centering its max-w-3xl
+          measure inside that track. `minmax(0, 1fr)` + `min-w-0` keep wide
+          content (code blocks, card grids) scrolling or wrapping inside its
+          own box instead of widening the article past the card. Below lg
+          the rail is gone and the collapsible bar above takes over. */}
+      <div
+        className={cn(
+          "lg:grid lg:gap-8",
+          headings.length > 0 && "lg:grid-cols-[minmax(0,1fr)_13rem]"
+        )}
+      >
         <article
           ref={articleRef}
-          className="docs-prose mx-auto mb-6 mt-8 w-full max-w-3xl flex-1 px-6 lg:px-4"
+          className="docs-prose mx-auto mb-6 mt-8 w-full min-w-0 max-w-3xl break-words px-6 lg:px-4"
         >
           <div>
             <h1>{title}</h1>
@@ -247,7 +261,7 @@ export function DocsPage({
         </article>
 
         {headings.length > 0 && (
-          <aside className="sticky top-20 mt-8 hidden w-60 flex-shrink-0 self-start pr-6 lg:block lg:pr-4">
+          <aside className="sticky top-20 mt-8 hidden min-w-0 self-start pr-4 lg:block">
             <p className="mb-2 text-sm font-medium">On this page</p>
             <TocLinks headings={headings} active={active} onJump={jump} />
           </aside>
