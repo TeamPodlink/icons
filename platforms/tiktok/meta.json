@@ -2,7 +2,8 @@
   "name": "TikTok",
   "active": true,
   "categories": [
-    "social-video"
+    "social",
+    "video"
   ],
   "url": "https://www.tiktok.com",
   "added": "2026-10-25",

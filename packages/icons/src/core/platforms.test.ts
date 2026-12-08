@@ -50,8 +50,9 @@ describe('platform categories', () => {
       { id: 'music', label: 'Music' },
       { id: 'membership', label: 'Membership' },
       { id: 'support', label: 'Support' },
-      { id: 'social-video', label: 'Social & Video' },
-      { id: 'podcast-resources', label: 'Podcast Resources' },
+      { id: 'social', label: 'Social' },
+      { id: 'video', label: 'Video' },
+      { id: 'resources', label: 'Resources' },
     ])
   })
 

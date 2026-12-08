@@ -13,6 +13,7 @@ import {
   Podcast,
   Scale,
   Users,
+  Clapperboard,
   type LucideIcon,
 } from "lucide-react";
 
@@ -31,8 +32,9 @@ const CATEGORY_ICONS: Record<PlatformCategory, LucideIcon> = {
   music: Music,
   membership: Crown,
   support: HandHeart,
-  "social-video": Users,
-  "podcast-resources": Library,
+  social: Users,
+  video: Clapperboard,
+  resources: Library,
 };
 
 const GRIDS = [

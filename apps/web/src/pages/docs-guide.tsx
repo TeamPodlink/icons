@@ -16,8 +16,9 @@ Podcasts            /podcasts            Popular
 Music               /music               Popular
 Membership          /membership          A-Z
 Support             /support             A-Z
-Social & Video      /social-video        A-Z
-Podcast Resources   /podcast-resources   A-Z`}</Code>
+Social              /social              A-Z
+Video               /video               A-Z
+Resources           /resources           A-Z`}</Code>
         <P>
           A platform in several categories appears in each. The last column
           is the default sort: Popular follows OP3 download share, which

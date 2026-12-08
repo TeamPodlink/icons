@@ -228,7 +228,7 @@ export type DefaultSort = "popular" | "alphabetical";
 export interface Category {
   id: PlatformCategory;
   label: string;
-  /** Grid route: the category id at the root (/podcasts, /social-video). */
+  /** Grid route: the category id at the root (/podcasts, /resources). */
   path: string;
   /** Popular where OP3 measures the platforms (podcast apps, and music
    *  apps by their podcast listening); A-Z where it measures none or

@@ -2,7 +2,7 @@
   "name": "PeerTube",
   "active": true,
   "categories": [
-    "social-video"
+    "video"
   ],
   "url": "https://joinpeertube.org",
   "added": "2026-11-01",
