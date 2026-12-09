@@ -12,8 +12,7 @@
     "test": "pnpm -r test",
     "assets": "node pipeline/build-assets.mjs",
     "release:assets": "node pipeline/upload-assets.mjs",
-    "validate": "node pipeline/validate.mjs",
-    "export:figma": "node pipeline/export-figma.mjs"
+    "validate": "node pipeline/validate.mjs"
   },
   "engines": {
     "node": ">=18"

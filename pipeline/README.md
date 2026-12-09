@@ -6,7 +6,6 @@ scripts.
 
 | Script | Platform | What it does |
 | --- | --- | --- |
-| `export-figma.mjs` | Node 24 | Generates a local `.fig` with one Square variant per platform component set, an artwork preview, and a conversion report. See [Figma export](figma-export.md). |
 | `review-store-materials.mjs` | macOS + Icon Composer 27 | Stages 36 material combinations per platform against refreshed store artwork. Does not adopt candidates automatically. See [October material review](liquid-glass-review-2026-10.md). |
 | `validate.mjs` | any (CI) | Structural checks: meta.json schema (active platforms need `url` + `flatSource`), bundle slugs/dirs, icon.json parses, layer assets exist, size caps, recipe presence, and each bundle's `renderHash` against its current content (a bundle edited since its last render fails) |
 | `build-data.mjs` | any | Emits `apps/web/lib/platforms.gen.json` — the merged dataset the site renders (debug categories are computed in the site lib from these fields) |
@@ -34,7 +33,7 @@ request time.
 - `scene.ts` — human-authored plain data (erasable TypeScript, imported natively by Node) describing the plate, artwork paths, layer stack, variant paints, and enabled effects (including per-shape rim targets and backdrop regions).
 - `fit.json` — tool-fitted numbers (gradient stops as `[offset, color]` / `[offset, color, opacity]` tuples, shadow parameters, fade ramps, rim options and paints).
 - `derived.json` — committed lockfile of tool-derived geometry (specular rim bands and backdrop-region splits, Apple's `refract.py` contours), each with a `source` label and a geometry-scoped sha256 `key` over only the inputs `derive.ts` consumes (rim-bearing artwork paths/transforms, rim parameters, backdrop inputs, and deriver version — not paints, shadows, or fades).
-- `icon.svg` — generated output committed alongside the source so all downstream package, web, and Figma scripts work unchanged. Legacy writers (`pipeline/specular-flat.mjs apply`, `pipeline/apple-flat/material.py`, `pipeline/apple-flat/refract.py`) refuse to overwrite `icon.svg` when `scene.ts` is present.
+- `icon.svg` — generated output committed alongside the source so all downstream package and web scripts work unchanged. Legacy writers (`pipeline/specular-flat.mjs apply`, `pipeline/apple-flat/material.py`, `pipeline/apple-flat/refract.py`) refuse to overwrite `icon.svg` when `scene.ts` is present.
 
 Commands:
 

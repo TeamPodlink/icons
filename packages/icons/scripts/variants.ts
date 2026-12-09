@@ -22,9 +22,8 @@
  * unreferenced. Plain string surgery, no DOM: untouched markup keeps its
  * bytes, so an unmarked source gives two identical variants.
  *
- * No runtime imports and erasable TypeScript only: pipeline/validate.mjs and
- * pipeline/figma-svg.test.mjs import this file directly under Node's type
- * stripping.
+ * No runtime imports and erasable TypeScript only: pipeline/validate.mjs imports
+ * this file directly under Node's type stripping.
  */
 
 export type SourceVariant = 'glass' | 'flat'
