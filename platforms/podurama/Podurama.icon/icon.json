@@ -1,10 +1,36 @@
 {
   "fill": {
-    "solid": "srgb:0.9372549,0.1686275,0.4784314,1",
+    "linear-gradient": [
+      "srgb:0.93725,0.16863,0.47843,1.00000",
+      "srgb:0.93725,0.16863,0.47843,1.00000"
+    ],
+    "orientation": {
+      "start": {
+        "x": 0.5,
+        "y": 0
+      },
+      "stop": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
     "fill-specializations": [
       {
         "value": {
-          "solid": "srgb:0.9372549,0.1686275,0.4784314,1"
+          "linear-gradient": [
+            "srgb:0.93725,0.16863,0.47843,1.00000",
+            "srgb:0.93725,0.16863,0.47843,1.00000"
+          ],
+          "orientation": {
+            "start": {
+              "x": 0.5,
+              "y": 0
+            },
+            "stop": {
+              "x": 0.5,
+              "y": 1
+            }
+          }
         }
       },
       {
@@ -13,74 +39,42 @@
           "linear-gradient": [
             "gray:0.19200,1.00000",
             "gray:0.07800,1.00000"
-          ]
+          ],
+          "orientation": {
+            "start": {
+              "x": 0.5,
+              "y": 0
+            },
+            "stop": {
+              "x": 0.5,
+              "y": 1
+            }
+          }
         }
       }
     ]
   },
   "groups": [
     {
-      "layers": [
-        {
-          "name": "glyph",
-          "position": {
-            "scale": 32,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          },
-          "image-name-specializations": [
-            {
-              "value": "glyph.svg"
-            },
-            {
-              "appearance": "dark",
-              "value": "glyph-dark.svg"
-            }
-          ],
-          "glass-specializations": [
-            {
-              "value": true
-            },
-            {
-              "appearance": "dark",
-              "value": false
-            },
-            {
-              "appearance": "tinted",
-              "value": false
-            }
-          ]
-        }
-      ],
+      "hidden": false,
+      "blend-mode": "normal",
+      "specular": false,
       "translucency": {
         "enabled": false,
         "value": 0
       },
-      "shadow": {
-        "kind": "none",
-        "opacity": 0
-      },
-      "specular-specializations": [
-        {
-          "value": true
-        },
-        {
-          "appearance": "dark",
-          "value": false
-        },
-        {
-          "appearance": "tinted",
-          "value": false
-        }
-      ]
-    },
-    {
       "layers": [
         {
-          "name": "plate",
-          "image-name": "plate.svg",
+          "image-name-specializations": [
+            {
+              "value": "icon.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "icon-dark.svg"
+            }
+          ],
+          "name": "icon",
           "glass": false,
           "position": {
             "scale": 32,
@@ -88,25 +82,16 @@
               0,
               0
             ]
-          }
-        }
-      ],
-      "specular": false,
-      "translucency": {
-        "enabled": false,
-        "value": 0
-      },
-      "hidden-specializations": [
-        {
-          "value": false
-        },
-        {
-          "appearance": "dark",
-          "value": true
-        },
-        {
-          "appearance": "tinted",
-          "value": true
+          },
+          "opacity-specializations": [
+            {
+              "value": 1
+            },
+            {
+              "appearance": "dark",
+              "value": 1
+            }
+          ]
         }
       ]
     }

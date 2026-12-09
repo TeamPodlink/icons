@@ -16,13 +16,13 @@
         "title": "Deezer",
         "variant": null,
         "file": "Deezer.icon",
-        "source": "flat-svg-split",
+        "source": "flat-svg",
         "appStoreId": 292738169,
-        "hasDark": true,
+        "hasDark": false,
         "darkStatus": "native",
-        "renderHash": "441f308f8ecd",
+        "renderHash": "abb9c6816b93",
         "recipe": true,
-        "rmse": 2.61
+        "rmse": 1.85
       }
     ]
   }

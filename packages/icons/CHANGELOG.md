@@ -29,7 +29,7 @@
 - Refine the glass glyph shading in Instagram, the dark plate gradient in Threads, and the glyph shadow in Podcast Republic.
 - Refine Moon FM’s chevron lighting and Xiaoyuzhou’s orbit shading, and use Google’s shaded Android head in the default Subscribe on Android icon.
 - Refine the default TuneIn and Threads plate gradients, match the plain TuneIn and Netflix plates to their App Store colors, and correct Castro’s plate in both SVG variants and Liquid Glass.
-- Match Deezer's wordmark, Podurama's glyph and shading, and Metacast's glyph placement to their current iPhone icons.
+- Match Metacast's glyph placement to its current iPhone icon.
 - Use the shipped iPhone Liquid Glass artwork for Parasocial and Pocket Casts and match the glass SVGs to it.
 
 ### Breaking

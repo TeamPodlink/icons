@@ -1,36 +1,35 @@
 {
-  "fill": {
-    "solid": "srgb:0.0000000,0.0000000,0.0000000,1"
-  },
   "groups": [
     {
-      "layers": [
-        {
-          "name": "heart and wordmark",
-          "glass": false,
-          "position": {
-            "scale": 32,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          },
-          "image-name-specializations": [
-            {
-              "value": "glyph.svg"
-            },
-            {
-              "appearance": "dark",
-              "value": "glyph-dark.svg"
-            }
-          ]
-        }
-      ],
+      "hidden": false,
+      "blend-mode": "normal",
       "specular": false,
       "translucency": {
         "enabled": false,
         "value": 0
-      }
+      },
+      "layers": [
+        {
+          "name": "icon",
+          "glass": false,
+          "image-name-specializations": [
+            {
+              "value": "icon.svg"
+            }
+          ],
+          "position-specializations": [
+            {
+              "value": {
+                "scale": 32,
+                "translation-in-points": [
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "supported-platforms": {

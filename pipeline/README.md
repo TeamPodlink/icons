@@ -10616,3 +10616,13 @@ Central RGB RMSE and recipe bake scores
 Parasocial's 512 bake scored 4.67 with the standard material fit and
 2.89 with `--fit-glass-gradient`. Pocket Casts' 3.10 beat its previous
 3.88 recipe. The other four adopted recipes scored below 3.00.
+
+### Intentional deviations from the App Store (2026-12-09)
+
+The maintainer keeps Deezer and Podurama on their earlier artwork, which
+differs on purpose from the current iPhone icons. Deezer stays heart-only,
+without the "DEEZER" wordmark under a raised heart. Podurama keeps its
+larger glyph and earlier shading. The .icon audit of 2026-12-08 matched
+both to the store (commit 0daf966). Those changes were reverted, so
+their high Liquid Glass vs App Store scores are expected. Audits should
+skip both platforms and leave them unchanged.
