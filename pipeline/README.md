@@ -10726,3 +10726,32 @@ falls from 6.77 to 2.56. The central master vs App Store RMSE falls from
 gradient already tracked the fade and is unchanged. The recipe was
 rebaked at 2.20.
 
+### Five glass SVGs against their Default masters (2026-12-09)
+
+Signed RGB differences, glyph edge maps, and shadow-off renders at
+1024 px separated glyph lighting from exposed plate paint. Both
+central and full-frame RMSE fell for each fit in `audit-facet-drift.mjs`.
+
+- **Snipd** — The lobe edges carried 62% of the central squared error at
+  1024 px. Moved the rear lobe 1.05 px right and 0.72 px down, regenerated
+  the 2.4 px rims with mint highlights, and fitted rim-cast shadows and
+  interior gradient stops. Central RMSE fell from 4.89 to 3.14.
+- **Xiaoyuzhou** — The front orbit's shadow 16–30 px below the edge was
+  7.5/8.5/8.8 RGB levels deep in the SVG and 13.4/15.4/15.8 in the
+  master. Fitted the orbit to a 32 px offset and 18.3 px blur, used a
+  tinted rim-cast shadow for the globe, and tuned the globe rim, orbit
+  fade, and rear orbit refraction. Central RMSE fell from 4.82 to 3.64.
+- **Moon FM** — The M's edges carried 84% of the central squared error.
+  Regenerated the three rims at 2.4 px, fitted separate strengths for
+  the pink and blue highlights, and adjusted the fade and cast-shadow
+  offset. Central RMSE fell from 4.82 to 3.53.
+- **Podcast Republic** — The ring and play edges carried 96% of the
+  central squared error. Used the bundle's placed quadratic contours
+  for the glass glyph, regenerated the rim, and fitted a rim-cast
+  shadow and the glyph fade. Central RMSE fell from 4.71 to 1.49.
+- **Subscribe on Android** — The head and antenna shading was softer in
+  Chrome than in the master. Removing foreground blur from the glass
+  SVG gave the closest match in the blur sweep. Central RMSE fell from
+  4.25 to 1.53.
+
+All 15 plain static SVGs compare byte for byte with their baselines.
