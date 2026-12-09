@@ -121,7 +121,7 @@ describe('icon variants', () => {
     }).toEqual({
       apple: 'b523826d2d7532e8',
       overcast: 'e964fde245123c49',
-      moonfm: '9804468362862e48',
+      moonfm: 'e52c4bb308fcceab',
       youtube: 'e0a8677cae37fcf7',
       spotify: 'c3cec6fb80233adf',
       'apple-ios': '4d03edd427e3bf14',
