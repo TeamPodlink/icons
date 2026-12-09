@@ -18,9 +18,9 @@
         "file": "Substack.icon",
         "source": "flat-svg-split",
         "hasDark": true,
-        "renderHash": "bac71f6fd227",
+        "renderHash": "5a2db6394fdd",
         "recipe": true,
-        "rmse": 2.16,
+        "rmse": 1.99,
         "appStoreId": 1581650857
       }
     ]

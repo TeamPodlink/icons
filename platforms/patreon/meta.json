@@ -17,9 +17,9 @@
         "file": "Patreon.icon",
         "source": "flat-svg-split",
         "hasDark": true,
-        "renderHash": "4a336964cc52",
+        "renderHash": "c1d50abcde9f",
         "recipe": true,
-        "rmse": 2.05,
+        "rmse": 1.97,
         "appStoreId": 1044456188
       }
     ]
