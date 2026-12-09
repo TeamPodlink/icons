@@ -13,6 +13,7 @@
 
 ### Changed
 
+- Match the Twitch, Buy Me a Coffee, X, Venmo, Kick, and WhatsApp icons more closely to their App Store artwork.
 - Replace PeerTube's Sepia artwork with the current mobile app's play mark.
 - Match the App Store colors in the Patreon, Substack, and Metacast icons.
 - Resize the Patreon and Substack glyphs to more closely match their App Store artwork.

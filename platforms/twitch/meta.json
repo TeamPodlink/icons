@@ -6,7 +6,7 @@
   ],
   "url": "https://www.twitch.tv",
   "added": "2026-10-25",
-  "flatSource": "official",
+  "flatSource": "drawn",
   "liquidGlass": {
     "bundles": [
       {
@@ -17,9 +17,9 @@
         "source": "flat-svg",
         "appStoreId": 460177396,
         "hasDark": false,
-        "renderHash": "b9812a606d28",
+        "renderHash": "0510c6a104e6",
         "recipe": true,
-        "rmse": 2.34
+        "rmse": 2.37
       }
     ]
   }

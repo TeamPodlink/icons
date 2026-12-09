@@ -6,7 +6,7 @@
   ],
   "url": "https://kick.com",
   "added": "2026-10-25",
-  "flatSource": "official",
+  "flatSource": "drawn",
   "guidelinesUrl": "https://about.kick.com/brand",
   "liquidGlass": {
     "bundles": [
@@ -18,9 +18,9 @@
         "source": "flat-svg-split",
         "appStoreId": 6446202561,
         "hasDark": true,
-        "renderHash": "52e7859d6be5",
+        "renderHash": "77d5c57886af",
         "recipe": true,
-        "rmse": 1.76
+        "rmse": 1.8
       }
     ]
   }
