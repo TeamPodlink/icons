@@ -10640,6 +10640,23 @@ both to the store (commit 0daf966). Those changes were reverted, so
 their high Liquid Glass vs App Store scores are expected. Audits should
 skip both platforms and leave them unchanged.
 
+**Audible (2026-12-09).** Icon Composer now draws the Default chevron
+shadow in place of the baked glow in the iPhone 4.83.1 PNG. In the
+`glass-store` sweep, `layer-color` at 1.04 scored 5.8123 central RMSE,
+`neutral` at 0.52 scored 5.8165, and the shadow-off control scored 8.0234.
+The glass SVG fits the new shadow with a black flood at 0.102 opacity,
+a 36 px downward offset, and a 16.26 px Gaussian blur at 1024 px.
+`icon.svg` shrank from 53,382 to 7,775 bytes and `plate.svg` from 46,360
+to 409 bytes. The plain static SVGs match byte for byte, and the Dark
+renditions match pixel for pixel. The adopted 512 px recipe scores 2.65
+against the new master, up from 2.31 against the previous master.
+
+| Audible RGB RMSE at 256 px | Central crop | Full frame |
+| --- | ---: | ---: |
+| Glass SVG vs. master | 2.12 → 2.24 | 11.62 → 11.62 |
+| Master vs. App Store | 2.62 → 5.81 | 2.16 → 4.00 |
+| Glass SVG vs. App Store | 3.32 → 6.25 | 11.52 → 12.03 |
+
 ### Eight refreshed App Store matches (2026-12-09)
 
 Discord `357.0` (build `125982`) and Snipd `4.3.31` (build `4331`)
