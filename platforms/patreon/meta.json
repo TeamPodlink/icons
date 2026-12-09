@@ -6,7 +6,7 @@
   ],
   "url": "https://www.patreon.com",
   "added": "2026-10-25",
-  "flatSource": "official",
+  "flatSource": "drawn",
   "guidelinesUrl": "https://www.patreon.com/brand",
   "liquidGlass": {
     "bundles": [
@@ -17,9 +17,9 @@
         "file": "Patreon.icon",
         "source": "flat-svg-split",
         "hasDark": true,
-        "renderHash": "c1d50abcde9f",
+        "renderHash": "b82d0bfffefa",
         "recipe": true,
-        "rmse": 1.97,
+        "rmse": 2.08,
         "appStoreId": 1044456188
       }
     ]
