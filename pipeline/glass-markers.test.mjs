@@ -10,9 +10,9 @@ test("every marked source passes", () => {
   for (const id of ["apple", "youtube", "overcast", "moonfm", "tunein", "spotify"]) assert.deepEqual(unmarkedEffects(id, read(id)), []);
 });
 
-test("an unmarked effect fails: rims, material shadows, fades, cutout shadows, refraction", () => {
+test("an unmarked effect fails: rims, material shadows, fades, refraction", () => {
   const problems = unmarkedEffects("youtube", unmark(read("youtube"))).join("\n");
-  for (const ref of ["youtube-material-1-shadow", "youtube-material-1-hole-shadow", "youtube-specular-1"])
+  for (const ref of ["youtube-material-1-shadow", "youtube-specular-1-inside", "youtube-specular-1"])
     assert.match(problems, new RegExp(`"${ref}"`));
   assert.match(unmarkedEffects("youtubemusic", unmark(read("youtubemusic"))).join("\n"), /"youtubemusic-material-translucency-mask"/);
   assert.match(unmarkedEffects("apple", unmark(read("apple"))).join("\n"), /"apple-refraction"/);

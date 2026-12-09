@@ -3,51 +3,43 @@
      Central RGB RMSE moved from 12.23 to 3.20 for SVG vs. App Store and from 11.60 to 1.79 for Liquid Glass vs. App Store. -->
 <defs>
   <linearGradient id="youtube-plate-glass" gradientUnits="userSpaceOnUse" x1="0" y1="7.4514" x2="0" y2="24.5631">
-    <stop offset="0" stop-color="#fe0a37"/>
-    <stop offset=".10" stop-color="#fe0837"/>
-    <stop offset=".28" stop-color="#ff0b3b"/>
-    <stop offset=".48" stop-color="#ff103e"/>
+    <stop offset="0" stop-color="#fe0b37"/>
+    <stop offset=".10" stop-color="#fd0736"/>
+    <stop offset=".28" stop-color="#ff0a3a"/>
+    <stop offset=".48" stop-color="#ff103d"/>
     <stop offset=".65" stop-color="#ff1542"/>
-    <stop offset=".83" stop-color="#ff1c47"/>
-    <stop offset="1" stop-color="#ff274f"/>
+    <stop offset=".83" stop-color="#ff1d48"/>
+    <stop offset="1" stop-color="#ff2650"/>
   </linearGradient>
   <linearGradient id="youtube-specular-1-inside" gradientUnits="userSpaceOnUse" x1="0" y1="7.4514" x2="0" y2="24.5631">
-    <stop offset="0" stop-color="#fd0009"/>
-    <stop offset=".10" stop-color="#fe000a"/>
-    <stop offset=".28" stop-color="#fe000e"/>
-    <stop offset=".48" stop-color="#fd0010"/>
+    <stop offset="0" stop-color="#fd0109"/>
+    <stop offset=".10" stop-color="#fd0009"/>
+    <stop offset=".28" stop-color="#fe000d"/>
+    <stop offset=".48" stop-color="#fd000f"/>
     <stop offset=".65" stop-color="#fb0014"/>
-    <stop offset=".83" stop-color="#f90018"/>
-    <stop offset="1" stop-color="#f6001f"/>
+    <stop offset=".83" stop-color="#f90119"/>
+    <stop offset="1" stop-color="#f60020"/>
   </linearGradient>
   <filter id="youtube-material-1-shadow" filterUnits="userSpaceOnUse" x="-8" y="-8" width="48" height="48">
-    <feGaussianBlur in="SourceAlpha" stdDeviation="0.7500" result="b"/>
-    <feOffset in="b" dy="1.2500" result="o"/>
-    <feFlood flood-color="#8d0000" flood-opacity="0.075" result="c"/>
-    <feComposite in="c" in2="o" operator="in"/>
-  </filter>
-  <filter id="youtube-material-1-hole-shadow" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB" x="-8" y="-8" width="48" height="48">
-    <feFlood flood-color="#c20022" flood-opacity="0.144" result="f"/>
-    <feComposite in="f" in2="SourceAlpha" operator="out" result="inv"/>
-    <feGaussianBlur in="inv" stdDeviation="0.7500" result="b"/>
-    <feOffset in="b" dy="1.2500" result="o"/>
-    <feComposite in="o" in2="SourceAlpha" operator="in" result="s"/>
-    <feMerge>
-      <feMergeNode in="SourceGraphic"/>
-      <feMergeNode in="s"/>
-    </feMerge>
+    <feGaussianBlur in="SourceAlpha" stdDeviation="0.5683" result="soft"/>
+    <feComposite in="SourceAlpha" in2="soft" operator="out" result="edge"/>
+    <feGaussianBlur in="edge" stdDeviation="0.5212" result="blur"/>
+    <feOffset in="blur" dy="0.9884" result="shifted"/>
+    <feFlood flood-color="#c20021" flood-opacity="0.730" result="color"/>
+    <feComposite in="color" in2="shifted" operator="in"/>
   </filter>
 </defs>
 <path fill="#fff" d="M0 0h32v32H0z"/>
 <use href="#youtube-mark" filter="url(#youtube-material-1-shadow)" data-variant="glass"/>
 <g id="youtube-mark">
-  <path fill="url(#youtube-plate-glass)" data-flat-fill="#FF0033" d="M27.7062 10.1323a3.0708 3.0478 0 0 0 -2.1609 -2.1581C23.6402 7.4623 15.998 7.4623 15.998 7.4623s-7.6422 0 -9.5483 0.5109a3.0718 3.0488 0 0 0 -2.1588 2.1581C3.7793 12.0366 3.7793 16.008 3.7793 16.008s0 3.9715 0.5116 5.8757a3.0708 3.0478 0 0 0 2.1599 2.1581c1.9051 0.5109 9.5472 0.5109 9.5472 0.5109s7.6422 0 9.5483 -0.5099a3.0708 3.0478 0 0 0 2.1599 -2.1591c0.5106 -1.9042 0.5106 -5.8757 0.5106 -5.8757s0 -3.9715 -0.5106 -5.8757Z"/>
-  <g id="youtube-material-1-hole" filter="url(#youtube-material-1-hole-shadow)" data-flat-filter="">
+  <path fill="url(#youtube-plate-glass)" data-flat-fill="#FF0033" d="M27.7062 10.1323a3.0708 3.0478 0 0 0 -2.1609 -2.1581C23.6402 7.4623 15.998 7.4623 15.998 7.4623s-7.6422 0 -9.5483 0.5109a3.0718 3.0488 0 0 0 -2.1588 2.1581C3.7793 12.0366 3.7793 16.008 3.7793 16.008s0 3.9715 0.5116 5.8757a3.0708 3.0478 0 0 0 2.1599 2.1581c1.9051 0.5109 9.5472 0.5109 9.5472 0.5109s7.6422 0 9.5483 -0.5099a3.0708 3.0478 0 0 0 2.1599 -2.1591c0.5106 -1.9042 0.5106 -5.8757 0.5106 -5.8757s0 -3.9715 -0.5106 -5.8757Z M13.6448 19.6115v-7.2185L19.8862 16.0018l-6.2414 3.6098Z" data-flat-d="M27.7062 10.1323a3.0708 3.0478 0 0 0 -2.1609 -2.1581C23.6402 7.4623 15.998 7.4623 15.998 7.4623s-7.6422 0 -9.5483 0.5109a3.0718 3.0488 0 0 0 -2.1588 2.1581C3.7793 12.0366 3.7793 16.008 3.7793 16.008s0 3.9715 0.5116 5.8757a3.0708 3.0478 0 0 0 2.1599 2.1581c1.9051 0.5109 9.5472 0.5109 9.5472 0.5109s7.6422 0 9.5483 -0.5099a3.0708 3.0478 0 0 0 2.1599 -2.1591c0.5106 -1.9042 0.5106 -5.8757 0.5106 -5.8757s0 -3.9715 -0.5106 -5.8757Z" fill-rule="evenodd" data-flat-fill-rule=""/>
+  <g id="youtube-material-1-hole" opacity="0" data-flat-opacity="">
     <path id="youtube-play" fill="#fff" d="M13.6448 19.6115v-7.2185L19.8862 16.0018l-6.2414 3.6098Z"/>
   </g>
 </g>
 <g id="youtube-specular-1" data-variant="glass">
-  <path fill="url(#youtube-specular-1-inside)" fill-opacity="0.3" fill-rule="evenodd" d="M4.416 10.131a3.053 3.053 0 011.525-1.908 3.053 3.053 0 00-1.65 1.971c-.474 1.764-.509 5.301-.511 5.814.002.513.037 4.05.511 5.813a3.05 3.05 0 001.649 1.97 3.05 3.05 0 01-1.524-1.907c-.512-1.904-.512-5.876-.512-5.876 0 0 0-3.971.512-5.877zm23.165.001a3.05 3.05 0 00-1.524-1.907 3.05 3.05 0 011.649 1.97c.473 1.763.508 5.3.511 5.813-.003.512-.038 4.049-.511 5.813a3.05 3.05 0 01-1.649 1.971 3.05 3.05 0 001.524-1.908c.511-1.904.511-5.876.511-5.876s0-3.971-.511-5.876zM13.52 12.393l.125.072v7.074l-.125.073zm.25 7.219v-.01l6.116-3.538-.054-.031.054-.031-.054-.031.054-.032-6.116-3.536v-.01l6.241 3.609z"/>
-  <path fill="#fff" fill-opacity="0.28" fill-rule="evenodd" d="M25.483 7.974a3.065 3.065 0 011.974 1.649 3.066 3.066 0 00-1.912-1.524c-1.905-.512-9.547-.512-9.547-.512 0 0-7.642 0-9.548.511A3.067 3.067 0 004.54 9.622a3.067 3.067 0 011.972-1.649c1.805-.484 8.754-.509 9.486-.511.732.002 7.681.027 9.485.512zm-11.838 4.294v.125l.062.036v-.036l6.102 3.528.077-.044zm0 7.469v-.125l.062-.037v.037l6.102-3.53.077.045zm-7.194 4.18A3.066 3.066 0 014.54 22.393a3.066 3.066 0 001.973 1.649c1.804.484 8.753.509 9.485.511.733-.002 7.681-.027 9.486-.51a3.067 3.067 0 001.973-1.649 3.067 3.067 0 01-1.911 1.524c-1.906.51-9.548.51-9.548.51 0 0-7.642 0-9.547-.511z"/>
+  <path fill="url(#youtube-specular-1-inside)" fill-opacity="0.3" fill-rule="evenodd" d="M4.422 10.131a3.06 3.06 0 011.765-2.022 3.059 3.059 0 00-1.896 2.074c-.477 1.778-.509 5.352-.512 5.825.003.473.035 4.048.512 5.824a3.055 3.055 0 001.895 2.073 3.055 3.055 0 01-1.764-2.021c-.511-1.904-.511-5.876-.511-5.876 0 0 0-3.971.511-5.877zm23.153.001a3.056 3.056 0 00-1.764-2.021 3.056 3.056 0 011.895 2.073c.476 1.776.508 5.351.511 5.824-.003.472-.035 4.047-.511 5.824a3.055 3.055 0 01-1.895 2.074 3.055 3.055 0 001.764-2.022c.511-1.904.511-5.876.511-5.876 0 0 0-3.971-.511-5.876zm-14.061 2.261.131.076v7.067l-.131.076zm.262 7.219v-.024l6.11-3.534-.045-.026.045-.026-.045-.026.045-.026-6.11-3.533v-.024l6.241 3.609z"/>
+  <path fill="#fff" fill-opacity="0.17" fill-rule="evenodd" d="M25.493 7.974a3.062 3.062 0 012.076 1.891 3.065 3.065 0 00-2.024-1.76c-1.905-.511-9.547-.511-9.547-.511 0 0-7.642 0-9.548.51a3.066 3.066 0 00-2.022 1.76 3.063 3.063 0 012.074-1.891c1.814-.486 8.823-.51 9.496-.511.673.001 7.682.025 9.495.512zm-11.848 4.288v.131l.052.03v-.03l6.102 3.528.087-.05zm0 7.481v-.131l.052-.03v.03l6.102-3.53.087.051zm-7.194 4.168a3.065 3.065 0 01-2.023-1.76 3.062 3.062 0 002.075 1.891c1.813.486 8.824.51 9.495.511.675-.001 7.683-.025 9.496-.51a3.063 3.063 0 002.075-1.891 3.066 3.066 0 01-2.023 1.76c-1.906.509-9.548.509-9.548.509 0 0-7.642 0-9.547-.51z"/>
+  <path fill="#fff" fill-opacity="0.21" fill-rule="evenodd" d="M25.505 7.974a3.066 3.066 0 011.86 1.43 3.06 3.06 0 00-1.82-1.362c-1.905-.512-9.547-.512-9.547-.512 0 0-7.642 0-9.548.511A3.07 3.07 0 004.632 9.402 3.072 3.072 0 016.49 7.973c1.825-.489 8.911-.51 9.508-.511.596.001 7.683.022 9.507.512zm-11.86 4.352v.067l.04.023v-.023l6.163 3.563.038-.022zm0 7.353v-.067l.04-.024v.024l6.163-3.565.038.022zm-7.194 4.295a3.067 3.067 0 01-1.819-1.361 3.07 3.07 0 001.859 1.429c1.824.489 8.911.51 9.507.511.596-.001 7.683-.022 9.508-.51a3.072 3.072 0 001.859-1.429 3.07 3.07 0 01-1.819 1.361c-1.906.51-9.548.51-9.548.51 0 0-7.642 0-9.547-.511z"/>
 </g>
 </svg>
