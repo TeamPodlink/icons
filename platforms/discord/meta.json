@@ -16,6 +16,7 @@
         "variant": null,
         "file": "Discord.icon",
         "source": "flat-svg-split",
+        "appStoreId": 985746746,
         "hasDark": true,
         "renderHash": "549fb51ffc8a",
         "recipe": true,

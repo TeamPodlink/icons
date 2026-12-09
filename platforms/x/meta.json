@@ -17,6 +17,7 @@
         "variant": null,
         "file": "X.icon",
         "source": "flat-svg",
+        "appStoreId": 333903271,
         "hasDark": false,
         "renderHash": "833160c80346",
         "recipe": true,

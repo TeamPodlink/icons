@@ -15,6 +15,7 @@
         "variant": null,
         "file": "Twitch.icon",
         "source": "flat-svg",
+        "appStoreId": 460177396,
         "hasDark": false,
         "renderHash": "b9812a606d28",
         "recipe": true,

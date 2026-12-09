@@ -16,6 +16,7 @@
         "variant": null,
         "file": "CashApp.icon",
         "source": "flat-svg",
+        "appStoreId": 711923939,
         "hasDark": false,
         "renderHash": "ec1059bb0715",
         "recipe": true,
