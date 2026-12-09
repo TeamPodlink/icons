@@ -4,15 +4,8 @@
       "name": "Store material foreground",
       "layers": [
         {
-          "image-name": "material-glyph.svg",
+          "image-name": "glyph.png",
           "name": "store-glyph",
-          "position": {
-            "scale": 32,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          },
           "glass-specializations": [
             {
               "value": true
@@ -44,8 +37,8 @@
       "translucency-specializations": [
         {
           "value": {
-            "enabled": false,
-            "value": 0
+            "enabled": true,
+            "value": 0.05
           }
         },
         {
@@ -84,7 +77,8 @@
             "opacity": 0.5
           }
         }
-      ]
+      ],
+      "specular": true
     },
     {
       "name": "Store material background",

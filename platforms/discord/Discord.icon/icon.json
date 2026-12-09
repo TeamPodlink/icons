@@ -1,8 +1,8 @@
 {
   "fill": {
     "linear-gradient": [
-      "srgb:0.47059,0.51373,0.97255,1.00000",
-      "srgb:0.32549,0.36863,0.95686,1.00000"
+      "display-p3:0.46400,0.49700,0.93700,1.00000",
+      "display-p3:0.34700,0.38300,0.92900,1.00000"
     ],
     "orientation": {
       "start": {
@@ -11,15 +11,15 @@
       },
       "stop": {
         "x": 0.5,
-        "y": 1
+        "y": 0.7
       }
     },
     "fill-specializations": [
       {
         "value": {
           "linear-gradient": [
-            "srgb:0.47059,0.51373,0.97255,1.00000",
-            "srgb:0.32549,0.36863,0.95686,1.00000"
+            "display-p3:0.46400,0.49700,0.93700,1.00000",
+            "display-p3:0.34700,0.38300,0.92900,1.00000"
           ],
           "orientation": {
             "start": {
@@ -28,7 +28,7 @@
             },
             "stop": {
               "x": 0.5,
-              "y": 1
+              "y": 0.7
             }
           }
         }
@@ -57,26 +57,35 @@
   "groups": [
     {
       "hidden": false,
-      "blend-mode": "normal",
-      "specular": false,
-      "translucency": {
-        "enabled": false,
-        "value": 0
-      },
       "layers": [
         {
-          "image-name": "icon.svg",
-          "name": "icon",
-          "glass": false,
-          "position": {
-            "scale": 32,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          }
+          "image-name": "clyde.svg",
+          "name": "clyde",
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "display-p3:0.46400,0.49700,0.93700,1.00000",
+                  "display-p3:0.34700,0.38300,0.92900,1.00000"
+                ]
+              }
+            }
+          ],
+          "glass": true
         }
-      ]
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "blend-mode": "normal",
+      "lighting": "individual",
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.5
+      }
     }
   ],
   "supported-platforms": {

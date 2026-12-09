@@ -14,12 +14,10 @@
         "title": "Snipd",
         "variant": null,
         "file": "Snipd.icon",
-        "source": "flat-svg",
+        "source": "decanted",
         "appStoreId": 1557206126,
         "hasDark": true,
-        "renderHash": "78def2fa8f5c",
-        "recipe": true,
-        "rmse": 3.84
+        "renderHash": "fc3757234599"
       }
     ]
   }

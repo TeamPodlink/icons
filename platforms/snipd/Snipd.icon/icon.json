@@ -1,176 +1,101 @@
 {
+  "fill": {
+    "linear-gradient": [
+      "srgb:0.11400,0.13700,0.40000,1.00000",
+      "srgb:0.01200,0.02400,0.15700,1.00000"
+    ],
+    "orientation": {
+      "start": {
+        "x": 0.5,
+        "y": 0
+      },
+      "stop": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "fill-specializations": [
+      {
+        "value": {
+          "linear-gradient": [
+            "srgb:0.11400,0.13700,0.40000,1.00000",
+            "srgb:0.01200,0.02400,0.15700,1.00000"
+          ],
+          "orientation": {
+            "start": {
+              "x": 0.5,
+              "y": 0
+            },
+            "stop": {
+              "x": 0.5,
+              "y": 1
+            }
+          }
+        }
+      },
+      {
+        "appearance": "dark",
+        "value": {
+          "linear-gradient": [
+            "gray:0.19200,1.00000",
+            "gray:0.07800,1.00000"
+          ],
+          "orientation": {
+            "start": {
+              "x": 0.5,
+              "y": 0
+            },
+            "stop": {
+              "x": 0.5,
+              "y": 1
+            }
+          }
+        }
+      }
+    ]
+  },
   "groups": [
     {
-      "name": "Store material foreground",
+      "hidden": false,
       "layers": [
         {
-          "image-name": "material-glyph.svg",
-          "name": "store-glyph",
-          "position-specializations": [
-            {
-              "value": {
-                "scale": 32,
-                "translation-in-points": [
-                  0,
-                  0
-                ]
-              }
-            }
-          ],
-          "glass-specializations": [
-            {
-              "value": true
-            },
-            {
-              "appearance": "dark",
-              "value": false
-            },
-            {
-              "appearance": "tinted",
-              "value": false
-            }
-          ]
+          "image-name": "mark-front.png",
+          "name": "mark-front",
+          "glass": true
         }
       ],
-      "hidden-specializations": [
-        {
-          "value": false
-        },
-        {
-          "appearance": "dark",
-          "value": true
-        },
-        {
-          "appearance": "tinted",
-          "value": true
-        }
-      ],
-      "translucency-specializations": [
-        {
-          "value": {
-            "enabled": true,
-            "value": 0.45
-          }
-        },
-        {
-          "appearance": "dark",
-          "value": {
-            "enabled": true,
-            "value": 0.5
-          }
-        },
-        {
-          "appearance": "tinted",
-          "value": {
-            "enabled": true,
-            "value": 0.5
-          }
-        }
-      ],
-      "shadow-specializations": [
-        {
-          "value": {
-            "kind": "layer-color",
-            "opacity": 0.75
-          }
-        },
-        {
-          "appearance": "dark",
-          "value": {
-            "kind": "neutral",
-            "opacity": 0.5
-          }
-        },
-        {
-          "appearance": "tinted",
-          "value": {
-            "kind": "neutral",
-            "opacity": 0.5
-          }
-        }
-      ]
-    },
-    {
-      "name": "Store material background",
-      "specular": false,
-      "translucency": {
-        "enabled": false,
-        "value": 0
-      },
       "shadow": {
-        "kind": "none",
-        "opacity": 0
+        "kind": "neutral",
+        "opacity": 0.5
       },
-      "layers": [
-        {
-          "image-name": "material-plate.svg",
-          "name": "plate",
-          "glass": false,
-          "position-specializations": [
-            {
-              "value": {
-                "scale": 32,
-                "translation-in-points": [
-                  0,
-                  0
-                ]
-              }
-            }
-          ]
-        }
-      ],
-      "hidden-specializations": [
-        {
-          "value": false
-        },
-        {
-          "appearance": "dark",
-          "value": true
-        },
-        {
-          "appearance": "tinted",
-          "value": true
-        }
-      ]
+      "blend-mode": "normal",
+      "lighting": "individual",
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.5
+      }
     },
     {
-      "blend-mode": "normal",
-      "specular": false,
-      "translucency": {
-        "enabled": false,
-        "value": 0
-      },
+      "hidden": false,
       "layers": [
         {
-          "image-name": "alternate.svg",
-          "name": "light",
-          "glass": false,
-          "position-specializations": [
-            {
-              "value": {
-                "scale": 32,
-                "translation-in-points": [
-                  0,
-                  0
-                ]
-              }
-            }
-          ]
+          "image-name": "mark-back.png",
+          "name": "mark-back",
+          "glass": true
         }
       ],
-      "hidden-specializations": [
-        {
-          "value": true
-        },
-        {
-          "appearance": "dark",
-          "value": false
-        },
-        {
-          "appearance": "tinted",
-          "value": false
-        }
-      ]
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "blend-mode": "normal",
+      "lighting": "individual",
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.5
+      }
     }
   ],
   "supported-platforms": {

@@ -63,10 +63,10 @@
           "image-name": "icon.svg",
           "name": "icon",
           "position": {
-            "scale": 32,
+            "scale": 31.9424,
             "translation-in-points": [
-              0,
-              0
+              0.015,
+              0.006
             ]
           },
           "glass-specializations": [
@@ -81,7 +81,10 @@
               "appearance": "tinted",
               "value": false
             }
-          ]
+          ],
+          "fill": {
+            "solid": "srgb:1.000000,0.988235,0.980392,1.000000"
+          }
         }
       ],
       "specular-specializations": [
@@ -101,7 +104,7 @@
         {
           "value": {
             "enabled": true,
-            "value": 0.25
+            "value": 0.24
           }
         },
         {
@@ -118,7 +121,11 @@
             "value": 0
           }
         }
-      ]
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.52
+      }
     }
   ],
   "supported-platforms": {
