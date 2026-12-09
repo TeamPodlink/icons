@@ -10713,3 +10713,16 @@ retraced the flat in 128 colours to keep flat vs master at 4.83. That
 trace was 807 KB, about 15× the next-largest flat. The maintainer chose
 to remove the platform instead, before any release.
 
+### iCatcher!'s wave fade (2026-12-09)
+
+The waves group had 0.2 translucency. The blue plate showed through it,
+which deepened the fade and turned it blue. The App Store artwork holds
+about 250 through the upper half, then falls to a neutral (242,243,245).
+The new fit uses 0.1 translucency and starts the gradient at y 0.4 of the
+layer. It runs from srgb (0.981,0.982,0.984) to (0.937,0.940,0.945).
+Sampled rows come within about one level of the store, and glyph RMSE
+falls from 6.77 to 2.56. The central master vs App Store RMSE falls from
+4.22 to 1.76, and glass SVG vs master from 4.00 to 1.42. The SVG's own
+gradient already tracked the fade and is unchanged. The recipe was
+rebaked at 2.20.
+
