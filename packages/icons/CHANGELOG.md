@@ -13,6 +13,7 @@
 
 ### Changed
 
+- Rebuild the Anytime Player, Snipd, and Tunestr Liquid Glass bundles with smaller SVG-only assets and match their glass SVGs to the new renders.
 - Replace Audible’s baked glow with a compact shadow fitted to its Liquid Glass render.
 - Refine the glass-variant glyph shadows and rims for ’sodes and Twitch.
 - Refine the default glass shadows, rims, and glyph shading for Bluesky, Anytime Player, Overcast, Podlink, and Instagram.
