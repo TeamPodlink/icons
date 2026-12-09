@@ -10451,6 +10451,6 @@ shadow masked out at 1024 px.
 
 Global Player's recipe rebaked at 1.54 RMSE and cleared `--adopt 3`.
 RSSRadio and KKBOX rebaked at 4.31 and 4.93 with the default settings,
-and 3.51 and 3.15 at `--lm-res 512`. Both recipes were retired under
-the 3.00 adoption limit. Their Default renders still come from the
-vector bundles.
+and 3.51 and 3.15 at `--lm-res 512`. Both beat their previous recipes
+(4.28 and 4.9), which were already above 3.00, so the `--lm-res 512`
+recipes were adopted with `--adopt 4` rather than retired.
