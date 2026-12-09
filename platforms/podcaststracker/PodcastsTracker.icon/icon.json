@@ -1,5 +1,35 @@
 {
+  "fill": {
+    "solid": "srgb:0.59608,0.29412,0.96471,1.00000"
+  },
   "groups": [
+    {
+      "hidden": false,
+      "blend-mode": "normal",
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      },
+      "shadow": {
+        "kind": "none",
+        "opacity": 0
+      },
+      "layers": [
+        {
+          "image-name": "glyph.svg",
+          "name": "glyph",
+          "glass": true,
+          "position": {
+            "scale": 32,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
     {
       "hidden": false,
       "blend-mode": "normal",
@@ -8,10 +38,14 @@
         "enabled": false,
         "value": 0
       },
+      "shadow": {
+        "kind": "none",
+        "opacity": 0
+      },
       "layers": [
         {
-          "image-name": "icon.svg",
-          "name": "icon",
+          "image-name": "shadow.svg",
+          "name": "shadow",
           "glass": false,
           "position": {
             "scale": 32,

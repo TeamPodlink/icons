@@ -6,7 +6,7 @@
   ],
   "url": "https://jonathanantoine.com/podcast.html",
   "added": "2026-12-08",
-  "flatSource": "official",
+  "flatSource": "drawn",
   "liquidGlass": {
     "bundles": [
       {
@@ -14,12 +14,12 @@
         "title": "Podcasts Tracker",
         "variant": null,
         "file": "PodcastsTracker.icon",
-        "source": "flat-svg",
+        "source": "flat-svg-split",
         "appStoreId": 1450382384,
         "playStoreId": "com.jonathanantoine.Podcasts",
-        "renderHash": "5417dc6050e0",
+        "renderHash": "694747a1ebef",
         "recipe": true,
-        "rmse": 2.64
+        "rmse": 2.81
       }
     ]
   }

@@ -14,12 +14,12 @@
         "title": "Yoto",
         "variant": null,
         "file": "Yoto.icon",
-        "source": "flat-svg-split",
+        "source": "decanted",
         "appStoreId": 1412039719,
         "hasDark": true,
-        "renderHash": "722043918bb4",
+        "renderHash": "2c91aadd9fd9",
         "recipe": true,
-        "rmse": 3.63
+        "rmse": 1.43
       }
     ]
   }
