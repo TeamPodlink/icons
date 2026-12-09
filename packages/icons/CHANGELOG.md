@@ -21,6 +21,7 @@
 - Match the glyph shading in the default Mastodon, Threads, and LinkedIn icons to their shipped artwork.
 - Refine the shadows in Overcast's default glass variant to match its shipped iOS icon.
 - Match the shadows and lighting in the default WhatsApp, PeerTube, Venmo, and Rumble icons more closely to their App Store artwork.
+- Refine the glass glyph shading in Instagram, the dark plate gradient in Threads, and the glyph shadow in Podcast Republic.
 
 ### Breaking
 
