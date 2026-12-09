@@ -4,6 +4,7 @@
 
 ### Added
 
+- Castro's Liquid Glass bundle drops its baked Dark and Tinted glow (79 KB → 11 KB); Dark uses Icon Composer's shadow and Default is unchanged.
 - Add Podlink, SoundCarrot, and Podcasts Tracker to the core, React, and static icon exports.
 - Add `Platform.categories` with the primary category first, the ordered `PLATFORM_CATEGORIES` list, the `PlatformCategory` type, and `getPlatformsByCategory()` to the core API. Categories: `podcasts`, `music`, `membership`, `support`, `social`, `video`, `resources`.
 - Added the `ios` shape to `PlatformIcon` and static `<id>-ios.svg` exports. The default remains `superellipse`.
