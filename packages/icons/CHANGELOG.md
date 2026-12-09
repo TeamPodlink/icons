@@ -13,6 +13,7 @@
 
 ### Changed
 
+- Vectorize the Liquid Glass bundles for Instagram, Bluesky, Mastodon, and Queue, and slim their SVGs.
 - Replace Audible’s baked glow with a compact shadow fitted to its Liquid Glass render.
 - Refine the glass-variant glyph shadows and rims for ’sodes and Twitch.
 - Refine the default glass shadows, rims, and glyph shading for Bluesky, Anytime Player, Overcast, Podlink, and Instagram.

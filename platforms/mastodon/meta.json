@@ -15,10 +15,13 @@
         "title": "Mastodon",
         "variant": null,
         "file": "Mastodon.icon",
-        "source": "decanted",
+        "source": "flat-svg-split",
         "hasDark": true,
-        "renderHash": "0bdae3a448d9",
-        "appStoreId": 1571998974
+        "renderHash": "1ba0103209fc",
+        "appStoreId": 1571998974,
+        "notes": "Intentional vector deviation. The shipped Default glyph also supplies the Dark and Tinted silhouettes, with a declared purple Dark fill.",
+        "recipe": true,
+        "rmse": 2.86
       }
     ]
   }

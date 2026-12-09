@@ -33,8 +33,8 @@
       "hidden": false,
       "layers": [
         {
-          "image-name": "mastodon-logo-white.svg",
-          "name": "mastodon-logo-white",
+          "image-name": "Mastodon.svg",
+          "name": "Mastodon",
           "position": {
             "scale": 10.0,
             "translation-in-points": [
@@ -46,44 +46,11 @@
             {
               "appearance": "dark",
               "value": {
-                "solid": "srgb:0.38800,0.39200,1.00000,1.00000"
+                "solid": "srgb:0.44706,0.45098,1.00000,1"
               }
             }
           ],
           "glass": true
-        },
-        {
-          "image-name": "Icon-Dark-1024x1024.png",
-          "name": "Icon-Dark-1024x1024",
-          "fill": {
-            "solid": "srgb:0.52200,0.54100,0.98000,1.00000"
-          },
-          "opacity-specializations": [
-            {
-              "value": 0
-            },
-            {
-              "appearance": "dark",
-              "value": 1
-            },
-            {
-              "appearance": "tinted",
-              "value": 1
-            }
-          ],
-          "glass-specializations": [
-            {
-              "value": false
-            },
-            {
-              "appearance": "dark",
-              "value": true
-            },
-            {
-              "appearance": "tinted",
-              "value": true
-            }
-          ]
         }
       ],
       "shadow": {

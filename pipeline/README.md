@@ -10659,6 +10659,34 @@ against the new master, up from 2.31 against the previous master.
 | Master vs. App Store | 2.62 → 5.81 | 2.16 → 4.00 |
 | Glass SVG vs. App Store | 3.32 → 6.25 | 11.52 → 12.03 |
 
+**All-vector bundles (2026-12-09).** Four bundles replace raster layers
+with SVGs. The source is `flat-svg-split`, and each bundle retains its
+App Store ID.
+
+- **Instagram** uses fitted linear and radial gradients for the Default
+  plate and Dark glyph. The Default glyph uses a warm fill, translucency,
+  and a neutral shadow. Dark keeps its specular lighting. The plain SVG
+  uses its own compact plate fit, within 2.13 central RGB RMSE of the
+  previous plain SVG at 400 px.
+- **Bluesky** uses the existing butterfly silhouette and translucent
+  vector contours for the wing shading. Icon Composer draws a neutral
+  Default shadow and a blue Dark shadow.
+- **Mastodon** uses the shipped Default silhouette for every appearance,
+  with a declared purple Dark fill. The Default master scores 0.10 RGB
+  RMSE against the previous master over the central crop at 1024 px.
+- **Queue** retains the measured Q and its blue sweep. A cutout glass
+  plate casts the inset shadow in place of the painted emboss.
+
+Sizes are bytes. The two facet columns use central RGB RMSE at 256 px.
+The 512 px lightmap recipes are scored against their 1024 px masters.
+
+| Platform | Bundle Assets, before → after | `icon.svg`, before → after | Glass SVG vs. master | Master vs. App Store, before → after | Recipe RMSE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Instagram | 1,925,036 → 14,426 | 25,263 → 14,851 | 4.38 | 1.45 → 7.69 | 2.93 |
+| Bluesky | 923,953 → 9,989 | 3,693 → 2,797 | 3.71 | 0.77 → 9.44 | 2.72 |
+| Mastodon | 286,499 → 1,892 | 7,079 → 7,077 | 1.99 | 1.35 → 1.35 | 2.86 |
+| Queue | 929,496 → 11,737 | 11,909 → 11,565 | 3.40 | 0.83 → 4.81 | 1.39 |
+
 ### Eight refreshed App Store matches (2026-12-09)
 
 Discord `357.0` (build `125982`) and Snipd `4.3.31` (build `4331`)

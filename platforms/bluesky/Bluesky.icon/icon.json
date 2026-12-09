@@ -53,22 +53,65 @@
       "hidden": false,
       "layers": [
         {
-          "image-name": "iOS transparent.png",
-          "name": "iOS transparent",
+          "image-name": "Butterfly.svg",
+          "name": "Butterfly",
           "glass": false
         }
       ],
+      "blend-mode": "normal",
+      "specular": false,
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      }
+    },
+    {
+      "hidden": false,
+      "layers": [
+        {
+          "image-name": "Shadow.svg",
+          "name": "Shadow",
+          "glass": true,
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "srgb:0.14902,0.43922,1.00000,1"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "srgb:0.16078,0.54902,1.00000,1"
+              }
+            }
+          ]
+        }
+      ],
+      "blend-mode": "normal",
+      "specular": false,
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      },
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.5
+        "opacity": 1.25
       },
-      "blend-mode": "normal",
-      "lighting": "individual",
-      "specular": true,
-      "translucency": {
-        "enabled": true,
-        "value": 0.5
-      }
+      "shadow-specializations": [
+        {
+          "value": {
+            "kind": "neutral",
+            "opacity": 1.25
+          }
+        },
+        {
+          "appearance": "dark",
+          "value": {
+            "kind": "layer-color",
+            "opacity": 3.25
+          }
+        }
+      ]
     }
   ],
   "supported-platforms": {

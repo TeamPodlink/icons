@@ -15,10 +15,13 @@
         "title": "Bluesky",
         "variant": null,
         "file": "Bluesky.icon",
-        "source": "decanted",
+        "source": "flat-svg-split",
         "hasDark": true,
-        "renderHash": "52b85215cda3",
-        "appStoreId": 6444370199
+        "renderHash": "f131517cc965",
+        "appStoreId": 6444370199,
+        "notes": "Intentional vector deviation. The butterfly uses the existing logo and translucent vector edge shading. Icon Composer draws its neutral Default shadow and blue Dark halo.",
+        "recipe": true,
+        "rmse": 2.72
       }
     ]
   }
