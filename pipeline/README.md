@@ -37,6 +37,32 @@ to three decimal places. Across Default, Dark, Tinted Light, and Tinted
 Dark, the maximum 1024 px RGB RMSE after rounding was 0.09/255.
 AntennaPod's flat SVG shares paths at their original precision.
 
+## gPodder and AntennaPod Default shadows (2026-12-09)
+
+gPodder shares its repeated shadow and ear paths through `<use href>`
+and rounds shadow stroke widths to three decimal places. `Assets/icon.svg`
+went from 26,426 to 13,266 bytes and the bundle from 27,556 to 14,396
+bytes. The 1024 px Default render changed by 0.020 RGB RMSE on the
+0–255 scale. The rebaked recipe scores 3.00 at 1024 px.
+
+The native shadow sweep used Icon Composer 27.2 and 256 px sRGB renders.
+Central RMSE uses the audit's 60% crop. Shadow-region RMSE uses Castro's
+36 px dilation around the casting mark, excluding the mark and its
+antialiased edge. gPodder has no store reference. AntennaPod uses the
+same Play Store raster and scoring as the earlier deduplication.
+
+Both bundles retain their deduplicated stacks. The best gPodder trial
+used a shifted gray caster with a `layer-color` shadow at 0.92. The
+best AntennaPod trial combined `neutral` at 1.00 on a shifted blue
+caster with `layer-color` at 0.26 on an aligned gray caster. Both
+exceeded the allowed 0.50 central RMSE increase and showed a hard
+outline from the shifted caster.
+
+| Bundle and reference | Current central RMSE | Shadow off | Best native | Increase |
+| --- | ---: | ---: | ---: | ---: |
+| gPodder against current | 0.00 | 6.16 | 2.47 | 2.47 |
+| AntennaPod against Play Store | 1.89 | 11.59 | 2.72 | 0.83 |
+
 ## Default-only Liquid Glass delivery (2026-12-08)
 
 Default is the sole rendition for regular renders, releases, and the
