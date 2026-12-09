@@ -4,6 +4,7 @@
 
 ### Added
 
+- Goodpods, Playapod and Buy Me a Coffee round their coordinates (14.2 → 11.0, 8.0 → 6.3, 8.9 → 7.7 KB) with no visible change (render RMSE ≤ 0.26).
 - SoundCarrot's icon is retraced from the official artwork: closer to the app's carrot, and 25 KB → 4.9 KB.
 - Castro's Liquid Glass bundle drops its baked Dark and Tinted glow (79 KB → 11 KB); Dark uses Icon Composer's shadow and Default is unchanged.
 - Add Podlink, SoundCarrot, and Podcasts Tracker to the core, React, and static icon exports.
