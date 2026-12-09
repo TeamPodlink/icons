@@ -1,30 +1,10 @@
 {
   "fill": {
-    "automatic-gradient": "srgb:0.00000,0.53300,1.00000,1.00000",
-    "orientation": {
-      "start": {
-        "x": 0.5,
-        "y": 0
-      },
-      "stop": {
-        "x": 0.5,
-        "y": 1
-      }
-    },
+    "solid": "srgb:0.95700,0.24300,0.21600,1.00000",
     "fill-specializations": [
       {
         "value": {
-          "automatic-gradient": "srgb:0.00000,0.53300,1.00000,1.00000",
-          "orientation": {
-            "start": {
-              "x": 0.5,
-              "y": 0
-            },
-            "stop": {
-              "x": 0.5,
-              "y": 1
-            }
-          }
+          "solid": "srgb:0.95700,0.24300,0.21600,1.00000"
         }
       },
       {
@@ -50,113 +30,21 @@
   },
   "groups": [
     {
-      "name": "Store material foreground",
+      "hidden": false,
       "layers": [
         {
-          "image-name": "material-glyph.svg",
-          "name": "store-glyph",
+          "image-name": "Path.svg",
+          "name": "Path",
           "position": {
-            "scale": 32,
+            "scale": 8.6,
             "translation-in-points": [
-              0,
-              0
+              1.5,
+              1.5
             ]
           },
-          "glass-specializations": [
-            {
-              "value": true
-            },
-            {
-              "appearance": "dark",
-              "value": false
-            },
-            {
-              "appearance": "tinted",
-              "value": false
-            }
-          ]
+          "glass": true
         }
       ],
-      "hidden-specializations": [
-        {
-          "value": false
-        },
-        {
-          "appearance": "dark",
-          "value": true
-        },
-        {
-          "appearance": "tinted",
-          "value": true
-        }
-      ],
-      "translucency-specializations": [
-        {
-          "value": {
-            "enabled": true,
-            "value": 0.25
-          }
-        },
-        {
-          "appearance": "dark",
-          "value": {
-            "enabled": true,
-            "value": 0.5
-          }
-        },
-        {
-          "appearance": "tinted",
-          "value": {
-            "enabled": true,
-            "value": 0.5
-          }
-        }
-      ]
-    },
-    {
-      "name": "Store material background",
-      "specular": false,
-      "translucency": {
-        "enabled": false,
-        "value": 0
-      },
-      "shadow": {
-        "kind": "none",
-        "opacity": 0
-      },
-      "layers": [
-        {
-          "image-name": "material-plate.svg",
-          "name": "plate",
-          "glass": false,
-          "position-specializations": [
-            {
-              "value": {
-                "scale": 32,
-                "translation-in-points": [
-                  0,
-                  0
-                ]
-              }
-            }
-          ]
-        }
-      ],
-      "hidden-specializations": [
-        {
-          "value": false
-        },
-        {
-          "appearance": "dark",
-          "value": true
-        },
-        {
-          "appearance": "tinted",
-          "value": true
-        }
-      ]
-    },
-    {
       "shadow": {
         "kind": "neutral",
         "opacity": 0.5
@@ -166,56 +54,8 @@
       "specular": true,
       "translucency": {
         "enabled": true,
-        "value": 0.5
-      },
-      "layers": [
-        {
-          "image-name-specializations": [
-            {
-              "value": "icon.svg"
-            },
-            {
-              "appearance": "dark",
-              "value": "icon-dark.svg"
-            }
-          ],
-          "name": "icon",
-          "glass": false,
-          "opacity-specializations": [
-            {
-              "value": 1
-            },
-            {
-              "appearance": "dark",
-              "value": 1
-            }
-          ],
-          "position-specializations": [
-            {
-              "value": {
-                "scale": 32,
-                "translation-in-points": [
-                  0,
-                  0
-                ]
-              }
-            }
-          ]
-        }
-      ],
-      "hidden-specializations": [
-        {
-          "value": true
-        },
-        {
-          "appearance": "dark",
-          "value": false
-        },
-        {
-          "appearance": "tinted",
-          "value": false
-        }
-      ]
+        "value": 0.3
+      }
     }
   ],
   "supported-platforms": {

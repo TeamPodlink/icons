@@ -1,20 +1,13 @@
 {
   "fill": {
-    "solid": "srgb:0.09804,0.10588,0.11373,1.00000"
+    "solid": "srgb:0.0980392,0.1058824,0.1137255,1"
   },
   "groups": [
     {
-      "hidden": false,
-      "blend-mode": "normal",
-      "specular": false,
-      "translucency": {
-        "enabled": false,
-        "value": 0
-      },
       "layers": [
         {
-          "image-name": "icon.svg",
-          "name": "icon",
+          "name": "glyph",
+          "image-name": "glyph.svg",
           "glass": false,
           "position": {
             "scale": 32,
@@ -24,7 +17,12 @@
             ]
           }
         }
-      ]
+      ],
+      "specular": false,
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      }
     }
   ],
   "supported-platforms": {
