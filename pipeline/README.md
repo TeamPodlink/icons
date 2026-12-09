@@ -10644,11 +10644,13 @@ skip both platforms and leave them unchanged.
 shadow in place of the baked glow in the iPhone 4.83.1 PNG. In the
 `glass-store` sweep, `layer-color` at 1.04 scored 5.8123 central RMSE,
 `neutral` at 0.52 scored 5.8165, and the shadow-off control scored 8.0234.
+The shipped value is clamped to `layer-color` at 1.0, the top of Icon
+Composer's range (5.82 central, a 0.01 difference).
 The glass SVG fits the new shadow with a black flood at 0.102 opacity,
 a 36 px downward offset, and a 16.26 px Gaussian blur at 1024 px.
 `icon.svg` shrank from 53,382 to 7,775 bytes and `plate.svg` from 46,360
 to 409 bytes. The plain static SVGs match byte for byte, and the Dark
-renditions match pixel for pixel. The adopted 512 px recipe scores 2.65
+renditions match pixel for pixel. The adopted 512 px recipe scores 2.62
 against the new master, up from 2.31 against the previous master.
 
 | Audible RGB RMSE at 256 px | Central crop | Full frame |
