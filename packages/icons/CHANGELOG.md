@@ -14,6 +14,7 @@
 
 ### Changed
 
+- Halve the size of gPodder's Liquid Glass artwork by sharing repeated paths.
 - Reduce the size of the Castro and AntennaPod Liquid Glass bundles and the AntennaPod flat SVG by sharing repeated paths.
 - Rebuild the Anytime Player, Snipd, and Tunestr Liquid Glass bundles with smaller SVG-only assets and match their glass SVGs to the new renders.
 - Replace raster layers in Pandora, Airshow, Xiaoyuzhou, and Podcast Parrot with SVG layers and reduce the size of their vector icons.
