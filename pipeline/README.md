@@ -10687,6 +10687,25 @@ The 512 lightmap recipes score 2.21 for iCatcher, 2.50 for JioSaavn,
 2.38 for Fountain, 2.69 for Discord, 3.17 for RSSRadio (previously 3.51),
 and 1.70 for SoundCloud. Pandora's bundle still uses PNG layers.
 
+### Five glass SVGs against their Default masters (2026-12-09)
+
+Signed RGB residuals and edge-distance maps located the drift at 1024 px.
+Shadow-off renders isolated the profiles below each glyph. The central
+and full-frame scores use `audit-facet-drift.mjs` at 256 px.
+
+| Platform | Glass SVG fit | Central RMSE | Full-frame RMSE |
+| --- | --- | ---: | ---: |
+| Castamatic | Blur the crescent edges for their shadows, narrow the center shadow, and refit the stacked rims and fades | 3.31 → 2.46 | 10.83 → 10.73 |
+| Pandora | Rebuild the highlight at 3 px and soften shadow contact with a white pass over the layer-color blur. The fitted 1024 px shadow-profile RMS fell from 1.06 for one component to 0.40 with two. | 3.30 → 2.81 | 15.18 → 15.11 |
+| YouTube Music | Let the red disc cast one edge shadow through the ring and play cutouts, then fit two highlight bands and adjust the fade | 3.15 → 2.25 | 15.23 → 15.07 |
+| Airshow | Sample the plate ramp from the master. The material-off render matches the master, and the traced balloon edges still account for most of the error. | 2.99 → 2.95 | 10.50 → 10.39 |
+| YouTube | Let the red plate cast one edge shadow through the play cutout, then fit two highlight bands and adjust the red ramp | 2.85 → 1.72 | 15.17 → 15.04 |
+
+The blurred-edge filters follow the Apple Podcasts chain above.
+`specular-flat.mjs` generated the rim bands from the existing contours
+and Castamatic kept its local backdrops. The marked effects preserve
+byte-identical plain SVGs in all three static shapes.
+
 ### Five podcast icons against their iPhone artwork (2026-12-09)
 
 The primary icons came from the current iPhone IPAs. The PNG names below

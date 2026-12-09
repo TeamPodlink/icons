@@ -24,6 +24,7 @@
 
 - Match LinkedIn's glyph contour to the iPhone icon and its default glass rim and shadow to the App Store artwork.
 - Match Patreon's glyph shading and YouTube's red plate, play cutout, and shading more closely to their App Store icons.
+- Refine the glass SVG shadows, rims, and shading for Castamatic, Pandora, YouTube Music, Airshow, and YouTube.
 - Match the Podcasts Tracker and Yoto icons to their current iOS artwork.
 - Match the background gradients of Global Player, KKBOX, and RSSRadio more closely to their App Store icons.
 - Match the Buy Me a Coffee, Cash App, Discord, Facebook, Kick, NPR, PayPal, Rumble, TikTok, Twitch, Venmo, WhatsApp, and X icons more closely to their App Store artwork.
