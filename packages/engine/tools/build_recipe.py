@@ -23,6 +23,8 @@ ap.add_argument("--id", required=True)
 ap.add_argument("--outdir", required=True)
 ap.add_argument("--lightmap", default=None)
 ap.add_argument("--reuse-recipe", action="store_true", help="Bake from the pass-one recipe in outdir")
+ap.add_argument("--fit-glass-gradient", action="store_true",
+                help="Fit a vertical glass material gradient from the two-gray probes")
 # Lightmap resolution. The engine's sampler is scale-aware (ds), so this is
 # a pure size/fidelity dial: 512 maximizes 1024-render fidelity; 128
 # (default) is ~9x smaller and indistinguishable at display sizes <=256.
@@ -490,6 +492,16 @@ def build_recipe():
                  "alpha": alpha_b, "gc": gc,
                  "shadow": ({"dy": 29, "r": 23, "n": 3, "amp": round(17.385*sh/0.5, 3)} if sh else None),
                  "lm": None}
+        if a.fit_glass_gradient and ys2.size:
+            y = ys2*2
+            y0, y1 = int(y.min()), int(y.max())
+            if y1 > y0:
+                t = (y - y0) / (y1 - y0)
+                material = ((s1 - k*h1) + (s2 - k*h2)) / (2*al)
+                weights = np.stack([1 - t, t], axis=1)
+                ends, *_ = np.linalg.lstsq(weights, material, rcond=None)
+                entry["gc"], entry["gc1"] = ends.clip(0, 255).round(1).tolist()
+                entry["gcy"] = [y0, y1]
         if "parts" in glay:
             entry["parts"] = glay["parts"]
         elif glay["rule"] != "evenodd":

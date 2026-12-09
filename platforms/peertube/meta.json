@@ -17,9 +17,9 @@
         "file": "PeerTube.icon",
         "source": "flat-svg-split",
         "hasDark": false,
-        "renderHash": "934768302ec5",
+        "renderHash": "eedbfb63d7a6",
         "recipe": true,
-        "rmse": 1.65,
+        "rmse": 1.63,
         "appStoreId": 6737834858
       }
     ]

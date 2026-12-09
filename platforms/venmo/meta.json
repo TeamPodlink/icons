@@ -15,12 +15,12 @@
         "title": "Venmo",
         "variant": null,
         "file": "Venmo.icon",
-        "source": "flat-svg",
+        "source": "flat-svg-split",
         "appStoreId": 351727428,
         "hasDark": false,
-        "renderHash": "d1a7e536908b",
+        "renderHash": "4dee95f10f93",
         "recipe": true,
-        "rmse": 1.37
+        "rmse": 2.94
       }
     ]
   }

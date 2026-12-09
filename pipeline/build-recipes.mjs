@@ -17,6 +17,8 @@
 //   node pipeline/build-recipes.mjs --masters <dir>       # use saved <slug>-Default.png masters
 //   node pipeline/build-recipes.mjs --adopt <maxRmse> [--only <slug>]
 //   --work <dir> overrides the scratch and report directory for either mode.
+//   --lm-res <size> sets the bake's lightmap resolution.
+//   --fit-glass-gradient fits a vertical material color for each glass layer.
 
 import { execFileSync } from "node:child_process";
 import {
@@ -44,6 +46,8 @@ const masters = args.includes("--masters") ? resolve(args[args.indexOf("--master
 const WORK = args.includes("--work") ? resolve(args[args.indexOf("--work") + 1]) : "/tmp/recipe-sweep";
 const REPORT = join(WORK, "report.json");
 const rebake = args.includes("--rebake");
+const lmRes = args.includes("--lm-res") ? args[args.indexOf("--lm-res") + 1] : null;
+const fitGlassGradient = args.includes("--fit-glass-gradient");
 const adopt = args.includes("--adopt")
   ? Number(args[args.indexOf("--adopt") + 1])
   : null;
@@ -142,9 +146,9 @@ for (const b of candidates) {
     const final = join(WORK, `${b.slug}-final.png`);
     // The calibration loop uses Display P3. The builder and scorer convert
     // tagged sRGB masters into that space before comparing recipe pixels.
-    build();
+    build(...(fitGlassGradient ? ["--fit-glass-gradient"] : []));
     execFileSync("node", ["tools/render.mjs", outdir, recipe, pass1, "--p3"], { cwd: GL });
-    build("--lightmap", pass1, "--reuse-recipe");
+    build("--lightmap", pass1, "--reuse-recipe", ...(lmRes ? ["--lm-res", lmRes] : []));
     execFileSync("node", ["tools/render.mjs", outdir, recipe, final, "--p3"], { cwd: GL });
     const out = execFileSync(PY, ["tools/score.py", final, gt, "--p3"], { cwd: GL, encoding: "utf8" });
     const rmse = Number(out.match(/RMSE:\s*([\d.]+)/)?.[1]);
