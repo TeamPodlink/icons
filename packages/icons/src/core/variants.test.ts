@@ -120,7 +120,7 @@ describe('icon variants', () => {
       'youtube-square': sha('youtube-square'),
     }).toEqual({
       apple: 'b523826d2d7532e8',
-      overcast: 'e964fde245123c49',
+      overcast: '1a92f335a135e3bd',
       moonfm: '9804468362862e48',
       youtube: 'e0a8677cae37fcf7',
       spotify: 'c3cec6fb80233adf',

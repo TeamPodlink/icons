@@ -10726,3 +10726,44 @@ falls from 6.77 to 2.56. The central master vs App Store RMSE falls from
 gradient already tracked the fade and is unchanged. The recipe was
 rebaked at 2.20.
 
+## Glass variant shadow and edge fits (2026-12-09)
+
+On the 1024 px Default masters, signed RGB and distance-to-edge maps
+separated the plate, glyph interior, and shadow. The audit scores below
+use the central 60% crop and full frame at 256 px. All 351 plain static
+SVGs rebuilt byte for byte.
+
+| Platform | Central RMSE | Full-frame RMSE |
+| --- | ---: | ---: |
+| Bluesky | 4.18 → 4.12 | 12.87 → 12.84 |
+| Anytime Player | 4.01 → 3.69 | 13.75 → 13.58 |
+| Overcast | 3.70 → 2.61 | 12.56 → 12.29 |
+| Podlink | 3.51 → 1.04 | 10.32 → 10.07 |
+| Instagram | 3.36 → 3.00 | 12.94 → 12.86 |
+
+- **Bluesky.** The butterfly's 6 px edge band accounted for 89% of
+  central error at native size. Switching off the bundle's shadow or
+  specular produced identical pixels. The halo and blue inner shading
+  come from the bitmap. Refit the existing lower halo to σ 3.27 px and
+  dy 0.95 px, and refit both inner tints. The raster contour still
+  dominates the residual.
+- **Anytime Player.** The solid fills matched to within one channel
+  level in the crop. The master lost about 71 blue levels just inside
+  downward-facing edges and gained 30 just outside. Soften the measured
+  paths by σ 1.5 px to match the PNG's edge ramp.
+- **Overcast.** Reapply the rim with `--d .109 --light .22` on the
+  tower and waves. The tower's inner rim takes the cream disc as its
+  backdrop. Its outer rim takes the orange plate. Fit the tower's dark
+  gradient from interior rows, where the master averaged 4–7 levels
+  lighter per channel. Shadow-off comparisons supported the December 8
+  shadow fit.
+- **Podlink.** The shadow-off ablation isolates the blue halo. The master
+  loses about 15 blue levels 14–24 px below the microphone. A black
+  Gaussian at dy 34.9 px, σ 23.7 px, and opacity .093 matches the halo.
+  The glass plate uses the measured median `#325fff`.
+- **Instagram.** The master shadow peaks 16–24 px below the glyph,
+  then lightens going into the edge. A blurred contour fits the isolated
+  shadow to 0.81 RGB RMSE, down from 1.71 with a filled Gaussian. Blur
+  the source alpha by 14.5 px, subtract it from the source alpha, blur the
+  resulting contour by 17.6 px, and offset it by 31.7 px. Reapply the
+  glyph rim with `--d .109 --light .9 --backdrop none --inside-shade .48`.

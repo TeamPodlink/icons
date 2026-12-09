@@ -10,27 +10,27 @@
       <feComposite in2="shadow-alpha" operator="in"/>
     </filter>
     <filter id="bluesky-butterfly-halo" x="0" y="0" width="32" height="32" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceGraphic" stdDeviation=".095"/>
-      <feOffset dy=".036"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="0.10222"/>
+      <feOffset dy="0.02973"/>
     </filter>
-    <linearGradient id="bluesky-butterfly-fade" x1="0" y1="18.96" x2="0" y2="19.88" gradientUnits="userSpaceOnUse">
+    <linearGradient id="bluesky-butterfly-fade" x1="0" y1="18.9688" x2="0" y2="19.8750" gradientUnits="userSpaceOnUse">
       <stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/>
     </linearGradient>
     <mask id="bluesky-halo-fade" x="0" y="0" width="32" height="32" maskUnits="userSpaceOnUse">
       <path fill="url(#bluesky-butterfly-fade)" d="M0 0h32v32H0z"/>
     </mask>
     <filter id="bluesky-butterfly-shading" x="0" y="0" width="32" height="32" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceAlpha" stdDeviation=".19"/>
-      <feOffset dx="-.02" dy="-.875"/>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="0.19529"/>
+      <feOffset dx="-.02" dy="-0.86325"/>
       <feComponentTransfer result="near-alpha"><feFuncA type="linear" slope="-1" intercept="1"/></feComponentTransfer>
-      <feFlood flood-color="#009cff" flood-opacity=".096" result="near-color"/>
+      <feFlood flood-color="#0097ff" flood-opacity="0.09502" result="near-color"/>
       <feComposite in="near-color" in2="near-alpha" operator="in" result="near-tint"/>
-      <feGaussianBlur in="SourceGraphic" stdDeviation=".024" result="glyph"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="0.02656" result="glyph"/>
       <feComposite in="near-tint" in2="glyph" operator="atop" result="near-shaded"/>
-      <feGaussianBlur in="SourceAlpha" stdDeviation=".774"/>
-      <feOffset dy="-1.328"/>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="0.79117"/>
+      <feOffset dy="-1.2655"/>
       <feComponentTransfer result="broad-alpha"><feFuncA type="linear" slope="-1" intercept="1"/></feComponentTransfer>
-      <feFlood flood-color="#0075ff" flood-opacity=".474" result="broad-color"/>
+      <feFlood flood-color="#0072ff" flood-opacity="0.4945" result="broad-color"/>
       <feComposite in="broad-color" in2="broad-alpha" operator="in" result="broad-tint"/>
       <feComposite in="broad-tint" in2="near-shaded" operator="atop"/>
     </filter>
