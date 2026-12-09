@@ -1,6 +1,3 @@
 {
-  "_comment": "Platforms whose Liquid Glass bundle has specular on a Default glass layer but whose flat carries no specular rim, with the reason. validate.mjs (pipeline/specular-rim-check.mjs) fails on any other such platform, and on entries that no longer apply.",
-  "instagram": "Decanted shipped stack (2026-12-08). The flat carries measured glyph shading; rim trial pending.",
-  "mastodon": "Decanted shipped stack (2026-12-08). The flat carries measured glyph shading; rim trial pending.",
-  "threads": "Decanted shipped stack (2026-12-08). The flat carries measured glyph shading; rim trial pending."
+  "_comment": "Platforms whose Liquid Glass bundle has specular on a Default glass layer but whose flat carries no specular rim, with the reason. validate.mjs (pipeline/specular-rim-check.mjs) fails on any other such platform, and on entries that no longer apply."
 }

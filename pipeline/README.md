@@ -10331,5 +10331,6 @@ carries no `<id>-specular-<n>` rim from `specular-flat.mjs`. A platform
 without one must be listed in `pipeline/specular-exceptions.json` with the
 reason; entries that stop applying fail too. Specular on a non-glass layer
 (podcastparrot, tunein) does not count — ictool draws nothing there.
-Today's exceptions are the three decanted social stacks (instagram,
-mastodon, threads), whose flats carry measured glyph shading instead.
+Instagram, Mastodon, and Threads cleared the 0.05 central RMSE gate
+against the Default master and passed visual review. Their SVG rims
+apply to the glyphs and are stripped from the plain flat variants.
