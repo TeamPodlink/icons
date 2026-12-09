@@ -76,21 +76,28 @@ describe('PlatformIcon', () => {
     }
     const glass = render(<PlatformIcon platform="youtube" variant="glass" />)
     expect(glass.container.innerHTML).toContain('-rim-')
-    expect(glass.container.innerHTML).toContain('youtube-specular-1')
+    expect(glass.container.querySelector('filter')).not.toBeNull()
   })
 
-  it("keeps two icons' rim ids apart", () => {
+  it('keeps clip, rim, and artwork IDs local to each instance', () => {
     const { container } = render(
       <>
-        <PlatformIcon platform="spotify" />
-        <PlatformIcon platform="overcast" />
+        <PlatformIcon platform="castro" />
+        <PlatformIcon platform="castro" />
+        <PlatformIcon platform="castro" shape="ios" />
+        <PlatformIcon platform="castro" shape="square" variant="flat" />
       </>,
     )
-    const ids = Array.from(container.querySelectorAll('[id]'), (el) => el.id).filter((id) =>
-      id.includes('-rim-'),
-    )
-    expect(ids).toHaveLength(6)
-    expect(new Set(ids).size).toBe(6)
+    const ids = [...container.querySelectorAll('[id]')].map((element) => element.id)
+    expect(ids.length).toBeGreaterThan(0)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const icon of container.children) {
+      const localIds = new Set([...icon.querySelectorAll('[id]')].map((element) => element.id))
+      for (const [, url, href] of icon.innerHTML.matchAll(/url\(#([^)]*)\)|href="#([^"]*)"/g)) {
+        const ref = url ?? href
+        expect(localIds.has(ref), ref).toBe(true)
+      }
+    }
   })
 
   it('sets aria-label by default', () => {

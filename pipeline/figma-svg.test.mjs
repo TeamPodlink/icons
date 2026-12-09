@@ -44,7 +44,7 @@ for (const [id, strokes] of [["spreaker", true], ["podbean", true], ["airshow", 
 test("the canvas rim on a rounded flat shape imports as outlined gradient fills", async () => {
   // packages/icons/scripts/build-static.ts generateIcon(), on a plain plate: the static <id>-ios.svg form.
   const { shapes } = await import("../packages/icons/src/core/shapes.ts");
-  const source = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><mask id="x_m" width="32" height="32" x="0" y="0" maskUnits="userSpaceOnUse" style="mask-type:alpha"><path d="${shapes.ios.svgPath(32)}"/></mask><g mask="url(#x_m)"><svg viewBox="0 0 32 32" width="32" height="32"><path fill="#34343a" d="M0 0h32v32H0z"/></svg><g>${shapes.ios.specularRim(32, "x-rim-")}</g></g></svg>`;
+  const source = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><mask id="x_m" width="32" height="32" x="0" y="0" maskUnits="userSpaceOnUse" style="mask-type:alpha"><path d="${shapes.ios.svgPath(32)}"/></mask><g mask="url(#x_m)"><g><path fill="#34343a" d="M0 0h32v32H0z"/></g><g>${shapes.ios.specularRim(32, "x_")}</g></g></svg>`;
   const graph = new SceneGraph();
   const figma = new FigmaAPI(graph);
   const report = { masks: 0, filters: 0, filterApproximations: [] };

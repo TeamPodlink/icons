@@ -1,17 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { serializeArtwork } from '../../scripts/serialize-svg.js'
 import { sourceVariant } from '../../scripts/variants.js'
 import { getIconData } from './index.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..')
-const staticIcon = (name: string) => readFileSync(join(root, 'static/icons', `${name}.svg`), 'utf8')
+const staticDir = join(root, 'static/icons')
+const staticIcon = (name: string) => readFileSync(join(staticDir, `${name}.svg`), 'utf8')
 const source = (id: string) => readFileSync(join(root, '../../platforms', id, 'icon.svg'), 'utf8')
-
-// Our glass-approximation effects, by the names the generators give them.
-const EFFECT = /-specular-|-refraction|-material-\d+-shadow|-material-[\w-]*mask/
 
 describe('sourceVariant', () => {
   const svg =
@@ -57,6 +56,20 @@ describe('sourceVariant', () => {
   })
 })
 
+it('preserves adjacent coordinates, packed arc flags, and references in flat artwork', () => {
+  const input = `<svg xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 32 32">
+    <!-- Strip this before assigning IDs. <path id="sample"/> -->
+    <path id='sample' opacity="0.1234500" d="M0.000.2500L2.000-0.000z"/>
+    <path d="M2 2A.50.50 0 012.5 2.5"/>
+    <use xlink:href='#sample' style='fill:url("#sample")'/>
+  </svg>`
+  expect(serializeArtwork(input, 'test_', 'flat').content).toBe(
+    `<path id='test_1' opacity=".12345" d="M0 .25L2 0z"/>` +
+      `<path d="M2 2A.50.50 0 012.5 2.5"/>` +
+      `<use xlink:href='#test_1' style='fill:url("#test_1")'/>`,
+  )
+})
+
 describe('icon variants', () => {
   // Platforms with each kind of added effect: apple (rims, material shadows,
   // fades, drawn refraction, refitted fills), overcast and moonfm (fitted
@@ -65,29 +78,26 @@ describe('icon variants', () => {
     it(`${id}: flat drops every marked effect, glass keeps them`, () => {
       const glass = getIconData(id)!
       const flat = getIconData(id, 'flat')!
-      expect(glass.content).toMatch(/-specular-|-material-/)
+      expect(glass.content).toContain('<filter')
       expect(flat.content).not.toBe(glass.content)
-      // Apple's flat keeps the refraction's three fills, seen through the
-      // person (pipeline/brand-effects.json); nothing else.
-      const kept = id === 'apple' ? /apple-refraction-(outer|inner|plate)/g : null
-      const strip = (svg: string) => (kept ? svg.replace(kept, '') : svg)
-      expect(strip(flat.content)).not.toMatch(EFFECT)
       expect(flat.content).not.toMatch(/<filter|data-variant|data-flat-/)
       expect(glass.content).not.toMatch(/data-variant|data-flat-|-flat"/)
-      expect(strip(staticIcon(`${id}-flat`))).not.toMatch(EFFECT)
+      expect(staticIcon(`${id}-flat`)).not.toContain('<filter')
     })
   }
 
   it('fitted fills fall back to the brand fill in flat', () => {
     expect(getIconData('moonfm', 'flat')!.content).toContain('stop-color="rgb(236,236,236)"')
     expect(getIconData('tunein', 'flat')!.content).toContain('fill="#1B203E"')
-    expect(getIconData('tunein')!.content).toContain('fill="url(#tunein_tunein-plate)"')
     expect(getIconData('netflix', 'flat')!.content).toContain('fill="#0B0B0B"')
-    expect(getIconData('netflix')!.content).toContain('fill="url(#netflix_netflix-plate)"')
     expect(getIconData('patreon', 'flat')!.content).toContain('fill="#fff"')
-    expect(getIconData('patreon')!.content).toContain('fill="url(#patreon_patreon-glyph-glass)"')
     expect(getIconData('youtube', 'flat')!.content).toContain('fill="#FF0033"')
-    expect(getIconData('youtube')!.content).toContain('fill="url(#youtube_youtube-plate-glass)"')
+    for (const id of ['tunein', 'netflix', 'patreon', 'youtube']) {
+      const glass = getIconData(id)!.content
+      const gradient = glass.match(/<linearGradient id="([^"]+)"/)?.[1]
+      expect(gradient).toBeDefined()
+      expect(glass).toContain(`fill="url(#${gradient})"`)
+    }
   })
 
   it('a plain official icon is the same artwork in both variants', () => {
@@ -99,14 +109,40 @@ describe('icon variants', () => {
 
   it('static flat files never draw the canvas rim', () => {
     for (const id of ['spotify', 'apple']) {
-      expect(staticIcon(id)).toContain(`${id}-rim-`)
-      expect(staticIcon(`${id}-ios`)).toContain(`${id}-ios-rim-`)
+      expect(staticIcon(id)).toContain(`id="${id}_o"`)
+      expect(staticIcon(`${id}-ios`)).toContain(`id="${id}-ios_o"`)
       for (const name of [`${id}-flat`, `${id}-flat-ios`, `${id}-flat-square`])
-        expect(staticIcon(name)).not.toContain('-rim-')
+        expect(staticIcon(name)).not.toContain(`id="${name}_o"`)
     }
   })
 
-  // Update a glass download hash only for an intended artwork or shape change.
+  it('static SVG IDs are unique across files and every fragment reference resolves locally', () => {
+    const files = readdirSync(staticDir).filter((file) => file.endsWith('.svg'))
+    expect(files.length).toBeGreaterThan(0)
+    const owners = new Map<string, string>()
+    const parser = new DOMParser()
+    for (const file of files) {
+      const svg = readFileSync(join(staticDir, file), 'utf8')
+      const doc = parser.parseFromString(svg, 'image/svg+xml')
+      expect(doc.querySelector('parsererror'), file).toBeNull()
+      const prefix = `${file.slice(0, -4)}_`
+      const localIds = new Set<string>()
+      for (const { id } of doc.querySelectorAll('[id]')) {
+        expect(id.startsWith(prefix), `${file}: ${id}`).toBe(true)
+        expect(owners.get(id), `${file}: duplicate ID ${id}`).toBeUndefined()
+        owners.set(id, file)
+        localIds.add(id)
+      }
+      for (const [, id] of svg.matchAll(/url\(\s*(?:["']|&quot;|&apos;)?#([^)"'&\s]+)/g)) {
+        expect(localIds.has(id), `${file}: unresolved url(#${id})`).toBe(true)
+      }
+      for (const [, id] of svg.matchAll(/\s(?:xlink:)?href\s*=\s*["']#([^"']+)["']/g)) {
+        expect(localIds.has(id), `${file}: unresolved href="#${id}"`).toBe(true)
+      }
+    }
+  })
+
+  // Update a download hash for an intended artwork, shape, or serialization change.
   it('glass downloads match their artwork baselines', () => {
     const sha = (name: string) =>
       createHash('sha256').update(staticIcon(name)).digest('hex').slice(0, 16)
@@ -119,13 +155,13 @@ describe('icon variants', () => {
       'apple-ios': sha('apple-ios'),
       'youtube-square': sha('youtube-square'),
     }).toEqual({
-      apple: 'b523826d2d7532e8',
-      overcast: '1a92f335a135e3bd',
-      moonfm: 'e52c4bb308fcceab',
-      youtube: '54eb9eaa7655de5b',
-      spotify: 'c3cec6fb80233adf',
-      'apple-ios': '4d03edd427e3bf14',
-      'youtube-square': 'b0c519dd44a3f4ec',
+      apple: '72b4a67495c40fb9',
+      overcast: '292f4494b91a5380',
+      moonfm: '5d62459b4f4c8ff0',
+      youtube: 'c5af83445f95fbc8',
+      spotify: '59ca5c43a8fe5aa9',
+      'apple-ios': 'daa08a739f970b6a',
+      'youtube-square': '361805dde1d511f7',
     })
   })
 

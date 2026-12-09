@@ -2,6 +2,7 @@ import { useId, type CSSProperties } from 'react'
 import { getIconData } from '../core/index.js'
 import { getPlatform } from '../core/platforms.js'
 import { shapes } from '../core/shapes.js'
+import { rewriteSvgIds } from '../core/svg.js'
 import type { IconShape, IconVariant } from '../core/types.js'
 
 export interface PlatformIconProps {
@@ -45,6 +46,7 @@ export function PlatformIcon({
   const data = getIconData(platform, variant)
   if (!data) return null
   const artwork = data.shapeVariants?.[shape] ?? data
+  const scopeArtworkId = (id: string) => `${clipId}_${id}`
 
   const platformInfo = getPlatform(platform)
   const label = ariaLabel ?? `${platformInfo?.name ?? platform} icon`
@@ -82,8 +84,8 @@ export function PlatformIcon({
           viewBox={artwork.viewBox}
           width={size}
           height={size}
-          fill={artwork.rootFill}
-          dangerouslySetInnerHTML={{ __html: artwork.content }}
+          fill={artwork.rootFill && rewriteSvgIds(artwork.rootFill, scopeArtworkId)}
+          dangerouslySetInnerHTML={{ __html: rewriteSvgIds(artwork.content, scopeArtworkId) }}
         />
         {rim && <g dangerouslySetInnerHTML={{ __html: rim }} />}
       </g>

@@ -16,6 +16,7 @@
 
 ### Changed
 
+- Minify shipped SVG artwork and downloads while keeping each static file’s stem in every SVG ID and scoping React IDs per instance.
 - Halve the size of gPodder's Liquid Glass artwork by sharing repeated paths.
 - Reduce the size of the Castro and AntennaPod Liquid Glass bundles and the AntennaPod flat SVG by sharing repeated paths.
 - Rebuild the Anytime Player, Snipd, and Tunestr Liquid Glass bundles with smaller SVG-only assets and match their glass SVGs to the new renders.
