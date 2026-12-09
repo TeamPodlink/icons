@@ -4,6 +4,7 @@
 // this module.
 
 import { useCallback } from "react";
+import { Smartphone, Store, VectorSquare } from "lucide-react";
 import { useParams, useSearchParams } from "react-router";
 import { CompareArtwork, FlatArtwork, GlassArtwork } from "@/components/artwork";
 import { Directory, type Score } from "@/components/directory";
@@ -25,12 +26,20 @@ import { useTitle } from "@/lib/use-title";
 import { cardTransitionStyle } from "@/lib/view-transition";
 import { DetailShell } from "@/src/pages/icon-detail";
 import { Segmented } from "@/components/segmented";
+import { MaterialsIcon } from "@/components/materials-icon";
 import { NotFound } from "@/src/pages/not-found";
 
 const REFERENCES = Object.keys(comparisonLabels) as CompareReference[];
 
-const selectCls =
-  "max-w-full rounded-md border border-neutral-200 bg-white px-2 py-1 text-sm dark:border-neutral-800 dark:bg-neutral-900";
+/** Icon per comparison pair; the full label is the tooltip. */
+const REFERENCE_ICONS = { glass: MaterialsIcon, store: Store, "glass-store": Smartphone } as const;
+const referenceOption = (r: CompareReference) => ({
+  value: r,
+  label: comparisonLabels[r],
+  title: comparisonLabels[r],
+  icon: REFERENCE_ICONS[r],
+});
+const ARTWORK = "artwork";
 
 /** /dev and /dev/<lens>: every active platform (or a lens's worklist),
  *  opening on the Visual difference sort. ?ref= swaps the artwork for a
@@ -78,17 +87,15 @@ export function DevGridPage() {
       linkBase="/dev/icon"
       comparison={comparison}
       toolbar={
-        <select
-          aria-label="Comparison"
-          value={comparison ?? ""}
-          onChange={(e) => setComparison(e.target.value)}
-          className={selectCls}
-        >
-          <option value="">Vector artwork</option>
-          {REFERENCES.map((r) => (
-            <option key={r} value={r}>{comparisonLabels[r]}</option>
-          ))}
-        </select>
+        <Segmented<CompareReference | typeof ARTWORK>
+          label="Comparison"
+          value={comparison ?? ARTWORK}
+          options={[
+            { value: ARTWORK, label: "Vector artwork", title: "Vector artwork", icon: VectorSquare },
+            ...REFERENCES.map(referenceOption),
+          ]}
+          onChange={(v) => setComparison(v === ARTWORK ? "" : v)}
+        />
       }
     />
   );
@@ -127,16 +134,12 @@ export function DevIconDetailPage() {
             ) : undefined,
           actions:
             view === "compare" && refs.length > 1 ? (
-              <select
-                aria-label="Comparison"
+              <Segmented
+                label="Comparison"
                 value={ref}
-                onChange={(e) => setParam("ref", e.target.value === "glass" ? null : e.target.value)}
-                className={selectCls}
-              >
-                {refs.map((r) => (
-                  <option key={r} value={r}>{comparisonLabels[r]}</option>
-                ))}
-              </select>
+                options={refs.map(referenceOption)}
+                onChange={(r) => setParam("ref", r === "glass" ? null : r)}
+              />
             ) : undefined,
           menu: menuItemsFor(p, ["glass", "flat"]),
           hero:
