@@ -1,0 +1,105 @@
+{
+  "paints": {
+    "plate": {
+      "kind": "linear",
+      "x1": 0,
+      "y1": 0,
+      "x2": 0,
+      "y2": 32,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#FFF"],
+        [0.25, "#FCFCFC"],
+        [0.5, "#F9F9F9"],
+        [0.75, "#F6F6F6"],
+        [1, "#F5F5F5"]
+      ]
+    },
+    "seam": {
+      "kind": "linear",
+      "x1": 10.47,
+      "y1": 0,
+      "x2": 20,
+      "y2": 0,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#0d00a2", 0],
+        [1, "#0d00a2", 0.375]
+      ]
+    },
+    "specular2Light": {
+      "kind": "solid",
+      "color": "#fff",
+      "opacity": 0.43
+    },
+    "specular3Light": {
+      "kind": "solid",
+      "color": "#fff",
+      "opacity": 0.62
+    }
+  },
+  "layers": {
+    "underlay": {
+      "rim": {
+        "backdrop": "plate",
+        "shade": {
+          "kind": "linear",
+          "x1": 0,
+          "y1": 0,
+          "x2": 0,
+          "y2": 32,
+          "units": "userSpaceOnUse",
+          "stops": [
+            [0, "#bbbbbb"],
+            [0.25, "#b8b8b8"],
+            [0.5, "#b5b5b5"],
+            [0.75, "#b3b3b3"],
+            [1, "#b2b2b2"]
+          ],
+          "opacity": 0.52
+        },
+        "light": {
+          "kind": "solid",
+          "color": "#fff",
+          "opacity": 0
+        }
+      }
+    },
+    "mark": {
+      "shadow": {
+        "kind": "rim",
+        "rimSigma": 0.785,
+        "sigma": 0.5,
+        "dy": 1.1562,
+        "color": "#420081",
+        "opacity": 0.87
+      },
+      "fade": {
+        "y1": 8.0625,
+        "y2": 24.7813,
+        "maskType": "luminance",
+        "stops": [
+          [0, 1],
+          [0.05, 1],
+          [0.15, 0.99],
+          [0.25, 0.959],
+          [0.35, 0.921],
+          [0.45, 0.872],
+          [0.55, 0.818],
+          [0.65, 0.754],
+          [0.75, 0.687],
+          [0.85, 0.617],
+          [0.95, 0.541],
+          [1, 0.502]
+        ]
+      }
+    }
+  },
+  "groups": {
+    "moonfm-seam": {
+      "blur": {
+        "sigma": 0.5
+      }
+    }
+  }
+}

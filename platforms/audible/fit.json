@@ -1,0 +1,46 @@
+{
+  "paints": {
+    "plate": {
+      "kind": "linear",
+      "x1": 0,
+      "y1": 0,
+      "x2": 32,
+      "y2": 32,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#ff890a"],
+        [0.24902, "#ff890a"],
+        [1, "#ffc667"]
+      ]
+    }
+  },
+  "layers": {
+    "chevron": {
+      "shadow": {
+        "kind": "drop",
+        "sigma": 0.508,
+        "dy": 1.125,
+        "color": "#000",
+        "opacity": 0.102,
+        "bounds": [0, 0, 32, 32]
+      },
+      "rim": {
+        "backdrop": "plate",
+        "shade": {
+          "kind": "linear",
+          "x1": 0,
+          "y1": 0,
+          "x2": 32,
+          "y2": 32,
+          "units": "userSpaceOnUse",
+          "stops": [
+            [0, "#df4e00"],
+            [0.24902, "#df4e00"],
+            [1, "#cd8713"]
+          ]
+        },
+        "light": "#fff"
+      }
+    }
+  }
+}

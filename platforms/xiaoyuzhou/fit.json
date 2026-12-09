@@ -1,0 +1,145 @@
+{
+  "paints": {
+    "globe": {
+      "kind": "linear",
+      "x1": 0,
+      "y1": 221.44,
+      "x2": 0,
+      "y2": 802.56,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#22abd9"],
+        [0.0739, "#22abd9"],
+        [0.1082, "#23afdd"],
+        [0.1426, "#25b5e0"],
+        [0.177, "#2db5e0"],
+        [0.2113, "#31b6df"],
+        [0.2457, "#37b8df"],
+        [0.2801, "#3db9de"],
+        [0.3144, "#43b9de"],
+        [0.3488, "#4abbdd"],
+        [0.3832, "#50bddc"],
+        [0.4175, "#57bedc"],
+        [0.4519, "#5dc0dc"],
+        [0.4863, "#63c2db"],
+        [0.5206, "#69c3db"],
+        [0.555, "#70c4db"],
+        [0.5893, "#76c6db"],
+        [0.6237, "#7dc8da"],
+        [0.6581, "#82c9da"],
+        [0.6924, "#8acbda"],
+        [0.7268, "#8fcdda"],
+        [0.7612, "#95ceda"],
+        [0.7955, "#9acfda"],
+        [0.8299, "#a0d0d9"],
+        [0.8643, "#a6d2da"],
+        [0.8986, "#acd4da"],
+        [0.933, "#b1d5d9"],
+        [1, "#b1d5d9"]
+      ]
+    },
+    "refraction1": {
+      "kind": "solid",
+      "color": "#00182a",
+      "opacity": 0.0429
+    },
+    "refraction2": {
+      "kind": "solid",
+      "color": "#00182a",
+      "opacity": 0.0447
+    },
+    "refraction3": {
+      "kind": "solid",
+      "color": "#00182a",
+      "opacity": 0.0465
+    },
+    "refraction4": {
+      "kind": "solid",
+      "color": "#00182a",
+      "opacity": 0.0486
+    }
+  },
+  "layers": {
+    "globe": {
+      "shadow": {
+        "kind": "rim",
+        "rimSigma": 0.3688,
+        "sigma": 0.5625,
+        "dy": 0.9594,
+        "color": "#002938",
+        "opacity": 0.997
+      },
+      "rim": {
+        "backdrop": "plate",
+        "shade": "#b9b0af",
+        "light": {
+          "kind": "solid",
+          "color": "#a4f6ff",
+          "opacity": 0.3
+        }
+      }
+    },
+    "frontOrbit": {
+      "fade": {
+        "y1": 6.3438,
+        "y2": 25.0625,
+        "maskType": "luminance",
+        "stops": [
+          [0.05, 0.997],
+          [0.15, 0.987],
+          [0.25, 0.959],
+          [0.35, 0.923],
+          [0.45, 0.869],
+          [0.55, 0.813],
+          [0.65, 0.75],
+          [0.75, 0.683],
+          [0.85, 0.612],
+          [0.95, 0.532]
+        ]
+      },
+      "shadow": {
+        "kind": "drop",
+        "sigma": 0.5719,
+        "dy": 1,
+        "color": "#000",
+        "opacity": 0.168
+      },
+      "rim": {
+        "backdrop": "plate",
+        "shade": "#b9b0af",
+        "light": {
+          "kind": "solid",
+          "color": "#fff",
+          "opacity": 0.26
+        },
+        "shadeRegions": {
+          "globe": {
+            "kind": "linear",
+            "id": "xiaoyuzhou-specular-2-region-1-shade",
+            "x1": 0,
+            "y1": 8.44,
+            "x2": 0,
+            "y2": 23.22,
+            "units": "userSpaceOnUse",
+            "stops": [
+              [0, "#007bb3"],
+              [0.25, "#0084b9"],
+              [0.5, "#0b89ae"],
+              [0.75, "#3f92a5"],
+              [1, "#6d999f"]
+            ]
+          }
+        }
+      }
+    }
+  },
+  "groups": {
+    "xiaoyuzhou-rear-orbit-refraction": {
+      "blur": {
+        "sigma": 0.24,
+        "bounds": [-4, -4, 40, 40],
+        "colorInterpolation": "sRGB"
+      }
+    }
+  }
+}

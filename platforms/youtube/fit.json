@@ -1,0 +1,65 @@
+{
+  "paints": {
+    "red": {
+      "kind": "linear",
+      "x1": 0,
+      "y1": 7.4514,
+      "x2": 0,
+      "y2": 24.5631,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#fe0b37"],
+        [0.1, "#fd0736"],
+        [0.28, "#ff0a3a"],
+        [0.48, "#ff103d"],
+        [0.65, "#ff1542"],
+        [0.83, "#ff1d48"],
+        [1, "#ff2650"]
+      ]
+    }
+  },
+  "layers": {
+    "redMark": {
+      "shadow": {
+        "kind": "rim",
+        "rimSigma": 0.5683,
+        "sigma": 0.5212,
+        "dy": 0.9884,
+        "color": "#c20021",
+        "opacity": 0.73
+      },
+      "rim": {
+        "shade": null,
+        "light": {
+          "kind": "solid",
+          "color": "#fff",
+          "opacity": 0.17
+        },
+        "insideShade": {
+          "kind": "linear",
+          "id": "youtube-specular-1-inside",
+          "x1": 0,
+          "y1": 7.4514,
+          "x2": 0,
+          "y2": 24.5631,
+          "units": "userSpaceOnUse",
+          "stops": [
+            [0, "#fd0109"],
+            [0.1, "#fd0009"],
+            [0.28, "#fe000d"],
+            [0.48, "#fd000f"],
+            [0.65, "#fb0014"],
+            [0.83, "#f90119"],
+            [1, "#f60020"]
+          ],
+          "opacity": 0.3
+        },
+        "edgeLight": {
+          "kind": "solid",
+          "color": "#fff",
+          "opacity": 0.21
+        }
+      }
+    }
+  }
+}

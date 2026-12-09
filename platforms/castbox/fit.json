@@ -1,0 +1,23 @@
+{
+  "layers": {
+    "glyph": {
+      "rim": {
+        "backdrop": "plate",
+        "shade": {
+          "kind": "linear",
+          "id": "castbox-specular-1-shade",
+          "x1": 0,
+          "y1": 0,
+          "x2": 32,
+          "y2": 32,
+          "units": "userSpaceOnUse",
+          "stops": [
+            [0, "#d56a0e"],
+            [1, "#ee1200"]
+          ]
+        },
+        "light": "#fff"
+      }
+    }
+  }
+}
