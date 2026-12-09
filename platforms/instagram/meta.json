@@ -13,10 +13,13 @@
         "title": "Instagram",
         "variant": null,
         "file": "Instagram.icon",
-        "source": "decanted",
+        "source": "flat-svg-split",
         "hasDark": true,
-        "renderHash": "ba80077d9ad5",
-        "appStoreId": 389801252
+        "renderHash": "1d8f79a9d094",
+        "appStoreId": 389801252,
+        "notes": "Intentional vector deviation. Layered gradients replace the Default plate and Dark glyph. The Default glyph uses a warm fill and neutral shadow, with specular retained for Dark.",
+        "recipe": true,
+        "rmse": 2.93
       }
     ]
   }

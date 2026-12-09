@@ -17,10 +17,13 @@
         "title": "Queue",
         "variant": null,
         "file": "Queue.icon",
-        "source": "appstore-artwork",
+        "source": "flat-svg-split",
         "appStoreId": 6639586996,
         "hasDark": true,
-        "renderHash": "83d368cd2fc6"
+        "renderHash": "9947aec5629f",
+        "notes": "Intentional vector deviation. The measured Q and blue sweep sit beneath a cutout glass plate whose group casts the inset shadow.",
+        "recipe": true,
+        "rmse": 1.39
       }
     ]
   }
