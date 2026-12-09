@@ -29,7 +29,7 @@ import { NotFound } from "@/src/pages/not-found";
 
 /** Square-hero sizing rule: fill the body column up to whichever bites
  *  first — the column width, the viewport height minus ~20rem of chrome
- *  and breathing room (header + toolbar + caption + padding), or 512px. */
+ *  and breathing room (header + toolbar + padding), or 512px. */
 export const SQUARE_HERO_WIDTH = "min(100%, calc(100vh - 20rem), 32rem)";
 
 const toolbarBtnCls =
@@ -124,7 +124,6 @@ export function DetailShell({
     actions?: ReactNode;
     hero: ReactNode;
     menu?: ContextMenuItem[];
-    caption?: ReactNode;
   };
 }) {
   const { id = "" } = useParams();
@@ -183,7 +182,7 @@ export function DetailShell({
     else next.set(key, value);
     setParams(next, { replace: true, preventScrollReset: true });
   };
-  const { center, actions, hero, menu, caption } = children(p, setParam);
+  const { center, actions, hero, menu } = children(p, setParam);
 
   // The back affordance: pop when there's in-app history to return to
   // (replaying any recorded morph); on a direct load go to `home`
@@ -244,7 +243,6 @@ export function DetailShell({
         className="flex min-h-0 flex-1 flex-col items-center justify-center px-6"
       >
         <div style={{ width: SQUARE_HERO_WIDTH }}>{hero}</div>
-        {caption}
       </div>
 
       {heroMenu && menu && (

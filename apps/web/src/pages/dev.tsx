@@ -158,10 +158,6 @@ export function DevIconDetailPage() {
                 className="aspect-square w-full select-none rounded-[22.5%]"
               />
             ) : null,
-          caption:
-            view === "store" && b ? (
-              <p className="mt-2 font-mono text-xs text-neutral-500 dark:text-neutral-400">{rasterSource(b)}</p>
-            ) : undefined,
         };
       }}
     </DetailShell>
