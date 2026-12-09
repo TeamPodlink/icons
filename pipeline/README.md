@@ -10726,3 +10726,22 @@ falls from 6.77 to 2.56. The central master vs App Store RMSE falls from
 gradient already tracked the fade and is unchanged. The recipe was
 rebaked at 2.20.
 
+### ’sodes and Twitch glass SVG shadows and rims (2026-12-09)
+
+Default, shadow-off, and specular-off renders isolated the two effects.
+The 1024 px profiles peaked beyond the lower edge of each glyph, so both
+shadows use the Apple rim-shadow filter chain. It blurs the silhouette's
+edge before offsetting it and flooding it with black. The edge-blur σ,
+cast-blur σ, offset, and flood opacity are **13.8, 18, 31, 1.0** for
+’sodes and **10.8, 18, 30, 0.62** for Twitch.
+
+`specular-flat.mjs apply` generated both sets of fitted bands. ’sodes uses
+two highlight bands with a sampled color ramp and a refitted fade across
+the apostrophe. Twitch uses three nested highlight bands along the black
+outline. The eye and face differences remained in the specular-off
+render, and subpixel shifts increased the SVG error there.
+
+| Platform | Central RMSE | Full-frame RMSE |
+| --- | ---: | ---: |
+| ’sodes | 3.64 → 1.44 | 12.54 → 12.30 |
+| Twitch | 1.76 → 1.02 | 10.47 → 10.42 |

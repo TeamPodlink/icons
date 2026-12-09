@@ -13,6 +13,7 @@
 
 ### Changed
 
+- Refine the glass-variant glyph shadows and rims for ’sodes and Twitch.
 - Match the Playapod reel, Goodpods headphones, and Hark arcs to the artwork shipped in their iPhone apps.
 - Use the shipped Discord and Snipd icon stacks to match the shading and rims in the default SVGs.
 - Refine the default iCatcher, JioSaavn, Pandora, Fountain, RSSRadio, and SoundCloud icons against their App Store artwork.
