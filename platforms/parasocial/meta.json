@@ -10,7 +10,7 @@
   ],
   "url": "https://parasocial.fm/",
   "added": "2026-09-17",
-  "flatSource": "drawn",
+  "flatSource": "official",
   "liquidGlass": {
     "bundles": [
       {
@@ -18,13 +18,13 @@
         "title": "Parasocial",
         "variant": null,
         "file": "Parasocial.icon",
-        "source": "flat-svg",
+        "source": "decanted",
         "appStoreId": 6792017587,
-        "hasDark": false,
+        "hasDark": true,
         "darkStatus": "native",
-        "renderHash": "638339ce5e02",
+        "renderHash": "168c366fa27c",
         "recipe": true,
-        "rmse": 1.74
+        "rmse": 2.89
       }
     ]
   }

@@ -16,11 +16,12 @@
         "variant": null,
         "file": "PocketCasts.icon",
         "hasDark": true,
-        "source": "official-svg",
+        "source": "decanted",
         "appStoreId": 414834813,
-        "renderHash": "bbcf8bd0c9f4",
+        "renderHash": "927f3fdf70bd",
         "recipe": true,
-        "rmse": 3.88
+        "rmse": 3.1,
+        "darkStatus": "native"
       }
     ]
   }

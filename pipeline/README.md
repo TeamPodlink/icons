@@ -10534,3 +10534,43 @@ Central RMSE is 3.04 → 2.85 for SVG vs. master, 12.23 → 3.20 for SVG
 vs. App Store, and 11.60 → 1.79 for master vs. App Store. The default
 recipe bake scored 3.36. The adopted `--lm-res 512` bake scored 2.65
 (previous recipe 3.66).
+
+### Five iPhone icon matches (2026-12-09)
+
+- Deezer 11.28.1 (build 11.28.1.1) ships 1024 px Default and Dark
+  `AppIcon` PNGs. The Default heart spans 606 px, begins about 100 px
+  higher than the previous heart, and sits above the white wordmark.
+  Both contours come from the Default PNG. Dark keeps the shipped
+  heart-only composition.
+- Podurama 7.0.4 (build 7.0.4.1) ships a 1024 px marketing PNG.
+  The fitted iOS white mark is about 496 × 591 px with its top-left at
+  (329, 180). The diagonal plate remains a separate SVG layer. The
+  closest Default trial uses specular glass with translucency and
+  shadow off. The glass SVG carries the rim.
+- Parasocial 2.4.3 (build 391) ships an `AppIcon` stack with a blue
+  capsule and three columns of dots. The decant preserves its SVG
+  geometry, fills, 0.5 translucency, and neutral shadow. The assets'
+  18-unit viewBoxes map to the 1024 px canvas. The glass SVG carries
+  the measured vertical color ramps and a rim for each layer.
+- Metacast 1.31.0 (build 971) ships a 1024 px marketing PNG. A uniform
+  0.8753× fit and center-relative translation of (2.92, 21.16) px
+  register the existing mark to the PNG. Both facets use the
+  `#FF2D55` mark and `#191B1D` plate.
+- Pocket Casts 8.26 (build 8.26.0.2) ships a single-layer `AppIcon`
+  stack. The decant restores the native 727 px glyph and red canvas,
+  with 0.3 translucency and a 0.5 neutral shadow. The SVG keeps the
+  authored glyph ramp and adds a glass-only fade, rim, and shadow.
+
+Central RGB RMSE and recipe bake scores
+
+| Platform | SVG vs. master | SVG vs. App Store | Master vs. App Store | Default bake | Adopted 512 bake |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Deezer | 0.97 → 1.00 | 105.95 → 2.78 | 105.88 → 2.94 | 2.94 | 2.61 |
+| Podurama | 0.94 → 1.25 | 71.83 → 2.61 | 71.84 → 2.85 | 2.81 | 2.15 |
+| Parasocial | 0.85 → 2.43 | 67.78 → 2.50 | 67.86 → 1.29 | 5.62 | 2.89 |
+| Metacast | 0.67 → 0.64 | 56.50 → 0.52 | 56.42 → 0.64 | 1.89 | 1.71 |
+| Pocket Casts | 1.91 → 2.33 | 52.05 → 2.35 | 52.35 → 1.29 | 4.14 | 3.10 |
+
+Parasocial's 512 bake scored 4.67 with the standard material fit and
+2.89 with `--fit-glass-gradient`. Pocket Casts' 3.10 beat its previous
+3.88 recipe. The other four adopted recipes scored below 3.00.
