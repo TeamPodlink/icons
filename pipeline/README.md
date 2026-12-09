@@ -10321,3 +10321,15 @@ bundle changes too). The flat and the bundle stay on the same drawing,
 and the redraw ships `flatSource: "drawn"`. Tracing by eye remains out;
 the playbook is `.claude/skills/icon-to-flat-svg`, "Redrawing to match
 the shipped icon".
+
+## Guard: every specular glass layer gets its rim (2026-12-08)
+
+`validate.mjs` now fails when a bundle has specular on a visible glass
+layer in the Default appearance (`pipeline/specular-rim-check.mjs`, the
+same reading as `audit-facet-drift.mjs`'s `glassLayers()`) and the flat
+carries no `<id>-specular-<n>` rim from `specular-flat.mjs`. A platform
+without one must be listed in `pipeline/specular-exceptions.json` with the
+reason; entries that stop applying fail too. Specular on a non-glass layer
+(podcastparrot, tunein) does not count — ictool draws nothing there.
+Today's exceptions are the three decanted social stacks (instagram,
+mastodon, threads), whose flats carry measured glyph shading instead.

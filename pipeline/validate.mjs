@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { bundleHash, readPlatforms, root } from "./lib.mjs";
 import { staleBrandEffects, unmarkedEffects } from "./glass-markers.mjs";
+import { specularRimProblems } from "./specular-rim-check.mjs";
 
 const BUNDLE_SIZE_CAP = 8 * 1024 * 1024; // 8 MB per .icon bundle
 const categoryIds = new Set(
@@ -234,6 +235,23 @@ for (const { id, dir, meta } of platforms) {
           `\`node pipeline/audit-declared-colors.mjs --only ${id}\` and add ` +
           `it to pipeline/p3-allowlist.json`
       );
+    }
+  }
+}
+
+// Specular rim guard: pipeline/specular-rim-check.mjs.
+{
+  const exceptions = JSON.parse(readFileSync(join(root, "pipeline/specular-exceptions.json"), "utf8"));
+  const known = new Set(platforms.map((p) => p.id));
+  for (const id of Object.keys(exceptions))
+    if (!id.startsWith("_") && !known.has(id)) err(`pipeline/specular-exceptions.json: unknown platform ${id}`);
+  for (const { id, dir, meta } of platforms) {
+    if (meta.active === false) continue;
+    const fp = join(dir, "icon.svg");
+    const svg = existsSync(fp) ? readFileSync(fp, "utf8") : null;
+    for (const b of meta.liquidGlass?.bundles ?? []) {
+      const iconJson = JSON.parse(readFileSync(join(dir, b.file, "icon.json"), "utf8"));
+      for (const problem of specularRimProblems({ id, iconJson, svg, exception: exceptions[id] })) err(problem);
     }
   }
 }
