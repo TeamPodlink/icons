@@ -10659,6 +10659,34 @@ against the new master, up from 2.31 against the previous master.
 | Master vs. App Store | 2.62 → 5.81 | 2.16 → 4.00 |
 | Glass SVG vs. App Store | 3.32 → 6.25 | 11.52 → 12.03 |
 
+**Anytime Player, Snipd, and Tunestr (2026-12-09).** These three bundles
+use SVG layers from the catalog's flat artwork. All nine plain static
+SVGs for the three platforms rebuilt byte for byte.
+
+- **Anytime Player** uses the measured ring and play mark as one stencil
+  with white Default and orange Dark layer fills. The glass SVG drops
+  the 1.5 px blur that imitated the raster edges.
+- **Snipd** keeps the two half-disc silhouettes and fits their SVG
+  gradients to renders of the decanted PNG layers. Icon Composer draws
+  their specular rims and neutral 0.5 shadows, with 0.35 front and 0.44
+  back translucency. The glass SVG has a regenerated rim for each lobe.
+- **Tunestr** separates the plate, record, and note. Two radial opacity
+  gradients reproduce the broad shadow that CoreSVG drops from the
+  original filters. The note and record use solid underpaint to retain
+  their saturated dark ends through CoreSVG's gradient stop clamping.
+  The glass SVG uses colors fitted to that render. Tunestr has no App
+  Store ID. Its new master scores 5.91 against the previous browser-based
+  master.
+
+Asset and source SVG sizes are in bytes. Facet and store scores are
+central RGB RMSE at 256 px. Recipe scores are the adopted 512 px bakes.
+
+| Platform | Bundle Assets | `icon.svg` | Glass SVG vs. master | Master vs. App Store | Recipe |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Anytime Player | 244,404 → 3,038 | 1,980 → 1,531 | 0.71 | 0.12 → 4.07 | 2.51 |
+| Snipd | 132,217 → 1,763 | 8,856 → 7,774 | 2.97 | 1.39 → 2.35 | 2.50 |
+| Tunestr | 444,722 → 11,292 | 6,970 → 11,778 | 1.88 | — | 2.23 |
+
 ### Eight refreshed App Store matches (2026-12-09)
 
 Discord `357.0` (build `125982`) and Snipd `4.3.31` (build `4331`)

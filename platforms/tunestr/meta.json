@@ -13,10 +13,13 @@
         "title": "Tunestr",
         "variant": null,
         "file": "Tunestr.icon",
-        "source": "flat-svg-browser",
+        "source": "flat-svg-split",
         "hasDark": false,
         "darkStatus": "native",
-        "renderHash": "86cd56558668"
+        "renderHash": "eb9c378f8c85",
+        "notes": "Split the flat artwork into vector plate, record, and note layers. Vector opacity ramps reproduce the authored drop shadow. Tunestr has no App Store reference.",
+        "recipe": true,
+        "rmse": 2.23
       }
     ]
   }

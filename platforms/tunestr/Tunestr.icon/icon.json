@@ -1,6 +1,7 @@
 {
   "groups": [
     {
+      "name": "Note",
       "hidden": false,
       "blend-mode": "normal",
       "specular": false,
@@ -10,20 +11,64 @@
       },
       "layers": [
         {
-          "image-name": "light.png",
-          "name": "light",
+          "image-name": "note.svg",
+          "name": "note",
           "glass": false,
-          "position-specializations": [
-            {
-              "value": {
-                "scale": 1,
-                "translation-in-points": [
-                  0,
-                  0
-                ]
-              }
-            }
-          ]
+          "position": {
+            "scale": 32,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Record",
+      "hidden": false,
+      "blend-mode": "normal",
+      "specular": false,
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      },
+      "layers": [
+        {
+          "image-name": "record.svg",
+          "name": "record",
+          "glass": false,
+          "position": {
+            "scale": 32,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Plate",
+      "hidden": false,
+      "blend-mode": "normal",
+      "specular": false,
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      },
+      "layers": [
+        {
+          "image-name": "plate.svg",
+          "name": "plate",
+          "glass": false,
+          "position": {
+            "scale": 32,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
         }
       ]
     }

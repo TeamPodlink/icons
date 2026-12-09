@@ -14,10 +14,13 @@
         "title": "Snipd",
         "variant": null,
         "file": "Snipd.icon",
-        "source": "decanted",
+        "source": "flat-svg-split",
         "appStoreId": 1557206126,
         "hasDark": true,
-        "renderHash": "fc3757234599"
+        "renderHash": "71b02cd65360",
+        "notes": "Intentional App Store deviation. Two vector half-discs with fitted gradients replace the shipped PNG lobes. Icon Composer draws the rims and neutral shadows.",
+        "recipe": true,
+        "rmse": 2.5
       }
     ]
   }

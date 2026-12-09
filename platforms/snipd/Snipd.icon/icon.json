@@ -59,9 +59,16 @@
       "hidden": false,
       "layers": [
         {
-          "image-name": "mark-front.png",
+          "image-name": "mark-front.svg",
           "name": "mark-front",
-          "glass": true
+          "glass": true,
+          "position": {
+            "scale": 32,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
         }
       ],
       "shadow": {
@@ -73,16 +80,23 @@
       "specular": true,
       "translucency": {
         "enabled": true,
-        "value": 0.5
+        "value": 0.35
       }
     },
     {
       "hidden": false,
       "layers": [
         {
-          "image-name": "mark-back.png",
+          "image-name": "mark-back.svg",
           "name": "mark-back",
-          "glass": true
+          "glass": true,
+          "position": {
+            "scale": 32,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
         }
       ],
       "shadow": {
@@ -94,7 +108,7 @@
       "specular": true,
       "translucency": {
         "enabled": true,
-        "value": 0.5
+        "value": 0.44
       }
     }
   ],
