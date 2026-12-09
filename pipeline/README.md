@@ -10733,10 +10733,14 @@ App Store ID.
   and a neutral shadow. Dark keeps its specular lighting. The plain SVG
   uses its own compact plate fit, within 2.13 central RGB RMSE of the
   previous plain SVG at 400 px.
-- **Bluesky** was not merged. Its translucent stacked contours rendered as
-  visible concentric bands around the wings, where the shipped icon shades
-  smoothly. The decanted PNG bundle stays until a smooth vector version
-  passes review.
+- **Bluesky** registers the butterfly's lower wings to the App Store
+  silhouette and shades the mark with mirrored radial gradients over a
+  blue base. A separate radial-gradient layer supplies the soft shadow on
+  the Default and Dark canvases. At 1024 px, 2× wing crops show smooth
+  falloff. Across 857 inward edge normals, the 99th-percentile absolute
+  red-channel second difference is 0.49 levels, compared with 0.98 for
+  the App Store and 5.75 for the earlier stacked-contour trial. All three
+  plain static SVGs rebuild byte for byte.
 - **Mastodon** uses the shipped Default silhouette for every appearance,
   with a declared purple Dark fill. The Default master scores 0.10 RGB
   RMSE against the previous master over the central crop at 1024 px.
@@ -10749,7 +10753,7 @@ The 512 px lightmap recipes are scored against their 1024 px masters.
 | Platform | Bundle Assets, before → after | `icon.svg`, before → after | Glass SVG vs. master | Master vs. App Store, before → after | Recipe RMSE |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Instagram | 1,925,036 → 14,426 | 25,263 → 14,851 | 4.38 | 1.45 → 7.69 | 2.93 |
-| Bluesky (not merged) | 923,953 → 9,989 | 3,693 → 2,797 | 3.71 | 0.77 → 9.44 | 2.72 |
+| Bluesky | 923,953 → 25,859 | 3,693 → 13,272 | 1.48 | 0.77 → 2.51 | 1.51 |
 | Mastodon | 286,499 → 1,892 | 7,079 → 7,077 | 1.99 | 1.35 → 1.35 | 2.86 |
 | Queue | 929,496 → 11,737 | 11,909 → 11,565 | 3.40 | 0.83 → 4.81 | 1.39 |
 

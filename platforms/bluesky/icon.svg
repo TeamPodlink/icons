@@ -2,41 +2,153 @@
   <!-- Canvas and butterfly effects measured from the shipped light stack with material disabled. -->
   <defs>
     <linearGradient id="bluesky-unmasked__a" x2="0" y2="1"><stop stop-color="#0078ff"/><stop offset="1" stop-color="#0069ff"/></linearGradient>
-    <path id="bluesky-butterfly" fill="#fff" transform="translate(4.7576 6.2121) scale(0.0396045 0.0400764)" d="M123.121 33.6637C188.241 82.5526 258.281 181.681 284 234.873C309.719 181.681 379.759 82.5526 444.879 33.6637C491.866 -1.61183 568 -28.9064 568 57.9464C568 75.2916 558.055 203.659 552.222 224.501C531.947 296.954 458.067 315.434 392.347 304.249C507.222 323.8 536.444 388.56 473.333 453.32C353.473 576.312 301.061 422.461 287.631 383.039C285.169 375.812 284.017 372.431 284 375.306C283.983 372.431 282.831 375.812 280.369 383.039C266.939 422.461 214.527 576.312 94.6667 453.32C31.5556 388.56 60.7778 323.8 175.653 304.249C109.933 315.434 36.0535 296.954 15.7778 224.501C9.94525 203.659 0 75.2916 0 57.9464C0 -28.9064 76.1345 -1.61183 123.121 33.6637Z"/>
-    <filter id="bluesky-butterfly-shadow" x="0" y="0" width="32" height="32" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="1.51"/>
-      <feOffset dy="1.45" result="shadow-alpha"/>
+    <path id="bluesky-butterfly" data-variant="flat" fill="#fff" transform="translate(4.7576 6.2121) scale(0.0396045 0.0400764)" d="M123.121 33.6637C188.241 82.5526 258.281 181.681 284 234.873C309.719 181.681 379.759 82.5526 444.879 33.6637C491.866 -1.61183 568 -28.9064 568 57.9464C568 75.2916 558.055 203.659 552.222 224.501C531.947 296.954 458.067 315.434 392.347 304.249C507.222 323.8 536.444 388.56 473.333 453.32C353.473 576.312 301.061 422.461 287.631 383.039C285.169 375.812 284.017 372.431 284 375.306C283.983 372.431 282.831 375.812 280.369 383.039C266.939 422.461 214.527 576.312 94.6667 453.32C31.5556 388.56 60.7778 323.8 175.653 304.249C109.933 315.434 36.0535 296.954 15.7778 224.501C9.94525 203.659 0 75.2916 0 57.9464C0 -28.9064 76.1345 -1.61183 123.121 33.6637Z"/>
+    <path id="bluesky-glass-outline" d="M306.491 240.579C389.656 303.527 479.104 431.162 511.95 499.651C544.796 431.162 634.244 303.527 717.409 240.579C777.416 195.159 874.647 160.015 874.647 271.845C874.647 294.178 861.947 459.461 854.497 486.296C828.604 579.585 734.249 603.409 650.313 588.981C797.11 614.209 834.727 698.078 751.968 782.574C589.776 945.673 530.464 742.216 514.595 690.907C511.672 681.527 513.641 677.141 513.714 680.87C513.597 677.141 512.228 681.527 509.304 690.907C493.435 742.216 434.124 945.673 271.93 782.574C189.172 698.078 226.79 614.209 373.588 588.981C289.651 603.409 195.297 579.585 169.403 486.296C161.954 459.461 149.253 294.178 149.253 271.845C149.253 160.015 246.485 195.159 306.491 240.579Z"/>
+    <linearGradient id="bluesky-edge" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="120" y2="548.879"><stop stop-color="#a0ccff"/><stop offset="1" stop-color="#73b3ff"/></linearGradient>
+    <radialGradient id="bluesky-light-1-right" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(10.237 -210.649 189.943 9.23 720.48 396.943)">
+      <stop offset="0" stop-color="#fefeff" stop-opacity=".9946"/>
+      <stop offset=".3563" stop-color="#fefeff" stop-opacity=".9894"/>
+      <stop offset=".4016" stop-color="#fefeff" stop-opacity=".9827"/>
+      <stop offset=".4469" stop-color="#fefeff" stop-opacity=".9697"/>
+      <stop offset=".4921" stop-color="#fefeff" stop-opacity=".9465"/>
+      <stop offset=".5374" stop-color="#fefeff" stop-opacity=".9075"/>
+      <stop offset=".5826" stop-color="#fefeff" stop-opacity=".8466"/>
+      <stop offset=".6279" stop-color="#fefeff" stop-opacity=".758"/>
+      <stop offset=".6732" stop-color="#fefeff" stop-opacity=".6395"/>
+      <stop offset=".7184" stop-color="#fefeff" stop-opacity=".4961"/>
+      <stop offset=".7637" stop-color="#fefeff" stop-opacity=".3426"/>
+      <stop offset=".809" stop-color="#fefeff" stop-opacity=".2022"/>
+      <stop offset=".8542" stop-color="#fefeff" stop-opacity=".0968"/>
+      <stop offset=".8995" stop-color="#fefeff" stop-opacity=".0352"/>
+      <stop offset=".9447" stop-color="#fefeff" stop-opacity=".009"/>
+      <stop offset=".99" stop-color="#fefeff" stop-opacity=".0015"/>
+      <stop offset="1" stop-color="#fefeff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bluesky-light-1-left" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(-10.237 -210.649 -189.943 9.23 303.02 396.943)" href="#bluesky-light-1-right"/>
+    <radialGradient id="bluesky-light-2-right" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(-115.731 -225.347 141.471 -72.655 610.035 651.156)">
+      <stop offset="0" stop-color="#fefeff" stop-opacity=".998"/>
+      <stop offset=".2411" stop-color="#fefeff" stop-opacity=".9466"/>
+      <stop offset=".2782" stop-color="#fefeff" stop-opacity=".9153"/>
+      <stop offset=".3153" stop-color="#fefeff" stop-opacity=".8737"/>
+      <stop offset=".3524" stop-color="#fefeff" stop-opacity=".8213"/>
+      <stop offset=".3895" stop-color="#fefeff" stop-opacity=".7582"/>
+      <stop offset=".4266" stop-color="#fefeff" stop-opacity=".6856"/>
+      <stop offset=".4637" stop-color="#fefeff" stop-opacity=".6053"/>
+      <stop offset=".5008" stop-color="#fefeff" stop-opacity=".5203"/>
+      <stop offset=".5379" stop-color="#fefeff" stop-opacity=".4341"/>
+      <stop offset=".575" stop-color="#fefeff" stop-opacity=".3504"/>
+      <stop offset=".6121" stop-color="#fefeff" stop-opacity=".2727"/>
+      <stop offset=".6492" stop-color="#fefeff" stop-opacity=".204"/>
+      <stop offset=".6863" stop-color="#fefeff" stop-opacity=".1461"/>
+      <stop offset=".7234" stop-color="#fefeff" stop-opacity=".0998"/>
+      <stop offset=".7605" stop-color="#fefeff" stop-opacity=".0648"/>
+      <stop offset="1" stop-color="#fefeff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bluesky-light-2-left" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(115.731 -225.347 -141.471 -72.655 413.465 651.156)" href="#bluesky-light-2-right"/>
+    <radialGradient id="bluesky-light-3-right" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(194.23 -187.735 104.019 107.617 608.457 495.54)">
+      <stop offset="0" stop-color="#fefeff" stop-opacity=".9818"/>
+      <stop offset=".3213" stop-color="#fefeff" stop-opacity=".9683"/>
+      <stop offset=".3691" stop-color="#fefeff" stop-opacity=".9531"/>
+      <stop offset=".4169" stop-color="#fefeff" stop-opacity=".9267"/>
+      <stop offset=".4646" stop-color="#fefeff" stop-opacity=".8842"/>
+      <stop offset=".5124" stop-color="#fefeff" stop-opacity=".8209"/>
+      <stop offset=".5601" stop-color="#fefeff" stop-opacity=".7333"/>
+      <stop offset=".6079" stop-color="#fefeff" stop-opacity=".6217"/>
+      <stop offset=".6557" stop-color="#fefeff" stop-opacity=".4915"/>
+      <stop offset=".7034" stop-color="#fefeff" stop-opacity=".355"/>
+      <stop offset=".7512" stop-color="#fefeff" stop-opacity=".2284"/>
+      <stop offset=".799" stop-color="#fefeff" stop-opacity=".1271"/>
+      <stop offset=".8467" stop-color="#fefeff" stop-opacity=".059"/>
+      <stop offset=".8945" stop-color="#fefeff" stop-opacity=".022"/>
+      <stop offset=".9422" stop-color="#fefeff" stop-opacity=".0063"/>
+      <stop offset=".99" stop-color="#fefeff" stop-opacity=".0013"/>
+      <stop offset="1" stop-color="#fefeff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bluesky-light-3-left" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(-194.23 -187.735 -104.019 107.617 415.043 495.54)" href="#bluesky-light-3-right"/>
+    <radialGradient id="bluesky-light-4-right" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(161.455 -120.843 87.513 116.924 690.309 680.549)">
+      <stop offset="0" stop-color="#fefeff" stop-opacity=".998"/>
+      <stop offset=".2719" stop-color="#fefeff" stop-opacity=".9637"/>
+      <stop offset=".3137" stop-color="#fefeff" stop-opacity=".9375"/>
+      <stop offset=".3555" stop-color="#fefeff" stop-opacity=".8993"/>
+      <stop offset=".3973" stop-color="#fefeff" stop-opacity=".8473"/>
+      <stop offset=".4392" stop-color="#fefeff" stop-opacity=".7804"/>
+      <stop offset=".481" stop-color="#fefeff" stop-opacity=".699"/>
+      <stop offset=".5228" stop-color="#fefeff" stop-opacity=".6053"/>
+      <stop offset=".5647" stop-color="#fefeff" stop-opacity=".5036"/>
+      <stop offset=".6065" stop-color="#fefeff" stop-opacity=".3998"/>
+      <stop offset=".6483" stop-color="#fefeff" stop-opacity=".3006"/>
+      <stop offset=".6901" stop-color="#fefeff" stop-opacity=".2123"/>
+      <stop offset=".732" stop-color="#fefeff" stop-opacity=".1397"/>
+      <stop offset=".7738" stop-color="#fefeff" stop-opacity=".0848"/>
+      <stop offset=".8156" stop-color="#fefeff" stop-opacity=".0471"/>
+      <stop offset=".8574" stop-color="#fefeff" stop-opacity=".0236"/>
+      <stop offset="1" stop-color="#fefeff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bluesky-light-4-left" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(-161.455 -120.843 -87.513 116.924 333.191 680.549)" href="#bluesky-light-4-right"/>
+    <radialGradient id="bluesky-light-5-right" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(-11.892 -281.488 146.253 -6.179 622.557 577.288)">
+      <stop offset="0" stop-color="#fefeff" stop-opacity=".4629"/>
+      <stop offset=".3774" stop-color="#fefeff" stop-opacity=".4619"/>
+      <stop offset=".4211" stop-color="#fefeff" stop-opacity=".4603"/>
+      <stop offset=".4649" stop-color="#fefeff" stop-opacity=".457"/>
+      <stop offset=".5087" stop-color="#fefeff" stop-opacity=".4507"/>
+      <stop offset=".5524" stop-color="#fefeff" stop-opacity=".4391"/>
+      <stop offset=".5962" stop-color="#fefeff" stop-opacity=".4193"/>
+      <stop offset=".6399" stop-color="#fefeff" stop-opacity=".3876"/>
+      <stop offset=".6837" stop-color="#fefeff" stop-opacity=".3409"/>
+      <stop offset=".7275" stop-color="#fefeff" stop-opacity=".278"/>
+      <stop offset=".7712" stop-color="#fefeff" stop-opacity=".203"/>
+      <stop offset=".815" stop-color="#fefeff" stop-opacity=".1263"/>
+      <stop offset=".8587" stop-color="#fefeff" stop-opacity=".0628"/>
+      <stop offset=".9025" stop-color="#fefeff" stop-opacity=".0229"/>
+      <stop offset=".9462" stop-color="#fefeff" stop-opacity=".0055"/>
+      <stop offset=".99" stop-color="#fefeff" stop-opacity=".0007"/>
+      <stop offset="1" stop-color="#fefeff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bluesky-light-5-left" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(11.892 -281.488 -146.253 -6.179 400.943 577.288)" href="#bluesky-light-5-right"/>
+    <radialGradient id="bluesky-light-6-right" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(35.656 -222.049 149.693 24.037 780.308 264.564)">
+      <stop offset="0" stop-color="#fefeff" stop-opacity=".9911"/>
+      <stop offset=".2773" stop-color="#fefeff" stop-opacity=".9597"/>
+      <stop offset=".32" stop-color="#fefeff" stop-opacity=".9347"/>
+      <stop offset=".3626" stop-color="#fefeff" stop-opacity=".8976"/>
+      <stop offset=".4053" stop-color="#fefeff" stop-opacity=".8462"/>
+      <stop offset=".4479" stop-color="#fefeff" stop-opacity=".7792"/>
+      <stop offset=".4906" stop-color="#fefeff" stop-opacity=".6967"/>
+      <stop offset=".5333" stop-color="#fefeff" stop-opacity=".6011"/>
+      <stop offset=".5759" stop-color="#fefeff" stop-opacity=".4968"/>
+      <stop offset=".6186" stop-color="#fefeff" stop-opacity=".3902"/>
+      <stop offset=".6612" stop-color="#fefeff" stop-opacity=".2887"/>
+      <stop offset=".7039" stop-color="#fefeff" stop-opacity=".1994"/>
+      <stop offset=".7466" stop-color="#fefeff" stop-opacity=".1272"/>
+      <stop offset=".7892" stop-color="#fefeff" stop-opacity=".0742"/>
+      <stop offset=".8319" stop-color="#fefeff" stop-opacity=".0391"/>
+      <stop offset=".8745" stop-color="#fefeff" stop-opacity=".0184"/>
+      <stop offset="1" stop-color="#fefeff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bluesky-light-6-left" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(-35.656 -222.049 -149.693 24.037 243.192 264.564)" href="#bluesky-light-6-right"/>
+    <filter id="bluesky-glass-shadow" x="0" y="0" width="1024" height="1024" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="48.3"/>
+      <feOffset dy="46.4" result="shadow-alpha"/>
       <feFlood flood-color="#001953" flood-opacity=".457"/>
       <feComposite in2="shadow-alpha" operator="in"/>
     </filter>
-    <filter id="bluesky-butterfly-halo" x="0" y="0" width="32" height="32" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="0.10222"/>
-      <feOffset dy="0.02973"/>
-    </filter>
-    <linearGradient id="bluesky-butterfly-fade" x1="0" y1="18.9688" x2="0" y2="19.8750" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/>
-    </linearGradient>
-    <mask id="bluesky-halo-fade" x="0" y="0" width="32" height="32" maskUnits="userSpaceOnUse">
-      <path fill="url(#bluesky-butterfly-fade)" d="M0 0h32v32H0z"/>
-    </mask>
-    <filter id="bluesky-butterfly-shading" x="0" y="0" width="32" height="32" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="0.19529"/>
-      <feOffset dx="-.02" dy="-0.86325"/>
-      <feComponentTransfer result="near-alpha"><feFuncA type="linear" slope="-1" intercept="1"/></feComponentTransfer>
-      <feFlood flood-color="#0097ff" flood-opacity="0.09502" result="near-color"/>
-      <feComposite in="near-color" in2="near-alpha" operator="in" result="near-tint"/>
-      <feGaussianBlur in="SourceGraphic" stdDeviation="0.02656" result="glyph"/>
-      <feComposite in="near-tint" in2="glyph" operator="atop" result="near-shaded"/>
-      <feGaussianBlur in="SourceAlpha" stdDeviation="0.79117"/>
-      <feOffset dy="-1.2655"/>
-      <feComponentTransfer result="broad-alpha"><feFuncA type="linear" slope="-1" intercept="1"/></feComponentTransfer>
-      <feFlood flood-color="#0072ff" flood-opacity="0.4945" result="broad-color"/>
-      <feComposite in="broad-color" in2="broad-alpha" operator="in" result="broad-tint"/>
-      <feComposite in="broad-tint" in2="near-shaded" operator="atop"/>
-    </filter>
   </defs>
   <path fill="url(#bluesky-unmasked__a)" d="M0 0h32v32H0z"/>
-  <use href="#bluesky-butterfly" filter="url(#bluesky-butterfly-shadow)" data-variant="glass"/>
-  <g mask="url(#bluesky-halo-fade)" data-variant="glass"><use href="#bluesky-butterfly" filter="url(#bluesky-butterfly-halo)"/></g>
-  <use href="#bluesky-butterfly" filter="url(#bluesky-butterfly-shading)" data-flat-filter=""/>
+  <g transform="scale(.03125)" data-variant="glass">
+    <!-- Registered outline and wing gradients from the vector bundle. -->
+    <use href="#bluesky-glass-outline" filter="url(#bluesky-glass-shadow)"/>
+    <use href="#bluesky-glass-outline" fill="url(#bluesky-edge)"/>
+    <use href="#bluesky-glass-outline" fill="url(#bluesky-light-1-right)"/>
+    <use href="#bluesky-glass-outline" fill="url(#bluesky-light-1-left)"/>
+    <use href="#bluesky-glass-outline" fill="url(#bluesky-light-2-right)"/>
+    <use href="#bluesky-glass-outline" fill="url(#bluesky-light-2-left)"/>
+    <use href="#bluesky-glass-outline" fill="url(#bluesky-light-3-right)"/>
+    <use href="#bluesky-glass-outline" fill="url(#bluesky-light-3-left)"/>
+    <use href="#bluesky-glass-outline" fill="url(#bluesky-light-4-right)"/>
+    <use href="#bluesky-glass-outline" fill="url(#bluesky-light-4-left)"/>
+    <use href="#bluesky-glass-outline" fill="url(#bluesky-light-5-right)"/>
+    <use href="#bluesky-glass-outline" fill="url(#bluesky-light-5-left)"/>
+    <use href="#bluesky-glass-outline" fill="url(#bluesky-light-6-right)"/>
+    <use href="#bluesky-glass-outline" fill="url(#bluesky-light-6-left)"/>
+  </g>
+  <use href="#bluesky-butterfly" data-variant="flat"/>
 </svg>

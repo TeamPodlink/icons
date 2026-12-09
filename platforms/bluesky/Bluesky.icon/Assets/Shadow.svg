@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="shadow-1-right" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(77.784 -340.433 202.124 46.182 654.589 500.217)">
+      <stop offset="0" stop-color="#014aaf" stop-opacity=".8421"/>
+      <stop offset=".2074" stop-color="#014aaf" stop-opacity=".7801"/>
+      <stop offset=".2337" stop-color="#014aaf" stop-opacity=".7561"/>
+      <stop offset=".2599" stop-color="#014aaf" stop-opacity=".7275"/>
+      <stop offset=".2862" stop-color="#014aaf" stop-opacity=".6944"/>
+      <stop offset=".3125" stop-color="#014aaf" stop-opacity=".657"/>
+      <stop offset=".3388" stop-color="#014aaf" stop-opacity=".6159"/>
+      <stop offset=".3651" stop-color="#014aaf" stop-opacity=".5714"/>
+      <stop offset=".3913" stop-color="#014aaf" stop-opacity=".5245"/>
+      <stop offset=".4176" stop-color="#014aaf" stop-opacity=".476"/>
+      <stop offset=".4439" stop-color="#014aaf" stop-opacity=".4267"/>
+      <stop offset=".4702" stop-color="#014aaf" stop-opacity=".3777"/>
+      <stop offset=".4964" stop-color="#014aaf" stop-opacity=".3298"/>
+      <stop offset=".5227" stop-color="#014aaf" stop-opacity=".284"/>
+      <stop offset=".549" stop-color="#014aaf" stop-opacity=".241"/>
+      <stop offset=".5753" stop-color="#014aaf" stop-opacity=".2013"/>
+      <stop offset=".6015" stop-color="#014aaf" stop-opacity=".1655"/>
+      <stop offset=".6278" stop-color="#014aaf" stop-opacity=".1338"/>
+      <stop offset=".6541" stop-color="#014aaf" stop-opacity=".1064"/>
+      <stop offset="1" stop-color="#014aaf" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shadow-1-left" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(-77.784 -340.433 -202.124 46.182 368.911 500.217)" href="#shadow-1-right"/>
+    <radialGradient id="shadow-2-right" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(-157.864 -195.534 221.018 -178.438 675.309 756.224)">
+      <stop offset="0" stop-color="#014aaf" stop-opacity=".8087"/>
+      <stop offset=".1939" stop-color="#014aaf" stop-opacity=".7413"/>
+      <stop offset=".2184" stop-color="#014aaf" stop-opacity=".7175"/>
+      <stop offset=".243" stop-color="#014aaf" stop-opacity=".6897"/>
+      <stop offset=".2675" stop-color="#014aaf" stop-opacity=".6582"/>
+      <stop offset=".2921" stop-color="#014aaf" stop-opacity=".6233"/>
+      <stop offset=".3167" stop-color="#014aaf" stop-opacity=".5854"/>
+      <stop offset=".3412" stop-color="#014aaf" stop-opacity=".545"/>
+      <stop offset=".3658" stop-color="#014aaf" stop-opacity=".5028"/>
+      <stop offset=".3903" stop-color="#014aaf" stop-opacity=".4594"/>
+      <stop offset=".4149" stop-color="#014aaf" stop-opacity=".4156"/>
+      <stop offset=".4395" stop-color="#014aaf" stop-opacity=".3721"/>
+      <stop offset=".464" stop-color="#014aaf" stop-opacity=".3295"/>
+      <stop offset=".4886" stop-color="#014aaf" stop-opacity=".2885"/>
+      <stop offset=".5132" stop-color="#014aaf" stop-opacity=".2497"/>
+      <stop offset=".5377" stop-color="#014aaf" stop-opacity=".2135"/>
+      <stop offset=".5623" stop-color="#014aaf" stop-opacity=".1803"/>
+      <stop offset=".5868" stop-color="#014aaf" stop-opacity=".1503"/>
+      <stop offset=".6114" stop-color="#014aaf" stop-opacity=".1237"/>
+      <stop offset="1" stop-color="#014aaf" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shadow-2-left" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(157.864 -195.534 -221.018 -178.438 348.191 756.224)" href="#shadow-2-right"/>
+    <radialGradient id="shadow-3-right" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(205.315 -99.092 191.018 395.782 547.361 660.238)">
+      <stop offset="0" stop-color="#014aaf" stop-opacity=".6708"/>
+      <stop offset=".181" stop-color="#014aaf" stop-opacity=".6085"/>
+      <stop offset=".204" stop-color="#014aaf" stop-opacity=".5882"/>
+      <stop offset=".2269" stop-color="#014aaf" stop-opacity=".5651"/>
+      <stop offset=".2498" stop-color="#014aaf" stop-opacity=".5394"/>
+      <stop offset=".2728" stop-color="#014aaf" stop-opacity=".5112"/>
+      <stop offset=".2957" stop-color="#014aaf" stop-opacity=".4811"/>
+      <stop offset=".3187" stop-color="#014aaf" stop-opacity=".4493"/>
+      <stop offset=".3416" stop-color="#014aaf" stop-opacity=".4164"/>
+      <stop offset=".3645" stop-color="#014aaf" stop-opacity=".3828"/>
+      <stop offset=".3875" stop-color="#014aaf" stop-opacity=".349"/>
+      <stop offset=".4104" stop-color="#014aaf" stop-opacity=".3154"/>
+      <stop offset=".4333" stop-color="#014aaf" stop-opacity=".2826"/>
+      <stop offset=".4563" stop-color="#014aaf" stop-opacity=".2509"/>
+      <stop offset=".4792" stop-color="#014aaf" stop-opacity=".2207"/>
+      <stop offset=".5021" stop-color="#014aaf" stop-opacity=".1922"/>
+      <stop offset=".5251" stop-color="#014aaf" stop-opacity=".1658"/>
+      <stop offset=".548" stop-color="#014aaf" stop-opacity=".1416"/>
+      <stop offset=".571" stop-color="#014aaf" stop-opacity=".1197"/>
+      <stop offset="1" stop-color="#014aaf" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shadow-3-left" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(-205.315 -99.092 -191.018 395.782 476.139 660.238)" href="#shadow-3-right"/>
+    <radialGradient id="shadow-4-right" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(89.535 193.289 -362.273 167.812 633.564 612)">
+      <stop offset="0" stop-color="#014aaf" stop-opacity=".7236"/>
+      <stop offset=".1741" stop-color="#014aaf" stop-opacity=".6527"/>
+      <stop offset=".1962" stop-color="#014aaf" stop-opacity=".6306"/>
+      <stop offset=".2183" stop-color="#014aaf" stop-opacity=".6056"/>
+      <stop offset=".2403" stop-color="#014aaf" stop-opacity=".5781"/>
+      <stop offset=".2624" stop-color="#014aaf" stop-opacity=".5482"/>
+      <stop offset=".2845" stop-color="#014aaf" stop-opacity=".5165"/>
+      <stop offset=".3065" stop-color="#014aaf" stop-opacity=".4832"/>
+      <stop offset=".3286" stop-color="#014aaf" stop-opacity=".4489"/>
+      <stop offset=".3506" stop-color="#014aaf" stop-opacity=".4139"/>
+      <stop offset=".3727" stop-color="#014aaf" stop-opacity=".3788"/>
+      <stop offset=".3948" stop-color="#014aaf" stop-opacity=".344"/>
+      <stop offset=".4168" stop-color="#014aaf" stop-opacity=".31"/>
+      <stop offset=".4389" stop-color="#014aaf" stop-opacity=".277"/>
+      <stop offset=".461" stop-color="#014aaf" stop-opacity=".2456"/>
+      <stop offset=".483" stop-color="#014aaf" stop-opacity=".2158"/>
+      <stop offset=".5051" stop-color="#014aaf" stop-opacity=".1881"/>
+      <stop offset=".5272" stop-color="#014aaf" stop-opacity=".1625"/>
+      <stop offset=".5492" stop-color="#014aaf" stop-opacity=".1391"/>
+      <stop offset="1" stop-color="#014aaf" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shadow-4-left" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(-89.535 193.289 362.273 167.812 389.936 612)" href="#shadow-4-right"/>
+    <radialGradient id="shadow-5-right" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(223.646 74.355 -101.762 306.082 776.963 474.206)">
+      <stop offset="0" stop-color="#014aaf" stop-opacity=".7246"/>
+      <stop offset=".1799" stop-color="#014aaf" stop-opacity=".6567"/>
+      <stop offset=".2027" stop-color="#014aaf" stop-opacity=".6348"/>
+      <stop offset=".2254" stop-color="#014aaf" stop-opacity=".6098"/>
+      <stop offset=".2482" stop-color="#014aaf" stop-opacity=".582"/>
+      <stop offset=".271" stop-color="#014aaf" stop-opacity=".5517"/>
+      <stop offset=".2938" stop-color="#014aaf" stop-opacity=".5193"/>
+      <stop offset=".3166" stop-color="#014aaf" stop-opacity=".4851"/>
+      <stop offset=".3394" stop-color="#014aaf" stop-opacity=".4498"/>
+      <stop offset=".3622" stop-color="#014aaf" stop-opacity=".4137"/>
+      <stop offset=".385" stop-color="#014aaf" stop-opacity=".3774"/>
+      <stop offset=".4078" stop-color="#014aaf" stop-opacity=".3414"/>
+      <stop offset=".4305" stop-color="#014aaf" stop-opacity=".3061"/>
+      <stop offset=".4533" stop-color="#014aaf" stop-opacity=".2721"/>
+      <stop offset=".4761" stop-color="#014aaf" stop-opacity=".2397"/>
+      <stop offset=".4989" stop-color="#014aaf" stop-opacity=".2091"/>
+      <stop offset=".5217" stop-color="#014aaf" stop-opacity=".1807"/>
+      <stop offset=".5445" stop-color="#014aaf" stop-opacity=".1546"/>
+      <stop offset=".5673" stop-color="#014aaf" stop-opacity=".131"/>
+      <stop offset="1" stop-color="#014aaf" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shadow-5-left" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(-223.646 74.355 101.762 306.082 246.537 474.206)" href="#shadow-5-right"/>
+    <radialGradient id="shadow-6-right" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(163.775 146.449 -168.867 188.845 783.224 333.915)">
+      <stop offset="0" stop-color="#014aaf" stop-opacity=".5623"/>
+      <stop offset=".2021" stop-color="#014aaf" stop-opacity=".5188"/>
+      <stop offset=".2277" stop-color="#014aaf" stop-opacity=".5026"/>
+      <stop offset=".2533" stop-color="#014aaf" stop-opacity=".4834"/>
+      <stop offset=".2789" stop-color="#014aaf" stop-opacity=".4613"/>
+      <stop offset=".3045" stop-color="#014aaf" stop-opacity=".4366"/>
+      <stop offset=".3301" stop-color="#014aaf" stop-opacity=".4096"/>
+      <stop offset=".3557" stop-color="#014aaf" stop-opacity=".3805"/>
+      <stop offset=".3813" stop-color="#014aaf" stop-opacity=".35"/>
+      <stop offset=".4069" stop-color="#014aaf" stop-opacity=".3185"/>
+      <stop offset=".4325" stop-color="#014aaf" stop-opacity=".2866"/>
+      <stop offset=".4581" stop-color="#014aaf" stop-opacity=".2548"/>
+      <stop offset=".4837" stop-color="#014aaf" stop-opacity=".2238"/>
+      <stop offset=".5093" stop-color="#014aaf" stop-opacity=".194"/>
+      <stop offset=".5349" stop-color="#014aaf" stop-opacity=".166"/>
+      <stop offset=".5605" stop-color="#014aaf" stop-opacity=".14"/>
+      <stop offset=".5861" stop-color="#014aaf" stop-opacity=".1164"/>
+      <stop offset=".6118" stop-color="#014aaf" stop-opacity=".0953"/>
+      <stop offset=".6374" stop-color="#014aaf" stop-opacity=".0769"/>
+      <stop offset="1" stop-color="#014aaf" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shadow-6-left" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(-163.775 146.449 168.867 188.845 240.276 333.915)" href="#shadow-6-right"/>
+  </defs>
+  <path fill="url(#shadow-1-right)" d="M0 0h1024v1024H0z"/>
+  <path fill="url(#shadow-1-left)" d="M0 0h1024v1024H0z"/>
+  <path fill="url(#shadow-2-right)" d="M0 0h1024v1024H0z"/>
+  <path fill="url(#shadow-2-left)" d="M0 0h1024v1024H0z"/>
+  <path fill="url(#shadow-3-right)" d="M0 0h1024v1024H0z"/>
+  <path fill="url(#shadow-3-left)" d="M0 0h1024v1024H0z"/>
+  <path fill="url(#shadow-4-right)" d="M0 0h1024v1024H0z"/>
+  <path fill="url(#shadow-4-left)" d="M0 0h1024v1024H0z"/>
+  <path fill="url(#shadow-5-right)" d="M0 0h1024v1024H0z"/>
+  <path fill="url(#shadow-5-left)" d="M0 0h1024v1024H0z"/>
+  <path fill="url(#shadow-6-right)" d="M0 0h1024v1024H0z"/>
+  <path fill="url(#shadow-6-left)" d="M0 0h1024v1024H0z"/>
+</svg>
