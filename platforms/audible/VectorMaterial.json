@@ -25,5 +25,15 @@
         "after": 18.65
       }
     }
+  },
+  "currentRevision": {
+    "date": "2026-12-09",
+    "method": "Traced half-coverage edges and fitted the plate and baked halo to the shipped iPhone PNG. Rebuilt the specular rim around the fitted chevron.",
+    "rimSelector": "#audible-chevron",
+    "centralRmse": {
+      "svgVsMaster": 2.12,
+      "svgVsStore": 3.32,
+      "masterVsStore": 2.62
+    }
   }
 }

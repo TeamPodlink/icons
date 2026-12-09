@@ -6,7 +6,7 @@
   ],
   "url": "https://podcast.app",
   "added": "2023-02-06",
-  "flatSource": "official",
+  "flatSource": "drawn",
   "liquidGlass": {
     "bundles": [
       {
@@ -17,9 +17,9 @@
         "source": "flat-svg-split",
         "appStoreId": 1199070742,
         "hasDark": true,
-        "renderHash": "c8ccc28252f8",
+        "renderHash": "ecfd98a6c9e8",
         "recipe": true,
-        "rmse": 4.37
+        "rmse": 2.86
       }
     ]
   }

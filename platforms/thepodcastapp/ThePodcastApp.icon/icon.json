@@ -10,11 +10,11 @@
       },
       "layers": [
         {
-          "image-name": "icon.svg",
+          "image-name": "artwork.png",
           "name": "icon",
           "glass": false,
           "position": {
-            "scale": 32,
+            "scale": 1,
             "translation-in-points": [
               0,
               0

@@ -10654,3 +10654,54 @@ against their Default masters. The plain SVGs keep their brand colours.
 The 512 lightmap recipes score 2.21 for iCatcher, 2.50 for JioSaavn,
 2.38 for Fountain, 2.69 for Discord, 3.17 for RSSRadio (previously 3.51),
 and 1.70 for SoundCloud. Pandora's bundle still uses PNG layers.
+
+### Five podcast icons against their iPhone artwork (2026-12-09)
+
+The primary icons came from the current iPhone IPAs. The PNG names below
+are the 1024 px renditions in the apps’ asset catalogs.
+
+| Platform | Version (build) | Shipped primary |
+| --- | --- | --- |
+| Podcast Guru | 1.0.40 (135) | PNG `ic_launcher_white_bg.png` |
+| Podcast App | 7.26.0 (9828) | PNG `ItunesArtwork@2x.png` |
+| Audible | 4.83.1 (2049) | PNG `IOS_AppStore_1024x1024.png` |
+| The Podcast App | 3.0.641 (641) | PNG `Icon-App-1024x1024@1x.png` |
+| Xiaoyuzhou | 3.6.2 (5336) | Light, Dark, and Tinted `AppIcon` stacks |
+
+- Podcast Guru uses the developer’s paths. The flower was registered
+  separately from the microphone, which moved about 9 px left and 8 px
+  up at 1024 px. Both use the same transforms in the SVG and bundle.
+- Podcast App’s 584 × 606 px mark comes from cubic fits to the PNG’s
+  half-coverage contours. The cradle tips rise 31 px. The Default
+  bundle uses specular glass, 0.235 translucency, a `#FBFBFD` glyph fill,
+  and a neutral shadow at 0.50. The glass SVG carries the sampled fade,
+  a rim, and a shadow fitted at dy 32, σ 20, opacity 0.115. The plain SVG
+  uses white on `#354FEE`.
+- Audible’s four contours come from the PNG’s half-coverage edges.
+  The chevron spans 820 × 504 px including the arcs. The plate keeps the
+  diagonal as an SVG layer. The baked halo uses opacity contours from
+  two Gaussian fits to the catalog shadow (σ 6 and 23 px at 1024 px). The Default chevron uses opaque specular glass. Its SVG
+  rim and fitted plate and halo use glass-variant markers.
+- The Podcast App’s bundle uses the catalog painting at its native
+  1024 px size. The SVG traces 128 colors on a 512 px working grid and
+  underpaints the same contours to close antialias seams. The new SVG
+  is about 807 KB. The 32 KB trace it replaces scored 18.60 against the
+  current listing.
+- Xiaoyuzhou’s `decanted` bundle preserves the four groups, appearance
+  artwork, and catalog refraction settings. The front orbit uses 0.50
+  translucency, and the globe uses 0.40 translucency and a layer-color
+  shadow at 0.80. The glass SVG fits the orbit’s fade and shadow and the
+  globe’s gradient and shadow from isolated renders. It rebuilds the
+  two foreground rims and samples the rear orbit’s softened glass
+  appearance through the globe.
+
+Central RGB RMSE uses the 60% crop of the 256 px downsampled renders.
+Bold recipe scores are the adopted 512 px bakes.
+
+| Platform | SVG vs. master | SVG vs. store | Master vs. store | Recipe 128 / 512 |
+| --- | ---: | ---: | ---: | --- |
+| Podcast Guru | 1.51 → 1.61 | 50.33 → 3.28 | 50.50 → 3.18 | 3.38 / **2.95** (was 3.33) |
+| Podcast App | 1.79 → 1.86 | 25.21 → 2.55 | 25.00 → 1.93 | 4.39 / **2.86** (was 4.37) |
+| Audible | 2.84 → 2.12 | 18.65 → 3.32 | 19.03 → 2.62 | 2.94 / **2.31** (was 3.16) |
+| The Podcast App | 0.76 → 4.83 | 18.60 → 4.80 | 18.65 → 0.62 | Retired 2.21 recipe after adopting the PNG |
+| Xiaoyuzhou | 4.66 → 4.82 | 16.02 → 4.87 | 16.09 → 1.67 | PNG layers are outside the baker’s supported inputs |

@@ -85,5 +85,23 @@
       "ids": "podcastapp-material-1-(layer|shadow)"
     },
     "appliedTo": "the flat as it was before the rim (git show e538925~1:platforms/podcastapp/<file>), passed with --src; the tool refuses a file that already carries one"
+  },
+  "currentRevision": {
+    "date": "2026-12-09",
+    "method": "Traced the iPhone mark, measured the glass fade and shadow again, and rebuilt the specular rim.",
+    "rimSelector": "#podcastapp-glyph",
+    "material": {
+      "translucency": 0.235,
+      "shadow": {
+        "dy": 32,
+        "sigma": 20,
+        "opacity": 0.115
+      }
+    },
+    "centralRmse": {
+      "svgVsMaster": 1.86,
+      "svgVsStore": 2.55,
+      "masterVsStore": 1.93
+    }
   }
 }

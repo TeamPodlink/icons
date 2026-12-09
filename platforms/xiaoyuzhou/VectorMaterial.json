@@ -121,5 +121,18 @@
     "ids": "xiaoyuzhou-specular-<n> (rim paths; -shade gradient when the plate is a gradient)",
     "appliedTo": "the flat as it was before the rim (git show e538925~1:platforms/xiaoyuzhou/<file>), passed with --src; the tool refuses a file that already carries one",
     "composition": "The globe takes shade from the plate. The foreground ring takes shade from the globe within its silhouette and from the plate outside it."
+  },
+  "currentRevision": {
+    "date": "2026-12-09",
+    "method": "Decanted the current four-group stack. Fitted the Default globe from isolated renders and included the softened back orbit through the glass. Rebuilt the foreground rims.",
+    "rimSelectors": [
+      "#xiaoyuzhou-material-1-layer",
+      "#xiaoyuzhou-material-2-layer"
+    ],
+    "centralRmse": {
+      "svgVsMaster": 4.82,
+      "svgVsStore": 4.87,
+      "masterVsStore": 1.67
+    }
   }
 }

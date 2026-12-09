@@ -15,12 +15,10 @@
         "title": "The Podcast App",
         "variant": null,
         "file": "ThePodcastApp.icon",
-        "source": "flat-svg",
+        "source": "appstore-artwork",
         "appStoreId": 6754806244,
         "playStoreId": "com.magnolia.thepodcastapp",
-        "renderHash": "d81d68a7ee8f",
-        "recipe": true,
-        "rmse": 2.21
+        "renderHash": "b4d5c23a5edd"
       }
     ]
   }

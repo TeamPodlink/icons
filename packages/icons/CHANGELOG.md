@@ -16,6 +16,9 @@
 - Match the Playapod reel, Goodpods headphones, and Hark arcs to the artwork shipped in their iPhone apps.
 - Use the shipped Discord and Snipd icon stacks to match the shading and rims in the default SVGs.
 - Refine the default iCatcher, JioSaavn, Pandora, Fountain, RSSRadio, and SoundCloud icons against their App Store artwork.
+- Match the Podcast Guru, Podcast App, Audible, and The Podcast App icons to their current iPhone artwork.
+- Adopt Xiaoyuzhou’s current iPhone icon stack and match its ring translucency and planet shading in the glass SVG.
+
 - Match LinkedIn's glyph contour to the iPhone icon and its default glass rim and shadow to the App Store artwork.
 - Match Patreon's glyph shading and YouTube's red plate, play cutout, and shading more closely to their App Store icons.
 - Match the Podcasts Tracker and Yoto icons to their current iOS artwork.
