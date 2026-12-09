@@ -15,10 +15,13 @@
         "title": "Bluesky",
         "variant": null,
         "file": "Bluesky.icon",
-        "source": "decanted",
+        "source": "flat-svg-split",
         "hasDark": true,
-        "renderHash": "52b85215cda3",
-        "appStoreId": 6444370199
+        "renderHash": "4ecaf26f541c",
+        "appStoreId": 6444370199,
+        "notes": "Intentional vector deviation. Fitted radial gradients shade the butterfly and cast its soft blue shadow in Default and Dark.",
+        "recipe": true,
+        "rmse": 1.51
       }
     ]
   }
