@@ -19,10 +19,10 @@
         "title": "Xiaoyuzhou",
         "variant": null,
         "file": "Xiaoyuzhou.icon",
-        "source": "flat-svg",
+        "source": "decanted",
         "appStoreId": 1488894313,
         "hasDark": true,
-        "renderHash": "24faff9638a6"
+        "renderHash": "da46cfaeeb61"
       }
     ]
   }

@@ -96,7 +96,6 @@ export const recipeSlugs = [
   "substack",
   "supercast",
   "supportingcast",
-  "thepodcastapp",
   "tidal",
   "tiktok",
   "truefans",

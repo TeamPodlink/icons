@@ -15,7 +15,10 @@ library applies the selected outer shape.
 The website manifest and press kit both provide PNGs. The press PNG and the
 App Store marketing image differ by 0.48 RGB RMSE per channel over the
 central 60% at 256 px. The linked Podcast Index image returned HTTP 403.
-The iOS catalog could not be inspected because `ipatool` was unavailable.
+The initial pass used the App Store PNG. On December 9, the iPhone
+3.0.641 (build 641) IPA confirmed a 1024 px PNG primary,
+`Icon-App-1024x1024@1x.png`, in `Assets.car`. The bundle uses that
+painting and the current SVG refits it with 128 contour colors.
 
 The Google Play APK was retrieved with apkeep. Android's `ic_launcher`
 for `com.magnolia.thepodcastapp` (3.0.660, version code 660) uses a
@@ -25,7 +28,7 @@ for `com.magnolia.thepodcastapp` (3.0.660, version code 660) uses a
 The developer publicly links the same App Store artwork in their
 [app listing submission](https://forums.commentcamarche.net/forum/affich-38317859-demande-d-ajout-d-un-logiciel-l-appli-podcast-the-podcast).
 
-The compact trace uses a 288 px Lanczos resize of the marketing PNG.
+The initial compact trace used a 288 px Lanczos resize of the marketing PNG.
 After bilateral smoothing, k-means in CIELAB assigns the image to 22
 color clusters. Components smaller than three working pixels
 are merged into neighboring regions. Smoothed marching contours are
@@ -57,5 +60,5 @@ Against the source in headless Chrome, RGB RMSE over the central 60% at
 | [Podcasts Tracker Google Play PNG](https://play-lh.googleusercontent.com/sMlNu5QI5T2dlwbJG58HRF1ExUHqOCTOnroRsxb7e1iHdIT9i6v6Ay1odbwkWTW2-QbZUS7V1VQIInt3EV4t=s0-br30) | `6348830777d764b40047d9fd25cfc5e45b8f5f8662fed164ee92a965e7152c97` |
 | [Podcasts Tracker App Store marketing PNG](https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/4e/5c/1d/4e5c1d17-2eed-c287-3c3f-78160c83b828/appicon-1x_U007emarketing-0-8-0-85-220-0.png/1024x1024bb.png) | `6a95afe923a1f58296c0c02357b594a789d8ec5fd0cc6c7d82d83429b4d6798b` |
 
-The [compact flat SVG for The Podcast App](../platforms/thepodcastapp/icon.svg)
-has SHA-256 `0c23450b374bddd52e1a261d5947cb548d9d1d25be9cd66ee9f059229f8d645b`.
+The [current flat SVG for The Podcast App](../platforms/thepodcastapp/icon.svg)
+has SHA-256 `5354278234094f10129786f59ef49b5ac9a50ab3e2026459d4e45631cc594605`.

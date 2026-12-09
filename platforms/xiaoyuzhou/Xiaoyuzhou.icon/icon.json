@@ -1,14 +1,63 @@
 {
+  "features": [
+    "refractivity"
+  ],
   "fill": {
-    "automatic-gradient": "srgb:0.00000,0.47800,1.00000,1.00000"
+    "automatic-gradient": "srgb:0.00000,0.47800,1.00000,1.00000",
+    "orientation": {
+      "start": {
+        "x": 0.5,
+        "y": 0
+      },
+      "stop": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "fill-specializations": [
+      {
+        "value": {
+          "automatic-gradient": "srgb:0.00000,0.47800,1.00000,1.00000",
+          "orientation": {
+            "start": {
+              "x": 0.5,
+              "y": 0
+            },
+            "stop": {
+              "x": 0.5,
+              "y": 1
+            }
+          }
+        }
+      },
+      {
+        "appearance": "dark",
+        "value": {
+          "linear-gradient": [
+            "gray:0.19200,1.00000",
+            "gray:0.07800,1.00000"
+          ],
+          "orientation": {
+            "start": {
+              "x": 0.5,
+              "y": 0
+            },
+            "stop": {
+              "x": 0.5,
+              "y": 1
+            }
+          }
+        }
+      }
+    ]
   },
   "groups": [
     {
-      "blend-mode": "normal",
-      "blur-material": 0.5,
       "hidden": false,
       "layers": [
         {
+          "image-name": "line1.svg",
+          "name": "line1",
           "fill-specializations": [
             {
               "appearance": "tinted",
@@ -17,85 +66,138 @@
               }
             }
           ],
-          "name": "line1",
-          "image-name-specializations": [
+          "opacity-specializations": [
             {
-              "value": "line1.svg"
+              "value": 1
             },
             {
               "appearance": "dark",
-              "value": "line1_dark.svg"
+              "value": 0
             }
           ],
-          "glass": true
-        }
-      ],
-      "lighting": "individual",
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.5
-      },
-      "specular": true,
-      "translucency-specializations": [
-        {
-          "value": {
-            "enabled": true,
-            "value": 0
-          }
-        },
-        {
-          "appearance": "dark",
-          "value": {
-            "enabled": true,
-            "value": 0.5
-          }
-        },
-        {
-          "appearance": "tinted",
-          "value": {
-            "enabled": true,
-            "value": 0.5
-          }
-        }
-      ],
-      "name": "Outer orbit"
-    },
-    {
-      "blend-mode": "normal",
-      "blur-material-specializations": [
-        {
-          "value": 0.3
-        },
-        {
-          "appearance": "dark",
-          "value": 0.2
-        },
-        {
-          "appearance": "tinted",
-          "value": 0.6
-        }
-      ],
-      "hidden": false,
-      "layers": [
-        {
-          "image-name": "theme_line_dark_tint.svg",
-          "name": "Planet outline",
-          "glass": true,
-          "hidden-specializations": [
+          "glass-specializations": [
             {
               "value": true
             },
             {
               "appearance": "dark",
               "value": false
-            },
-            {
-              "appearance": "tinted",
-              "value": false
             }
           ]
         },
         {
+          "image-name": "line1_dark.png",
+          "name": "line1_dark",
+          "opacity-specializations": [
+            {
+              "value": 0
+            },
+            {
+              "appearance": "dark",
+              "value": 1
+            }
+          ],
+          "glass-specializations": [
+            {
+              "value": false
+            },
+            {
+              "appearance": "dark",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "blend-mode": "normal",
+      "shadow-specializations": [
+        {
+          "value": {
+            "kind": "neutral",
+            "opacity": 0.5
+          }
+        },
+        {
+          "appearance": "dark",
+          "value": {
+            "kind": "neutral",
+            "opacity": 0.8
+          }
+        }
+      ],
+      "lighting": "individual",
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.5
+      },
+      "refractivity-specializations": [
+        {
+          "value": {
+            "enabled": true,
+            "strength": 0.2561,
+            "depth": 0
+          }
+        },
+        {
+          "appearance": "dark",
+          "value": {
+            "enabled": true,
+            "strength": 0.0763,
+            "depth": 0.332
+          }
+        }
+      ],
+      "name": "Outer orbit"
+    },
+    {
+      "hidden": false,
+      "layers": [
+        {
+          "image-name": "theme_line_dark_tint.svg",
+          "name": "theme_line_dark_tint",
+          "blend-mode-specializations": [
+            {
+              "value": "normal"
+            },
+            {
+              "appearance": "dark",
+              "value": "lighten"
+            },
+            {
+              "appearance": "tinted",
+              "value": "lighten"
+            }
+          ],
+          "opacity-specializations": [
+            {
+              "value": 0
+            },
+            {
+              "appearance": "dark",
+              "value": 1
+            },
+            {
+              "appearance": "tinted",
+              "value": 1
+            }
+          ],
+          "glass-specializations": [
+            {
+              "value": false
+            },
+            {
+              "appearance": "dark",
+              "value": true
+            },
+            {
+              "appearance": "tinted",
+              "value": true
+            }
+          ]
+        },
+        {
+          "image-name": "theme.svg",
+          "name": "theme",
           "fill-specializations": [
             {
               "appearance": "tinted",
@@ -107,34 +209,76 @@
               }
             }
           ],
-          "name": "theme",
           "opacity-specializations": [
             {
               "value": 1
             },
             {
               "appearance": "dark",
-              "value": 0.85
+              "value": 0
             }
           ],
-          "image-name-specializations": [
+          "glass-specializations": [
             {
-              "value": "theme.svg"
+              "value": true
             },
             {
               "appearance": "dark",
-              "value": "theme_dark.svg"
+              "value": false
+            }
+          ]
+        },
+        {
+          "image-name": "theme_dark.png",
+          "name": "theme_dark",
+          "opacity-specializations": [
+            {
+              "value": 0
+            },
+            {
+              "appearance": "dark",
+              "value": 0.8
             }
           ],
-          "glass": true
+          "glass-specializations": [
+            {
+              "value": false
+            },
+            {
+              "appearance": "dark",
+              "value": true
+            },
+            {
+              "appearance": "tinted",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "blend-mode": "normal",
+      "shadow-specializations": [
+        {
+          "value": {
+            "kind": "layer-color",
+            "opacity": 0.8
+          }
+        },
+        {
+          "appearance": "dark",
+          "value": {
+            "kind": "neutral",
+            "opacity": 1
+          }
+        },
+        {
+          "appearance": "tinted",
+          "value": {
+            "kind": "neutral",
+            "opacity": 1
+          }
         }
       ],
       "lighting": "individual",
-      "name": "Planet",
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.5
-      },
       "specular": true,
       "translucency-specializations": [
         {
@@ -157,13 +301,49 @@
             "value": 0
           }
         }
-      ]
+      ],
+      "refractivity-specializations": [
+        {
+          "value": {
+            "enabled": true,
+            "strength": 0.8559,
+            "depth": 0.2765
+          }
+        },
+        {
+          "appearance": "dark",
+          "value": {
+            "enabled": true,
+            "strength": 0.5339,
+            "depth": 0.3573
+          }
+        },
+        {
+          "appearance": "tinted",
+          "value": {
+            "enabled": true,
+            "strength": 0.8318,
+            "depth": 0.1552
+          }
+        }
+      ],
+      "blur-material-specializations": [
+        {
+          "value": 0.2
+        },
+        {
+          "appearance": "dark",
+          "value": 0.1
+        }
+      ],
+      "name": "Planet"
     },
     {
-      "blend-mode": "normal",
       "hidden": false,
       "layers": [
         {
+          "image-name": "line2.svg",
+          "name": "line2",
           "fill-specializations": [
             {
               "appearance": "tinted",
@@ -172,30 +352,60 @@
               }
             }
           ],
-          "name": "line2",
-          "image-name-specializations": [
+          "opacity-specializations": [
             {
-              "value": "line2.svg"
+              "value": 1
             },
             {
               "appearance": "dark",
-              "value": "line2_dark.svg"
+              "value": 0
             }
           ],
-          "glass": true
+          "glass-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "dark",
+              "value": false
+            }
+          ]
+        },
+        {
+          "image-name": "line2_dark.png",
+          "name": "line2_dark",
+          "opacity-specializations": [
+            {
+              "value": 0
+            },
+            {
+              "appearance": "dark",
+              "value": 1
+            }
+          ],
+          "glass-specializations": [
+            {
+              "value": false
+            },
+            {
+              "appearance": "dark",
+              "value": true
+            }
+          ]
         }
       ],
-      "lighting": "individual",
+      "blend-mode": "normal",
       "shadow": {
         "kind": "neutral",
         "opacity": 0.5
       },
+      "lighting": "individual",
       "specular": true,
       "translucency-specializations": [
         {
           "value": {
             "enabled": true,
-            "value": 0.5
+            "value": 0.3
           }
         },
         {
@@ -209,44 +419,108 @@
       "name": "Inner orbit"
     },
     {
-      "blend-mode": "normal",
       "hidden": false,
       "layers": [
         {
-          "hidden": false,
+          "image-name": "bg.png",
           "name": "bg",
-          "position-specializations": [
+          "opacity-specializations": [
             {
-              "value": {
-                "scale": 1,
-                "translation-in-points": [
-                  0,
-                  0
-                ]
-              }
-            }
-          ],
-          "image-name-specializations": [
-            {
-              "value": "bg.svg"
+              "value": 1
             },
             {
               "appearance": "dark",
-              "value": "bg_dark.svg"
+              "value": 0
             },
             {
               "appearance": "tinted",
-              "value": "bg_tint.svg"
+              "value": 0
             }
           ],
-          "glass": true
+          "glass-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "dark",
+              "value": false
+            },
+            {
+              "appearance": "tinted",
+              "value": false
+            }
+          ]
+        },
+        {
+          "image-name": "bg_dark.png",
+          "name": "bg_dark",
+          "opacity-specializations": [
+            {
+              "value": 1
+            },
+            {
+              "appearance": "tinted",
+              "value": 0
+            }
+          ],
+          "glass-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "tinted",
+              "value": false
+            }
+          ]
+        },
+        {
+          "image-name": "bg_tint.svg",
+          "name": "bg_tint",
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "srgb:0.00000,0.47800,1.00000,1.00000"
+              }
+            }
+          ],
+          "opacity-specializations": [
+            {
+              "value": 0
+            },
+            {
+              "appearance": "tinted",
+              "value": 1
+            }
+          ],
+          "glass-specializations": [
+            {
+              "value": false
+            },
+            {
+              "appearance": "tinted",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "blend-mode": "normal",
+      "shadow-specializations": [
+        {
+          "value": {
+            "kind": "neutral",
+            "opacity": 0.5
+          }
+        },
+        {
+          "appearance": "tinted",
+          "value": {
+            "kind": "neutral",
+            "opacity": 0
+          }
         }
       ],
       "lighting": "individual",
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.5
-      },
       "specular": true,
       "translucency-specializations": [
         {

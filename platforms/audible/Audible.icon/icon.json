@@ -31,10 +31,6 @@
   "groups": [
     {
       "hidden": false,
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.5
-      },
       "blend-mode": "normal",
       "lighting": "individual",
       "specular": true,
@@ -53,6 +49,21 @@
               0,
               0
             ]
+          }
+        }
+      ],
+      "shadow-specializations": [
+        {
+          "value": {
+            "kind": "neutral",
+            "opacity": 0
+          }
+        },
+        {
+          "appearance": "dark",
+          "value": {
+            "kind": "neutral",
+            "opacity": 0.5
           }
         }
       ]

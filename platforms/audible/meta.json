@@ -7,7 +7,7 @@
   "guidelinesUrl": "https://www.audible.com/about/newsroom/audible-assets",
   "url": "https://audible.com",
   "added": "2024-01-12",
-  "flatSource": "official",
+  "flatSource": "drawn",
   "liquidGlass": {
     "bundles": [
       {
@@ -16,11 +16,11 @@
         "variant": null,
         "file": "Audible.icon",
         "hasDark": true,
-        "source": "official-svg",
+        "source": "flat-svg-split",
         "appStoreId": 379693831,
-        "renderHash": "381604ed385a",
+        "renderHash": "546c97c33dff",
         "recipe": true,
-        "rmse": 3.16
+        "rmse": 2.31
       }
     ]
   }
