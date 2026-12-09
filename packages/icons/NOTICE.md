@@ -235,3 +235,12 @@ of each owner and falls outside the package's MIT code license.
 
 See docs/podcast-platform-icons.md for source URLs, SHA-256 hashes, and
 comparisons with the distributed artwork.
+
+## Subscribe on Android
+
+Google created the 3D Android head used in the glass variant and shares it
+under Creative Commons Attribution 3.0 Unported. The icon places the head
+on a white 32×32 canvas, prefixes SVG IDs, and uses white fills in the alpha
+masks for compatibility with Icon Composer.
+[Source artwork](https://developer.android.com/static/images/brand/android-head_3D.svg),
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).

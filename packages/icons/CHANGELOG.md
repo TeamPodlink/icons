@@ -22,6 +22,7 @@
 - Refine the shadows in Overcast's default glass variant to match its shipped iOS icon.
 - Match the shadows and lighting in the default WhatsApp, PeerTube, Venmo, and Rumble icons more closely to their App Store artwork.
 - Refine the glass glyph shading in Instagram, the dark plate gradient in Threads, and the glyph shadow in Podcast Republic.
+- Refine Moon FM’s chevron lighting and Xiaoyuzhou’s orbit shading, and use Google’s shaded Android head in the default Subscribe on Android icon.
 
 ### Breaking
 
