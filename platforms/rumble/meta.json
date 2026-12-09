@@ -7,6 +7,7 @@
   ],
   "url": "https://rumble.com",
   "added": "2026-10-25",
+  "flatSource": "drawn",
   "liquidGlass": {
     "bundles": [
       {
@@ -17,9 +18,9 @@
         "source": "flat-svg-split",
         "appStoreId": 1518427877,
         "hasDark": true,
-        "renderHash": "51cd0b2b95a7",
+        "renderHash": "c046a43dcb76",
         "recipe": true,
-        "rmse": 1.16
+        "rmse": 1.02
       }
     ]
   }
