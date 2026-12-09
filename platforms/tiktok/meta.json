@@ -7,6 +7,7 @@
   ],
   "url": "https://www.tiktok.com",
   "added": "2026-10-25",
+  "flatSource": "drawn",
   "liquidGlass": {
     "bundles": [
       {
@@ -17,9 +18,9 @@
         "source": "flat-svg",
         "appStoreId": 835599320,
         "hasDark": false,
-        "renderHash": "02eaeb35f481",
+        "renderHash": "be4a2d4933f2",
         "recipe": true,
-        "rmse": 2.44
+        "rmse": 2.22
       }
     ]
   }

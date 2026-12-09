@@ -3,20 +3,26 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { sourceVariant } from '../../scripts/variants.js'
 import * as core from './index.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..')
 const hash = (value: string) => createHash('sha256').update(value).digest('hex')
-const source = (id: string) =>
-  new DOMParser().parseFromString(
-    readFileSync(join(root, `../../platforms/${id}/icon.svg`), 'utf8'),
+const source = (id: string, variant?: 'flat') => {
+  const svg = readFileSync(join(root, `../../platforms/${id}/icon.svg`), 'utf8')
+  return new DOMParser().parseFromString(
+    variant ? sourceVariant(svg, variant) : svg,
     'image/svg+xml',
   )
+}
 
 describe('NPR and BBC Sounds', () => {
-  it('keeps the official NPR logo paths and colors on a white plate', () => {
-    const document = source('npr')
-    expect(document.querySelector('image, filter, parsererror')).toBeNull()
+  it('keeps the official NPR logo paths and colors in the flat variant', () => {
+    const document = source('npr', 'flat')
+    expect(
+      document.querySelector('image, filter, linearGradient, radialGradient, parsererror'),
+    ).toBeNull()
+    expect(document.querySelectorAll('svg > rect')).toHaveLength(1)
     expect(document.querySelector('svg > rect')?.getAttribute('fill')).toBe('#fff')
     const paths = [...document.querySelectorAll('g > path')]
     expect(paths.map((path) => path.getAttribute('fill'))).toEqual([

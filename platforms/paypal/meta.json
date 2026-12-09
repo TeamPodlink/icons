@@ -6,7 +6,7 @@
   ],
   "url": "https://www.paypal.com",
   "added": "2026-10-26",
-  "flatSource": "official",
+  "flatSource": "drawn",
   "guidelinesUrl": "https://newsroom.paypal-corp.com/media-resources",
   "liquidGlass": {
     "bundles": [
@@ -18,9 +18,9 @@
         "source": "flat-svg-split",
         "appStoreId": 283646709,
         "hasDark": true,
-        "renderHash": "508c01478261",
+        "renderHash": "5ee30f952ead",
         "recipe": true,
-        "rmse": 1.5
+        "rmse": 1.48
       }
     ]
   }
