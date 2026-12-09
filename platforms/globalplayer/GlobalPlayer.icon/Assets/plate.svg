@@ -1,1 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="globalplayer-plate" x1="11.59" x2="-15.38" y1="-15.38" y2="20.41" gradientUnits="userSpaceOnUse"><stop stop-color="#096EFF"/><stop offset="0.25" stop-color="#1987FF"/><stop offset="0.5" stop-color="#2FA9FF"/><stop offset="0.75" stop-color="#266CFF"/><stop offset="1" stop-color="#276CFF"/></linearGradient></defs><rect width="32" height="32" fill="url(#globalplayer-plate)"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="globalplayer-plate-base" x1="0" y1="0" x2="0" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0F76FF"/>
+      <stop offset="0.5" stop-color="#137EFF"/>
+      <stop offset="1" stop-color="#1F99FF"/>
+    </linearGradient>
+    <radialGradient id="globalplayer-plate-top-left" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(2.767 -10.520) rotate(-9.64) scale(20.668 48.781)">
+      <stop offset="0.4141" stop-color="#38AEFF"/>
+      <stop offset="1" stop-color="#38AEFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="globalplayer-plate-bottom-right" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(0.225 48.000) rotate(36.50) scale(22.569 45.290)">
+      <stop offset="0.7686" stop-color="#30B5FF"/>
+      <stop offset="1" stop-color="#30B5FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="globalplayer-plate-bottom-left" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(10.707 33.328) rotate(67.48) scale(21.979 19.024)">
+      <stop offset="0.3381" stop-color="#2761FF"/>
+      <stop offset="1" stop-color="#2761FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#globalplayer-plate-base)" d="M0 0h32v32H0z"/>
+  <path fill="url(#globalplayer-plate-top-left)" d="M0 0h32v32H0z"/>
+  <path fill="url(#globalplayer-plate-bottom-right)" d="M0 0h32v32H0z"/>
+  <path fill="url(#globalplayer-plate-bottom-left)" d="M0 0h32v32H0z"/>
+</svg>

@@ -10418,3 +10418,39 @@ leave all 12 plain static SVGs byte-identical. Facebook's Dark and Tinted
 renders also match their baselines. Rebakes used `build-recipes.mjs
 --rebake --lm-res 256 --only <id>` for Cash App, Twitch, and LiSTNR, and
 `--lm-res 512` for Facebook. All four recipes cleared `--adopt 3`.
+
+## Five App Store background checks (2026-12-08)
+
+All five listing PNGs have transparent corners. Plate fits used opaque
+sRGB pixels at least 45 px inside the icon edge, with each glyph and its
+shadow masked out at 1024 px.
+
+- RSSRadio and KKBOX have two-stop vertical ramps with roughly 10% held
+  at the top and bottom. The listings have a steeper ramp than the
+  previous canvases. Both SVG variants and the Default bundles now use
+  the measured ramps. The canvas also supplies the Dark glyph tint.
+- Global Player's five-stop diagonal put both bright lobes on the same
+  axis. A three-stop vertical base plus three elliptical radial gradients
+  restores the upper-left and lower-right bright lobes and the lower-left
+  shade. Both SVG variants and the bundle's plate layer carry the fit.
+  The bundle adds one encoded red level to the stops to account for the
+  difference between the CoreSVG and browser renders.
+- Podcasts Tracker's developer vector and our bundle use the Android
+  45° purple ramp. The iOS plate is solid `#984BF6`, with a smaller
+  tower and a hard diagonal shadow. Yoto's older iOS ramp has a dip and
+  rebound around 56–71% height. The current listing uses solid
+  `#F45134` behind a smaller face. A plate-only swap brought the bare
+  canvas closer in each case but raised central bundle-to-store RMSE
+  from 61.36 to 62.04 and from 46.65 to 47.40, respectively.
+
+| Platform | SVG Default vs. master | SVG Default vs. store | Master vs. store | Exposed plate, master vs. store |
+| --- | ---: | ---: | ---: | ---: |
+| RSSRadio | 1.98 → 1.92 | 5.92 → 5.60 | 5.67 → 5.39 | 3.22 → 1.06 |
+| Global Player | 0.78 → 0.70 | 5.04 → 3.75 | 5.03 → 3.81 | 8.49 → 1.38 |
+| KKBOX | 2.29 → 1.92 | 3.27 → 2.81 | 2.88 → 2.43 | 3.20 → 1.75 |
+
+Global Player's recipe rebaked at 1.54 RMSE and cleared `--adopt 3`.
+RSSRadio and KKBOX rebaked at 4.31 and 4.93 with the default settings,
+and 3.51 and 3.15 at `--lm-res 512`. Both recipes were retired under
+the 3.00 adoption limit. Their Default renders still come from the
+vector bundles.
