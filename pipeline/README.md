@@ -10705,3 +10705,11 @@ Bold recipe scores are the adopted 512 px bakes.
 | Audible | 2.84 → 2.12 | 18.65 → 3.32 | 19.03 → 2.62 | 2.94 / **2.31** (was 3.16) |
 | The Podcast App | 0.76 → 4.83 | 18.60 → 4.80 | 18.65 → 0.62 | Retired 2.21 recipe after adopting the PNG |
 | Xiaoyuzhou | 4.66 → 4.82 | 16.02 → 4.87 | 16.09 → 1.67 | PNG layers are outside the baker’s supported inputs |
+
+### The Podcast App removed (2026-12-09)
+
+The .icon audit adopted the shipped painting as the bundle. It also
+retraced the flat in 128 colours to keep flat vs master at 4.83. That
+trace was 807 KB, about 15× the next-largest flat. The maintainer chose
+to remove the platform instead, before any release.
+

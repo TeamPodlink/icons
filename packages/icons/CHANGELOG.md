@@ -4,7 +4,7 @@
 
 ### Added
 
-- Add Podlink, The Podcast App, SoundCarrot, and Podcasts Tracker to the core, React, and static icon exports.
+- Add Podlink, SoundCarrot, and Podcasts Tracker to the core, React, and static icon exports.
 - Add `Platform.categories` with the primary category first, the ordered `PLATFORM_CATEGORIES` list, the `PlatformCategory` type, and `getPlatformsByCategory()` to the core API. Categories: `podcasts`, `music`, `membership`, `support`, `social`, `video`, `resources`.
 - Added the `ios` shape to `PlatformIcon` and static `<id>-ios.svg` exports. The default remains `superellipse`.
 - Add Supercast, Memberful, Supporting Cast, Glow, and Acast+ to the core, React, and static icon exports.
@@ -16,7 +16,7 @@
 - Match the Playapod reel, Goodpods headphones, and Hark arcs to the artwork shipped in their iPhone apps.
 - Use the shipped Discord and Snipd icon stacks to match the shading and rims in the default SVGs.
 - Refine the default iCatcher, JioSaavn, Pandora, Fountain, RSSRadio, and SoundCloud icons against their App Store artwork.
-- Match the Podcast Guru, Podcast App, Audible, and The Podcast App icons to their current iPhone artwork.
+- Match the Podcast Guru, Podcast App, and Audible icons to their current iPhone artwork.
 - Adopt Xiaoyuzhou’s current iPhone icon stack and match its ring translucency and planet shading in the glass SVG.
 
 - Match LinkedIn's glyph contour to the iPhone icon and its default glass rim and shadow to the App Store artwork.

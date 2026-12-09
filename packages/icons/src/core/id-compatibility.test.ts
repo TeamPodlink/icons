@@ -33,7 +33,6 @@ const added = [
   'glow',
   'acastplus',
   'podlink',
-  'thepodcastapp',
   'soundcarrot',
   'podcaststracker',
 ]

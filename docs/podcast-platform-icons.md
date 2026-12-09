@@ -6,11 +6,14 @@ library applies the selected outer shape.
 | ID | Source and comparison | Flat treatment |
 | --- | --- | --- |
 | `podlink` | Podlink's first-party [site icon](https://github.com/TeamPodlink/podlink-v3/blob/f46a9abe979fa678e4d0e0117ff435074eeaa88e/src/app/icon.svg) | Replace the rounded plate with a full-bleed square in the original `#335FFF`. Keep the white glyph path and its placement verbatim. |
-| `thepodcastapp` | The App Store marketing image, [Google Play artwork](https://play.google.com/store/apps/details?id=com.magnolia.thepodcastapp), and [press PNG](https://thepodcastapp.dev/press) show a fox with a microphone and a headphone-wearing owl against blue. The gold owl and headphones on navy in [TeamPodlink/icons#6](https://github.com/TeamPodlink/icons/pull/6) and [TeamPodlink/badges#7](https://github.com/TeamPodlink/badges/issues/7) differ in subject, colors, and composition. | Replaced the candidate with a measured vector trace of the 1024 px App Store marketing image. `flatSource: drawn`. This entry identifies Magnolia Apps' The Podcast App, distinct from `podcastapp` at podcast.app. |
 | `soundcarrot` | The SVG in [TeamPodlink/badges#8](https://github.com/TeamPodlink/badges/pull/8) is byte-for-byte identical to the [official linking SVG](https://soundcarrot.com/icons/soundcarrot-icon-square.svg). Its carrot and indigo plate match the [web app's touch icon](https://soundcarrot.com/icons/icon-192-v3.png). | Remove the outer clip. Keep the `#4559B4` plate, mascot paths, colors, and placement. |
 | `podcaststracker` | Jonathan Antoine supplied the vector in [TeamPodlink/badges#9](https://github.com/TeamPodlink/badges/pull/9). The white broadcast tower and diagonal purple gradient match [Google Play](https://play.google.com/store/apps/details?id=com.jonathanantoine.Podcasts) and the vector lockup on the [developer site](https://jonathanantoine.com/podcast.html). The [iOS artwork](https://apps.apple.com/us/app/podcasts-tracker/id1450382384) has a smaller tower, a solid purple plate, and a long diagonal shadow. | Expand the developer's rounded plate to a square, retain the gradient and glyph paths at their supplied placement, and prefix the gradient ID. The diagonal gradient stays in the SVG layer in the Liquid Glass bundle. |
 
 ## The Podcast App source checks
+
+The Podcast App was removed from the collection on 2026-12-09, before any
+release. A faithful vector trace of its painted icon needed 807 KB.
+This section remains as a record.
 
 The website manifest and press kit both provide PNGs. The press PNG and the
 App Store marketing image differ by 0.48 RGB RMSE per channel over the
@@ -60,5 +63,4 @@ Against the source in headless Chrome, RGB RMSE over the central 60% at
 | [Podcasts Tracker Google Play PNG](https://play-lh.googleusercontent.com/sMlNu5QI5T2dlwbJG58HRF1ExUHqOCTOnroRsxb7e1iHdIT9i6v6Ay1odbwkWTW2-QbZUS7V1VQIInt3EV4t=s0-br30) | `6348830777d764b40047d9fd25cfc5e45b8f5f8662fed164ee92a965e7152c97` |
 | [Podcasts Tracker App Store marketing PNG](https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/4e/5c/1d/4e5c1d17-2eed-c287-3c3f-78160c83b828/appicon-1x_U007emarketing-0-8-0-85-220-0.png/1024x1024bb.png) | `6a95afe923a1f58296c0c02357b594a789d8ec5fd0cc6c7d82d83429b4d6798b` |
 
-The [current flat SVG for The Podcast App](../platforms/thepodcastapp/icon.svg)
-has SHA-256 `5354278234094f10129786f59ef49b5ac9a50ab3e2026459d4e45631cc594605`.
+The last flat SVG for The Podcast App had SHA-256 `5354278234094f10129786f59ef49b5ac9a50ab3e2026459d4e45631cc594605`.
