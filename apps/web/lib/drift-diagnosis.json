@@ -1894,17 +1894,17 @@
     "goodpods": {
       "primary": "floor",
       "causes": [],
-      "central": 1.29,
+      "central": 1.32,
       "glassLayers": 0,
       "specular": false,
       "struct": 0,
       "signed": [
         1,
         0.9,
-        0
+        0.1
       ],
       "lumaShare": 1,
-      "edgeShare": 0.45,
+      "edgeShare": 0.47,
       "plateShare": 0.54,
       "plateSigned": [
         1.6,
@@ -2312,24 +2312,24 @@
     "hark": {
       "primary": "floor",
       "causes": [],
-      "central": 1.12,
+      "central": 1.04,
       "glassLayers": 0,
       "specular": false,
       "struct": 0,
       "signed": [
         0.8,
         0.4,
-        0.2
+        0.1
       ],
-      "lumaShare": 0.9,
-      "edgeShare": 0.3,
-      "plateShare": 0.48,
+      "lumaShare": 0.91,
+      "edgeShare": 0.23,
+      "plateShare": 0.49,
       "plateSigned": [
         1.5,
         1.1,
-        1
+        0.7
       ],
-      "plateRmse": 1.25,
+      "plateRmse": 1.22,
       "glyphSigned": [
         0,
         -0.4,
@@ -2338,7 +2338,7 @@
       "filter": false,
       "fit": {
         "tx": 0,
-        "ty": -0.0156,
+        "ty": 0,
         "s": 1
       },
       "materialOff": null
@@ -3806,17 +3806,17 @@
     "playapod": {
       "primary": "floor",
       "causes": [],
-      "central": 0.59,
+      "central": 0.63,
       "glassLayers": 0,
       "specular": false,
       "struct": 0,
       "signed": [
         0,
-        0,
+        -0.1,
         0.2
       ],
-      "lumaShare": 0.96,
-      "edgeShare": 0.89,
+      "lumaShare": 1,
+      "edgeShare": 0.9,
       "plateShare": 0.11,
       "plateSigned": [
         0,
@@ -3832,7 +3832,7 @@
       "filter": false,
       "fit": {
         "tx": 0,
-        "ty": 0,
+        "ty": 0.0156,
         "s": 1
       },
       "materialOff": null

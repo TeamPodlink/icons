@@ -6,7 +6,7 @@
   ],
   "url": "https://harkaudio.com",
   "added": "2024-01-12",
-  "flatSource": "official",
+  "flatSource": "drawn",
   "liquidGlass": {
     "bundles": [
       {
@@ -17,9 +17,9 @@
         "source": "flat-svg-split",
         "appStoreId": 1540109137,
         "hasDark": true,
-        "renderHash": "5c78ef075cce",
+        "renderHash": "97c744752dfd",
         "recipe": true,
-        "rmse": 1.08
+        "rmse": 1.2
       }
     ]
   }

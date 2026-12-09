@@ -10534,3 +10534,45 @@ Central RMSE is 3.04 → 2.85 for SVG vs. master, 12.23 → 3.20 for SVG
 vs. App Store, and 11.60 → 1.79 for master vs. App Store. The default
 recipe bake scored 3.36. The adopted `--lm-res 512` bake scored 2.65
 (previous recipe 3.66).
+
+## Playapod, Goodpods, and Hark iPhone artwork (2026-12-09)
+
+The primary icon catalogs contain PNGs and no `IconImageStack`. Each
+1024 px Default rendition matches its refreshed App Store PNG pixel
+for pixel in sRGB. The listings are legacy squares. The review diff
+excludes the 4% canvas rim band, as in `/dev`.
+
+| Platform | iPhone version (build) | Catalog artwork |
+| --- | --- | --- |
+| Playapod | 2.6 (2602) | `AppIcon` → `ios-marketing.png` |
+| Goodpods | 5.12.0 (1006) | `AppIcon` → `AppIcon-512@2x.png` |
+| Hark | 1.8.3 (11013) | `HarkAppIcon` → `ItunesArtwork@2x.png`, `Icon-Dark-1024x1024.png` |
+
+- Playapod replaces the earlier symmetric redraw with the shipped reel.
+  Least-squares circles fit the roughly 800 px disc (previously 810 px),
+  inner ring, axle, and three dots. Cubic splines fit the three slots
+  and the tabbed hub to the PNG's half-coverage edges. One white path
+  with cutouts keeps the bundle's automatic Dark tint.
+- Goodpods keeps the measured `#FCDB00`, `#333333`, and white. The
+  headphone mark and rays are about 8 px shorter at the same width.
+  Cubic splines follow the measured outlines, including the white
+  band and ear cups. The derived Dark uses those contours with the
+  white band and ear cups punched out of the outline.
+- Hark fits three semiellipses to the PNG's exposed edges. The gold arc
+  is about 299 px tall at its measured width, down from 313 px. The
+  light plate is `#F2E8DF`. A second glyph asset fits the shipped Dark
+  PNG's smaller, offset arcs and restores its `#9E3218` outer arc.
+  Dark central RGB RMSE at 1024 px drops from 5.34 to 0.83.
+
+The SVGs and bundles use the same Default artwork. The canvas rim and
+group material settings are retained. At 1024 px, after excluding the
+rim band and 3 px around artwork edges, master-to-store RMSE is 0.49
+for Playapod, 1.05 for Goodpods, and 0.93 for Hark.
+
+| Platform | SVG vs. master | SVG vs. store | Master vs. store | Recipe 128 / 512 |
+| --- | ---: | ---: | ---: | ---: |
+| Playapod | 0.59 → 0.63 | 25.98 → 1.34 | 25.99 → 1.38 | 3.08 / **2.31** |
+| Goodpods | 1.29 → 1.32 | 17.05 → 2.82 | 16.92 → 3.07 | 2.40 / **2.15** |
+| Hark | 1.12 → 1.04 | 5.22 → 0.51 | 5.37 → 1.08 | 1.48 / **1.20** |
+
+All three `--lm-res 512` recipes cleared `--adopt 3`.
