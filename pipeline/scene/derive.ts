@@ -11,10 +11,25 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { buildBands, mul, xform } from '../specular-flat/bands.mjs'
+import { CHECK, bitmap, buildBands, mul, pathOp, xform } from '../specular-flat/bands.mjs'
 import { compactPath } from '../specular-flat/compact.mjs'
-import { computeDerivedKey, DERIVER_VERSION } from './key.ts'
-import type { DerivedData, DerivedRim, FitData, LayerNode, Scene, Transform } from './types.ts'
+import {
+  computeDerivedKey,
+  DERIVER_VERSION,
+  findSceneShape,
+  rimBackdropRegionIds,
+  rimTargetShapes,
+} from './key.ts'
+import type {
+  DerivedData,
+  DerivedPath,
+  DerivedRim,
+  FitData,
+  LayerNode,
+  Scene,
+  ShapeNode,
+  Transform,
+} from './types.ts'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const PLATFORMS_DIR = join(ROOT, 'platforms')
@@ -52,24 +67,27 @@ function transformToMatrix(t: Transform | undefined): number[] {
   return m
 }
 
+function buildShapePath(ck: any, shape: ShapeNode, transform: Transform | undefined, context: string) {
+  let d: string
+  if ('d' in shape) d = shape.d
+  else if ('rect' in shape) {
+    const [x, y, w, h] = shape.rect
+    d = `M${x} ${y}h${w}v${h}h${-w}z`
+  } else {
+    throw new Error(`${context}: derived shapes cannot be used as rim silhouette input`)
+  }
+  const raw = ck.Path.MakeFromSVGString(d)
+  if (!raw) throw new Error(`${context}: failed to parse SVG path`)
+  raw.setFillType(shape.fillRule === 'evenodd' ? ck.FillType.EvenOdd : ck.FillType.Winding)
+  const transformed = xform(ck, raw, transformToMatrix(transform))
+  raw.delete()
+  return transformed
+}
+
 function buildLayerSilhouette(ck: any, layer: LayerNode) {
   let S = new ck.Path()
-  const m = transformToMatrix(layer.transform)
-  for (const shape of layer.shapes) {
-    if (shape.variant === 'flat') continue
-    let d: string
-    if ('d' in shape) d = shape.d
-    else if ('rect' in shape) {
-      const [x, y, w, h] = shape.rect
-      d = `M${x} ${y}h${w}v${h}h${-w}z`
-    } else {
-      throw new Error(`layer ${layer.id}: derived shapes cannot be used as rim silhouette input`)
-    }
-    const raw = ck.Path.MakeFromSVGString(d)
-    if (!raw) throw new Error(`layer ${layer.id}: failed to parse SVG path`)
-    raw.setFillType(shape.fillRule === 'evenodd' ? ck.FillType.EvenOdd : ck.FillType.Winding)
-    const transformed = xform(ck, raw, m)
-    raw.delete()
+  for (const shape of rimTargetShapes(layer)) {
+    const transformed = buildShapePath(ck, shape, layer.transform, `layer ${layer.id}`)
     const union = ck.Path.MakeFromOp(S, transformed, ck.PathOp.Union)
     if (!union) throw new Error(`layer ${layer.id}: silhouette union failed`)
     S.delete()
@@ -77,6 +95,66 @@ function buildLayerSilhouette(ck: any, layer: LayerNode) {
     S = union
   }
   return S
+}
+
+/** Divide the outside shade band across overlapping backdrop regions, from front to back. */
+function partitionShadeRegions(
+  ck: any,
+  band: any,
+  regions: readonly { id: string; path: any }[],
+): { base: any; regions: Record<string, any> } {
+  const [left, top, right, bottom] = band.getBounds()
+  const x0 = Math.floor(left * CHECK) - 1
+  const y0 = Math.floor(top * CHECK) - 1
+  const box = {
+    x0,
+    y0,
+    w: Math.ceil(right * CHECK) - x0 + 1,
+    h: Math.ceil(bottom * CHECK) - y0 + 1,
+  }
+  let remainder = band
+  const pieces: Record<string, any> = {}
+  for (const { id, path: region } of [...regions].reverse()) {
+    const within = pathOp(ck, remainder, region, 'Intersect')
+    if (within.isEmpty()) {
+      within.delete()
+      continue
+    }
+    const outside = pathOp(ck, remainder, region, 'Difference')
+    const expected = bitmap(ck, remainder, box)
+    const cover = bitmap(ck, region, box)
+    const inPixels = bitmap(ck, within, box)
+    const outPixels = bitmap(ck, outside, box)
+    const partition = expected.map(
+      (v: number, i: number) =>
+        v !== (inPixels[i] | outPixels[i]) ||
+        (cover[i] ? outPixels[i] : inPixels[i]) ||
+        (inPixels[i] && outPixels[i]),
+    )
+    for (let y = 1; y < box.h - 1; y++) {
+      for (let x = 1; x < box.w - 1; x++) {
+        const i = y * box.w + x
+        if (
+          partition[i] &&
+          [-box.w, 0, box.w].every((row) => [-1, 0, 1].every((col) => partition[i + row + col]))
+        ) {
+          throw new Error(`backdrop region "${id}" disagrees with the bitmap check`)
+        }
+      }
+    }
+    pieces[id] = within
+    if (remainder !== band) remainder.delete()
+    remainder = outside
+  }
+  return { base: remainder, regions: pieces }
+}
+
+function toDerivedPath(ck: any, path: any, source: string): DerivedPath {
+  return {
+    d: compactPath(path.toSVGString()),
+    fillRule: path.getFillType() === ck.FillType.EvenOdd ? 'evenodd' : 'nonzero',
+    source,
+  }
 }
 
 function parseArgs(argv: string[]) {
@@ -124,26 +202,52 @@ async function main() {
     })
     const entry: DerivedRim = {}
     const source = `specular-flat/bands (${DERIVER_VERSION})`
-    if (rimFit.shade !== null) {
-      entry.shade = {
-        d: compactPath(shade.toSVGString()),
-        fillRule: shade.getFillType() === ck.FillType.EvenOdd ? 'evenodd' : 'nonzero',
-        source,
+    const regionIds = rimBackdropRegionIds(item)
+
+    if (regionIds.length) {
+      const regionPaths = regionIds.map((regionId) => {
+        const ref = findSceneShape(scene, regionId)
+        return {
+          id: regionId,
+          path: buildShapePath(ck, ref.shape, ref.transform, `${only}/${item.id}/backdrop:${regionId}`),
+        }
+      })
+      const partitioned = partitionShadeRegions(ck, shade, regionPaths)
+      if (rimFit.shade !== null && !partitioned.base.isEmpty()) {
+        entry.shade = toDerivedPath(ck, partitioned.base, source)
       }
+      const shadeRegions: Record<string, DerivedPath> = {}
+      for (const regionId of regionIds) {
+        const rp = partitioned.regions[regionId]
+        if (rp && rimFit.shadeRegions?.[regionId] !== null) {
+          shadeRegions[regionId] = toDerivedPath(ck, rp, source)
+        }
+      }
+      if (Object.keys(shadeRegions).length) {
+        entry.shadeRegions = shadeRegions
+      }
+      if (partitioned.base !== shade) partitioned.base.delete()
+      for (const rp of Object.values(partitioned.regions)) rp.delete()
+      for (const r of regionPaths) r.path.delete()
+    } else if (rimFit.shade !== null) {
+      entry.shade = toDerivedPath(ck, shade, source)
     }
+
     if (rimFit.light !== null) {
-      entry.light = {
-        d: compactPath(light.toSVGString()),
-        fillRule: light.getFillType() === ck.FillType.EvenOdd ? 'evenodd' : 'nonzero',
-        source,
-      }
+      entry.light = toDerivedPath(ck, light, source)
     }
     rims[item.id] = entry
     S.delete()
     shade.delete()
     light.delete()
+    const regionInfo = entry.shadeRegions
+      ? ', regions ' +
+        Object.entries(entry.shadeRegions)
+          .map(([k, v]) => `${k} ${v.d.length} B`)
+          .join(', ')
+      : ''
     console.log(
-      `derived ${only}/${item.id}: shade ${entry.shade?.d.length ?? 0} B, light ${entry.light?.d.length ?? 0} B`,
+      `derived ${only}/${item.id}: shade ${entry.shade?.d.length ?? 0} B${regionInfo}, light ${entry.light?.d.length ?? 0} B`,
     )
   }
 

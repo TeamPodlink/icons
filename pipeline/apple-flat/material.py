@@ -416,6 +416,12 @@ def main():
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "../../platforms/apple/icon.svg"))
     ap.add_argument("--no-refraction", action="store_true", help="leave the band out and keep the person's September fade (the control)")
     args = ap.parse_args()
+    out_scene = os.path.join(os.path.dirname(os.path.abspath(args.out)), "scene.ts")
+    apple_scene = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../platforms", ID, "scene.ts")
+    if os.path.exists(out_scene) or os.path.exists(apple_scene):
+        raise SystemExit(
+            f"refusing to write platforms/{ID}/icon.svg (uses scene.ts): edit fit.json / derived.json (or run `node pipeline/scene/derive.ts --only {ID}`), then run `node pipeline/scene/compile.ts --only {ID}`."
+        )
     abl = lambda name: np.asarray(Image.open(os.path.join(args.abl, name + ".png")).convert("RGB")).astype(np.float64)
     cache = os.path.join(args.work, "chrome")
     os.makedirs(cache, exist_ok=True)

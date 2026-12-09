@@ -341,6 +341,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--abl", required=True, help="directory written by pipeline/apple-flat/ablate.mjs")
     args = ap.parse_args()
+    if os.path.exists(os.path.join(HERE, "../../platforms/apple/scene.ts")):
+        raise SystemExit(
+            "refusing to write platforms/apple/icon.svg (uses scene.ts): edit platforms/apple/fit.json / derived.json (or run `node pipeline/scene/derive.ts --only apple`), then run `node pipeline/scene/compile.ts --only apple`."
+        )
     abl = lambda n: np.asarray(Image.open(os.path.join(args.abl, n + ".png")).convert("RGB")).astype(np.float64)
     svg = open(os.path.join(HERE, "../../platforms/apple/icon.svg")).read()
     d = {n: re.search(rf'<g id="apple-material-{n}-layer">.*?<path [^>]* d="([^"]*)"', svg, re.S).group(1) for n in (1, 2, 3)}
