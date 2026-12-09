@@ -45,6 +45,31 @@ these files directly. Core artwork IDs carry a platform, variant, and
 shape namespace as applicable. React scopes artwork, clip, and rim IDs
 to the component instance.
 
+## Smaller Apple Podcasts and Overcast SVGs (2026-12-09)
+
+Apple's refraction backdrops share three paths and select the mask with
+`data-flat-mask`. The flat drops the group ID via `data-flat-id` and
+both highlight paths via `data-variant="glass"`. Overcast drops
+the fully opaque mask on its second layer.
+
+The remaining material masks use alpha ramps. Apple's three fades go
+from 10 stops each to 4, 7, and 5. Overcast's remaining fade goes from
+10 to 3. The refits stay within 1/255 for each painted color channel
+and for mask coverage, measured at the combined stop offsets of the
+old and new ramps. Both sources also use shorter specular paths. Apple
+rounds the refraction band mask and one highlight to whole units in
+their 1024-unit coordinate space.
+
+| Icon | Source bytes | Default glass download bytes | 512 px glass RMSE | Audit central RMSE |
+| --- | ---: | ---: | ---: | ---: |
+| Apple Podcasts | 21,062 → 17,692 | 18,303 → 16,137 | 0.284 | 1.676 → 1.689 |
+| Overcast | 16,242 → 13,340 | 16,878 → 14,158 | 0.260 | 2.610 → 2.608 |
+
+Headless Chrome returned the same full-frame RGB RMSE on all three
+glass shapes for each icon. All six flat downloads are byte-identical.
+Rounding Overcast's shared tower path changed the flat render. Applying
+two-decimal rim refits across each icon exceeded the glass RMSE limit.
+
 ## Shared shadow paths in Castro and AntennaPod (2026-12-09)
 
 Icon Composer 27.2 rendered inline paths and `<use href="#id">`
