@@ -7,7 +7,7 @@
   ],
   "url": "https://www.pandora.com",
   "added": "2023-02-06",
-  "flatSource": "official",
+  "flatSource": "drawn",
   "guidelinesUrl": "https://developer.pandora.com/docs/developer-resources/brand-assets/",
   "liquidGlass": {
     "bundles": [
@@ -16,10 +16,13 @@
         "title": "Pandora",
         "variant": null,
         "file": "Pandora.icon",
-        "source": "appstore-artwork",
+        "source": "flat-svg-split",
         "appStoreId": 284035177,
         "hasDark": true,
-        "renderHash": "cb9dc54f9097"
+        "renderHash": "dbb6c17a25cc",
+        "notes": "Intentional App Store deviation. Compact wave artwork from the brand-kit contour, with measured SVG gradient fills and a separate chromatic shadow layer over the native light and dark plates.",
+        "recipe": true,
+        "rmse": 2.08
       }
     ]
   }

@@ -5,6 +5,7 @@ export { createLiquidRenderer, encodePng } from "./engine.mjs";
 
 export const recipeSlugs = [
   "acastplus",
+  "airshow",
   "amazonmusic",
   "anghami",
   "antennapod",
@@ -53,6 +54,7 @@ export const recipeSlugs = [
   "nostr",
   "npr",
   "overcast",
+  "pandora",
   "parasocial",
   "patreon",
   "paypal",
@@ -65,6 +67,7 @@ export const recipeSlugs = [
   "podcastapp",
   "podcastguru",
   "podcastindex",
+  "podcastparrot",
   "podcastrepublic",
   "podcaststracker",
   "podchaser",
@@ -108,6 +111,7 @@ export const recipeSlugs = [
   "wavlake",
   "whatsapp",
   "x",
+  "xiaoyuzhou",
   "yoto",
   "youtube",
   "youtubemusic",

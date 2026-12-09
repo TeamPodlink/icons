@@ -59,7 +59,7 @@
       "hidden": false,
       "layers": [
         {
-          "image-name": "parrot.png",
+          "image-name": "parrot.svg",
           "name": "parrot",
           "glass-specializations": [
             {

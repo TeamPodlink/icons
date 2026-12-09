@@ -86,7 +86,7 @@
           ]
         },
         {
-          "image-name": "line1_dark.png",
+          "image-name": "line1_dark.svg",
           "name": "line1_dark",
           "opacity-specializations": [
             {
@@ -229,7 +229,7 @@
           ]
         },
         {
-          "image-name": "theme_dark.png",
+          "image-name": "theme_dark.svg",
           "name": "theme_dark",
           "opacity-specializations": [
             {
@@ -372,7 +372,7 @@
           ]
         },
         {
-          "image-name": "line2_dark.png",
+          "image-name": "line2_dark.svg",
           "name": "line2_dark",
           "opacity-specializations": [
             {
@@ -422,7 +422,7 @@
       "hidden": false,
       "layers": [
         {
-          "image-name": "bg.png",
+          "image-name": "bg.svg",
           "name": "bg",
           "opacity-specializations": [
             {
@@ -452,7 +452,7 @@
           ]
         },
         {
-          "image-name": "bg_dark.png",
+          "image-name": "bg_dark.svg",
           "name": "bg_dark",
           "opacity-specializations": [
             {

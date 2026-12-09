@@ -19,10 +19,13 @@
         "title": "Xiaoyuzhou",
         "variant": null,
         "file": "Xiaoyuzhou.icon",
-        "source": "decanted",
+        "source": "flat-svg-split",
         "appStoreId": 1488894313,
         "hasDark": true,
-        "renderHash": "da46cfaeeb61"
+        "renderHash": "733445769cea",
+        "notes": "Intentional App Store deviation. The catalog orbit paths and native glass settings accompany vector rings, dark gradients and highlights fitted to the shipped artwork.",
+        "recipe": true,
+        "rmse": 2.18
       }
     ]
   }
