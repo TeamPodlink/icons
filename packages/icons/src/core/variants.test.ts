@@ -80,10 +80,10 @@ describe('icon variants', () => {
 
   it('fitted plates fall back to the brand fill in flat', () => {
     expect(getIconData('moonfm', 'flat')!.content).toContain('stop-color="rgb(236,236,236)"')
-    expect(getIconData('tunein', 'flat')!.content).toContain(
-      'fill="color(display-p3 .1098 .1216 .2431)"',
-    )
+    expect(getIconData('tunein', 'flat')!.content).toContain('fill="#1B203E"')
     expect(getIconData('tunein')!.content).toContain('fill="url(#tunein_tunein-plate)"')
+    expect(getIconData('netflix', 'flat')!.content).toContain('fill="#0B0B0B"')
+    expect(getIconData('netflix')!.content).toContain('fill="url(#netflix_netflix-plate)"')
   })
 
   it('a plain official icon is the same artwork in both variants', () => {
