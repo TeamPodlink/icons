@@ -53,7 +53,7 @@
 //     <use> carry data-variant="glass", the hole wrapper data-flat-filter="".
 //     Re-running on a flat that already carries a specular group is refused.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { initCanvasKit } from "@open-pencil/core";
 import { readPlatforms, root } from "./lib.mjs";
 import { CHECK, mul, parseTransform, xform as xformPath, pathOp, bitmap as pathBitmap, buildBands } from "./specular-flat/bands.mjs";
@@ -79,11 +79,12 @@ const SHADE = !args.includes("--no-shade");
 const CLIP = args.includes("--clip");
 const platform = readPlatforms().find((p) => p.id === only);
 if (!platform) { console.error(`no platform ${only}`); process.exit(2); }
-if (existsSync(join(platform.dir, "scene.ts"))) {
+const file = flag("--out") ?? join(platform.dir, flag("--file") ?? "icon.svg");
+// A scene-source platform's icon.svg is compiled; writing elsewhere (--out) stays allowed.
+if (existsSync(join(platform.dir, "scene.ts")) && resolve(file) === join(platform.dir, "icon.svg")) {
   console.error(`refusing to write platforms/${only}/icon.svg (uses scene.ts): run \`node pipeline/scene/derive.ts --only ${only}\` or edit fit.json / derived.json, then run \`node pipeline/scene/compile.ts --only ${only}\`.`);
   process.exit(1);
 }
-const file = flag("--out") ?? join(platform.dir, flag("--file") ?? "icon.svg");
 const srcFile = flag("--src") ?? join(platform.dir, flag("--file") ?? "icon.svg");
 
 const { JSDOM } = await import("jsdom").catch(() => import(join(root, "packages/icons/node_modules/jsdom/lib/api.js")));

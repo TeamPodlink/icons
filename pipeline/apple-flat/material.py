@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Apple Podcasts: the Liquid Glass material, as measured, into the flat.
 
-Takes the rimmed flat that pipeline/specular-flat.mjs writes (the bundle's
-three layers verbatim, their fades, and the rim BAND GEOMETRY) and replaces
-its paints and shadows with the laws read off ictool on this icon
-(pipeline/README.md, "Apple Podcasts: the rim shadow, and the laws on the
-real backdrop"):
+Takes the scene (the bundle's three layers verbatim, their fades, the rim
+BAND GEOMETRY and the refraction contours) and refits its paints and
+shadows with the laws read off ictool on this icon (pipeline/README.md,
+"Apple Podcasts: the rim shadow, and the laws on the real backdrop"):
 
   shadow  cast by the layer's RIM, not its filled silhouette:
           SourceAlpha out blur(SourceAlpha, 14) -> blur 18 -> dy 33 ->
@@ -23,28 +22,26 @@ real backdrop"):
           person), less the layer's own shadow, with its contact term
   light   the light law on the layer's own surface, opaque
 
-Everything this adds is marked for the flat variant (pipeline/README.md,
-"Glass and flat variants: the markers"): the shadow <use>s, rims and the
-refraction band carry data-variant="glass", the fade wrappers
-data-flat-mask="", and each refitted fill keeps the rimmed flat's own fill
-as a flat-only twin (<id>-flat, data-variant="flat") named by the path's
-data-flat-fill.
+It reads the scene sources (platforms/apple/scene.ts, fit.json, derived.json)
+and writes only fit.json: the shadows, fades, fills, the refraction band's
+paints and each rim's shade and light. The geometry is not its own: the rim
+bands come from derive.ts and the refraction contours from refract.py, both
+in derived.json; the flat-variant paints and markers are scene.ts's.
 
-Every colour is sampled from headless-Chrome renders of the flat as it is
+Every colour is sampled from headless-Chrome renders of the icon as it is
 being built (rsvg mishandles display-p3, and Chrome is what the audit
-scores), layer by layer, so each law sees the backdrop the flat really has.
+scores), compiled by the scene compiler stage by stage, so each law sees
+the backdrop the icon really has.
 
   node pipeline/apple-flat/ablate.mjs <work>/abl
-  node pipeline/specular-flat.mjs apply --only apple --file icon.svg \
-       --src <(git show 63ec16c:platforms/apple/icon.svg) --out <work>/rim.svg \
-       --layer "#apple-material-1-layer" --layer "#apple-material-2-layer" --layer "#apple-material-3-layer"
-  python3 pipeline/apple-flat/material.py --rim <work>/rim.svg --abl <work>/abl --work <work> \
-       [--out platforms/apple/icon.svg] [--no-refraction]
+  python3 pipeline/apple-flat/refract.py
+  python3 pipeline/apple-flat/material.py --abl <work>/abl --work <work> [--out platforms/apple/fit.json]
+  node pipeline/scene/compile.ts --only apple
 """
 import argparse
+import copy
 import hashlib
 import os
-import re
 import shutil
 import subprocess
 
@@ -53,12 +50,13 @@ from PIL import Image
 from scipy import ndimage as ndi
 
 import refract
+import scene_io
 
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 N = 1024
 ID = "apple"
-LAYERS = (1, 2, 3)  # ring 1 (outer), ring 2 (inner), person: the flat's paint order
-FILL = {1: f"{ID}-ring1", 2: f"{ID}-ring2", 3: f"{ID}-person"}
+LAYERS = (1, 2, 3)  # ring 1 (outer), ring 2 (inner), person: the paint order
+LID = refract.LAYER_IDS  # their ids in scene.ts and fit.json (paints and layers)
 # ictool with specular off and nothing above the layer in the way
 TARGET = {1: "so_onlyRing1", 2: "so_noPerson", 3: "specOff"}
 
@@ -111,63 +109,40 @@ def render(svg, cache):
     return np.asarray(Image.open(png).convert("RGB")).astype(np.float32)
 
 
-# ---- the rimmed flat, in parts ----------------------------------------------
-def parse(svg):
-    m = re.match(r"(<svg[^>]*>)<defs>(.*?)</defs>(.*)</svg>$", svg.strip(), re.S)
-    if not m:
-        raise SystemExit("unexpected flat: no <defs> first")
-    parts = {"head": m.group(1), "defs": m.group(2)}
-    m = re.match(rf'(<path fill="url\(#{ID}-plate\)"[^>]*/>)(.*)$', m.group(3), re.S)
-    parts["plate"], rest = m.groups()
-    for n in LAYERS:
-        m = re.match(rf'(<use href="#{ID}-material-{n}-layer"[^>]*/>)(<g mask=.*?</g></g></g>)'
-                     rf'<g id="{ID}-specular-{n}"[^>]*>(<path [^>]*/>)(<path [^>]*/>)</g>(.*)$', rest, re.S)
-        if not m:
-            raise SystemExit(f"unexpected flat: layer {n} is not shadow / masked layer / rim")
-        parts[f"use{n}"], parts[f"layer{n}"], parts[f"shade{n}"], parts[f"light{n}"], rest = m.groups()
-    if rest:
-        raise SystemExit("unexpected flat: trailing elements")
-    return mark(parts)
+# ---- the scene, stage by stage ----------------------------------------------
+class Stack:
+    """The scene sources being refitted: `fit` is what this file writes."""
 
+    def __init__(self, inputs, cache):
+        self.scene, self.fit, self.derived, self.cache = inputs["scene"], inputs["fit"], inputs["derived"], cache
+        self.layer = {n: next(i for i, it in enumerate(self.scene["items"]) if it["kind"] == "layer" and it["id"] == LID[n])
+                      for n in LAYERS}
+        self.d = refract.layer_paths(self.scene)
 
-def mark(parts):
-    """The flat-variant markers on the parts the material owns, before any
-    fill is refitted: the fill each layer has now is its flat fill."""
-    def ensure(tag, attr):
-        return tag if attr.split("=")[0] in tag else re.sub(r"\s*(/?)>$", lambda m: f" {attr}{m.group(1)}>", tag)
-    for n in LAYERS:
-        parts[f"use{n}"] = ensure(parts[f"use{n}"], 'data-variant="glass"')
-        parts[f"layer{n}"] = re.sub(r"^<g mask=[^>]*>", lambda m: ensure(m.group(0), 'data-flat-mask=""'), parts[f"layer{n}"])
-        gid = FILL[n]
-        if f'id="{gid}-flat"' not in parts["defs"]:
-            grad = re.search(rf'<linearGradient id="{re.escape(gid)}".*?</linearGradient>', parts["defs"], re.S).group(0)
-            twin = grad.replace(f'id="{gid}"', f'id="{gid}-flat" data-variant="flat"', 1)
-            parts["defs"] = parts["defs"].replace(grad, grad + twin, 1)
-        if "data-flat-fill" not in parts[f"layer{n}"]:
-            parts[f"layer{n}"] = parts[f"layer{n}"].replace(
-                f'fill="url(#{gid})"', f'fill="url(#{gid})" data-flat-fill="url(#{gid}-flat)"', 1)
-    return parts
+    def svg(self, upto=3, stage="full", fit=None):
+        """The icon up to layer `upto`; that layer drawn as its shadow only
+        ('shadow'; 'bare' is the stack beneath it without it), shadow and
+        paint ('layer'), or with its rim ('full')."""
+        k = self.layer[upto]
+        items = copy.deepcopy(self.scene["items"][:k + (stage != "bare")])
+        if stage in ("layer", "shadow"):
+            items[-1]["effects"]["rim"] = False
+        svg = scene_io.compile_svg({**self.scene, "items": items}, fit or self.fit, self.derived)
+        if stage == "shadow":  # the <use> casts nothing unless its layer is in the document
+            i = svg.rindex(f'<g mask="url(#{ID}-material-{upto}-mask)"')
+            j = svg.rindex("</svg>")
+            svg = svg[:i] + "<defs>" + svg[i:j] + "</defs>" + svg[j:]
+        return svg
 
+    def render(self, upto=3, stage="full", fit=None):
+        return render(self.svg(upto, stage, fit), self.cache)
 
-def build(parts, upto=3, stage="full"):
-    """The flat up to layer `upto`; that layer drawn as its shadow only
-    ('shadow'; 'bare' is the same without it), shadow and paint ('layer'),
-    or with its rim ('full')."""
-    out = [parts["head"], "<defs>", parts["defs"], "</defs>", parts["plate"]]
-    for n in LAYERS[:upto]:
-        if n == 3:  # part of the backdrop: beneath the person's shadow as well
-            out.append(parts.get("refraction", ""))
-        out.append(parts[f"use{n}"])
-        if n == upto and stage in ("shadow", "bare"):
-            if stage == "shadow":  # the <use> casts nothing unless its layer is in the document
-                out.append(f"<defs>{parts[f'layer{n}']}</defs>")
-            break
-        out.append(parts[f"layer{n}"])
-        if n == upto and stage == "layer":
-            break
-        out += [f'<g id="{ID}-specular-{n}" data-variant="glass">', parts[f"shade{n}"], parts[f"light{n}"], "</g>"]
-    out.append("</svg>")
-    return "".join(out)
+    def silhouette(self, n):
+        return white_on_black(f'<path fill="#fff" fill-rule="evenodd" transform="scale(.03125)" d="{self.d[n]}"/>', self.cache)
+
+    def band(self, n, which):
+        d = self.derived["rims"][LID[n]][which]["d"]
+        return white_on_black(f'<path fill="#fff" fill-rule="evenodd" d="{d}"/>', self.cache) > 0.5
 
 
 def white_on_black(markup, cache):
@@ -176,32 +151,20 @@ def white_on_black(markup, cache):
     return render(svg, cache)[..., 0] / 255
 
 
-def silhouette(parts, n, cache):
-    inner = re.search(rf'<g id="{ID}-material-{n}-layer">.*</g></g>', parts[f"layer{n}"], re.S).group(0)
-    inner = inner[:-len("</g>")]  # drop the masked wrapper's close
-    return white_on_black(re.sub(r'fill="url\([^)]*\)"', 'fill="#fff"', inner), cache)
+# ---- fit.json values ---------------------------------------------------------
+def rnd(x, places=3):
+    x = round(float(x), places)
+    return int(x) if x.is_integer() else x
 
 
-def band(parts, n, which, cache):
-    d = re.search(r' d="([^"]*)"', parts[f"{which}{n}"]).group(1)
-    return white_on_black(f'<path fill="#fff" fill-rule="evenodd" d="{d}"/>', cache) > 0.5
+def hexc(c):
+    return "#" + "".join(f"{int(round(v)):02x}" for v in c)
 
 
-# ---- writers ----------------------------------------------------------------
-def fmt(x, places=3):
-    return (f"{x:.{places}f}".rstrip("0").rstrip(".")) or "0"
-
-
-def set_gradient(parts, gid, stops, y0, y1):
-    body = "".join(f'<stop offset="{fmt(o)}" stop-color="#{int(round(c[0])):02x}{int(round(c[1])):02x}{int(round(c[2])):02x}"/>'
-                   for o, c in stops)
-    grad = (f'<linearGradient id="{gid}" x1="0" y1="{fmt(y0, 4)}" x2="0" y2="{fmt(y1, 4)}" '
-            f'gradientUnits="userSpaceOnUse">{body}</linearGradient>')
-    pattern = rf'<linearGradient id="{re.escape(gid)}".*?</linearGradient>'
-    if re.search(pattern, parts["defs"], re.S):
-        parts["defs"] = re.sub(pattern, lambda _: grad, parts["defs"], flags=re.S)
-    else:
-        parts["defs"] += grad
+def gradient(stops, y0, y1):
+    """a fit.json linear paint: vertical, userSpaceOnUse, [offset, colour] stops"""
+    return {"kind": "linear", "x1": 0, "y1": rnd(y0, 4), "x2": 0, "y2": rnd(y1, 4), "units": "userSpaceOnUse",
+            "stops": [[rnd(o), hexc(c)] for o, c in stops]}
 
 
 def simplify(ys, cols, tol):
@@ -241,30 +204,20 @@ def band_stops(img, mask, law, tol=1.5, step=4):
 
 
 # ---- the material -----------------------------------------------------------
-def rim_shadow(parts, n):
+def rim_shadow(st, n):
     """The four-primitive drop shadow with the rim taken first: what casts
     is the layer's alpha less its own blur, a soft band inside the edge."""
-    f = (f'<filter id="{ID}-material-{n}-shadow" filterUnits="userSpaceOnUse" x="-8" y="-8" width="48" height="48">'
-         f'<feGaussianBlur in="SourceAlpha" stdDeviation="{fmt(RIM_SIGMA / 32, 4)}" result="i"/>'
-         '<feComposite in="SourceAlpha" in2="i" operator="out" result="r"/>'
-         f'<feGaussianBlur in="r" stdDeviation="{fmt(SHADOW_SIGMA / 32, 4)}" result="b"/>'
-         f'<feOffset in="b" dy="{fmt(SHADOW_DY / 32, 5)}" result="o"/>'
-         f'<feFlood flood-color="#000" flood-opacity="{fmt(ALPHA[n])}" result="c"/>'
-         '<feComposite in="c" in2="o" operator="in"/></filter>')
-    pattern = rf'<filter id="{ID}-material-{n}-shadow".*?</filter>'
-    if not re.search(pattern, parts["defs"], re.S):
-        raise SystemExit(f"no shadow filter for layer {n}")
-    parts["defs"] = re.sub(pattern, lambda _: f, parts["defs"], flags=re.S)
+    st.fit["layers"][LID[n]]["shadow"] = {"kind": "rim", "rimSigma": rnd(RIM_SIGMA / 32, 4), "sigma": rnd(SHADOW_SIGMA / 32, 4),
+                                          "dy": rnd(SHADOW_DY / 32, 5), "color": "#000", "opacity": ALPHA[n]}
 
 
-def fade(parts, n):
-    """(alpha per 1024 row, the gradient's match) from the layer's fade mask"""
-    g = re.search(rf'(<linearGradient id="{ID}-material-{n}-fade"[^>]*y1="([^"]*)" y2="([^"]*)">)(.*?)</linearGradient>',
-                  parts["defs"], re.S)
-    y1, y2 = float(g.group(2)) * 32, float(g.group(3)) * 32
-    stops = [(float(o), float(a)) for o, a in re.findall(r'offset="([^"]*)"[^>]*stop-opacity="([^"]*)"', g.group(4))]
+def fade(st, n):
+    """(alpha per 1024 row, the fade, its y1 and y2 in 1024 px, its offsets) from fit.json"""
+    f = st.fit["layers"][LID[n]]["fade"]
+    y1, y2 = f["y1"] * 32, f["y2"] * 32
+    offsets = [o for o, _ in f["stops"]]
     t = np.clip((np.arange(N) + 0.5 - y1) / (y2 - y1), 0, 1)
-    return np.interp(t, [s[0] for s in stops], [s[1] for s in stops]), g, (y1, y2), [s[0] for s in stops]
+    return np.interp(t, offsets, [a for _, a in f["stops"]]), f, (y1, y2), offsets
 
 
 def interior(sd, n):
@@ -278,11 +231,11 @@ def interior(sd, n):
     return m
 
 
-def raise_fade(parts, n, sd, target, cache):
+def raise_fade(st, n, sd, target):
     """A normal-blend fill cannot exceed 255: where the fade would ask it
     to, the fade rises to a >= max_c (T - B) / (255 - B)."""
-    back = render(build(parts, n, "shadow"), cache)
-    a, g, (y1, y2), offsets = fade(parts, n)
+    back = st.render(n, "shadow")
+    a, f, (y1, y2), offsets = fade(st, n)
     m = interior(sd, n)
     raised = a.copy()
     for r in np.where(m.sum(1) >= 8)[0]:
@@ -295,41 +248,37 @@ def raise_fade(parts, n, sd, target, cache):
     for o in offsets:
         y = y1 + o * (y2 - y1)
         vals.append(float(np.clip(raised[int(np.clip(y - 12, 0, N - 1)):int(np.clip(y + 12, 1, N))].mean(), 0, 1)))
-    stops = "".join(f'<stop offset="{o:.3f}" stop-color="#fff" stop-opacity="{v:.3f}"/>' for o, v in zip(offsets, vals))
-    parts["defs"] = parts["defs"].replace(g.group(0), g.group(1) + stops + "</linearGradient>")
+    f["stops"] = [[rnd(o), rnd(v)] for o, v in zip(offsets, vals)]
     return True
 
 
-def layer_d(parts, n):
-    return re.search(r' d="([^"]*)"', parts[f"layer{n}"]).group(1)
-
-
-def refraction(parts, cache):
-    """The backdrop as the person's body bends it (refract.py), beneath the
-    person: a band R0 deep inside the body's edge in the outer disk's paint,
-    the bowl in the plate's and the bent inner disk in its own. Each paint is
-    the flat's own backdrop, sampled where the law looks, as a gradient."""
-    r = refract.Refraction(layer_d(parts, 3), layer_d(parts, 1), layer_d(parts, 2))
-    seen = r.remap(render(build(parts, 2), cache))  # plate, both rings, their rims and shadows
-    d, masks = r.paths(), r.regions()
+def refraction(st):
+    """The backdrop as the person's body bends it (refract.py's contours in
+    derived.json), beneath the person: a band R0 deep inside the body's edge
+    in the outer disk's paint, the bowl in the plate's and the bent inner
+    disk in its own. Each paint is the icon's own backdrop, sampled where
+    the law looks, as a gradient (in 1024 units, like the group)."""
+    r = refract.Refraction(st.d[3], st.d[1], st.d[2])
+    group = next(i for i in st.scene["items"] if i["kind"] == "group" and i.get("id") == f"{ID}-refraction")
+    x, y, w, h = group["shapes"][0]["rect"]
+    x0, y0, x1, y1 = r.body.box
+    if not (x <= x0 and y <= y0 and x + w >= x1 and y + h >= y1):
+        raise SystemExit(f"scene.ts: the refraction group's outer rect no longer covers the body ({x0:.0f} {y0:.0f} {x1:.0f} {y1:.0f})")
+    seen = r.remap(st.render(2))  # plate, both rings, their rims and shadows
+    masks = r.regions()
     for name in ("outer", "plate", "inner"):
         stops, y0, y1 = band_stops(seen, masks[name], lambda v: v)
-        set_gradient(parts, f"{ID}-refraction-{name}", stops, y0 * 32, y1 * 32)  # the group is in 1024 units
-    x0, y0, x1, y1 = (int(v) for v in r.box())
-    parts["defs"] += (f'<mask id="{ID}-refraction-band" maskUnits="userSpaceOnUse" x="0" y="0" width="{N}" height="{N}">'
-                      f'<path fill="#fff" fill-rule="evenodd" d="{d["band"]}"/></mask>')
-    lights = ""
+        st.fit["paints"][BAND[name]] = gradient(stops, y0 * 32, y1 * 32)
     for ring in ("outer", "inner"):  # each ring's light band where the body shows it: one colour, the mean of what the law samples
-        c = seen[masks[f"{ring}-light"]].mean(0)
-        lights += f'<path fill="#{int(round(c[0])):02x}{int(round(c[1])):02x}{int(round(c[2])):02x}" d="{d[f"{ring}-light"]}"/>'
-    parts["refraction"] = (f'<g id="{ID}-refraction" transform="scale(.03125)" data-variant="glass"><g mask="url(#{ID}-refraction-band)">'
-                           f'<path fill="url(#{ID}-refraction-outer)" d="M{x0} {y0}h{x1 - x0}v{y1 - y0}h{x0 - x1}z"/>'
-                           f'<path fill="url(#{ID}-refraction-plate)" d="{d["plate"]}"/>'
-                           f'<path fill="url(#{ID}-refraction-inner)" d="{d["inner"]}"/>{lights}</g></g>')
-    return r, {k: len(v) for k, v in d.items()}
+        st.fit["paints"][BAND[f"{ring}-light"]] = hexc(seen[masks[f"{ring}-light"]].mean(0))
+    return r
 
 
-def band_paints(parts, r, target, cache):
+BAND = {"outer": "refractionOuter", "plate": "refractionPlate", "inner": "refractionInner",
+        "outer-light": "refractionOuterLight", "inner-light": "refractionInnerLight"}
+
+
+def band_paints(st, r, target):
     """The band's three paints against ictool. A pixel of the band is
     A + K * paint (A the person's own share, K what its fade and shadow let
     through: read off two renders, the band black and the band white), so
@@ -338,8 +287,7 @@ def band_paints(parts, r, target, cache):
     law leaves out (the glass is a little lighter along its top edge and
     darker down its sides than in its middle)."""
     def stack(colour):
-        band = re.sub(r'fill="[^"]*"', f'fill="{colour}"', parts["refraction"])
-        return render(build({**parts, "refraction": band}, 3, "layer"), cache)
+        return st.render(3, "layer", {**st.fit, "paints": {**st.fit["paints"], **{p: colour for p in BAND.values()}}})
     black, white = stack("#000"), stack("#fff")
     k = (white - black) / 255
     want = np.clip((target - black) / np.maximum(k, 0.02), 0, 255)
@@ -347,30 +295,29 @@ def band_paints(parts, r, target, cache):
     for name in ("outer", "plate", "inner"):
         m = masks[name] & (depth > 3)
         stops, y0, y1 = band_stops(want, m, lambda v: v)
-        set_gradient(parts, f"{ID}-refraction-{name}", stops, y0 * 32, y1 * 32)
+        st.fit["paints"][BAND[name]] = gradient(stops, y0 * 32, y1 * 32)
         t = np.clip(((np.arange(N) + 0.5) / 32 - y0) / (y1 - y0), 0, 1)
         fit = np.stack([np.interp(t, [o for o, _ in stops], [c[i] for _, c in stops]) for i in range(3)], 1)
         err[name] = float(np.sqrt((((want - fit[:, None, :]) * k) ** 2)[m].mean()))
     return err
 
 
-def measured_fade(parts, n, r, abl):
+def measured_fade(st, n, r, abl):
     """The person's fade from its measured transmittance: 1 - tau at the
     fade's own stops. With the band beneath it the ring edges no longer
     have to hide in the fill."""
     tau = refract.person_transmittance(r, abl)
-    _, g, (y1, y2), offsets = fade(parts, n)
+    _, f, (y1, y2), offsets = fade(st, n)
     vals = [1 - float(tau[int(np.clip(y1 + o * (y2 - y1), 0, N - 1))]) for o in offsets]
-    stops = "".join(f'<stop offset="{o:.3f}" stop-color="#fff" stop-opacity="{v:.3f}"/>' for o, v in zip(offsets, vals))
-    parts["defs"] = parts["defs"].replace(g.group(0), g.group(1) + stops + "</linearGradient>")
+    f["stops"] = [[rnd(o), rnd(v)] for o, v in zip(offsets, vals)]
     return vals
 
 
-def refit_fill(parts, n, sd, target, cache, step=8, tol=1.0, m=None):
-    """C(y) = (T - (1 - a) B) / a: the fill under which the unrimmed flat
+def refit_fill(st, n, sd, target, step=8, tol=1.0, m=None):
+    """C(y) = (T - (1 - a) B) / a: the fill under which the unrimmed icon
     reads as ictool with specular off, row bin by row bin."""
-    back = render(build(parts, n, "shadow"), cache)
-    a = fade(parts, n)[0]
+    back = st.render(n, "shadow")
+    a = fade(st, n)[0]
     if m is None:
         m = interior(sd, n)
     rows = np.where(m.sum(1) >= 8)[0]
@@ -385,79 +332,75 @@ def refit_fill(parts, n, sd, target, cache, step=8, tol=1.0, m=None):
     ys, cols = np.array(ys), np.clip(np.array(cols), 0, 255)
     keep = simplify(ys, cols, tol)
     # the layer's paths sit under scale(.03125): the fill gradient is in 1024 units
-    set_gradient(parts, FILL[n], [((ys[i] - ys[0]) / (ys[-1] - ys[0]), cols[i]) for i in keep], ys[0], ys[-1])
+    st.fit["paints"][LID[n]] = gradient([((ys[i] - ys[0]) / (ys[-1] - ys[0]), cols[i]) for i in keep], ys[0], ys[-1])
     return len(keep)
 
 
-def paint_shade(parts, n, cache):
+def paint_shade(st, n):
     # what the band is drawn over, less the layer's own shadow: the law's constants and the
     # contact term were read on that backdrop (on the shadowed one the flat scores 0.1 worse)
-    back = render(build(parts, n, "bare"), cache)
+    back = st.render(n, "bare")
     c = CONTACT * ALPHA[n]
-    stops, y0, y1 = band_stops(back, band(parts, n, "shade", cache), lambda v: law_shade(v * (1 - c)))
-    set_gradient(parts, f"{ID}-specular-{n}-shade", stops, y0, y1)
+    stops, y0, y1 = band_stops(back, st.band(n, "shade"), lambda v: law_shade(v * (1 - c)))
+    st.fit["layers"][LID[n]]["rim"]["shade"] = gradient(stops, y0, y1)
     return len(stops)
 
 
-def paint_light(parts, n, cache):
-    surface = render(build(parts, n, "layer"), cache)  # the layer's own colour, unrimmed
-    stops, y0, y1 = band_stops(surface, band(parts, n, "light", cache), law_light)
-    set_gradient(parts, f"{ID}-specular-{n}-light", stops, y0, y1)
-    parts[f"light{n}"] = re.sub(r'fill="[^"]*"( fill-opacity="[^"]*")?',
-                                f'fill="url(#{ID}-specular-{n}-light)"', parts[f"light{n}"], count=1)
+def paint_light(st, n):
+    surface = st.render(n, "layer")  # the layer's own colour, unrimmed
+    stops, y0, y1 = band_stops(surface, st.band(n, "light"), law_light)
+    st.fit["layers"][LID[n]]["rim"]["light"] = gradient(stops, y0, y1)
     return len(stops)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--rim", required=True, help="the rimmed flat from pipeline/specular-flat.mjs")
     ap.add_argument("--abl", required=True, help="directory written by pipeline/apple-flat/ablate.mjs")
     ap.add_argument("--work", required=True, help="scratch directory for Chrome renders")
-    ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "../../platforms/apple/icon.svg"))
-    ap.add_argument("--no-refraction", action="store_true", help="leave the band out and keep the person's September fade (the control)")
+    ap.add_argument("--out", default=scene_io.path(ID, "fit.json"), help="where to write fit.json")
     args = ap.parse_args()
-    out_scene = os.path.join(os.path.dirname(os.path.abspath(args.out)), "scene.ts")
-    apple_scene = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../platforms", ID, "scene.ts")
-    if os.path.exists(out_scene) or os.path.exists(apple_scene):
-        raise SystemExit(
-            f"refusing to write platforms/{ID}/icon.svg (uses scene.ts): edit fit.json / derived.json (or run `node pipeline/scene/derive.ts --only {ID}`), then run `node pipeline/scene/compile.ts --only {ID}`."
-        )
+    inputs = scene_io.load(ID)
+    if inputs["derived"].get("key") != inputs["key"]:
+        raise SystemExit(f"derived.json key is stale: run `node pipeline/scene/derive.ts --only {ID}` (the rim bands) first")
+    for pid, k in refract.stamps(inputs["derived"]).items():
+        if k is None:
+            print(f"warn: {pid} has no key stamp (imported); python3 pipeline/apple-flat/refract.py retraces it")
+        elif k != inputs["key"][:12]:
+            raise SystemExit(f"{pid} was traced against key {k}, not {inputs['key'][:12]}: run python3 pipeline/apple-flat/refract.py first")
     abl = lambda name: np.asarray(Image.open(os.path.join(args.abl, name + ".png")).convert("RGB")).astype(np.float64)
     cache = os.path.join(args.work, "chrome")
     os.makedirs(cache, exist_ok=True)
 
-    parts = parse(open(args.rim).read())
+    st = Stack(inputs, cache)
     sd = {}
     for n in LAYERS:
-        inside = silhouette(parts, n, cache) > 0.5
+        inside = st.silhouette(n) > 0.5
         sd[n] = ndi.distance_transform_edt(~inside) - ndi.distance_transform_edt(inside)
     for n in LAYERS:
-        rim_shadow(parts, n)
+        rim_shadow(st, n)
     for n in LAYERS:
         target = np.asarray(Image.open(os.path.join(args.abl, TARGET[n] + ".png")).convert("RGB")).astype(np.float32)
-        if n == 3 and not args.no_refraction:
-            r, sizes = refraction(parts, cache)
-            print(f"refraction: A0 {refract.A0}, R0 {refract.R0}, pw {refract.PW}; " + ", ".join(f"{k} {v} B" for k, v in sizes.items()))
-            vals = measured_fade(parts, n, r, abl)
+        if n == 3:
+            r = refraction(st)
+            print(f"refraction: A0 {refract.A0}, R0 {refract.R0}, pw {refract.PW}")
+            vals = measured_fade(st, n, r, abl)
             print(f"layer 3: fade from the measured transmittance, {vals[0]:.3f} to {vals[-1]:.3f}")
-        raised = raise_fade(parts, n, sd, target, cache)
+        raised = raise_fade(st, n, sd, target)
         m = None
-        if n == 3 and not args.no_refraction:
+        if n == 3:
             # the person's own colour is read where nothing is bent: the head, and the body deeper than R0
             depth = r.depth_map()
             m = (sd[3] < -MARGIN) & ~((depth > 0) & (depth <= refract.R0)) & (np.abs(sd[1]) > EDGE) & (np.abs(sd[2]) > EDGE)
-        fill = refit_fill(parts, n, sd, target, cache, m=m)
-        if n == 3 and not args.no_refraction:
-            err = band_paints(parts, r, target, cache)
+        fill = refit_fill(st, n, sd, target, m=m)
+        if n == 3:
+            err = band_paints(st, r, target)
             print("refraction: band paints refitted to ictool, rms of the fit " + ", ".join(f"{k} {v:.1f}" for k, v in err.items()))
-        shade = paint_shade(parts, n, cache)
-        light = paint_light(parts, n, cache)
+        shade = paint_shade(st, n)
+        light = paint_light(st, n)
         print(f"layer {n}: shadow alpha {ALPHA[n]}, fade {'raised' if raised else 'kept'}, "
               f"fill {fill} stops, shade {shade} stops, light {light} stops")
-    svg = build(parts) + "\n"
-    with open(args.out, "w") as f:
-        f.write(svg)
-    print(f"wrote {os.path.normpath(args.out)} ({len(svg)} B)")
+    scene_io.write(args.out, st.fit)
+    print(f"wrote {os.path.relpath(args.out, scene_io.ROOT)}; next: node pipeline/scene/compile.ts --only {ID}")
 
 
 if __name__ == "__main__":
