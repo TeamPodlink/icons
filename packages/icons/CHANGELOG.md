@@ -17,6 +17,7 @@
 - Replace PeerTube's Sepia artwork with the current mobile app's play mark.
 - Match the App Store colors in the Patreon, Substack, and Metacast icons.
 - Redraw the Patreon and Substack glyphs to match their App Store icons.
+- Match the glyph shading in the default Mastodon, Threads, and LinkedIn icons to their shipped artwork.
 
 ### Breaking
 

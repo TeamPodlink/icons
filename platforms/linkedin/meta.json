@@ -15,9 +15,9 @@
         "file": "LinkedIn.icon",
         "source": "flat-svg-split",
         "hasDark": true,
-        "renderHash": "fec8ee892d28",
+        "renderHash": "3465356dfc56",
         "recipe": true,
-        "rmse": 1.81,
+        "rmse": 1.96,
         "appStoreId": 288429040
       }
     ]
