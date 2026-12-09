@@ -59,15 +59,8 @@
       "hidden": false,
       "layers": [
         {
-          "image-name": "balloon.png",
+          "image-name": "balloon.svg",
           "name": "balloon",
-          "position": {
-            "scale": 0.588,
-            "translation-in-points": [
-              0.0,
-              -0.5
-            ]
-          },
           "glass": false
         }
       ],

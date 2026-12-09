@@ -17,10 +17,13 @@
         "title": "Airshow",
         "variant": null,
         "file": "Airshow.icon",
-        "source": "decanted",
+        "source": "flat-svg-split",
         "appStoreId": 1584582270,
         "hasDark": true,
-        "renderHash": "8d8a2f8ac6cb"
+        "renderHash": "94506bd9607d",
+        "notes": "Intentional App Store deviation. The measured balloon and basket contours use fewer shading gradients over the native purple Default and gray Dark plates.",
+        "recipe": true,
+        "rmse": 1.98
       }
     ]
   }

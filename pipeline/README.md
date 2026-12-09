@@ -10659,6 +10659,43 @@ against the new master, up from 2.31 against the previous master.
 | Master vs. App Store | 2.62 → 5.81 | 2.16 → 4.00 |
 | Glass SVG vs. App Store | 3.32 → 6.25 | 11.52 → 12.03 |
 
+**SVG-only bundles for Pandora, Airshow, Xiaoyuzhou, and Podcast Parrot (2026-12-09).**
+These four bundles use editable SVG layers and retain their App Store IDs.
+
+- Pandora keeps the brand-kit P contour. The shorter wave paths and linear
+  gradients fit the App Store and plain palettes separately. The bundle
+  uses colored SVG paint and a separate shadow made from offset contours.
+  Rendering the multicolored mark as one native glass layer averaged its
+  colors in the procedural recipe. The plain SVG shares the smaller wave
+  geometry and keeps its own palette.
+- Airshow keeps the balloon silhouette, alternating panels, and basket
+  from the measured drawing. Fewer linear gradients soften the folds and
+  highlights in both SVG variants. Icon Composer still supplies the
+  purple Default plate and gray Dark plate.
+- Xiaoyuzhou keeps the catalog orbit paths, glass, specular lighting,
+  refraction, and shadows. The concentric rings and painted Dark layers
+  use the measured vector geometry from `572dc03` with fewer gradient
+  stops. The plain SVG is pixel-identical. The glass SVG retains both
+  foreground rims and the blurred rear orbit, with fewer globe overlays.
+- Podcast Parrot keeps the measured parrot contours and simplifies the
+  body and feather gradients in both SVG variants. Its Default glyph
+  remains non-glass and its Dark and Tinted glyphs use native glass.
+
+The Airshow and Podcast Parrot PNG inputs for the earlier trace runs live
+in Git history at `f535340`. Sizes below are in bytes. The two facet
+comparisons use the central 60% crop at 256 px. The last column is the
+adopted 512 px lightmap recipe's visible RGB RMSE against the new master.
+
+| Platform | Bundle Assets before → after | `icon.svg` before → after | Glass SVG vs. master | Master vs. App Store before → after | Recipe |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pandora | 659,795 → 16,038 | 54,084 → 14,997 | 4.17 | 1.37 → 8.52 | 2.08 |
+| Airshow | 815,374 → 13,881 | 36,641 → 14,629 | 2.00 | 1.12 → 6.82 | 1.98 |
+| Xiaoyuzhou | 2,677,583 → 18,002 | 24,780 → 14,786 | 4.39 | 1.67 → 1.67 | 2.18 |
+| Podcast Parrot | 693,331 → 11,328 | 19,192 → 11,690 | 1.34 | 2.38 → 4.33 | 1.63 |
+
+Xiaoyuzhou used `--fit-glass-gradient` for the globe's measured color
+ramp. Its 512 px rebake with a single glass color scored 4.82.
+
 ### Eight refreshed App Store matches (2026-12-09)
 
 Discord `357.0` (build `125982`) and Snipd `4.3.31` (build `4331`)
@@ -10685,7 +10722,8 @@ against their Default masters. The plain SVGs keep their brand colours.
 
 The 512 lightmap recipes score 2.21 for iCatcher, 2.50 for JioSaavn,
 2.38 for Fountain, 2.69 for Discord, 3.17 for RSSRadio (previously 3.51),
-and 1.70 for SoundCloud. Pandora's bundle still uses PNG layers.
+and 1.70 for SoundCloud. Pandora's bundle still used PNG layers at this
+stage.
 
 ### Five glass SVGs against their Default masters (2026-12-09)
 

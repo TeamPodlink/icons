@@ -1,114 +1,41 @@
 {
   "groups": [
     {
-      "name": "Store material foreground",
+      "name": "Wave mark",
       "layers": [
         {
-          "image-name": "glyph.png",
-          "name": "store-glyph",
-          "glass-specializations": [
-            {
-              "value": true
-            },
-            {
-              "appearance": "dark",
-              "value": false
-            },
-            {
-              "appearance": "tinted",
-              "value": false
-            }
-          ]
+          "name": "Wave mark",
+          "image-name": "mark.svg",
+          "position": {
+            "scale": 32,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          },
+          "glass": false
         }
       ],
-      "hidden-specializations": [
-        {
-          "value": false
-        },
-        {
-          "appearance": "dark",
-          "value": true
-        },
-        {
-          "appearance": "tinted",
-          "value": true
-        }
-      ],
-      "translucency-specializations": [
-        {
-          "value": {
-            "enabled": true,
-            "value": 0.05
-          }
-        },
-        {
-          "appearance": "dark",
-          "value": {
-            "enabled": true,
-            "value": 0.5
-          }
-        },
-        {
-          "appearance": "tinted",
-          "value": {
-            "enabled": true,
-            "value": 0.5
-          }
-        }
-      ],
-      "shadow-specializations": [
-        {
-          "value": {
-            "kind": "layer-color",
-            "opacity": 0.5
-          }
-        },
-        {
-          "appearance": "dark",
-          "value": {
-            "kind": "neutral",
-            "opacity": 0.5
-          }
-        },
-        {
-          "appearance": "tinted",
-          "value": {
-            "kind": "neutral",
-            "opacity": 0.5
-          }
-        }
-      ],
-      "specular": true
+      "specular": false,
+      "lighting": "individual"
     },
     {
-      "name": "Store material background",
-      "specular": false,
-      "translucency": {
-        "enabled": false,
-        "value": 0
-      },
-      "shadow": {
-        "kind": "none",
-        "opacity": 0
-      },
+      "name": "Chromatic shadow",
       "layers": [
         {
-          "image-name": "material-plate.svg",
-          "name": "plate",
-          "glass": false,
-          "position-specializations": [
-            {
-              "value": {
-                "scale": 32,
-                "translation-in-points": [
-                  0,
-                  0
-                ]
-              }
-            }
-          ]
+          "name": "Shadow profiles",
+          "image-name": "shadow.svg",
+          "position": {
+            "scale": 32,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          },
+          "glass": false
         }
       ],
+      "specular": false,
       "hidden-specializations": [
         {
           "value": false
@@ -120,85 +47,30 @@
         {
           "appearance": "tinted",
           "value": true
-        }
-      ]
-    },
-    {
-      "blend-mode": "normal",
-      "specular": false,
-      "translucency": {
-        "enabled": false,
-        "value": 0
-      },
-      "layers": [
-        {
-          "image-name-specializations": [
-            {
-              "value": "light.png"
-            },
-            {
-              "appearance": "dark",
-              "value": "dark.png"
-            }
-          ],
-          "name": "light",
-          "glass": false,
-          "opacity-specializations": [
-            {
-              "value": 1
-            },
-            {
-              "appearance": "dark",
-              "value": 1
-            }
-          ]
-        }
-      ],
-      "hidden-specializations": [
-        {
-          "value": true
-        },
-        {
-          "appearance": "dark",
-          "value": false
-        },
-        {
-          "appearance": "tinted",
-          "value": false
         }
       ]
     }
   ],
-  "supported-platforms": {
-    "squares": "shared"
-  },
   "fill": {
-    "solid": "srgb:1.00000,1.00000,1.00000,1.00000",
+    "solid": "srgb:1,1,1,1",
     "fill-specializations": [
       {
         "value": {
-          "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
+          "solid": "srgb:1,1,1,1"
         }
       },
       {
         "appearance": "dark",
         "value": {
           "linear-gradient": [
-            "gray:0.19200,1.00000",
-            "gray:0.07800,1.00000"
-          ],
-          "orientation": {
-            "start": {
-              "x": 0.5,
-              "y": 0
-            },
-            "stop": {
-              "x": 0.5,
-              "y": 1
-            }
-          }
+            "gray:.108,1",
+            "gray:.055,1"
+          ]
         }
       }
     ]
+  },
+  "supported-platforms": {
+    "squares": "shared"
   }
 }
