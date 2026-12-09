@@ -1,0 +1,22 @@
+{
+  "layers": {
+    "mark": {
+      "shadow": {
+        "kind": "drop",
+        "sigma": 0.7188,
+        "dy": 1.0313,
+        "color": "#000",
+        "opacity": 0.08333333333333333
+      },
+      "rim": {
+        "backdrop": "plate",
+        "shade": "#000000",
+        "light": {
+          "kind": "solid",
+          "color": "#fff",
+          "opacity": 0.28
+        }
+      }
+    }
+  }
+}

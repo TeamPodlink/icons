@@ -26,19 +26,28 @@ is fetched explicitly by its script and COMMITTED — dev and CI builds
 read the checked-in baseline and never hit the network at build or
 request time.
 
-## Scene sources (pilot)
+## Scene sources
 
-`platforms/pocketcasts`, `platforms/apple`, and `platforms/overcast` pilot a split scene source in place of hand-maintained `icon.svg`:
+30 platforms (pilot `apple`, `overcast`, `pocketcasts` plus 27 migrated icons) use split scene sources in place of hand-maintained `icon.svg`:
 
-- `scene.ts` — human-authored plain data (erasable TypeScript, imported natively by Node) describing the plate, artwork paths, layer stack, variant paints, and enabled effects (including per-shape rim targets and backdrop regions).
-- `fit.json` — tool-fitted numbers (gradient stops as `[offset, color]` / `[offset, color, opacity]` tuples, shadow parameters, fade ramps, rim options and paints).
-- `derived.json` — committed lockfile of tool-derived geometry (specular rim bands and backdrop-region splits, Apple's `refract.py` contours), each with a `source` label and a geometry-scoped sha256 `key` over only the inputs `derive.ts` consumes (rim-bearing artwork paths/transforms, rim parameters, backdrop inputs, and deriver version — not paints, shadows, or fades).
-- `icon.svg` — generated output committed alongside the source so all downstream package and web scripts work unchanged. Legacy writers (`pipeline/specular-flat.mjs apply`, `pipeline/apple-flat/material.py`, `pipeline/apple-flat/refract.py`) refuse to overwrite `icon.svg` when `scene.ts` is present.
+- `scene.ts` — human-authored plain data (erasable TypeScript, imported natively by Node): plate, artwork paths/rects/circles (`flatD` or `cutouts` where glass and flat geometry differ), single or multi-step transforms, per-shape strokes, clips/masks, and layer/group stack with enabled effects (`shadow`, `fade`, `rim`, group `blur`).
+- `fit.json` — tool-fitted parameters: paints (solid or linear gradients with `[offset, color]` / `[offset, color, opacity]` stops and optional element `opacity`), drop/rim/chromatic shadows, fade ramps, group blurs, and rim options (`d`, `e`, `maxMiss`, `compact: { tol, bias, prec }`, paints, supplemental `insideShade`/`edgeLight` paints).
+- `derived.json` — committed lockfile of tool-derived geometry (`rims`, `paths`) with a `source` label and geometry-scoped sha256 `key` over `derive.ts` inputs only (rim-bearing artwork, transforms, clips, rim/compaction settings, backdrop regions, deriver version). Externally traced paths (e.g. `refract.py`) stamp `; key <12 hex>)` in `source`; `(imported)` paths carry no stamp.
+- `icon.svg` — generated output committed alongside sources so package and web scripts work unchanged. Legacy writers (`pipeline/specular-flat.mjs apply` targeting `icon.svg`, `pipeline/podcastrepublic-flat/generate.mjs` without `--out`) refuse to overwrite it when `scene.ts` exists.
 
 Commands:
 
-- `node pipeline/scene/compile.ts [--only <id>] [--check]` — pure string assembly (no CanvasKit); emits both glass and flat variants using the existing `data-variant` / `data-flat-*` markers. `--check` verifies `derived.json` keys are current and every `icon.svg` matches compiled output byte-for-byte (run in CI beside `validate.mjs`).
-- `node pipeline/scene/derive.ts --only <id>` — regenerates specular rim bands from scene geometry and rim parameters using pinned `canvaskit-wasm` (`pipeline/specular-flat/bands.mjs` + `compact.mjs`) and updates `derived.json` with a fresh `key`.
+- `node pipeline/scene/compile.ts [--only <id>] [--check]` — pure string assembly (no CanvasKit); emits glass + flat markers (`data-variant`, `data-flat-*`). `--check` verifies `derived.json` keys, rejects stale key stamps in derived path `source` labels, and checks every `icon.svg` byte-for-byte.
+- `node pipeline/scene/derive.ts --only <id>` — regenerates specular rim bands via pinned `canvaskit-wasm` (`bands.mjs` + `compact.mjs`, defaults `tol: 0.001`, `bias: 0.00005`, `prec: 3`) and updates `derived.json` with a fresh `key`. Fails loudly on unsupported rim geometry (circles, shape transforms, multi-step transforms, clips/masks).
+
+Apple Podcasts refit chain (first step requires macOS + `ictool`; run `derive.ts --only apple` first if artwork or `rim.compact` changed):
+
+```sh
+node pipeline/apple-flat/ablate.mjs "$work/abl"
+python3 pipeline/apple-flat/refract.py            # writes stamped refraction.* paths to derived.json
+python3 pipeline/apple-flat/material.py --abl "$work/abl" --work "$work"  # writes paints/fades/shadows/rim paints to fit.json
+node pipeline/scene/compile.ts --only apple       # assembles platforms/apple/icon.svg
+```
 
 ## Shipped SVG minification (2026-12-09)
 

@@ -27,9 +27,17 @@ traced as the zero contours of |q - c| - R on a quarter-pixel grid and fitted
 with cubics. A mask holds the three to the band. The head needs nothing: every
 q of every point in it lies in the inner disk.
 
-material.py draws it; run this file to check the law against ictool:
+Run this file to write the contours into platforms/apple/derived.json
+(paths refraction.band / .plate / .inner / .outerLight / .innerLight), read
+off the ring and person paths in platforms/apple/scene.ts; material.py then
+paints them (fit.json). With --abl it also checks the law against ictool:
 
-    python3 pipeline/apple-flat/refract.py --abl <dir from ablate.mjs>
+    python3 pipeline/apple-flat/refract.py [--abl <dir from ablate.mjs>]
+
+These paths are not derive.ts outputs, but their inputs (the three layers'
+paths) are rim-bearing artwork, so the scene's geometry-scoped key covers
+them. Each path's source label is stamped with the key it was traced
+against ("key <12 hex>"); a stamp other than the current key is stale.
 """
 import importlib.util
 import os
@@ -39,6 +47,8 @@ import numpy as np
 from contourpy import contour_generator
 from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
+
+import scene_io
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location("trace_flat", os.path.join(HERE, "../trace-flat/trace.py"))
@@ -335,19 +345,70 @@ def person_transmittance(r, abl):
     ])
 
 
+# ---- the scene sources ---------------------------------------------------------
+ID = "apple"
+LAYER_IDS = {1: "ring1", 2: "ring2", 3: "person"}  # outer ring, inner ring, person
+PATH_IDS = {"band": "refraction.band", "plate": "refraction.plate", "inner": "refraction.inner",
+            "outer-light": "refraction.outerLight", "inner-light": "refraction.innerLight"}
+
+
+def layer_paths(scene):
+    """{1, 2, 3: the layer's path data, px of 1024} from scene.ts"""
+    out = {}
+    for n, lid in LAYER_IDS.items():
+        layer = next(i for i in scene["items"] if i["kind"] == "layer" and i["id"] == lid)
+        if layer.get("transform") != {"scale": 0.03125} or len(layer["shapes"]) != 1 or "d" not in layer["shapes"][0]:
+            raise SystemExit(f"scene.ts: layer {lid} is no longer one path in 1024 units")
+        if not layer.get("effects", {}).get("rim"):
+            raise SystemExit(f"scene.ts: layer {lid} has no rim, so the derived key no longer covers it")
+        out[n] = layer["shapes"][0]["d"]
+    return out
+
+
+def stamp(key):
+    return f"refract.py (A0 {A0}, R0 {R0}, pw {PW}; key {key[:12]})"
+
+
+def stamps(derived):
+    """{path id: the 12-hex key its source label is stamped with; None for
+    a path with no stamp (imported: provenance unknown)}"""
+    out = {}
+    for pid in PATH_IDS.values():
+        entry = derived.get("paths", {}).get(pid)
+        if entry is None:
+            raise SystemExit(f"derived.json has no {pid}: run python3 pipeline/apple-flat/refract.py")
+        m = re.search(r"; key ([0-9a-f]{12})\)$", entry.get("source", ""))
+        out[pid] = m and m.group(1)
+    return out
+
+
+def write_paths(inputs, out):
+    """refract.py's contours into derived.json, stamped with the current key"""
+    derived, key = inputs["derived"], inputs["key"]
+    if derived.get("key") != key:
+        print(f"warn: derived.json key is stale: run `node pipeline/scene/derive.ts --only {ID}` too")
+    d = layer_paths(inputs["scene"])
+    paths = Refraction(d[3], d[1], d[2]).paths()
+    store = derived.setdefault("paths", {})
+    for name, pid in PATH_IDS.items():
+        store[pid] = {"d": paths[name], **({"fillRule": "evenodd"} if name == "band" else {}), "source": stamp(key)}
+    scene_io.write(out, derived)
+    print(f"wrote {os.path.relpath(out, scene_io.ROOT)}: " + ", ".join(f"{pid} {len(paths[n])} B" for n, pid in PATH_IDS.items()))
+    return d
+
+
 def main():
     import argparse
     from PIL import Image
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--abl", required=True, help="directory written by pipeline/apple-flat/ablate.mjs")
+    ap.add_argument("--abl", help="directory written by pipeline/apple-flat/ablate.mjs: also score the law against ictool")
+    ap.add_argument("--out", default=scene_io.path(ID, "derived.json"), help="where to write derived.json")
     args = ap.parse_args()
-    if os.path.exists(os.path.join(HERE, "../../platforms/apple/scene.ts")):
-        raise SystemExit(
-            "refusing to write platforms/apple/icon.svg (uses scene.ts): edit platforms/apple/fit.json / derived.json (or run `node pipeline/scene/derive.ts --only apple`), then run `node pipeline/scene/compile.ts --only apple`."
-        )
+    d = write_paths(scene_io.load(ID), args.out)
+    print(f"next: python3 pipeline/apple-flat/material.py, then node pipeline/scene/compile.ts --only {ID}")
+    if not args.abl:
+        return
     abl = lambda n: np.asarray(Image.open(os.path.join(args.abl, n + ".png")).convert("RGB")).astype(np.float64)
-    svg = open(os.path.join(HERE, "../../platforms/apple/icon.svg")).read()
-    d = {n: re.search(rf'<g id="apple-material-{n}-layer">.*?<path [^>]* d="([^"]*)"', svg, re.S).group(1) for n in (1, 2, 3)}
     rms = lambda a, b, m: float(np.sqrt(((a - b) ** 2)[m].mean()))
     r = Refraction(d[3], d[1], d[2])
     body, person = r.depth_map() > 0, r.depth_map(head=True) > 0

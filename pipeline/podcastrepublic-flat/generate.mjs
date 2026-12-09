@@ -36,7 +36,7 @@
 //   the glyph instead of the brand's flat white (scored, not shipped —
 //   see the README).
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -46,6 +46,12 @@ const square = args.includes("--square");
 const glyph = flag("--glyph") ?? "white";
 const platformDir = join(dirname(fileURLToPath(import.meta.url)), "../../platforms/podcastrepublic");
 const out = flag("--out") ?? join(platformDir, "icon.svg");
+if (!flag("--out") && existsSync(join(platformDir, "scene.ts"))) {
+  console.error(
+    "refusing to write platforms/podcastrepublic/icon.svg (uses scene.ts): pass --out <file>, copy the drawn path into platforms/podcastrepublic/scene.ts (DRAWN), then run `node pipeline/scene/compile.ts --only podcastrepublic`."
+  );
+  process.exit(1);
+}
 
 // ---------------------------------------------------------------- transforms
 // SVG matrix(a b c d e f): (x, y) -> (a x + c y + e, b x + d y + f).

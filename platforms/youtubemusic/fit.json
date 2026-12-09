@@ -1,0 +1,49 @@
+{
+  "layers": {
+    "redMark": {
+      "fade": {
+        "y1": 3.750458002090454,
+        "y2": 28.24915337562561,
+        "maskType": "luminance",
+        "stops": [
+          [0.05, 1],
+          [0.15, 0.999],
+          [0.25, 0.991],
+          [0.35, 0.984],
+          [0.45, 0.968],
+          [0.55, 0.942],
+          [0.65, 0.919],
+          [0.75, 0.894],
+          [0.85, 0.867],
+          [0.95, 0.825]
+        ]
+      },
+      "shadow": {
+        "kind": "rim",
+        "rimSigma": 0.5906,
+        "sigma": 0.5086,
+        "dy": 1.006,
+        "color": "#c10022",
+        "opacity": 0.647
+      },
+      "rim": {
+        "shade": null,
+        "light": {
+          "kind": "solid",
+          "color": "#fff",
+          "opacity": 0.16
+        },
+        "insideShade": {
+          "kind": "solid",
+          "color": "#ff0006",
+          "opacity": 0.36
+        },
+        "edgeLight": {
+          "kind": "solid",
+          "color": "#fff",
+          "opacity": 0.21
+        }
+      }
+    }
+  }
+}

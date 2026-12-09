@@ -1,0 +1,295 @@
+{
+  "paints": {
+    "wave2": {
+      "kind": "linear",
+      "x1": 22.47,
+      "y1": 7.98,
+      "x2": 21.27,
+      "y2": 11.27,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#348bf8"],
+        [1, "#2654ef"]
+      ]
+    },
+    "wave3": {
+      "kind": "linear",
+      "x1": 17.73,
+      "y1": 6.04,
+      "x2": 20.44,
+      "y2": 10.73,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#6412b2"],
+        [1, "#a51b96"]
+      ]
+    },
+    "wave4": {
+      "kind": "linear",
+      "x1": 23.44,
+      "y1": 10.04,
+      "x2": 22.3,
+      "y2": 13.17,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#de3089"],
+        [1, "#d9134b"]
+      ]
+    },
+    "wave5": {
+      "kind": "linear",
+      "x1": 20.62,
+      "y1": 7.55,
+      "x2": 15.59,
+      "y2": 9.38,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#38a5fc"],
+        [1, "#3269fc"]
+      ]
+    },
+    "wave6": {
+      "kind": "linear",
+      "x1": 21.18,
+      "y1": 10.19,
+      "x2": 19.72,
+      "y2": 12.73,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#f75179"],
+        [1, "#e01a45"]
+      ]
+    },
+    "wave7": {
+      "kind": "linear",
+      "x1": 17.75,
+      "y1": 7.33,
+      "x2": 13.88,
+      "y2": 8.74,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#3cb0fe"],
+        [1, "#358efa"]
+      ]
+    },
+    "wave8": {
+      "kind": "linear",
+      "x1": 21.18,
+      "y1": 8.81,
+      "x2": 19.86,
+      "y2": 16.25,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#f55867"],
+        [0.67, "#e12244"],
+        [1, "#dc1037"]
+      ]
+    },
+    "wave9": {
+      "kind": "linear",
+      "x1": 16.97,
+      "y1": 8.06,
+      "x2": 12.84,
+      "y2": 9.57,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#ce248b"],
+        [1, "#7213a9"]
+      ]
+    },
+    "wave11": {
+      "kind": "linear",
+      "x1": 8.92,
+      "y1": 10.21,
+      "x2": 21.02,
+      "y2": 10.21,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#4e0eba"],
+        [1, "#e52785"]
+      ]
+    },
+    "wave13": {
+      "kind": "linear",
+      "x1": 8.15,
+      "y1": 7.95,
+      "x2": 19.76,
+      "y2": 14.65,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#4b09ad"],
+        [0.67, "#c0218f"],
+        [1, "#e82885"]
+      ]
+    },
+    "wave14": {
+      "kind": "linear",
+      "x1": 8.7,
+      "y1": 8.72,
+      "x2": 19.43,
+      "y2": 17.72,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#dc1437"],
+        [1, "#fe6457"]
+      ]
+    },
+    "wave18": {
+      "kind": "linear",
+      "x1": 19.3,
+      "y1": 17.45,
+      "x2": 18.49,
+      "y2": 19.67,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#cb238c"],
+        [1, "#7814a5"]
+      ]
+    },
+    "wave19": {
+      "kind": "linear",
+      "x1": 15.97,
+      "y1": 15.11,
+      "x2": 14.76,
+      "y2": 18.42,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#33a8fb"],
+        [1, "#337be7"]
+      ]
+    },
+    "wave20": {
+      "kind": "linear",
+      "x1": 14.51,
+      "y1": 13.99,
+      "x2": 9.17,
+      "y2": 14.93,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#df328c"],
+        [1, "#da144e"]
+      ]
+    },
+    "wave21": {
+      "kind": "linear",
+      "x1": 17.91,
+      "y1": 18.63,
+      "x2": 17.54,
+      "y2": 20.75,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#8e179c"],
+        [1, "#6414b8"]
+      ]
+    },
+    "wave22": {
+      "kind": "linear",
+      "x1": 14.86,
+      "y1": 15.88,
+      "x2": 13.41,
+      "y2": 19.86,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#33b1fd"],
+        [1, "#358bf0"]
+      ]
+    },
+    "wave23": {
+      "kind": "linear",
+      "x1": 9.41,
+      "y1": 13.89,
+      "x2": 12.48,
+      "y2": 19.2,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#7c12a0"],
+        [1, "#ca238c"]
+      ]
+    },
+    "wave24": {
+      "kind": "linear",
+      "x1": 13.51,
+      "y1": 16.66,
+      "x2": 12.28,
+      "y2": 20.05,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#33a9f9"],
+        [1, "#3579e8"]
+      ]
+    },
+    "wave26": {
+      "kind": "linear",
+      "x1": 13.82,
+      "y1": 18.46,
+      "x2": 9.98,
+      "y2": 19.86,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#339af4"],
+        [1, "#3264dd"]
+      ]
+    },
+    "wave28": {
+      "kind": "linear",
+      "x1": 11.5,
+      "y1": 18.61,
+      "x2": 9.31,
+      "y2": 19.41,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#3381e9"],
+        [1, "#315bd9"]
+      ]
+    },
+    "wave29": {
+      "kind": "linear",
+      "x1": 13.72,
+      "y1": 20.13,
+      "x2": 9.49,
+      "y2": 21.67,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#b21e92"],
+        [0.33, "#8d179e"],
+        [1, "#560caa"]
+      ]
+    },
+    "wave30": {
+      "kind": "linear",
+      "x1": 13.88,
+      "y1": 22.9,
+      "x2": 13.26,
+      "y2": 23.98,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#c9238c"],
+        [1, "#7111a3"]
+      ]
+    },
+    "wave31": {
+      "kind": "linear",
+      "x1": 12.99,
+      "y1": 22.39,
+      "x2": 11.79,
+      "y2": 24.47,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#3390ef"],
+        [1, "#374cda"]
+      ]
+    }
+  },
+  "layers": {
+    "mark": {
+      "shadow": {
+        "kind": "chromatic",
+        "sigma": 0.74,
+        "dy": 1.12,
+        "rgbScale": 0.78,
+        "opacity": 0.167,
+        "bounds": [-20, -20, 140, 140]
+      }
+    }
+  }
+}

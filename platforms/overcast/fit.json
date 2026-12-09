@@ -58,6 +58,7 @@
       "rim": {
         "d": 0.109,
         "e": 0.0545,
+        "compact": { "tol": 0.002, "bias": 0.001 },
         "backdrop": "plate",
         "shade": {
           "kind": "linear",
@@ -106,6 +107,7 @@
       "rim": {
         "d": 0.109,
         "e": 0.0545,
+        "compact": { "tol": 0.002, "bias": 0.001 },
         "backdrop": "disc",
         "shade": {
           "kind": "linear",

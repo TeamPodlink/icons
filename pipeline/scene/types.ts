@@ -12,6 +12,12 @@ export type Transform = {
   matrix?: readonly [number, number, number, number, number, number]
 }
 
+/**
+ * One transform, or several applied left to right as written in SVG
+ * (e.g. `translate(16 16) scale(.996) translate(-16 -16)` is three steps).
+ */
+export type TransformSpec = Transform | readonly Transform[]
+
 /** [offset, color] or [offset, color, opacity]. */
 export type GradientStop =
   | readonly [number, string]
@@ -26,6 +32,8 @@ export type LinearGradientPaint = {
   y2: number
   units?: 'userSpaceOnUse' | 'objectBoundingBox'
   stops: readonly GradientStop[]
+  /** Element fill-opacity / stroke-opacity applied with this gradient (not part of the gradient def). */
+  opacity?: number
 }
 
 export type SolidPaint = {
@@ -51,28 +59,66 @@ export type VariantPaint =
       flat: PaintSource
     }
 
+export type FillRule = 'evenodd' | 'nonzero'
+export type GeometryVariant = 'both' | 'glass' | 'flat'
+
 export type PathGeometry =
   | { d: string }
   | { rect: readonly [number, number, number, number] }
   | { derived: string }
 
-export type ShapeNode = PathGeometry & {
+/** A `<circle>` element: [cx, cy, r]. */
+export type CircleGeometry = { circle: readonly [cx: number, cy: number, radius: number] }
+
+export type ShapeStroke = {
+  paint: PaintSource
+  width: number
+}
+
+type ArtworkPath = {
+  d: string
+  /** Holes in the glass silhouette that the flat renders as separate, filled paths. */
+  cutouts?: readonly { d: string; fill: string }[]
+}
+
+export type ShapeNode = (ArtworkPath | Exclude<PathGeometry, { d: string }> | CircleGeometry) & {
   /** Optional semantic identifier (referenced by rim.shapes or rim.backdropRegions). */
   id?: string
   fill: VariantPaint
-  fillRule?: 'evenodd' | 'nonzero'
-  variant?: 'both' | 'glass' | 'flat'
+  fillRule?: FillRule
+  variant?: GeometryVariant
+  /** Transform on the shape element itself (inside the layer/group transform). */
+  transform?: TransformSpec
+  stroke?: ShapeStroke
+  /**
+   * Flat-variant path data replacing `d` (emits data-flat-d). For glass
+   * geometry refit to a Liquid Glass master while the flat keeps the drawn
+   * construction. Rim derivation reads the glass `d`.
+   */
+  flatD?: string
+}
+
+export type ClipSpec = {
+  id: string
+  shape: (PathGeometry | CircleGeometry) & { fillRule?: FillRule }
 }
 
 export type MaskSpec = {
   id: string
   bounds: readonly [number, number, number, number]
   maskType?: 'alpha' | 'luminance'
-  shape: PathGeometry & {
-    fill?: string
-    fillRule?: 'evenodd' | 'nonzero'
-  }
-}
+} & (
+  | {
+      shape: PathGeometry & {
+        fill?: string
+        fillRule?: FillRule
+      }
+    }
+  | {
+      /** Mask by an earlier layer's artwork (`<use>` of its material group; the layer needs shadow or fade). */
+      layer: string
+    }
+)
 
 export type RimEffect =
   | boolean
@@ -81,6 +127,9 @@ export type RimEffect =
       shapes?: readonly string[]
       /** Shape ids (back to front) that partition the outside shade band into backdrop regions. */
       backdropRegions?: readonly string[]
+      /** Imported path keys for extra bands in derived.paths. */
+      insideShade?: string
+      edgeLight?: string
     }
 
 export type LayerEffects = {
@@ -97,7 +146,10 @@ export type LayerNode = {
   groupId?: string
   /** Optional group opacity applied to the layer's artwork (both variants). */
   opacity?: number
-  transform?: Transform
+  transform?: TransformSpec
+  /** Artwork-local mask or clip, also applied before casting the shadow. */
+  mask?: MaskSpec
+  clip?: ClipSpec
   shapes: readonly ShapeNode[]
   effects?: LayerEffects
 }
@@ -107,9 +159,12 @@ export type MaskedGroupNode = {
   id?: string
   /** Set to null to strip `id` in the flat variant (emits data-flat-id=""). */
   flatId?: string | null
-  variant?: 'both' | 'glass' | 'flat'
-  transform?: Transform
+  variant?: GeometryVariant
+  transform?: TransformSpec
   mask?: MaskSpec | { glass?: MaskSpec; flat?: MaskSpec }
+  clip?: ClipSpec
+  /** Apply a Gaussian blur filter from fit.groups[id].blur around the group's shapes. */
+  blur?: boolean
   shapes: readonly ShapeNode[]
 }
 
@@ -132,6 +187,8 @@ export type DropShadowFit = {
   color?: string
   opacity: number
   bounds?: readonly [number, number, number, number]
+  /** Filter color-interpolation-filters (default: unset, i.e. linearRGB). */
+  colorInterpolation?: 'sRGB' | 'linearRGB'
 }
 
 export type RimShadowFit = {
@@ -142,9 +199,21 @@ export type RimShadowFit = {
   color?: string
   opacity: number
   bounds?: readonly [number, number, number, number]
+  /** Filter color-interpolation-filters (default: unset, i.e. linearRGB). */
+  colorInterpolation?: 'sRGB' | 'linearRGB'
 }
 
-export type ShadowFit = DropShadowFit | RimShadowFit
+export type ChromaticShadowFit = {
+  kind: 'chromatic'
+  sigma: number
+  dy: number
+  rgbScale: number
+  opacity: number
+  /** Filter bounds as percentages of the painted artwork's bounding box. */
+  bounds: readonly [number, number, number, number]
+}
+
+export type ShadowFit = DropShadowFit | RimShadowFit | ChromaticShadowFit
 
 export type FadeFit = {
   y1: number
@@ -154,6 +223,14 @@ export type FadeFit = {
   stops: readonly (readonly [number, number])[]
 }
 
+export type BlurFit = {
+  sigma: number
+  /** userSpaceOnUse filter region [x, y, width, height] (default [0, 0, 32, 32]). */
+  bounds?: readonly [number, number, number, number]
+  /** Filter color-interpolation-filters (default: unset, i.e. linearRGB). */
+  colorInterpolation?: 'sRGB' | 'linearRGB'
+}
+
 export type RimFit = {
   /** Band width in 32-unit viewBox coordinates (default 0.125 = 4 px of 1024). */
   d?: number
@@ -161,14 +238,23 @@ export type RimFit = {
   e?: number
   /** Bitmap check tolerance in 3x3 blocks at 64 px/unit (default 12). */
   maxMiss?: number
+  /** Path fitting limits in viewBox units and output precision in decimal places. */
+  compact?: { tol?: number; bias?: number; prec?: number }
   /** Backdrop description for rim derivation (e.g. "plate"). */
   backdrop?: string
   /** Paint for the outside shade band (null disables shade). */
   shade?: Paint | null
   /** Per-region shade paints keyed by backdropRegion shape id (null skips that region). */
   shadeRegions?: Record<string, Paint | null>
-  /** Paint for the inside light band (null disables light). */
-  light?: Paint | null
+  /**
+   * Paint for the inside light band (null disables light). A list paints
+   * several light bands in order; derived.rims.<id>.light is then a list of
+   * the same length.
+   */
+  light?: Paint | null | readonly Paint[]
+  /** Paints for supplemental imported bands. */
+  insideShade?: Paint
+  edgeLight?: Paint
 }
 
 export type LayerFit = {
@@ -180,20 +266,21 @@ export type LayerFit = {
 export type FitData = {
   paints?: Record<string, Paint>
   layers?: Record<string, LayerFit>
+  groups?: Record<string, { blur: BlurFit }>
 }
 
 // ───────────────────────── derived.json types ─────────────────────────
 
 export type DerivedPath = {
   d: string
-  fillRule?: 'evenodd' | 'nonzero'
+  fillRule?: FillRule
   source: string
 }
 
 export type DerivedRim = {
   shade?: DerivedPath
   shadeRegions?: Record<string, DerivedPath>
-  light?: DerivedPath
+  light?: DerivedPath | readonly DerivedPath[]
 }
 
 export type DerivedData = {
@@ -204,6 +291,14 @@ export type DerivedData = {
 }
 
 // ───────────────────────── authoring helpers ─────────────────────────
+
+/** Return the compound path shared by the glass renderer and rim deriver. */
+export function glassGeometry(shape: ShapeNode): ShapeNode {
+  if (!('d' in shape) || !shape.cutouts?.length) return shape
+  const { cutouts, ...artwork } = shape
+  const holes = cutouts.map(({ d }) => (/^\s*m/.test(d) ? `M0 0 ${d}` : d))
+  return { ...artwork, d: [shape.d, ...holes].join(' '), fillRule: 'evenodd' }
+}
 
 export function verticalGradient(
   y1: number,

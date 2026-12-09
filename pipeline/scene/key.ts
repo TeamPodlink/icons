@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
-import type { FitData, LayerNode, Scene, ShapeNode, Transform } from './types.ts'
+import { glassGeometry } from './types.ts'
+import type { ClipSpec, FitData, LayerNode, Scene, ShapeNode, TransformSpec } from './types.ts'
 
 /** Bump when derive.ts geometry generation changes. */
 export const DERIVER_VERSION = 'scene-derive-v1'
@@ -27,10 +28,10 @@ export function rimTargetShapes(layer: LayerNode): readonly ShapeNode[] {
       if (found.variant === 'flat') {
         throw new Error(`layer ${layer.id}: rim.shapes cannot reference flat-only shape "${shapeId}"`)
       }
-      return found
+      return glassGeometry(found)
     })
   }
-  return layer.shapes.filter((s) => s.variant !== 'flat')
+  return layer.shapes.filter((s) => s.variant !== 'flat').map(glassGeometry)
 }
 
 /** Backdrop region shape ids (back to front) declared on a layer's rim effect. */
@@ -43,15 +44,15 @@ export function rimBackdropRegionIds(layer: LayerNode): readonly string[] {
 export function findSceneShape(
   scene: Scene,
   shapeId: string,
-): { shape: ShapeNode; transform?: Transform } {
-  let match: { shape: ShapeNode; transform?: Transform } | null = null
+): { shape: ShapeNode; transform?: TransformSpec } {
+  let match: { shape: ShapeNode; transform?: TransformSpec } | null = null
   for (const item of scene.items) {
     for (const shape of item.shapes) {
       if (shape.id !== shapeId) continue
       if (match) {
         throw new Error(`${scene.id}: duplicate shape id "${shapeId}"`)
       }
-      match = { shape, transform: item.transform }
+      match = { shape: glassGeometry(shape), transform: item.transform }
     }
   }
   if (!match) {
@@ -61,19 +62,33 @@ export function findSceneShape(
 }
 
 function shapeGeometryInput(shape: ShapeNode, context: string) {
+  // `transform` and `circle` are omitted from the key when absent, so keys of
+  // scenes that do not use them are unchanged.
   if ('d' in shape) {
-    return { d: shape.d, fillRule: shape.fillRule ?? 'nonzero' }
+    return { d: shape.d, fillRule: shape.fillRule ?? 'nonzero', transform: shape.transform }
   }
   if ('rect' in shape) {
-    return { rect: shape.rect, fillRule: shape.fillRule ?? 'nonzero' }
+    return { rect: shape.rect, fillRule: shape.fillRule ?? 'nonzero', transform: shape.transform }
+  }
+  if ('circle' in shape) {
+    return { circle: shape.circle, transform: shape.transform }
   }
   throw new Error(`${context}: derived shapes cannot be used as rim geometry input`)
 }
 
+function clipGeometryInput(clip: ClipSpec | undefined, context: string) {
+  if (!clip) return undefined
+  const s = clip.shape
+  if ('d' in s) return { d: s.d, clipRule: s.fillRule ?? 'nonzero' }
+  if ('rect' in s) return { rect: s.rect, clipRule: s.fillRule ?? 'nonzero' }
+  if ('circle' in s) return { circle: s.circle }
+  throw new Error(`${context}: derived shapes cannot be used as clip input`)
+}
+
 /**
  * Extract only the inputs derive.ts actually consumes:
- * - artwork paths/transforms of rim-bearing layers
- * - rim parameters (d, e, maxMiss, enabled flags)
+ * - artwork paths/transforms/clips of rim-bearing layers
+ * - rim parameters (d, e, maxMiss, compaction, enabled flags)
  * - backdrop inputs (backdrop label and backdropRegion geometries/transforms)
  * - deriverVersion
  *
@@ -103,15 +118,18 @@ export function extractDeriveInputs(
         enabled: rimFit.shadeRegions?.[regionId] !== null,
       }
     })
+    const clip = clipGeometryInput(item.clip, `${scene.id}/layer:${item.id}`)
     layers.push({
       id: item.id,
       transform: item.transform ?? null,
+      ...(clip ? { clip } : {}),
       shapes,
       backdropRegions,
       rim: {
         d,
         e,
         maxMiss,
+        compact: rimFit.compact,
         backdrop: rimFit.backdrop ?? null,
         shadeEnabled: rimFit.shade !== null,
         lightEnabled: rimFit.light !== null,

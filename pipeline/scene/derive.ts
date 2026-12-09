@@ -26,9 +26,11 @@ import type {
   DerivedRim,
   FitData,
   LayerNode,
+  RimFit,
   Scene,
   ShapeNode,
   Transform,
+  TransformSpec,
 } from './types.ts'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -41,9 +43,13 @@ async function initCanvasKitDirect() {
   return CanvasKitInit({ locateFile: (file: string) => binDir + file })
 }
 
-function transformToMatrix(t: Transform | undefined): number[] {
+function transformToMatrix(spec: TransformSpec | undefined, context: string): number[] {
   let m = [1, 0, 0, 1, 0, 0]
-  if (!t) return m
+  if (!spec) return m
+  if (Array.isArray(spec)) {
+    throw new Error(`${context}: derive.ts does not support multi-step transforms`)
+  }
+  const t = spec as Transform
   if (t.translate) {
     m = mul(m, [1, 0, 0, 1, t.translate[0], t.translate[1]])
   }
@@ -67,7 +73,18 @@ function transformToMatrix(t: Transform | undefined): number[] {
   return m
 }
 
-function buildShapePath(ck: any, shape: ShapeNode, transform: Transform | undefined, context: string) {
+function buildShapePath(
+  ck: any,
+  shape: ShapeNode,
+  transform: TransformSpec | undefined,
+  context: string,
+) {
+  if (shape.transform) {
+    throw new Error(`${context}: derive.ts does not support shape transforms`)
+  }
+  if ('circle' in shape) {
+    throw new Error(`${context}: derive.ts does not support circle geometry`)
+  }
   let d: string
   if ('d' in shape) d = shape.d
   else if ('rect' in shape) {
@@ -79,17 +96,27 @@ function buildShapePath(ck: any, shape: ShapeNode, transform: Transform | undefi
   const raw = ck.Path.MakeFromSVGString(d)
   if (!raw) throw new Error(`${context}: failed to parse SVG path`)
   raw.setFillType(shape.fillRule === 'evenodd' ? ck.FillType.EvenOdd : ck.FillType.Winding)
-  const transformed = xform(ck, raw, transformToMatrix(transform))
+  const transformed = xform(ck, raw, transformToMatrix(transform, context))
   raw.delete()
   return transformed
 }
 
-function buildLayerSilhouette(ck: any, layer: LayerNode) {
+function buildLayerSilhouette(ck: any, sceneId: string, layer: LayerNode) {
+  const ctx = `${sceneId}/layer:${layer.id}`
+  if (layer.clip) {
+    throw new Error(`${ctx}: derive.ts does not support clips on rim layers`)
+  }
+  if (layer.mask) {
+    throw new Error(`${ctx}: derive.ts does not support masks on rim layers`)
+  }
+  if (Array.isArray(layer.transform)) {
+    throw new Error(`${ctx}: derive.ts does not support multi-step transforms`)
+  }
   let S = new ck.Path()
   for (const shape of rimTargetShapes(layer)) {
-    const transformed = buildShapePath(ck, shape, layer.transform, `layer ${layer.id}`)
+    const transformed = buildShapePath(ck, shape, layer.transform, ctx)
     const union = ck.Path.MakeFromOp(S, transformed, ck.PathOp.Union)
-    if (!union) throw new Error(`layer ${layer.id}: silhouette union failed`)
+    if (!union) throw new Error(`${ctx}: silhouette union failed`)
     S.delete()
     transformed.delete()
     S = union
@@ -149,9 +176,9 @@ function partitionShadeRegions(
   return { base: remainder, regions: pieces }
 }
 
-function toDerivedPath(ck: any, path: any, source: string): DerivedPath {
+function toDerivedPath(ck: any, path: any, source: string, compact: RimFit['compact']): DerivedPath {
   return {
-    d: compactPath(path.toSVGString()),
+    d: compactPath(path.toSVGString(), compact),
     fillRule: path.getFillType() === ck.FillType.EvenOdd ? 'evenodd' : 'nonzero',
     source,
   }
@@ -193,7 +220,7 @@ async function main() {
     const e = rimFit.e ?? d / 2
     const maxMiss = rimFit.maxMiss ?? 12
 
-    const S = buildLayerSilhouette(ck, item)
+    const S = buildLayerSilhouette(ck, only, item)
     const { shade, light } = buildBands(ck, S, {
       name: `${only}/${item.id}`,
       d,
@@ -201,7 +228,7 @@ async function main() {
       maxMiss,
     })
     const entry: DerivedRim = {}
-    const source = `specular-flat/bands (${DERIVER_VERSION})`
+    const source = `specular-flat/bands (generated, ${DERIVER_VERSION})`
     const regionIds = rimBackdropRegionIds(item)
 
     if (regionIds.length) {
@@ -214,13 +241,13 @@ async function main() {
       })
       const partitioned = partitionShadeRegions(ck, shade, regionPaths)
       if (rimFit.shade !== null && !partitioned.base.isEmpty()) {
-        entry.shade = toDerivedPath(ck, partitioned.base, source)
+        entry.shade = toDerivedPath(ck, partitioned.base, source, rimFit.compact)
       }
       const shadeRegions: Record<string, DerivedPath> = {}
       for (const regionId of regionIds) {
         const rp = partitioned.regions[regionId]
         if (rp && rimFit.shadeRegions?.[regionId] !== null) {
-          shadeRegions[regionId] = toDerivedPath(ck, rp, source)
+          shadeRegions[regionId] = toDerivedPath(ck, rp, source, rimFit.compact)
         }
       }
       if (Object.keys(shadeRegions).length) {
@@ -230,11 +257,14 @@ async function main() {
       for (const rp of Object.values(partitioned.regions)) rp.delete()
       for (const r of regionPaths) r.path.delete()
     } else if (rimFit.shade !== null) {
-      entry.shade = toDerivedPath(ck, shade, source)
+      entry.shade = toDerivedPath(ck, shade, source, rimFit.compact)
     }
 
+    let lightLen = 0
     if (rimFit.light !== null) {
-      entry.light = toDerivedPath(ck, light, source)
+      const lightEntry = toDerivedPath(ck, light, source, rimFit.compact)
+      entry.light = lightEntry
+      lightLen = lightEntry.d.length
     }
     rims[item.id] = entry
     S.delete()
@@ -247,7 +277,7 @@ async function main() {
           .join(', ')
       : ''
     console.log(
-      `derived ${only}/${item.id}: shade ${entry.shade?.d.length ?? 0} B${regionInfo}, light ${entry.light?.d.length ?? 0} B`,
+      `derived ${only}/${item.id}: shade ${entry.shade?.d.length ?? 0} B${regionInfo}, light ${lightLen} B`,
     )
   }
 

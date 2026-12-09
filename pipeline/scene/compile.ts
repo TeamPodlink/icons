@@ -13,10 +13,53 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { compile } from './compiler.ts'
 import { computeDerivedKey, DERIVER_VERSION } from './key.ts'
-import type { DerivedData, FitData, Scene } from './types.ts'
+import type { DerivedData, DerivedPath, FitData, Scene } from './types.ts'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const PLATFORMS_DIR = join(ROOT, 'platforms')
+const KEY_STAMP_RE = /\bkey ([0-9a-f]{12,64})\b/i
+
+function collectDerivedPaths(derived: DerivedData): Array<{ label: string; entry: DerivedPath }> {
+  const out: Array<{ label: string; entry: DerivedPath }> = []
+  if (derived.paths) {
+    for (const [name, entry] of Object.entries(derived.paths)) {
+      out.push({ label: `paths.${name}`, entry })
+    }
+  }
+  if (derived.rims) {
+    for (const [layerId, rim] of Object.entries(derived.rims)) {
+      if (rim.shade) out.push({ label: `rims.${layerId}.shade`, entry: rim.shade })
+      if (rim.shadeRegions) {
+        for (const [regionId, entry] of Object.entries(rim.shadeRegions)) {
+          out.push({ label: `rims.${layerId}.shadeRegions.${regionId}`, entry })
+        }
+      }
+      if (rim.light) {
+        if (Array.isArray(rim.light)) {
+          rim.light.forEach((entry, i) => out.push({ label: `rims.${layerId}.light[${i}]`, entry }))
+        } else {
+          out.push({ label: `rims.${layerId}.light`, entry: rim.light as DerivedPath })
+        }
+      }
+    }
+  }
+  return out
+}
+
+function findStaleStamps(id: string, derived: DerivedData, expectedKey: string): string[] {
+  const stale: string[] = []
+  for (const { label, entry } of collectDerivedPaths(derived)) {
+    const match = entry.source?.match(KEY_STAMP_RE)
+    if (!match) continue
+    const stamp = match[1].toLowerCase()
+    if (!expectedKey.startsWith(stamp)) {
+      stale.push(
+        `${id}: derived ${label} key stamp is stale (got ${match[1]}, expected ${expectedKey.slice(0, stamp.length)})`,
+      )
+    }
+  }
+  return stale
+}
 
 function parseArgs(argv: string[]) {
   let only: string | null = null
@@ -90,6 +133,7 @@ async function main() {
     const { dir, scene, fit, derived, hasDerived } = await loadSceneInputs(id)
     const expectedKey = computeDerivedKey(scene, fit, DERIVER_VERSION)
     const keyStale = hasDerived && (derived.key !== expectedKey || derived.deriverVersion !== DERIVER_VERSION)
+    const staleStamps = hasDerived ? findStaleStamps(id, derived, expectedKey) : []
     const svg = compile(scene, fit, derived)
     const outPath = join(dir, 'icon.svg')
 
@@ -99,6 +143,7 @@ async function main() {
           `${id}: derived.json key is stale (got ${derived.key.slice(0, 12) || '<empty>'}, expected ${expectedKey.slice(0, 12)}) — run \`node pipeline/scene/derive.ts --only ${id}\``,
         )
       }
+      errors.push(...staleStamps)
       if (!existsSync(outPath)) {
         errors.push(`${id}: icon.svg is missing — run \`node pipeline/scene/compile.ts --only ${id}\``)
       } else {
@@ -115,6 +160,7 @@ async function main() {
           `warn: ${id}/derived.json key is stale (got ${derived.key.slice(0, 12)}, expected ${expectedKey.slice(0, 12)})`,
         )
       }
+      for (const s of staleStamps) console.warn(`warn: ${s}`)
       writeFileSync(outPath, svg)
       console.log(`compiled ${id} → platforms/${id}/icon.svg (${Buffer.byteLength(svg)} B)`)
     }
