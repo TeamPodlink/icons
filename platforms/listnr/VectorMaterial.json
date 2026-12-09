@@ -1,8 +1,8 @@
 {
   "source": "Liquid Glass Default rendition",
   "designGeneration": 27,
-  "sourceHash": "9c6fc646ff94",
-  "measurementCommand": "node pipeline/material-flat.mjs measure --only listnr --translucency-only --json /tmp/listnr-translucency.json",
+  "sourceHash": "32c72ceb8cfb",
+  "measurementCommand": "node pipeline/material-flat.mjs measure --only listnr --json /tmp/listnr-material.json",
   "groups": [
     {
       "group": 0,
@@ -13,24 +13,24 @@
         181,
         753
       ],
-      "translucency": 0.25,
-      "shadowOpacity": 0.25,
+      "translucency": 0.24,
+      "shadowOpacity": 0.375,
       "alpha": [
         0,
-        0.002,
-        0.009,
-        0.019,
-        0.033,
-        0.047,
-        0.066,
-        0.088,
-        0.11,
-        0.136
+        0.001,
+        0.007,
+        0.016,
+        0.029,
+        0.042,
+        0.06,
+        0.081,
+        0.1,
+        0.125
       ],
       "shadow": {
-        "dy": 32,
-        "sigma": 24,
-        "opacity": 0.047
+        "dy": 40,
+        "sigma": 20,
+        "opacity": 0.053
       }
     }
   ],
@@ -57,6 +57,12 @@
         "before": 6.26,
         "after": 1.59
       }
+    },
+    "storeRefit": {
+      "date": "2026-12-08",
+      "vectorVsGlass": 1.66,
+      "vectorVsStore": 4.85,
+      "glassVsStore": 4.53
     }
   },
   "specular": {
@@ -72,18 +78,18 @@
     },
     "lawFit": "training",
     "commands": [
-      "node pipeline/specular-flat.mjs apply --only listnr --file icon.svg --layer \"#listnr-material-translucency\" --shadow \"32,24,0.047,#000\""
+      "node pipeline/specular-flat.mjs apply --only listnr --layer \"#listnr-material-1-layer\" --shadow \"40,20,0.053,#000\" --src <source-without-shadow-and-rim>"
     ],
     "ids": "listnr-specular-<n> (rim paths; -shade gradient when the plate is a gradient)",
     "shadow": {
-      "dy": 32,
-      "sigma": 24,
-      "opacity": 0.047,
+      "dy": 40,
+      "sigma": 20,
+      "opacity": 0.053,
       "colour": "#000",
       "units": "1024-px render",
-      "measured": "full vs shadow-off ictool renders outside the silhouette, alpha blend of one colour: a·gaussian_sigma(silhouette shifted dy)·(colour − backdrop); the colour is kept only when it beats black by 20% rms (the layer-color shadows)",
+      "measured": "material-flat.mjs fit to the full and shadow-off ictool renders outside the silhouette",
       "ids": "listnr-material-1-(layer|shadow)"
     },
-    "appliedTo": "the flat as it was before the rim (git show e538925~1:platforms/listnr/<file>), passed with --src; the tool refuses a file that already carries one"
+    "appliedTo": "the existing flat with the shadow and rim removed and the translucency mask refitted"
   }
 }

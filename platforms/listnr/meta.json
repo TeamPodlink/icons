@@ -18,9 +18,9 @@
         "appStoreId": 1462845202,
         "appStoreCountry": "au",
         "hasDark": true,
-        "renderHash": "07c9d1c715d0",
+        "renderHash": "1fc78755511a",
         "recipe": true,
-        "rmse": 4.28
+        "rmse": 2.9
       }
     ]
   }

@@ -10367,3 +10367,26 @@ reason; entries that stop applying fail too. Specular on a non-glass layer
 Instagram, Mastodon, and Threads cleared the 0.05 central RMSE gate
 against the Default master and passed visual review. Their SVG rims
 apply to the glyphs and are stripped from the plain flat variants.
+
+## Cash App, Facebook, Twitch, and LiSTNR glass shadows (2026-12-08)
+
+We swept neutral and layer-color shadow opacities from 0.125 to 1, then
+refined the closest fits with specular and translucency trials. The glyph
+layers use glass with specular lighting. Twitch's white face has its own
+group with specular, shadow, and translucency off. This preserves both
+glyph colors in the recipe and costs 0.005 RMSE against the App Store
+compared with the best single-layer trial.
+
+| Platform | Bundle shadow | Translucency | SVG shadow (dy, σ, opacity) | Liquid Glass vs. App Store |
+| --- | --- | ---: | --- | ---: |
+| Cash App | layer-color 1 | 0.035 | 38, 20, 0.080 | 4.40 → 2.10 |
+| Facebook | layer-color 1 | 0.055 | 30, 22, 0.079 | 4.23 → 1.99 |
+| Twitch | layer-color 0.26 | 0.05 | 30, 22, 0.086 | 3.42 → 1.89 |
+| LiSTNR | neutral 0.375 | 0.24 | 40, 20, 0.053 | 4.63 → 4.53 |
+
+The SVG shadows use black floods fitted to shadow-off renders. Their
+offsets and blur widths are in 1024 px units. The marked glass effects
+leave all 12 plain static SVGs byte-identical. Facebook's Dark and Tinted
+renders also match their baselines. Rebakes used `build-recipes.mjs
+--rebake --lm-res 256 --only <id>` for Cash App, Twitch, and LiSTNR, and
+`--lm-res 512` for Facebook. All four recipes cleared `--adopt 3`.

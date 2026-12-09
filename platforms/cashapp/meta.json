@@ -15,12 +15,12 @@
         "title": "Cash App",
         "variant": null,
         "file": "CashApp.icon",
-        "source": "flat-svg",
+        "source": "flat-svg-split",
         "appStoreId": 711923939,
         "hasDark": false,
-        "renderHash": "f80e5b498c84",
+        "renderHash": "d73111d912ec",
         "recipe": true,
-        "rmse": 1.74
+        "rmse": 2.91
       }
     ]
   }

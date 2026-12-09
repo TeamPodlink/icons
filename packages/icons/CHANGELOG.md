@@ -14,6 +14,7 @@
 ### Changed
 
 - Match the Buy Me a Coffee, Cash App, Discord, Facebook, Kick, NPR, PayPal, Rumble, TikTok, Twitch, Venmo, WhatsApp, and X icons more closely to their App Store artwork.
+- Refine the glass-variant glyph shadows and rims for Cash App, Facebook, Twitch, and LiSTNR.
 - Replace PeerTube's Sepia artwork with the current mobile app's play mark.
 - Match the App Store colors in the Patreon, Substack, and Metacast icons.
 - Redraw the Patreon and Substack glyphs to match their App Store icons.

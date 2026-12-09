@@ -14,12 +14,12 @@
         "title": "Twitch",
         "variant": null,
         "file": "Twitch.icon",
-        "source": "flat-svg",
+        "source": "flat-svg-split",
         "appStoreId": 460177396,
         "hasDark": false,
-        "renderHash": "0510c6a104e6",
+        "renderHash": "2d1ed0851190",
         "recipe": true,
-        "rmse": 2.37
+        "rmse": 2.92
       }
     ]
   }

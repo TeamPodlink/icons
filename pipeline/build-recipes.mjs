@@ -17,6 +17,7 @@
 //   node pipeline/build-recipes.mjs --masters <dir>       # use saved <slug>-Default.png masters
 //   node pipeline/build-recipes.mjs --adopt <maxRmse> [--only <slug>]
 //   --work <dir> overrides the scratch and report directory for either mode.
+//   --lm-res <64|128|256|512> sets the baker's lightmap resolution (default 128).
 
 import { execFileSync } from "node:child_process";
 import {
@@ -42,6 +43,8 @@ const args = process.argv.slice(2);
 const only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null;
 const masters = args.includes("--masters") ? resolve(args[args.indexOf("--masters") + 1]) : null;
 const WORK = args.includes("--work") ? resolve(args[args.indexOf("--work") + 1]) : "/tmp/recipe-sweep";
+const lightmapFlag = args.indexOf("--lm-res");
+const lightmapArgs = lightmapFlag < 0 ? [] : args.slice(lightmapFlag, lightmapFlag + 2);
 const REPORT = join(WORK, "report.json");
 const rebake = args.includes("--rebake");
 const adopt = args.includes("--adopt")
@@ -135,7 +138,7 @@ for (const b of candidates) {
     const build = (...extra) =>
       execFileSync(PY, [
         "tools/build_recipe.py", "--bundle", b.bundlePath, "--gt", gt,
-        "--id", b.slug, "--outdir", outdir, ...extra,
+        "--id", b.slug, "--outdir", outdir, ...lightmapArgs, ...extra,
       ], { cwd: GL, env: { ...process.env, ICTOOL } });
     const recipe = join(outdir, "recipes", `${b.slug}.mjs`);
     const pass1 = join(WORK, `${b.slug}-pass1.png`);
