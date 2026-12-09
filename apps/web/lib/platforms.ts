@@ -176,16 +176,13 @@ export const lensesEnabled =
  * vector-vs-Liquid-Glass drift has that cause (every cause that fired);
  * "raster elements" is the vectorisation backlog — platforms with a
  * bundle built from PNG layers or a flat SVG that embeds an <image>;
- * "traced" is the re-sourcing backlog — flats with `flatSource: "drawn"`,
- * each a candidate for replacement by the official vector when one turns
- * up; "missing flat" and "missing url" are the meta.json backfills.
+ * "missing flat" and "missing url" are the meta.json backfills.
  */
 export function debugLenses(p: Platform, b: GlassBundle | null): string[] {
   const lenses: string[] = [];
   for (const cause of b?.diagnosis?.causes ?? [])
     if (cause !== "floor") lenses.push(DRIFT_LENSES[cause]);
   if (p.rasterFacets.length > 0) lenses.push("raster elements");
-  if (p.flatSource === "drawn") lenses.push("traced");
   if (!p.hasFlat) lenses.push("missing flat");
   if (!p.url) lenses.push("missing url");
   return lenses;
