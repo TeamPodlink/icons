@@ -31,6 +31,10 @@ export interface GlassBundle {
   driftStore: number | null;
   /** Light Liquid Glass versus official App Store raster. */
   driftGlassStore: number | null;
+  /** What the store raster is: "liquid-glass" (Apple's own render, with
+   *  the canvas rim) or "legacy" (a pre-Liquid Glass full-bleed square,
+   *  no rim). Comparisons against a legacy square leave out the rim band. */
+  storeArt: "liquid-glass" | "legacy" | null;
   /** App Store id from meta.json, when the platform ships an iOS app we
    *  have identified. Drives the /dev detail's Store segment: the store's
    *  own 1024 marketing icon (pipeline/fetch-appstore-artwork.mjs →
@@ -110,6 +114,7 @@ export type LensFields = Pick<
   | "driftMaterialOff"
   | "driftStore"
   | "driftGlassStore"
+  | "storeArt"
   | "diagnosis"
 >;
 
@@ -120,6 +125,7 @@ const NO_LENS: LensFields = {
   driftMaterialOff: null,
   driftStore: null,
   driftGlassStore: null,
+  storeArt: null,
   diagnosis: null,
 };
 

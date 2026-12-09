@@ -152,6 +152,14 @@ export function IconCard({
       className="group relative flex flex-col items-center justify-center rounded-md border border-neutral-200 px-3.5 py-3 hover:bg-neutral-100/80 dark:border-neutral-800 dark:hover:bg-neutral-800/20"
     >
       <div className="flex h-6 w-full items-center justify-end space-x-2 pb-0.5">
+        {lensesEnabled && comparison !== null && comparison !== "glass" && card.bundle?.storeArt === "legacy" && (
+          <span
+            title="The store still serves this app's pre–Liquid Glass square icon, which has no canvas rim. The comparison leaves out the rim band."
+            className="relative z-10 mr-auto rounded-full border border-amber-300 px-2 py-0.5 font-mono text-[11px] text-amber-700 dark:border-amber-900 dark:text-amber-500"
+          >
+            pre–Liquid Glass
+          </span>
+        )}
         {score !== null && (
           <span
             title={isFileSize ? scoreLabel : `${scoreLabel}. Lower means a closer match.`}

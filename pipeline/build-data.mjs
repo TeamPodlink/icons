@@ -5,6 +5,7 @@
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import sharp from "sharp";
 import { readPlatforms, root } from "./lib.mjs";
 
 // Committed OP3 download-share snapshot (pipeline/fetch-popularity.mjs).
@@ -116,6 +117,26 @@ const out = readPlatforms().map(({ id, dir, meta }) => ({
 // server and VITE_SHOW_LENSES builds read it through @/lib/dev-data;
 // a production build aliases that module to an empty stub, so none of
 // this ships to visitors (apps/web/vite.config.ts).
+// What the store raster is (apps/web/public/raster/<slug>.png, fetched by
+// pipeline/fetch-appstore-artwork.mjs): "liquid-glass" when Apple renders
+// the icon itself — transparent corners, the canvas rim at the edge — or
+// "legacy" when the store still serves a full-bleed square with neither.
+// The /dev comparisons leave out the rim band against a legacy square.
+const rasterDir = join(root, "apps/web/public/raster");
+async function storeArt(slug) {
+  const file = join(rasterDir, `${slug}.png`);
+  if (!existsSync(file)) return null;
+  const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  return data[info.channels - 1] < 128 ? "liquid-glass" : "legacy";
+}
+const storeArtBySlug = Object.fromEntries(
+  await Promise.all(
+    readPlatforms().flatMap(({ meta }) =>
+      (meta.liquidGlass?.bundles ?? []).map(async (b) => [b.slug, await storeArt(b.slug)])
+    )
+  )
+);
+
 const lenses = Object.fromEntries(
   readPlatforms().flatMap(({ meta }) =>
     (meta.liquidGlass?.bundles ?? []).map((b) => [
@@ -129,6 +150,7 @@ const lenses = Object.fromEntries(
         driftMaterialOff: driftMaterialOff[b.slug] ?? null,
         driftStore: driftStore[b.slug] ?? null,
         driftGlassStore: driftSnap.glassStore?.[b.slug] ?? null,
+        storeArt: storeArtBySlug[b.slug] ?? null,
         diagnosis: diagnosis[b.slug]
           ? { primary: diagnosis[b.slug].primary, causes: diagnosis[b.slug].causes }
           : null,

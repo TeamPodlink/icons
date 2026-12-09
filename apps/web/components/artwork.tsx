@@ -97,6 +97,30 @@ function comparisonSource(src: string): string {
   return revision ? `${src}?v=${revision}` : src;
 }
 
+/** Width of the canvas rim band left out against a legacy store square,
+ *  as a fraction of the icon (ictool's rim light runs ~30 px deep at 1024). */
+const RIM_BAND = 0.04;
+
+/** Square erosion of a 0/1 mask by `r` pixels (two separable passes). */
+function erode(mask: Uint8Array, size: number, r: number): Uint8Array {
+  const pass = (src: Uint8Array, horizontal: boolean) => {
+    const dst = new Uint8Array(src.length);
+    for (let line = 0; line < size; line++) {
+      let run = 0;
+      const at = (k: number) => (horizontal ? line * size + k : k * size + line);
+      const runs = new Int32Array(size);
+      for (let k = 0; k < size; k++) runs[k] = run = src[at(k)] ? run + 1 : 0;
+      run = 0;
+      for (let k = size - 1; k >= 0; k--) {
+        run = src[at(k)] ? run + 1 : 0;
+        dst[at(k)] = runs[k] > r && run > r ? 1 : 0;
+      }
+    }
+    return dst;
+  };
+  return pass(pass(mask, true), false);
+}
+
 /** Four-times absolute difference for the selected pair of light artwork.
  * Scores use the central 60% crop; the canvas shows the whole shared area. */
 export function CompareArtwork({
@@ -147,8 +171,14 @@ export function CompareArtwork({
         const a = draw(g), b = draw(v);
         const out = new ImageData(SIZE, SIZE);
         const o = out.data;
+        const shared = new Uint8Array(SIZE * SIZE);
+        for (let p = 0; p < shared.length; p++) shared[p] = a[p * 4 + 3] >= 250 && b[p * 4 + 3] >= 250 ? 1 : 0;
+        // A legacy store square has no canvas rim: leave out the band where
+        // ours draws one, so the panel shows artwork, not the missing rim.
+        const inside =
+          reference !== "glass" && bundle.storeArt === "legacy" ? erode(shared, SIZE, Math.round(SIZE * RIM_BAND)) : shared;
         for (let i = 0; i < o.length; i += 4) {
-          const both = a[i + 3] >= 250 && b[i + 3] >= 250;
+          const both = inside[i / 4] === 1;
           o[i] = both ? Math.min(255, Math.abs(a[i] - b[i]) * 4) : 0;
           o[i + 1] = both ? Math.min(255, Math.abs(a[i + 1] - b[i + 1]) * 4) : 0;
           o[i + 2] = both ? Math.min(255, Math.abs(a[i + 2] - b[i + 2]) * 4) : 0;
@@ -160,7 +190,7 @@ export function CompareArtwork({
     return () => {
       cancelled = true;
     };
-  }, [glassSrc, flatSrc, SIZE]);
+  }, [glassSrc, flatSrc, SIZE, reference, bundle.storeArt]);
   const cap = "font-mono text-xs text-neutral-500 dark:text-neutral-400";
   return (
     <div className="w-full">
