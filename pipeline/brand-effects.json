@@ -29,5 +29,13 @@
     "apple-refraction-outer": "Maintainer exception (2026-12-08): Apple Podcasts' flat keeps the refraction seen through the see-through person — the shoulder region (inner circle), the body (outer ring) and the foot (plate) fill the whole body under it. Pipeline/README.md, 'The one exception'.",
     "apple-refraction-inner": "Maintainer exception (2026-12-08): Apple Podcasts' flat keeps the refraction seen through the see-through person — the shoulder region (inner circle), the body (outer ring) and the foot (plate) fill the whole body under it. Pipeline/README.md, 'The one exception'.",
     "apple-refraction-plate": "Maintainer exception (2026-12-08): Apple Podcasts' flat keeps the refraction seen through the see-through person — the shoulder region (inner circle), the body (outer ring) and the foot (plate) fill the whole body under it. Pipeline/README.md, 'The one exception'."
+  },
+  "podcastaddict": {
+    "podcastaddict-long-shadow": "The Play Store icon and APK artwork have a diagonal long shadow. Its stops and geometry were measured from the APK artwork."
+  },
+  "bluesky": {
+    "bluesky-butterfly-shadow": "The soft background shadow measured from the shipped iOS butterfly PNG.",
+    "bluesky-butterfly-halo": "The soft bright edge along the lower wings measured from the shipped iOS butterfly PNG.",
+    "bluesky-butterfly-shading": "The two inner shadows measured from the shipped iOS butterfly PNG."
   }
 }
