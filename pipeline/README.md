@@ -27,6 +27,20 @@ is fetched explicitly by its script and COMMITTED — dev and CI builds
 read the checked-in baseline and never hit the network at build or
 request time.
 
+## Scene sources (pilot)
+
+`platforms/pocketcasts` and `platforms/apple` pilot a split scene source in place of hand-maintained `icon.svg`:
+
+- `scene.ts` — human-authored plain data (erasable TypeScript, imported natively by Node) describing the plate, artwork paths, layer stack, variant paints, and enabled effects.
+- `fit.json` — tool-fitted numbers (gradient stops, shadow parameters, fade ramps, rim options and paints).
+- `derived.json` — committed lockfile of tool-derived geometry (specular rim bands, Apple's `refract.py` contours), each with a `source` label and a sha256 `key` over the canonicalized `scene.ts` + `fit.json` + deriver version.
+- `icon.svg` — generated output committed alongside the source so all downstream package, web, and Figma scripts work unchanged.
+
+Commands:
+
+- `node pipeline/scene/compile.ts [--only <id>] [--check]` — pure string assembly (no CanvasKit); emits both glass and flat variants using the existing `data-variant` / `data-flat-*` markers. `--check` verifies `derived.json` keys are current and every `icon.svg` matches compiled output byte-for-byte (run in CI beside `validate.mjs`).
+- `node pipeline/scene/derive.ts --only <id>` — regenerates specular rim bands from scene geometry and rim parameters using pinned `canvaskit-wasm` (`pipeline/specular-flat/bands.mjs` + `compact.mjs`) and updates `derived.json` with a fresh `key`.
+
 ## Shipped SVG minification (2026-12-09)
 
 Package codegen and static downloads share an artwork serializer. It

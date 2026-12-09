@@ -155,12 +155,12 @@ describe('icon variants', () => {
       'apple-ios': sha('apple-ios'),
       'youtube-square': sha('youtube-square'),
     }).toEqual({
-      apple: 'e4e884a0aaa21604',
+      apple: 'f16dbda223494725',
       overcast: '5222be569865071d',
       moonfm: '5d62459b4f4c8ff0',
       youtube: 'c5af83445f95fbc8',
       spotify: '59ca5c43a8fe5aa9',
-      'apple-ios': 'f394cbe19e3e7d05',
+      'apple-ios': '64088206c8c49ba8',
       'youtube-square': '361805dde1d511f7',
     })
   })

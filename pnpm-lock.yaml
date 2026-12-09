@@ -17,6 +17,9 @@ importers:
       '@xmldom/xmldom':
         specifier: 0.9.12
         version: 0.9.12
+      canvaskit-wasm:
+        specifier: 0.41.1
+        version: 0.41.1
       sharp:
         specifier: ^0.34.3
         version: 0.34.5
