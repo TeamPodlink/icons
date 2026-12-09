@@ -11015,3 +11015,17 @@ SVGs rebuilt byte for byte.
   the source alpha by 14.5 px, subtract it from the source alpha, blur the
   resulting contour by 17.6 px, and offset it by 31.7 px. Reapply the
   glyph rim with `--d .109 --light .9 --backdrop none --inside-shade .48`.
+
+### SoundCarrot retraced from the official icon (2026-12-09)
+
+SoundCarrot's flat was a hand-drawn approximation: 25 KB in 42 paths,
+with heavier outlines that drifted from the art (central RMSE 17.31,
+full-frame 12.04 against the official
+soundcarrot.com/icons/icon-512-v3.png at 512 px). It is now a
+QuiverAI Arrow 2 trace of that raster: 4.9 KB in 17 paths and 6
+circles, central 7.47 and full-frame 5.12. It is plated on the bundle
+fill #4559b4, and `flatSource` is `drawn`. The bundle's glyph layer is
+the same artwork without the plate (24.7 KB → 4.5 KB). Vector vs master
+is 0.88 central, and the recipe was re-adopted at 2.46 (was 2.06).
+There is no store raster to compare against.
+

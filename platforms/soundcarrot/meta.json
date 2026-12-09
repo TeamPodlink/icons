@@ -7,7 +7,7 @@
   "url": "https://soundcarrot.com",
   "guidelinesUrl": "https://soundcarrot.com/about/linking-to-us/",
   "added": "2026-12-08",
-  "flatSource": "official",
+  "flatSource": "drawn",
   "liquidGlass": {
     "bundles": [
       {
@@ -16,9 +16,9 @@
         "variant": null,
         "file": "SoundCarrot.icon",
         "source": "flat-svg-split",
-        "renderHash": "13801793f628",
+        "renderHash": "4d9251cd4849",
         "recipe": true,
-        "rmse": 2.06
+        "rmse": 2.46
       }
     ]
   }
