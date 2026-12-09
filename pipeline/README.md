@@ -10342,6 +10342,34 @@ to 3.70. The existing master scores 2.47 against the App Store artwork.
 All 27 plain flat files across the nine platforms and three shapes are
 byte-identical after rebuilding the icons package.
 
+### Group shadows for vector bundles of shipped PNG icons
+
+WhatsApp, PeerTube, Venmo, and Rumble use the Default App Store artwork
+as the material reference. The first shadow grid tested both kinds at
+opacity .05, .15, .30, .50, .75, and 1.00. Group shadows affected the
+render once glass was enabled on the glyph. Finer opacity steps and
+specular and translucency passes gave the following settings.
+
+| Platform | Group shadow | Specular | Translucency | Liquid Glass ↔ App Store RMSE |
+| --- | --- | --- | --- | --- |
+| WhatsApp | neutral .525 | on | .03 | 6.70 → 2.08 |
+| PeerTube | neutral .50 | off | off | 5.49 → 3.45 |
+| Venmo | layer-color 1.00 | on | .03 | 4.93 → 1.95 |
+| Rumble | layer-color .575 | on | .05 | 4.72 → 2.28 |
+
+PeerTube's three colors sit in separate glass layers within one shadow
+group. The single-layer candidate scored 3.43 against the store and
+14.86 in the recipe bake. The split recipe scores 1.63. Venmo moves the
+blue plate to the canvas so the glyph can cast a shadow. Rumble replaces
+the baked shadow with a group shadow.
+
+The SVG glass variants carry the fitted shadows and visible rims.
+WhatsApp also samples the canvas gradient from its Default render.
+The three plain flat shapes for all four platforms compare byte for byte
+with their previous exports. To reproduce the recipe bakes, add
+`--lm-res 512 --fit-glass-gradient` for WhatsApp and `--lm-res 256` for
+Venmo. PeerTube and Rumble use the default bake settings.
+
 ## Rule: a redraw may replace official paths when it scores better (2026-12-08)
 
 Maintainer's call. Official vector paths no longer have to ship verbatim

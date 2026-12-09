@@ -18,6 +18,7 @@
 //   node pipeline/build-recipes.mjs --adopt <maxRmse> [--only <slug>]
 //   --work <dir> overrides the scratch and report directory for either mode.
 //   --lm-res <64|128|256|512> sets the baker's lightmap resolution (default 128).
+//   --fit-glass-gradient fits a vertical material color for each glass layer.
 
 import { execFileSync } from "node:child_process";
 import {
@@ -47,6 +48,7 @@ const lightmapFlag = args.indexOf("--lm-res");
 const lightmapArgs = lightmapFlag < 0 ? [] : args.slice(lightmapFlag, lightmapFlag + 2);
 const REPORT = join(WORK, "report.json");
 const rebake = args.includes("--rebake");
+const fitGlassGradient = args.includes("--fit-glass-gradient");
 const adopt = args.includes("--adopt")
   ? Number(args[args.indexOf("--adopt") + 1])
   : null;
@@ -145,7 +147,7 @@ for (const b of candidates) {
     const final = join(WORK, `${b.slug}-final.png`);
     // The calibration loop uses Display P3. The builder and scorer convert
     // tagged sRGB masters into that space before comparing recipe pixels.
-    build();
+    build(...(fitGlassGradient ? ["--fit-glass-gradient"] : []));
     execFileSync("node", ["tools/render.mjs", outdir, recipe, pass1, "--p3"], { cwd: GL });
     build("--lightmap", pass1, "--reuse-recipe");
     execFileSync("node", ["tools/render.mjs", outdir, recipe, final, "--p3"], { cwd: GL });
