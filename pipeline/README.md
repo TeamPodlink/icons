@@ -10486,3 +10486,36 @@ Central RMSE drops from 3.17 to 0.82 for SVG vs. master, 47.27 to
 0.57 for SVG vs. App Store, and 46.65 to 0.81 for master vs. App
 Store. The recipe scored 1.67 at the default lightmap resolution and
 1.43 at `--lm-res 512`. The 512 bake cleared `--adopt 3`.
+
+### Patreon's current iPhone icon (2026-12-08)
+
+Version 126.50.0 (build 278560) ships the 1024 px `AppIcon.png` in
+`Assets.car`. The primary icon has no layered stack. The
+`flat-svg-split` bundle keeps the earlier contour fit and gives the
+Default glyph specular glass, a `#F8F8F8` fill, and 0.23 translucency
+over the black canvas. The SVG glass variant samples the glyph's
+interior ramp from the render and adds its rim. The plain SVG exports
+are byte-identical.
+
+Central RMSE is 0.99 → 1.20 for SVG vs. master, 12.19 → 2.64 for SVG
+vs. App Store, and 12.18 → 2.49 for master vs. App Store. The default
+recipe bake scored 2.36. The adopted `--lm-res 512` bake scored 1.92
+(previous recipe 2.08).
+
+### YouTube's current iPhone icon (2026-12-08)
+
+Version 21.49.5 (build 21.49.5) ships the 1024 px
+`logo_youtube_2024_q4_color_1024pt_1x.png` in `Assets.car`. The
+primary icon has no layered stack. Separate fits to the App Store
+PNG's half-contrast edges shorten the red plate by about 4 px and move
+the play cutout's left edge about 5 px to the right at 1024 px. Both
+facets use that geometry (`flatSource: "drawn"`). The
+`flat-svg-split` bundle gives the Default red layer a `#FF0A38` fill
+and 0.215 translucency. The SVG glass variant samples the red ramp and
+rebuilds the rim from the updated geometry. The plain SVG uses brand
+red `#FF0033`.
+
+Central RMSE is 3.04 → 2.85 for SVG vs. master, 12.23 → 3.20 for SVG
+vs. App Store, and 11.60 → 1.79 for master vs. App Store. The default
+recipe bake scored 3.36. The adopted `--lm-res 512` bake scored 2.65
+(previous recipe 3.66).

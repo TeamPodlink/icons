@@ -8,6 +8,7 @@
   "url": "https://www.youtube.com",
   "added": "2023-02-06",
   "guidelinesUrl": "https://support.google.com/youtube/answer/13379217?hl=en",
+  "flatSource": "drawn",
   "liquidGlass": {
     "bundles": [
       {
@@ -18,9 +19,9 @@
         "source": "flat-svg-split",
         "appStoreId": 544007664,
         "hasDark": true,
-        "renderHash": "ab10d2126b4d",
+        "renderHash": "22fdce05def9",
         "recipe": true,
-        "rmse": 3.66
+        "rmse": 2.65
       }
     ]
   }

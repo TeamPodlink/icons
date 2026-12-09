@@ -78,12 +78,16 @@ describe('icon variants', () => {
     })
   }
 
-  it('fitted plates fall back to the brand fill in flat', () => {
+  it('fitted fills fall back to the brand fill in flat', () => {
     expect(getIconData('moonfm', 'flat')!.content).toContain('stop-color="rgb(236,236,236)"')
     expect(getIconData('tunein', 'flat')!.content).toContain('fill="#1B203E"')
     expect(getIconData('tunein')!.content).toContain('fill="url(#tunein_tunein-plate)"')
     expect(getIconData('netflix', 'flat')!.content).toContain('fill="#0B0B0B"')
     expect(getIconData('netflix')!.content).toContain('fill="url(#netflix_netflix-plate)"')
+    expect(getIconData('patreon', 'flat')!.content).toContain('fill="#fff"')
+    expect(getIconData('patreon')!.content).toContain('fill="url(#patreon_patreon-glyph-glass)"')
+    expect(getIconData('youtube', 'flat')!.content).toContain('fill="#FF0033"')
+    expect(getIconData('youtube')!.content).toContain('fill="url(#youtube_youtube-plate-glass)"')
   })
 
   it('a plain official icon is the same artwork in both variants', () => {
@@ -118,10 +122,10 @@ describe('icon variants', () => {
       apple: 'b523826d2d7532e8',
       overcast: 'e964fde245123c49',
       moonfm: '9804468362862e48',
-      youtube: '20e0eb91f71a858f',
+      youtube: 'e0a8677cae37fcf7',
       spotify: 'c3cec6fb80233adf',
       'apple-ios': '4d03edd427e3bf14',
-      'youtube-square': '951f5fb3dd79a887',
+      'youtube-square': 'c28f4bf59e2ab959',
     })
   })
 
