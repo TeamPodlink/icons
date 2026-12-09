@@ -10486,3 +10486,18 @@ Central RMSE drops from 3.17 to 0.82 for SVG vs. master, 47.27 to
 0.57 for SVG vs. App Store, and 46.65 to 0.81 for master vs. App
 Store. The recipe scored 1.67 at the default lightmap resolution and
 1.43 at `--lm-res 512`. The 512 bake cleared `--adopt 3`.
+
+### LinkedIn's iPhone icon (2026-12-08)
+
+The iPhone IPA (`com.linkedin.LinkedIn`, version `2026.1203.1359`,
+build `9.32.6313`) ships a PNG `AppIcon`. We fitted the dot, stem, and
+letter contours to its 1024 px marketing rendition and kept its white
+and `#0A66C2` in the plain SVG. The `flat-svg-split` bundle uses Default
+glass and specular lighting, 0.255 translucency, and a 0.90 layer-color
+shadow. The glass SVG variant adds the rim, translucency fade, and a
+shadow measured from the master (40 px down, σ 20 px, opacity 0.074).
+
+Central RGB RMSE went from 1.39 to 1.89 for SVG vs. master, 10.56 to
+2.25 for SVG vs. App Store, and 10.87 to 2.12 for master vs. App Store.
+The recipe scored 4.24 at the default resolution and 2.68 at
+`--lm-res 512`. The 512 bake cleared `--adopt 3`.
