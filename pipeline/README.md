@@ -10534,3 +10534,31 @@ Central RMSE is 3.04 → 2.85 for SVG vs. master, 12.23 → 3.20 for SVG
 vs. App Store, and 11.60 → 1.79 for master vs. App Store. The default
 recipe bake scored 3.36. The adopted `--lm-res 512` bake scored 2.65
 (previous recipe 3.66).
+
+### Eight refreshed App Store matches (2026-12-09)
+
+Discord `357.0` (build `125982`) and Snipd `4.3.31` (build `4331`)
+ship `AppIcon` stacks. The decants retain the shipped Clyde SVG and
+Snipd's two PNG glass layers. The glass SVGs use the shipped Clyde path
+and the two circles fitted to Snipd's layer alpha, with separately
+generated rims. Central master-to-store RMSE is 5.62 → 1.22 for
+Discord and 6.34 → 1.39 for Snipd. Snipd's PNG layers make its old
+procedural recipe ineligible for a rebake.
+
+Fountain, JioSaavn, Pandora, RSSRadio, and SoundCloud ship PNG icons.
+iCatcher's paid IPA requires a license, so its refreshed App Store
+PNG supplied the measurements. All eight glass SVGs score below 5
+against their Default masters. The plain SVGs keep their brand colours.
+
+| Platform | Default bundle change | Master vs. App Store |
+| --- | --- | ---: |
+| iCatcher | Refit the arc contours and separate the opaque play button from the softly shaded waves | 7.33 → 4.22 |
+| JioSaavn | Fit the disc and three leaf contours to the iPhone artwork | 6.08 → 3.61 |
+| Pandora | Use the source PNG for the P at native scale with specular, 0.05 translucency, and a 0.50 layer-color shadow | 5.74 → 1.37 |
+| Fountain | Fit each drop independently and give each layer specular and 0.10 translucency | 5.66 → 4.35 |
+| RSSRadio | Adjust the dot and mark placement and use a warm-white glyph with 0.24 translucency and a 0.52 neutral shadow | 5.39 → 4.18 |
+| SoundCloud | Fit the glyph width, height, and position to the iPhone artwork | 5.29 → 1.56 |
+
+The 512 lightmap recipes score 2.21 for iCatcher, 2.50 for JioSaavn,
+2.38 for Fountain, 2.69 for Discord, 3.17 for RSSRadio (previously 3.51),
+and 1.70 for SoundCloud. Pandora's bundle still uses PNG layers.

@@ -21,7 +21,9 @@
         "source": "appstore-artwork",
         "appStoreId": 441813332,
         "hasDark": true,
-        "renderHash": "484018695ff4"
+        "renderHash": "e8d4790367e9",
+        "recipe": true,
+        "rmse": 2.5
       }
     ]
   }

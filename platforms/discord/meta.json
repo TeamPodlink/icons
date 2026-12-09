@@ -15,12 +15,12 @@
         "title": "Discord",
         "variant": null,
         "file": "Discord.icon",
-        "source": "flat-svg-split",
+        "source": "decanted",
         "appStoreId": 985746746,
         "hasDark": true,
-        "renderHash": "e336f6bd53ab",
+        "renderHash": "f9c2789312e1",
         "recipe": true,
-        "rmse": 1.28
+        "rmse": 2.69
       }
     ]
   }

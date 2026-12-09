@@ -42,6 +42,15 @@
         "before": 8.03,
         "after": 5.9
       }
+    },
+    "storeMatch": {
+      "vectorVsGlass": 3.3,
+      "vectorVsStore": 3.19,
+      "glassVsStore": 1.37
     }
+  },
+  "gradientStops": {
+    "date": "2026-12-09",
+    "method": "Fit RGB corrections to the visible pixels in each gradient band against the Default render with the original App Store foreground. Regularize hidden gradient stops and keep the old colors in data-flat-stop-color."
   }
 }
