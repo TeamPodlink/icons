@@ -6,7 +6,7 @@
   ],
   "url": "https://goodpods.com",
   "added": "2023-02-06",
-  "flatSource": "official",
+  "flatSource": "drawn",
   "liquidGlass": {
     "bundles": [
       {
@@ -17,9 +17,9 @@
         "source": "flat-svg-split",
         "appStoreId": 1483407582,
         "hasDark": true,
-        "renderHash": "cd2dbe7a68c5",
+        "renderHash": "63476cf3b145",
         "recipe": true,
-        "rmse": 2.31
+        "rmse": 2.15
       }
     ]
   }
