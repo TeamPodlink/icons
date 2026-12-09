@@ -10308,3 +10308,16 @@ All four bundles use `source: decanted` and carry their shipped dark
 specializations. `build-assets --only` refreshed their Default renders and
 hashes. The old Bluesky, Mastodon, and Threads recipes were retired with the
 bundles they rendered.
+
+## Rule: a redraw may replace official paths when it scores better (2026-12-08)
+
+Maintainer's call. Official vector paths no longer have to ship verbatim
+when the shipped app icon draws the mark differently (Patreon's App Store
+blob has a different contour; Substack's bookmark is taller, with a
+deeper notch). A measured redraw fit against the shipped artwork may
+replace them whenever it lowers the store RMSE
+(`audit-facet-drift.mjs --reference store`, and `glass-store` when the
+bundle changes too). The flat and the bundle stay on the same drawing,
+and the redraw ships `flatSource: "drawn"`. Tracing by eye remains out;
+the playbook is `.claude/skills/icon-to-flat-svg`, "Redrawing to match
+the shipped icon".

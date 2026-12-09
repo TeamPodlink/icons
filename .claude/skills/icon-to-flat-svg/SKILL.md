@@ -1,6 +1,6 @@
 ---
 name: icon-to-flat-svg
-description: Assemble a platform's 32×32 flat icon (icon.svg) mechanically from its Liquid Glass .icon bundle or other official vector material — declared fills, verbatim glyph paths, measured placement. Tracing is a documented last resort, taken only after every official vector source is ruled out — by measured primitives, or through QuiverAI's Image-to-SVG endpoint (pipeline/vectorize-quiver.mjs) for shaded artwork. Use when a platform is missing its flat icon, when asked to build icon.svg from a bundle, or to convert a .icon to a flat icon.
+description: Assemble a platform's 32×32 flat icon (icon.svg) mechanically from its Liquid Glass .icon bundle or other official vector material — declared fills, verbatim glyph paths, measured placement. A measured redraw may replace official paths whenever it lowers the RMSE against the shipped icon; tracing with no official source is done by measured primitives, or through QuiverAI's Image-to-SVG endpoint (pipeline/vectorize-quiver.mjs) for shaded artwork. Use when a platform is missing its flat icon, when asked to build icon.svg from a bundle, or to convert a .icon to a flat icon.
 ---
 
 # .icon → flat facet: mechanical assembly
@@ -12,9 +12,33 @@ color from a declared value in `icon.json`, and every placement from
 the bundle's stated layer geometry. The output is an assembly, not an
 artwork.
 
-Assembly is always the preferred path. When no official vector
-material can be obtained, a traced flat is permitted as a last resort
-— see "Falling back to a trace" below.
+Assembly is the starting point. Two things can replace it:
+
+- **A redraw that beats the official paths** (maintainer rule,
+  2026-12-08). When the shipped icon differs from the official vector
+  (the App Store glyph has a different contour or proportions than the
+  brand SVG), a measured redraw against the shipped artwork is allowed
+  whenever it lowers the RMSE against that reference. Improvement is
+  the only bar: no need to exhaust other sources first. See
+  "Redrawing to match the shipped icon" below.
+- **A trace when no official vector exists** — see "Falling back to a
+  trace" below.
+
+## Redrawing to match the shipped icon
+
+The reference is the shipped artwork: the App Store 1024
+(`apps/web/public/raster/<id>.png`), the Play icon, or the decanted
+master. The rule:
+
+- Score before and after with `pipeline/audit-facet-drift.mjs --only
+  <id> --reference store` (and `glass-store` when the bundle is
+  redrawn too). The redraw ships only if the score drops.
+- Fit against the raster, not by eye: parametric geometry or a
+  contour fit at 1024, colours measured off the raster.
+- Keep the flat and the Liquid Glass bundle on the same drawing, so
+  Vector ↔ Liquid Glass stays at the floor.
+- Set `"flatSource": "drawn"` and leave a comment in `icon.svg` naming
+  the reference, the method, the date and the before/after score.
 
 ## When this applies
 
@@ -46,7 +70,7 @@ and record what you found. The `ipatool` skill covers the first two.
    send the source SVG on request. A pending request is a reason to
    wait, not a reason to trace.
 
-Only when all five come up empty is the fallback open.
+Only when all five come up empty is the trace fallback open. (A redraw that beats official paths needs no such search — see above.)
 
 ## Falling back to a trace
 
@@ -72,7 +96,8 @@ Still out of bounds:
 - inventing colors that are neither declared in `icon.json` nor
   measured from official artwork;
 - passing a traced flat off as `official`;
-- tracing because looking for the vector was inconvenient.
+- tracing because looking for the vector was inconvenient, when the
+  trace does not improve on an official vector's score.
 
 If a fill is not declared in `icon.json` (e.g. an `automatic-gradient`,
 or a raster-only layer) and cannot be measured from official artwork,
