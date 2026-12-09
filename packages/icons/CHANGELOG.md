@@ -31,6 +31,7 @@
 - Match the glyph shading in the default Mastodon, Threads, and LinkedIn icons to their shipped artwork.
 - Refine the shadows in Overcast's default glass variant to match its shipped iOS icon.
 - Match the shadows and lighting in the default WhatsApp, PeerTube, Venmo, and Rumble icons more closely to their App Store artwork.
+- Match the shadow and play-cutout rim in Rumble’s glass SVG more closely to its Liquid Glass render.
 - Refine the glass glyph shading in Instagram, the dark plate gradient in Threads, and the glyph shadow in Podcast Republic.
 - Refine Moon FM’s chevron lighting and Xiaoyuzhou’s orbit shading, and use Google’s shaded Android head in the default Subscribe on Android icon.
 - Refine the default TuneIn and Threads plate gradients, match the plain TuneIn and Netflix plates to their App Store colors, and correct Castro’s plate in both SVG variants and Liquid Glass.

@@ -10370,6 +10370,19 @@ with their previous exports. To reproduce the recipe bakes, add
 `--lm-res 512 --fit-glass-gradient` for WhatsApp and `--lm-res 256` for
 Venmo. PeerTube and Rumble use the default bake settings.
 
+#### Rumble glass SVG refit (2026-12-09)
+
+The Liquid Glass master’s shadow peaks about 24 px below downward-facing
+edges of both the mark and the play cutout. A single contour-cast shadow
+fits both profiles with 12 px and 17 px blur stages, a 31 px downward
+offset, and a `#407d03` tint. This uses the same filter chain as Apple
+Podcasts, which the Figma importer approximates with a blurred copy.
+`specular-flat.mjs` regenerated the rim from the resolved mark path. The
+4.2 px light and inside-shade bands taper through narrower 1.3 px light
+and 2 px shade bands, with cross margins of about 1 px. Central RMSE
+against the master fell from 1.99 to 1.19 and full-frame RMSE from 15.03
+to 15.00. All three plain flat exports match byte for byte.
+
 ## Rule: a redraw may replace official paths when it scores better (2026-12-08)
 
 Maintainer's call. Official vector paths no longer have to ship verbatim
