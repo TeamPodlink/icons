@@ -27,6 +27,24 @@ is fetched explicitly by its script and COMMITTED — dev and CI builds
 read the checked-in baseline and never hit the network at build or
 request time.
 
+## Shipped SVG minification (2026-12-09)
+
+Package codegen and static downloads share an artwork serializer. It
+strips comments and redundant decimal zeros. On 32×32 glass artwork with
+a distinct flat variant, it rounds basic geometry attributes to three
+decimal places. Gradient offsets, opacities, stroke sizing, filter
+offsets and blur, and non-arc path coordinates use four. Flat artwork
+keeps its numeric precision. The static silhouette mask already bounds
+the 32×32 viewport, so that inner viewport becomes a group.
+At 512 px in Chrome, all 351 flat downloads were pixel-identical and the
+maximum RGB RMSE across all 702 downloads was 0.052 on a 0–255 scale.
+
+Every ID in a static download starts with the complete file stem and an
+underscore, including the variant and shape suffixes. The gallery copies
+these files directly. Core artwork IDs carry a platform, variant, and
+shape namespace as applicable. React scopes artwork, clip, and rim IDs
+to the component instance.
+
 ## Shared shadow paths in Castro and AntennaPod (2026-12-09)
 
 Icon Composer 27.2 rendered inline paths and `<use href="#id">`

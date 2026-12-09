@@ -11,19 +11,21 @@
  * marked in the source (scripts/variants.ts) and the canvas rim.
  */
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync, unlinkSync } from 'fs'
+import {
+  readFileSync,
+  writeFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  statSync,
+  unlinkSync,
+} from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { shapes } from '../src/core/shapes.js'
 import { ICON_SHAPES, ICON_VARIANTS, type IconShape, type IconVariant } from '../src/core/types.js'
-import { sourceVariant } from './variants.js'
-import {
-  extractSvgContent,
-  extractViewBox,
-  extractRootFill,
-  prefixIds,
-  minifySvg,
-} from '../src/core/svg.js'
+import { serializeArtwork } from './serialize-svg.js'
+import { minifySvg } from '../src/core/svg.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(__dirname, '..')
@@ -31,42 +33,30 @@ const ROOT = join(__dirname, '..')
 const SOURCE_DIR = join(ROOT, '../../platforms')
 const ICONS_DIR = join(ROOT, 'static/icons')
 
-// The squircle mask is `<prefix>_m`, and prefixIds turns a source id of "m"
-// into exactly that — so a `clip-path="url(#m)"` in the artwork resolves to
-// the generator's <mask> (not a clipPath) and the browser silently drops
-// the clip. Measured 2026-09-14 on queue: its 36 conic wedges rendered as a
-// full unclipped disc on the site while the raw file rendered fine.
-function assertNoMaskIdCollision(content: string, maskId: string, source: string): void {
-  if (content.includes(`id="${maskId}"`))
-    throw new Error(
-      `${source}: an id in the artwork prefixes to "${maskId}", which is the ` +
-        `generator's own squircle mask id — rename the id (anything but "m")`,
-    )
-}
-
 function generateIcon(
   source: string,
   name: string,
   shape: IconShape,
   variant: IconVariant,
 ): string {
-  const sourceSvg = sourceVariant(source, variant)
-  const content = prefixIds(extractSvgContent(sourceSvg), name)
-  assertNoMaskIdCollision(content, `${name}_m`, `${name}/icon.svg`)
-  const viewBox = extractViewBox(sourceSvg)
-  const fill = extractRootFill(sourceSvg)
-  const fillAttr = fill ? ` fill="${fill}"` : ''
-  // prefixIds joins with "_", so no artwork id can start with "<name>-rim-".
-  const rimMarkup = variant === 'glass' ? shapes[shape].specularRim?.(32, `${name}-rim-`) : undefined
+  const prefix = `${name}_`
+  const { content, viewBox, rootFill } = serializeArtwork(source, prefix, variant)
+  const fill = rootFill ? ` fill="${rootFill}"` : ''
+  // Numeric local IDs belong to the artwork. The mask and rim use letters.
+  const rimMarkup = variant === 'glass' ? shapes[shape].specularRim?.(32, prefix) : undefined
   const rim = rimMarkup ? `<g>${rimMarkup}</g>` : ''
+  // At 32×32 the viewBox transform is the identity and the mask clips to
+  // the same bounds. Keep a viewport for artwork with any other viewBox.
+  const artwork =
+    viewBox === '0 0 32 32'
+      ? `<g${fill}>${content}</g>`
+      : `<svg viewBox="${viewBox}" width="32" height="32"${fill}>${content}</svg>`
 
   return minifySvg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-    <mask id="${name}_m" width="32" height="32" x="0" y="0" maskUnits="userSpaceOnUse" style="mask-type:alpha">
+    <mask id="${prefix}m" width="32" height="32" x="0" y="0" maskUnits="userSpaceOnUse" style="mask-type:alpha">
       <path d="${shapes[shape].svgPath(32)}"/>
     </mask>
-    <g mask="url(#${name}_m)">
-      <svg viewBox="${viewBox}" width="32" height="32"${fillAttr}>${content}</svg>${rim}
-    </g>
+    <g mask="url(#${prefix}m)">${artwork}${rim}</g>
   </svg>`)
 }
 

@@ -11,9 +11,9 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
-import { extractSvgContent, extractViewBox, extractRootFill, prefixIds } from '../src/core/svg.js'
 import { ICON_SHAPES, type IconData, type IconVariant } from '../src/core/types.js'
 import platformCategories from '../src/data/platform-categories.json'
+import { serializeArtwork } from './serialize-svg.js'
 import { sourceVariant } from './variants.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -25,36 +25,6 @@ const GENERATED_DIR = join(ROOT, 'src/generated')
 function readSvgFile(path: string): string | undefined {
   if (!existsSync(path)) return undefined
   return readFileSync(path, 'utf-8')
-}
-
-interface Processed {
-  viewBox: string
-  content: string
-  /**
-   * The root <svg fill>, kept because extractSvgContent() throws the root
-   * element away and a stroke-only path relies on inheriting it.
-   */
-  rootFill: string | null
-}
-
-/**
- * Read a source SVG into the three pieces icons.ts stores.
- *
- * DELIBERATELY NOT OPTIMIZED. This used to run svgo's preset-default, which
- * build-static.ts does not, so the library and the static files were built
- * from different markup and drifted by construction. svgo's saving here is
- * almost entirely convertPathData rounding coordinates to 3 decimals: of the
- * 7.4% it takes off the stored content, 6.8 points come from that one plugin
- * and everything else together accounts for 0.6%. The sources are clean
- * exports with no comments, metadata or editor namespaces to strip.
- *
- * See "svgo in codegen" in pipeline/README.md for the render comparison.
- */
-function processSvg(raw: string, prefix: string): Processed {
-  const viewBox = extractViewBox(raw)
-  const rootFill = extractRootFill(raw)
-  const content = prefixIds(extractSvgContent(raw), prefix)
-  return { viewBox, content, rootFill }
 }
 
 interface Sources {
@@ -108,7 +78,7 @@ function main() {
   mkdirSync(join(ROOT, 'src/data'), { recursive: true })
   writeFileSync(
     join(ROOT, 'src/data/platforms.json'),
-    JSON.stringify(platformsJson, null, 2) + '\n'
+    JSON.stringify(platformsJson, null, 2) + '\n',
   )
   console.log(`  platforms.json: ${metaIds.length} platforms\n`)
 
@@ -125,10 +95,11 @@ function main() {
   const flatEntries: string[] = []
 
   // One IconData entry for a variant of the platform's sources. The flat
-  // variant's ids take a `-flat` prefix so both variants can share a page.
+  // variant's ids take a `-flat` prefix. The local "a" keeps core artwork
+  // IDs distinct from those of the corresponding static download.
   function iconEntry(id: string, sources: Sources, variant: IconVariant): string {
     const prefix = variant === 'flat' ? `${id}-flat` : id
-    const icon = processSvg(sourceVariant(sources.icon, variant), prefix)
+    const icon = serializeArtwork(sources.icon, `${prefix}_a`, variant)
     let entry = `  '${id}': {\n`
     entry += `    viewBox: '${icon.viewBox}',\n`
     entry += `    content: \`${escapeForTemplate(icon.content)}\`,\n`
@@ -137,10 +108,7 @@ function main() {
     }
     const shapeVariants: NonNullable<IconData['shapeVariants']> = {}
     for (const [shape, raw] of Object.entries(sources.shapes)) {
-      const { viewBox, content, rootFill } = processSvg(
-        sourceVariant(raw, variant),
-        `${prefix}-${shape}`,
-      )
+      const { viewBox, content, rootFill } = serializeArtwork(raw, `${prefix}-${shape}_a`, variant)
       shapeVariants[shape as keyof typeof sources.shapes] = {
         viewBox,
         content,
@@ -202,7 +170,9 @@ ${unionType}
 
   writeFileSync(join(GENERATED_DIR, 'platform-ids.ts'), platformIdsTs)
 
-  console.log(`\n${platformIds.length} platforms generated, ${flatEntries.length} with a distinct flat variant`)
+  console.log(
+    `\n${platformIds.length} platforms generated, ${flatEntries.length} with a distinct flat variant`,
+  )
 }
 
 main()

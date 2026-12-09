@@ -39,6 +39,31 @@ export function prefixIds(content: string, prefix: string): string {
   return result
 }
 
+const ID_ATTRIBUTE = /(\sid\s*=\s*)(["'])([^"']+)\2/g
+
+/** Rewrite IDs and local references in serialized icon artwork. */
+export function rewriteSvgIds(content: string, rename: (id: string) => string): string {
+  return content
+    .replace(ID_ATTRIBUTE, (_, attr, quote, id) => `${attr}${quote}${rename(id)}${quote}`)
+    .replace(
+      /(\s(?:xlink:)?href\s*=\s*)(["'])#([^"']+)\2/g,
+      (_, attr, quote, id) => `${attr}${quote}#${rename(id)}${quote}`,
+    )
+    .replace(
+      /(url\(\s*(?:["']|&quot;|&apos;)?#)([^)'"\s&]+)(?=(?:["']|&quot;|&apos;)?\s*\))/g,
+      (_, start, id) => start + rename(id),
+    )
+}
+
+/** Assign short, deterministic local IDs within the caller's namespace. */
+export function compactSvgIds(content: string, prefix: string): string {
+  const ids = new Map<string, string>()
+  for (const [, , , id] of content.matchAll(ID_ATTRIBUTE)) {
+    if (!ids.has(id)) ids.set(id, `${prefix}${ids.size + 1}`)
+  }
+  return rewriteSvgIds(content, (id) => ids.get(id) ?? id)
+}
+
 /**
  * Extract the root fill attribute from an SVG string
  */
