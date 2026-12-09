@@ -6,6 +6,7 @@
   ],
   "url": "https://x.com",
   "added": "2026-10-25",
+  "flatSource": "drawn",
   "aliases": [
     "twitter"
   ],
@@ -19,9 +20,9 @@
         "source": "flat-svg",
         "appStoreId": 333903271,
         "hasDark": false,
-        "renderHash": "833160c80346",
+        "renderHash": "20ddb637c5fb",
         "recipe": true,
-        "rmse": 2.7
+        "rmse": 2.78
       }
     ]
   }
