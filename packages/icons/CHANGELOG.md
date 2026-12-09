@@ -13,6 +13,7 @@
 
 ### Changed
 
+- Match the Podcasts Tracker and Yoto icons to their current iOS artwork.
 - Match the background gradients of Global Player, KKBOX, and RSSRadio more closely to their App Store icons.
 - Match the Buy Me a Coffee, Cash App, Discord, Facebook, Kick, NPR, PayPal, Rumble, TikTok, Twitch, Venmo, WhatsApp, and X icons more closely to their App Store artwork.
 - Refine the glass-variant glyph shadows and rims for Cash App, Facebook, Twitch, and LiSTNR.

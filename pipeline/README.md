@@ -10454,3 +10454,35 @@ RSSRadio and KKBOX rebaked at 4.31 and 4.93 with the default settings,
 and 3.51 and 3.15 at `--lm-res 512`. Both beat their previous recipes
 (4.28 and 4.9), which were already above 3.00, so the `--lm-res 512`
 recipes were adopted with `--adopt 4` rather than retired.
+
+### Podcasts Tracker's current iPhone icon (2026-12-08)
+
+Version 17.0 (build 202611111339) ships the 1024 px `appiconItunesArtwork.png`
+in `Assets.car`. The primary `appicon` has no layered stack. A uniform
+fit of the existing white tower paths to the PNG gives a 487 × 683 px
+mark at (267, 195) on the 1024 px canvas. The measured `#8040D0` shadow
+projects down and left at 45° to the canvas edges over a solid
+`#984BF6` plate. It stays in both SVG variants. The rebuilt
+`flat-svg-split` bundle separates the tower from the brand shadow.
+Specular lighting on the tower matches the listing's edge shading and
+the SVG rim is glass-only.
+
+Central RMSE drops from 1.61 to 1.22 for SVG vs. master, 61.58 to
+2.27 for SVG vs. App Store, and 61.36 to 2.14 for master vs. App
+Store. The split recipe scored 4.10 at the default lightmap resolution
+and 2.81 at `--lm-res 512`. The 512 bake cleared `--adopt 3`.
+
+### Yoto's current iPhone icon (2026-12-08)
+
+Version 4.5 (build 23690) ships the `Yoto` icon stack. The decant keeps
+the shipped SVG, group settings, and light and dark colors. The
+assembly reads the catalog Color records as solids and places the
+327 × 319 px SVG at the extracted 654 × 638 px frame centered on the
+canvas. The bundle registers the shared square platform. The flat uses
+the verbatim white face path on the measured solid `#F45134` plate.
+The old baked shadow is absent from the current artwork.
+
+Central RMSE drops from 3.17 to 0.82 for SVG vs. master, 47.27 to
+0.57 for SVG vs. App Store, and 46.65 to 0.81 for master vs. App
+Store. The recipe scored 1.67 at the default lightmap resolution and
+1.43 at `--lm-res 512`. The 512 bake cleared `--adopt 3`.

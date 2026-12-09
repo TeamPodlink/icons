@@ -21,10 +21,6 @@
     "tunestr-unmasked__b": "Filter in Tunestr's own artwork (\"Tunestr: rebuild through the dropped-filter divert\").",
     "tunestr-unmasked__c": "Filter in Tunestr's own artwork (\"Tunestr: rebuild through the dropped-filter divert\")."
   },
-  "yoto": {
-    "yoto-baked-shadow": "The developer's drop shadow under the face, baked into the iOS icon (\"The Yoto shadow, recreated\", 2026-09-19).",
-    "yoto-shadow-knockout": "Knockout mask of that same brand shadow."
-  },
   "apple": {
     "apple-refraction-outer": "Maintainer exception (2026-12-08): Apple Podcasts' flat keeps the refraction seen through the see-through person — the shoulder region (inner circle), the body (outer ring) and the foot (plate) fill the whole body under it. Pipeline/README.md, 'The one exception'.",
     "apple-refraction-inner": "Maintainer exception (2026-12-08): Apple Podcasts' flat keeps the refraction seen through the see-through person — the shoulder region (inner circle), the body (outer ring) and the foot (plate) fill the whole body under it. Pipeline/README.md, 'The one exception'.",
@@ -32,5 +28,8 @@
   },
   "podcastaddict": {
     "podcastaddict-long-shadow": "The Play Store icon and APK artwork have a diagonal long shadow. Its stops and geometry were measured from the APK artwork."
+  },
+  "podcaststracker": {
+    "podcaststracker-long-shadow": "The diagonal shadow is baked into the iOS 17.0 appicon PNG. Its edge and color were measured from that catalog rendition."
   }
 }
