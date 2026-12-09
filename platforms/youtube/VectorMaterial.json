@@ -1,8 +1,7 @@
 {
   "source": "Liquid Glass Default rendition",
   "designGeneration": 27,
-  "sourceHash": "32a89434f8a0",
-  "measurementCommand": "node pipeline/material-flat.mjs measure --only youtube --translucency-only --json /tmp/youtube-translucency.json",
+  "sourceHash": "9620aa5bda9f",
   "groups": [
     {
       "group": 0,
@@ -10,23 +9,11 @@
         "red.svg"
       ],
       "rows": [
-        236,
-        787
+        238,
+        785
       ],
-      "translucency": 0.25,
+      "translucency": 0.215,
       "shadowOpacity": 0.5,
-      "alpha": [
-        0,
-        0.001,
-        0.005,
-        0.015,
-        0.029,
-        0.045,
-        0.063,
-        0.085,
-        0.112,
-        0.138
-      ],
       "shadow": {
         "dy": 40,
         "sigma": 24,
@@ -38,24 +25,21 @@
     "files": [
       "icon.svg"
     ],
-    "maskId": "youtube-material-translucency-mask",
-    "gradientCoordinates": "userSpaceOnUse, mapped to the existing foreground bounds",
-    "opacity": "1 minus measured backdrop weight, sampled at the centers of ten vertical bands",
-    "preserved": [
-      "background",
-      "glyph geometry"
-    ]
+    "gradientId": "youtube-plate-glass",
+    "gradientCoordinates": "userSpaceOnUse, mapped to the red plate bounds",
+    "gradientColors": "Sampled from the opaque plate interior of the Default render.",
+    "plainFill": "#FF0033"
   },
   "verification": {
     "metric": "central 60% RGB RMSE at 256px, both sides rendered at 1024px in sRGB",
     "vectorVsGlass": {
-      "before": 14.422580787294324,
-      "after": 7.4030359860961985
+      "before": 3.04,
+      "after": 2.85
     },
     "specular": {
       "vectorVsGlass": {
-        "before": 4.41,
-        "after": 3.04
+        "before": 3.04,
+        "after": 2.85
       },
       "history": [
         {
@@ -64,17 +48,28 @@
             "before": 7.4,
             "after": 4.41
           }
+        },
+        {
+          "pass": "hole shadow and inside shade, 2026-12-07",
+          "vectorVsGlass": {
+            "before": 4.41,
+            "after": 3.04
+          },
+          "vectorVsStore": {
+            "before": 13.15,
+            "after": 12.23
+          }
         }
       ],
       "vectorVsStore": {
-        "before": 13.15,
-        "after": 12.23
+        "before": 12.23,
+        "after": 3.2
       },
-      "pass": "hole shadow and inside shade, 2026-12-07"
+      "pass": "App Store geometry, fill, and translucency fit, 2026-12-08"
     }
   },
   "specular": {
-    "date": "2026-12-07",
+    "date": "2026-12-08",
     "method": "pipeline/specular-flat.mjs — the specular rim as plain paths: booleans of the glass silhouette and shifted copies of itself (no filter, no mask), each band checked against the same boolean on bitmaps, path data refit by pipeline/specular-flat/compact.mjs. Ledger: pipeline/README.md, \"The specular rim in the flats (2026-12-07)\" and its subsection \"The shader read against today's ictool\".",
     "law": {
       "band": 0.125,
@@ -86,7 +81,7 @@
     },
     "lawFit": "training",
     "commands": [
-      "node pipeline/specular-flat.mjs apply --only youtube --file icon.svg --layer \"#youtube-material-translucency\" --shadow \"40,24,0.075,#8d0000\" --hole path\\[fill=\\\"#fff\\\"\\] --hole-shadow \"40,24,0.144,#c20022\" --inside-shade 0.3"
+      "node pipeline/specular-flat.mjs apply --only youtube --layer \"#youtube-mark\" --shadow \"40,24,0.075,#8d0000\" --hole \"#youtube-play\" --hole-shadow \"40,24,0.144,#c20022\" --inside-shade 0.3"
     ],
     "ids": "youtube-specular-<n> (rim paths; -shade / -inside gradients when the paint is a gradient)",
     "shadow": {
@@ -96,9 +91,9 @@
       "colour": "#8d0000",
       "units": "1024-px render",
       "measured": "full vs shadow-off ictool renders outside the silhouette, alpha blend of one colour: a·gaussian_sigma(silhouette shifted dy)·(colour − backdrop); the colour is kept only when it beats black by 20% rms (the layer-color shadows)",
-      "ids": "youtube-material-1-(layer|shadow)"
+      "ids": "youtube-mark, youtube-material-1-shadow"
     },
-    "appliedTo": "the flat as it was before the rim (git show e538925~1:platforms/youtube/<file>), passed with --src; the tool refuses a file that already carries one",
+    "appliedTo": "The updated plate and play cutout paths with the sampled glass gradient.",
     "holeShadow": {
       "date": "2026-12-07",
       "dy": 40,

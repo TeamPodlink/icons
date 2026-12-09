@@ -45,7 +45,10 @@
               "appearance": "tinted",
               "value": false
             }
-          ]
+          ],
+          "fill": {
+            "solid": "srgb:1.00000,0.03922,0.21961,1.00000"
+          }
         },
         {
           "glass": false,
@@ -90,7 +93,7 @@
         {
           "value": {
             "enabled": true,
-            "value": 0.25
+            "value": 0.215
           }
         },
         {
