@@ -712,24 +712,24 @@
     "threads": {
       "primary": "floor",
       "causes": [],
-      "central": 2.42,
+      "central": 2.27,
       "glassLayers": 1,
       "specular": true,
       "struct": 0,
       "signed": [
-        -0.4,
-        -0.4,
-        -0.4
+        0,
+        0,
+        0.1
       ],
       "lumaShare": 1,
-      "edgeShare": 0.79,
+      "edgeShare": 0.87,
       "plateShare": 0.34,
       "plateSigned": [
-        -1.3,
-        -1.2,
-        -1.2
+        -0.3,
+        -0.2,
+        -0.2
       ],
-      "plateRmse": 1.34,
+      "plateRmse": 0.54,
       "glyphSigned": [
         -0.4,
         -0.4,
@@ -741,70 +741,6 @@
         "ty": 0,
         "s": 1
       },
-      "materialOff": null
-    },
-    "castro": {
-      "primary": "floor",
-      "causes": [],
-      "central": 2.35,
-      "glassLayers": 1,
-      "specular": true,
-      "struct": 0,
-      "signed": [
-        -1.3,
-        0.2,
-        0.4
-      ],
-      "lumaShare": 0.68,
-      "edgeShare": 0.44,
-      "plateShare": 0.32,
-      "plateSigned": [
-        -3.3,
-        -0.3,
-        0.1
-      ],
-      "plateRmse": 2.3,
-      "glyphSigned": [
-        0.2,
-        0.5,
-        0.6
-      ],
-      "filter": false,
-      "fit": {
-        "tx": 0,
-        "ty": 0.0156,
-        "s": 1
-      },
-      "materialOff": null
-    },
-    "kkbox": {
-      "primary": "floor",
-      "causes": [],
-      "central": 2.29,
-      "glassLayers": 1,
-      "specular": true,
-      "struct": 0,
-      "signed": [
-        -1.8,
-        0.6,
-        0.3
-      ],
-      "lumaShare": 0.43,
-      "edgeShare": 0.62,
-      "plateShare": 0.6,
-      "plateSigned": [
-        -2.4,
-        0.5,
-        0.2
-      ],
-      "plateRmse": 1.71,
-      "glyphSigned": [
-        0.2,
-        -0.1,
-        -0.3
-      ],
-      "filter": false,
-      "fit": null,
       "materialOff": null
     },
     "audiomack": {
@@ -909,31 +845,95 @@
       },
       "materialOff": null
     },
-    "rssradio": {
+    "kkbox": {
       "primary": "floor",
       "causes": [],
-      "central": 1.98,
+      "central": 1.92,
       "glassLayers": 1,
       "specular": true,
       "struct": 0,
       "signed": [
-        -0.2,
         -0.5,
-        -0.9
+        0.5,
+        0.3
       ],
-      "lumaShare": 0.73,
-      "edgeShare": 0.79,
+      "lumaShare": 0.62,
+      "edgeShare": 0.75,
+      "plateShare": 0.6,
+      "plateSigned": [
+        -0.7,
+        0.5,
+        0.2
+      ],
+      "plateRmse": 1.04,
+      "glyphSigned": [
+        0.4,
+        -0.1,
+        -0.3
+      ],
+      "filter": false,
+      "fit": null,
+      "materialOff": null
+    },
+    "castro": {
+      "primary": "floor",
+      "causes": [],
+      "central": 1.92,
+      "glassLayers": 1,
+      "specular": true,
+      "struct": 0,
+      "signed": [
+        0,
+        0.3,
+        0.3
+      ],
+      "lumaShare": 0.87,
+      "edgeShare": 0.54,
+      "plateShare": 0.32,
+      "plateSigned": [
+        -0.2,
+        0,
+        -0.2
+      ],
+      "plateRmse": 1.01,
+      "glyphSigned": [
+        0.3,
+        0.5,
+        0.5
+      ],
+      "filter": false,
+      "fit": {
+        "tx": 0,
+        "ty": 0.0156,
+        "s": 1
+      },
+      "materialOff": null
+    },
+    "rssradio": {
+      "primary": "floor",
+      "causes": [],
+      "central": 1.92,
+      "glassLayers": 1,
+      "specular": true,
+      "struct": 0,
+      "signed": [
+        -0.3,
+        -0.1,
+        -0.6
+      ],
+      "lumaShare": 0.72,
+      "edgeShare": 0.81,
       "plateShare": 0.57,
       "plateSigned": [
-        0,
-        -0.5,
-        -1
+        -0.1,
+        -0.1,
+        -0.6
       ],
-      "plateRmse": 0.88,
+      "plateRmse": 0.72,
       "glyphSigned": [
         -0.6,
-        -1,
-        -1.1
+        -0.9,
+        -1
       ],
       "filter": false,
       "fit": {
@@ -2091,32 +2091,6 @@
       },
       "materialOff": null
     },
-    "tunein": {
-      "primary": "floor",
-      "causes": [],
-      "central": 1.22,
-      "glassLayers": 0,
-      "specular": true,
-      "struct": 0,
-      "signed": [
-        -0.1,
-        -0.2,
-        -0.3
-      ],
-      "lumaShare": 0.73,
-      "edgeShare": 0.75,
-      "plateShare": 0.66,
-      "plateSigned": [
-        0,
-        -0.2,
-        -0.5
-      ],
-      "plateRmse": 0.75,
-      "glyphSigned": null,
-      "filter": false,
-      "fit": null,
-      "materialOff": null
-    },
     "podfriend": {
       "primary": "floor",
       "causes": [],
@@ -2243,6 +2217,32 @@
         "ty": 0,
         "s": 1
       },
+      "materialOff": null
+    },
+    "tunein": {
+      "primary": "floor",
+      "causes": [],
+      "central": 1.13,
+      "glassLayers": 0,
+      "specular": true,
+      "struct": 0,
+      "signed": [
+        -0.1,
+        -0.2,
+        0.3
+      ],
+      "lumaShare": 0.8,
+      "edgeShare": 0.81,
+      "plateShare": 0.66,
+      "plateSigned": [
+        0,
+        -0.2,
+        0.1
+      ],
+      "plateRmse": 0.6,
+      "glyphSigned": null,
+      "filter": false,
+      "fit": null,
       "materialOff": null
     },
     "spotify": {
@@ -3305,40 +3305,6 @@
       },
       "materialOff": null
     },
-    "globalplayer": {
-      "primary": "floor",
-      "causes": [],
-      "central": 0.78,
-      "glassLayers": 0,
-      "specular": false,
-      "struct": 0,
-      "signed": [
-        -0.4,
-        0.1,
-        0
-      ],
-      "lumaShare": 0.6,
-      "edgeShare": 0.7,
-      "plateShare": 0.41,
-      "plateSigned": [
-        -0.8,
-        0.1,
-        0
-      ],
-      "plateRmse": 0.66,
-      "glyphSigned": [
-        0,
-        0,
-        0
-      ],
-      "filter": false,
-      "fit": {
-        "tx": 0,
-        "ty": 0,
-        "s": 1
-      },
-      "materialOff": null
-    },
     "supportingcast": {
       "primary": "floor",
       "causes": [],
@@ -3594,6 +3560,40 @@
         0
       ],
       "plateRmse": 0,
+      "glyphSigned": [
+        0,
+        0,
+        0
+      ],
+      "filter": false,
+      "fit": {
+        "tx": 0,
+        "ty": 0,
+        "s": 1
+      },
+      "materialOff": null
+    },
+    "globalplayer": {
+      "primary": "floor",
+      "causes": [],
+      "central": 0.7,
+      "glassLayers": 0,
+      "specular": false,
+      "struct": 0,
+      "signed": [
+        0.1,
+        0,
+        0
+      ],
+      "lumaShare": 0.75,
+      "edgeShare": 0.81,
+      "plateShare": 0.41,
+      "plateSigned": [
+        0.2,
+        0,
+        0
+      ],
+      "plateRmse": 0.48,
       "glyphSigned": [
         0,
         0,
