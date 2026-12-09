@@ -28,12 +28,18 @@
   },
   "currentRevision": {
     "date": "2026-12-09",
-    "method": "Traced half-coverage edges and fitted the plate and baked halo to the shipped iPhone PNG. Rebuilt the specular rim around the fitted chevron.",
+    "method": "Traced the chevron from the shipped iPhone PNG and fitted the plate. Fitted a Gaussian SVG shadow to Icon Composer's Default rendition with its layer-color shadow at 1.04.",
     "rimSelector": "#audible-chevron",
+    "shadow": {
+      "offsetYPx": 36,
+      "sigmaPx": 16.26,
+      "opacity": 0.102,
+      "color": "#000"
+    },
     "centralRmse": {
-      "svgVsMaster": 2.12,
-      "svgVsStore": 3.32,
-      "masterVsStore": 2.62
+      "svgVsMaster": 2.24,
+      "svgVsStore": 6.25,
+      "masterVsStore": 5.81
     }
   }
 }

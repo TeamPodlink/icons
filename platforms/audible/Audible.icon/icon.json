@@ -55,8 +55,8 @@
       "shadow-specializations": [
         {
           "value": {
-            "kind": "neutral",
-            "opacity": 0
+            "kind": "layer-color",
+            "opacity": 1.04
           }
         },
         {
