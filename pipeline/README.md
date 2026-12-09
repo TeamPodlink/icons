@@ -10309,6 +10309,39 @@ specializations. `build-assets --only` refreshed their Default renders and
 hashes. The old Bluesky, Mastodon, and Threads recipes were retired with the
 bundles they rendered.
 
+## Shipped iPhone icon audit and Overcast shadows (2026-12-08)
+
+`ipatool` fetched the current iPhone IPAs for the seven apps below. The
+primary icon names come from `CFBundlePrimaryIcon` in each app's
+`Info.plist`. `assetutil -I` found `Icon Image` records and PNGs for those
+iPhone icons. WhatsApp's separate watchOS catalog also has an
+`IconImageStack` with the same name. LiSTNR's version comes from the
+[Australian App Store](https://apps.apple.com/au/app/listnr/id1462845202).
+
+| Platform | Version (build) | Shipped icon | Outcome |
+| --- | --- | --- | --- |
+| WhatsApp | 26.47.74 (1129600208) | PNG `AppIcon` on iPhone, layered `AppIcon` on Watch | Kept the vector iPhone bundle. |
+| PeerTube | 3.0.0 (38) | PNG `AppIcon` | Kept the vector bundle. |
+| Venmo | 26.27.0 (7) | PNG `AppIcon` | Kept the vector bundle. |
+| Rumble | 2.31.0 (937) | PNG `AppIcon` | Kept the vector bundle. |
+| LiSTNR | 4.48.0 (App Store listing) | Unverified | Not downloadable from the configured storefront (AU-only, 4.48.0). Kept the existing bundle and flat. |
+| Cash App | 5.81.0 (5810139) | PNG `AppIcon` | Kept the vector bundle. |
+| Facebook | 590.0.0 (1133932202) | PNG `Icon-Production` | Kept the vector bundle. |
+| Twitch | 32.4 (263380538299241667) | PNG `TwitchAppIcon` | Kept the vector bundle. |
+| Overcast | 2026.8 (existing decant) | Layered `AppIcon` and `AppIconDark` | Refit the SVG glass variant's two shadows to the existing master and retained all three rims. |
+
+Overcast's shadow fit uses each group's own ictool shadow-off ablation
+and the SVG group's rendered alpha. For the waves, fit the cast shadow
+on the cream circle. For the tower and circle, include the group's 90%
+opacity in the alpha. A Gaussian drop shadow fitted to each ablation
+gives `dy 33, σ 18, a .059` for the waves and `dy 32, σ 10, a .067`
+for the tower and circle, in 1024 px units. In Chrome the shadow delta
+error falls from 0.588 to 0.566 and from 0.789 to 0.708 RGB RMSE outside
+the respective edges. Central `audit-facet-drift` RMSE falls from 3.79
+to 3.70. The existing master scores 2.47 against the App Store artwork.
+All 27 plain flat files across the nine platforms and three shapes are
+byte-identical after rebuilding the icons package.
+
 ## Rule: a redraw may replace official paths when it scores better (2026-12-08)
 
 Maintainer's call. Official vector paths no longer have to ship verbatim

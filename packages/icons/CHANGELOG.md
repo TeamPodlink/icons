@@ -18,6 +18,7 @@
 - Match the App Store colors in the Patreon, Substack, and Metacast icons.
 - Redraw the Patreon and Substack glyphs to match their App Store icons.
 - Match the glyph shading in the default Mastodon, Threads, and LinkedIn icons to their shipped artwork.
+- Refine the shadows in Overcast's default glass variant to match its shipped iOS icon.
 
 ### Breaking
 

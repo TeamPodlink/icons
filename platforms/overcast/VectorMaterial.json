@@ -1,7 +1,7 @@
 {
   "source": "Liquid Glass Default rendition",
   "designGeneration": 27,
-  "sourceHash": "a24d243e7dea",
+  "sourceHash": "552b5bdd001f",
   "measurementCommand": "node pipeline/material-flat.mjs measure --only overcast --json /tmp/overcast-material.json",
   "groups": [
     {
@@ -28,9 +28,9 @@
         0
       ],
       "shadow": {
-        "dy": 32,
-        "sigma": 20,
-        "opacity": 0.056
+        "dy": 33,
+        "sigma": 18,
+        "opacity": 0.059
       }
     },
     {
@@ -59,8 +59,8 @@
       ],
       "shadow": {
         "dy": 32,
-        "sigma": 16,
-        "opacity": 0.077
+        "sigma": 10,
+        "opacity": 0.067
       }
     }
   ],
@@ -84,6 +84,12 @@
       "after": 9.531
     },
     "method": "2026-12-06: translucency plus per-group shadows, reimplemented from Nyx's 2026-09-24 pass (branch nyx/refraction-2026-09-24) on the current bundles.",
+    "shadowRefit": {
+      "method": "2026-12-08: fit against each group's shadow-off ictool render using the SVG group's rendered alpha, then compare each shadow delta in Chrome. The circle and tower share alpha at 90% group opacity. Waves are measured where they cast onto the circle.",
+      "metric": "8-bit sRGB delta RMSE outside the casting silhouette at 1024px",
+      "waves": { "before": 0.588, "after": 0.566 },
+      "towerAndCircle": { "before": 0.789, "after": 0.708 }
+    },
     "specular": {
       "vectorVsGlass": {
         "before": 9.53,
