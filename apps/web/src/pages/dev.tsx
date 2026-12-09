@@ -4,7 +4,7 @@
 // this module.
 
 import { useCallback } from "react";
-import { Smartphone, Store, VectorSquare } from "lucide-react";
+import { Diff, Smartphone, Store, VectorSquare } from "lucide-react";
 import { useParams, useSearchParams } from "react-router";
 import { CompareArtwork, FlatArtwork, GlassArtwork } from "@/components/artwork";
 import { Directory, type Score } from "@/components/directory";
@@ -112,12 +112,16 @@ export function DevIconDetailPage() {
     <DetailShell home="/dev">
       {(p, setParam) => {
         const b = p.bundles[0] ?? null;
-        const views: { value: DevView; label: string }[] = [
-          ...(p.hasFlat ? [{ value: "vector" as const, label: "Vector" }] : []),
-          ...(b ? [{ value: "glass" as const, label: "Liquid Glass" }] : []),
-          ...(b && p.hasFlat ? [{ value: "compare" as const, label: "Compare" }] : []),
-          ...(b && rasterSource(b) ? [{ value: "store" as const, label: "Store" }] : []),
-        ];
+        const views = (
+          [
+            p.hasFlat && { value: "vector", label: "Vector", icon: VectorSquare },
+            b && { value: "glass", label: "Liquid Glass", icon: MaterialsIcon },
+            b && p.hasFlat && { value: "compare", label: "Compare", icon: Diff },
+            b && rasterSource(b) && { value: "store", label: "Store", icon: Store },
+          ] as const
+        )
+          .filter((v) => !!v)
+          .map((v) => ({ ...v, value: v.value as DevView, title: v.label }));
         const view = views.find((v) => v.value === params.get("view"))?.value ?? views[0]?.value;
         const refs = b ? REFERENCES.filter((r) => comparisonScore(b, r) !== null || r === "glass") : [];
         const wanted = parseCompareReference(params.get("ref")) ?? "glass";
