@@ -32,10 +32,5 @@
   },
   "podcastaddict": {
     "podcastaddict-long-shadow": "The Play Store icon and APK artwork have a diagonal long shadow. Its stops and geometry were measured from the APK artwork."
-  },
-  "bluesky": {
-    "bluesky-butterfly-shadow": "The soft background shadow measured from the shipped iOS butterfly PNG.",
-    "bluesky-butterfly-halo": "The soft bright edge along the lower wings measured from the shipped iOS butterfly PNG.",
-    "bluesky-butterfly-shading": "The two inner shadows measured from the shipped iOS butterfly PNG."
   }
 }

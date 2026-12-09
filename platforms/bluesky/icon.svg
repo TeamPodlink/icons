@@ -36,7 +36,7 @@
     </filter>
   </defs>
   <path fill="url(#bluesky-unmasked__a)" d="M0 0h32v32H0z"/>
-  <use href="#bluesky-butterfly" filter="url(#bluesky-butterfly-shadow)"/>
-  <g mask="url(#bluesky-halo-fade)"><use href="#bluesky-butterfly" filter="url(#bluesky-butterfly-halo)"/></g>
-  <use href="#bluesky-butterfly" filter="url(#bluesky-butterfly-shading)"/>
+  <use href="#bluesky-butterfly" filter="url(#bluesky-butterfly-shadow)" data-variant="glass"/>
+  <g mask="url(#bluesky-halo-fade)" data-variant="glass"><use href="#bluesky-butterfly" filter="url(#bluesky-butterfly-halo)"/></g>
+  <use href="#bluesky-butterfly" filter="url(#bluesky-butterfly-shading)" data-flat-filter=""/>
 </svg>
