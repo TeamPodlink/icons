@@ -27,6 +27,16 @@ is fetched explicitly by its script and COMMITTED — dev and CI builds
 read the checked-in baseline and never hit the network at build or
 request time.
 
+## Shared shadow paths in Castro and AntennaPod (2026-12-09)
+
+Icon Composer 27.2 rendered inline paths and `<use href="#id">`
+identically in a probe that exercised mask fills, mask strokes, transforms,
+and opacity. The bundled shadow and glow stacks now reference paths in
+`<defs>`. Stroke widths and AntennaPod's bundle path coordinates use up
+to three decimal places. Across Default, Dark, Tinted Light, and Tinted
+Dark, the maximum 1024 px RGB RMSE after rounding was 0.09/255.
+AntennaPod's flat SVG shares paths at their original precision.
+
 ## Default-only Liquid Glass delivery (2026-12-08)
 
 Default is the sole rendition for regular renders, releases, and the
