@@ -67,7 +67,7 @@ describe('platform categories', () => {
     const matches = getPlatformsByCategory(category)
     const ids = matches.map(({ id }) => id)
 
-    expect(ids).toEqual(expect.arrayContaining(['apple', 'amazonmusic', 'substack', 'hungama']))
+    expect(ids).toEqual(expect.arrayContaining(['apple', 'amazonmusic', 'substack']))
     expect(ids).not.toContain('patreon')
     expect(matches.every(({ categories }) => categories.includes(category))).toBe(true)
   })

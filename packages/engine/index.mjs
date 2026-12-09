@@ -33,7 +33,6 @@ export const recipeSlugs = [
   "gpodder",
   "greatpods",
   "hark",
-  "hungama",
   "icatcher",
   "iheartradio",
   "ivoox",

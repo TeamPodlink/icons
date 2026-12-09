@@ -10,6 +10,11 @@ describe('removed legacy platforms', () => {
     expect(core.getIconData(id)).toBeUndefined()
   })
 
+  it('hungama no longer resolves', () => {
+    expect(core.getPlatform('hungama')).toBeUndefined()
+    expect(core.getIconData('hungama')).toBeUndefined()
+  })
+
   it('leaves no deprecated or inactive platforms', () => {
     expect(core.platforms.filter((p) => p.deprecated || !p.active)).toEqual([])
   })

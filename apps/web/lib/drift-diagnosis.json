@@ -260,42 +260,6 @@
       "fit": null,
       "materialOff": null
     },
-    "hungama": {
-      "primary": "geometry",
-      "causes": [
-        "geometry"
-      ],
-      "central": 5.7,
-      "glassLayers": 0,
-      "specular": false,
-      "struct": 0.008,
-      "signed": [
-        -0.2,
-        -0.5,
-        -0.5
-      ],
-      "lumaShare": 0.86,
-      "edgeShare": 0.99,
-      "plateShare": 0.16,
-      "plateSigned": [
-        0.5,
-        0.3,
-        0.8
-      ],
-      "plateRmse": 0.73,
-      "glyphSigned": [
-        0.3,
-        0.1,
-        0.2
-      ],
-      "filter": false,
-      "fit": {
-        "tx": 0,
-        "ty": 0,
-        "s": 1
-      },
-      "materialOff": null
-    },
     "xiaoyuzhou": {
       "primary": "material",
       "causes": [
