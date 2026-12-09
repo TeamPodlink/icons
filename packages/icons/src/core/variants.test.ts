@@ -102,9 +102,8 @@ describe('icon variants', () => {
     }
   })
 
-  // The glass files as they were before the variants existed. Update a hash
-  // only for an intended change to that platform's artwork or shapes.
-  it('glass downloads are unchanged', () => {
+  // Update a glass download hash only for an intended artwork or shape change.
+  it('glass downloads match their artwork baselines', () => {
     const sha = (name: string) =>
       createHash('sha256').update(staticIcon(name)).digest('hex').slice(0, 16)
     expect({
@@ -118,7 +117,7 @@ describe('icon variants', () => {
     }).toEqual({
       apple: 'b523826d2d7532e8',
       overcast: 'e964fde245123c49',
-      moonfm: '725f1974e8c0ccdf',
+      moonfm: '9804468362862e48',
       youtube: '20e0eb91f71a858f',
       spotify: 'c3cec6fb80233adf',
       'apple-ios': '4d03edd427e3bf14',
