@@ -121,11 +121,11 @@ function serializeLinearGradient(
   const vAttr = variant === 'flat' ? ' data-variant="flat"' : ''
   const uAttr = units === 'userSpaceOnUse' ? ' gradientUnits="userSpaceOnUse"' : ''
   const stops = grad.stops
-    .map((s, i) => {
-      const oAttr = i === 0 && s.offset === 0 ? '' : ` offset="${fmtNum(s.offset)}"`
-      const cAttr = ` stop-color="${escapeAttr(s.color)}"`
+    .map(([offset, color, opacity], i) => {
+      const oAttr = i === 0 && offset === 0 ? '' : ` offset="${fmtNum(offset)}"`
+      const cAttr = ` stop-color="${escapeAttr(color)}"`
       const opAttr =
-        s.opacity !== undefined && s.opacity < 1 ? ` stop-opacity="${fmtNum(s.opacity)}"` : ''
+        opacity !== undefined && opacity < 1 ? ` stop-opacity="${fmtNum(opacity)}"` : ''
       return `<stop${oAttr}${cAttr}${opAttr}/>`
     })
     .join('')
@@ -326,9 +326,11 @@ export function compile(scene: Scene, fit: FitData, derived: DerivedData): strin
       .join('')
 
     const transformStr = formatTransform(layer.transform)
+    const opacityStr =
+      layer.opacity !== undefined && layer.opacity < 1 ? fmtNum(layer.opacity) : undefined
     let artwork =
-      layer.groupId || transformStr
-        ? `<g${attr('id', layer.groupId)}${attr('transform', transformStr)}>${shapesMarkup}</g>`
+      layer.groupId || opacityStr || transformStr
+        ? `<g${attr('id', layer.groupId)}${attr('opacity', opacityStr)}${attr('transform', transformStr)}>${shapesMarkup}</g>`
         : shapesMarkup
 
     if (effects.fade) {
@@ -369,6 +371,18 @@ export function compile(scene: Scene, fit: FitData, derived: DerivedData): strin
           `<path${attr('fill', r.fill)}${attr('fill-opacity', r.opacity !== undefined ? fmtNum(r.opacity) : undefined)}${fr !== 'nonzero' ? attr('fill-rule', fr) : ''}${attr('d', derivedRim.shade.d)}/>`,
         )
       }
+      const regionIds = typeof effects.rim === 'object' ? (effects.rim.backdropRegions ?? []) : []
+      regionIds.forEach((regionId, i) => {
+        const regionPaint = rimFit.shadeRegions?.[regionId]
+        const regionPath = derivedRim.shadeRegions?.[regionId]
+        if (regionPaint !== null && regionPaint !== undefined && regionPath) {
+          const r = resolveSinglePaint(regionPaint, rimDefs, `${rimId}-region-${i + 1}-shade`, 'glass')
+          const fr = regionPath.fillRule ?? 'evenodd'
+          rimPaths.push(
+            `<path${attr('fill', r.fill)}${attr('fill-opacity', r.opacity !== undefined ? fmtNum(r.opacity) : undefined)}${fr !== 'nonzero' ? attr('fill-rule', fr) : ''}${attr('d', regionPath.d)}/>`,
+          )
+        }
+      })
       if (rimFit.light !== null && rimFit.light !== undefined && derivedRim.light) {
         const r = resolveSinglePaint(rimFit.light, rimDefs, `${rimId}-light`, 'glass')
         const fr = derivedRim.light.fillRule ?? 'evenodd'

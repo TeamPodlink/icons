@@ -1,0 +1,131 @@
+{
+  "paints": {
+    "plate": {
+      "kind": "linear",
+      "x1": 16,
+      "y1": 0,
+      "x2": 16,
+      "y2": 32,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#FFA839"],
+        [0.25, "#FF9423"],
+        [0.5, "#F87F07"],
+        [0.75, "#FE6700"],
+        [1, "#FF5800"]
+      ]
+    },
+    "tower": {
+      "kind": "linear",
+      "x1": 511.652,
+      "y1": 102.052,
+      "x2": 511.652,
+      "y2": 921.252,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#17223a"],
+        [0.08528, "#121e35"],
+        [0.1682, "#111d31"],
+        [0.4169, "#0c1321"],
+        [0.5827, "#090c12"],
+        [0.6656, "#05090e"],
+        [0.7485, "#020408"],
+        [0.8314, "#000203"],
+        [0.9143, "#000"],
+        [1, "#060400"]
+      ]
+    }
+  },
+  "layers": {
+    "tower": {
+      "shadow": {
+        "kind": "drop",
+        "sigma": 0.3125,
+        "dy": 1,
+        "color": "#000",
+        "opacity": 0.067
+      },
+      "fade": {
+        "y1": 3.1875,
+        "y2": 28.75,
+        "maskType": "alpha",
+        "stops": [
+          [0.05, 0.998],
+          [0.45, 0.995],
+          [0.95, 0.976]
+        ]
+      },
+      "rim": {
+        "d": 0.109,
+        "e": 0.0545,
+        "backdrop": "plate",
+        "shade": {
+          "kind": "linear",
+          "x1": 16,
+          "y1": 0,
+          "x2": 16,
+          "y2": 32,
+          "units": "userSpaceOnUse",
+          "stops": [
+            [0, "#d66b00"],
+            [0.25, "#dc5800"],
+            [0.5, "#da4500"],
+            [0.75, "#e72e00"],
+            [1, "#ec1f00"]
+          ]
+        },
+        "shadeRegions": {
+          "disc": {
+            "kind": "linear",
+            "x1": 0,
+            "y1": 3,
+            "x2": 0,
+            "y2": 29,
+            "units": "userSpaceOnUse",
+            "stops": [
+              [0, "#beb1a6"],
+              [1, "#c0a999"]
+            ]
+          }
+        },
+        "light": {
+          "kind": "solid",
+          "color": "#fff",
+          "opacity": 0.22
+        }
+      }
+    },
+    "waves": {
+      "shadow": {
+        "kind": "drop",
+        "sigma": 0.5625,
+        "dy": 1.0312,
+        "color": "#000",
+        "opacity": 0.059
+      },
+      "rim": {
+        "d": 0.109,
+        "e": 0.0545,
+        "backdrop": "disc",
+        "shade": {
+          "kind": "linear",
+          "x1": 0,
+          "y1": 10,
+          "x2": 0,
+          "y2": 22,
+          "units": "userSpaceOnUse",
+          "stops": [
+            [0, "#b7a99b"],
+            [0.5, "#b5a79b"],
+            [1, "#b8a495"]
+          ]
+        },
+        "light": {
+          "kind": "solid",
+          "color": "#fff",
+          "opacity": 0.22
+        }
+      }
+    }
+  }
+}

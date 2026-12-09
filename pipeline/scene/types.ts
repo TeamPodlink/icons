@@ -12,11 +12,10 @@ export type Transform = {
   matrix?: readonly [number, number, number, number, number, number]
 }
 
-export type GradientStop = {
-  offset: number
-  color: string
-  opacity?: number
-}
+/** [offset, color] or [offset, color, opacity]. */
+export type GradientStop =
+  | readonly [number, string]
+  | readonly [number, string, number]
 
 export type LinearGradientPaint = {
   kind: 'linear'
@@ -58,6 +57,8 @@ export type PathGeometry =
   | { derived: string }
 
 export type ShapeNode = PathGeometry & {
+  /** Optional semantic identifier (referenced by rim.shapes or rim.backdropRegions). */
+  id?: string
   fill: VariantPaint
   fillRule?: 'evenodd' | 'nonzero'
   variant?: 'both' | 'glass' | 'flat'
@@ -73,10 +74,19 @@ export type MaskSpec = {
   }
 }
 
+export type RimEffect =
+  | boolean
+  | {
+      /** Shape ids in this layer that form the rim silhouette (default: all non-flat shapes). */
+      shapes?: readonly string[]
+      /** Shape ids (back to front) that partition the outside shade band into backdrop regions. */
+      backdropRegions?: readonly string[]
+    }
+
 export type LayerEffects = {
   shadow?: boolean
   fade?: boolean
-  rim?: boolean
+  rim?: RimEffect
 }
 
 export type LayerNode = {
@@ -85,6 +95,8 @@ export type LayerNode = {
   id: string
   /** Optional SVG id on the inner artwork group (e.g. "pocketcasts-glyph"). */
   groupId?: string
+  /** Optional group opacity applied to the layer's artwork (both variants). */
+  opacity?: number
   transform?: Transform
   shapes: readonly ShapeNode[]
   effects?: LayerEffects
@@ -153,6 +165,8 @@ export type RimFit = {
   backdrop?: string
   /** Paint for the outside shade band (null disables shade). */
   shade?: Paint | null
+  /** Per-region shade paints keyed by backdropRegion shape id (null skips that region). */
+  shadeRegions?: Record<string, Paint | null>
   /** Paint for the inside light band (null disables light). */
   light?: Paint | null
 }
@@ -178,6 +192,7 @@ export type DerivedPath = {
 
 export type DerivedRim = {
   shade?: DerivedPath
+  shadeRegions?: Record<string, DerivedPath>
   light?: DerivedPath
 }
 
@@ -193,7 +208,7 @@ export type DerivedData = {
 export function verticalGradient(
   y1: number,
   y2: number,
-  stops: readonly (readonly [number, string] | readonly [number, string, number])[],
+  stops: readonly GradientStop[],
   id?: string,
 ): LinearGradientPaint {
   return {
@@ -204,11 +219,7 @@ export function verticalGradient(
     x2: 0,
     y2,
     units: 'userSpaceOnUse',
-    stops: stops.map((s) =>
-      s.length === 3
-        ? { offset: s[0], color: s[1], opacity: s[2] }
-        : { offset: s[0], color: s[1] },
-    ),
+    stops,
   }
 }
 

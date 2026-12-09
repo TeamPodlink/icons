@@ -156,7 +156,7 @@ describe('icon variants', () => {
       'youtube-square': sha('youtube-square'),
     }).toEqual({
       apple: 'f16dbda223494725',
-      overcast: '5222be569865071d',
+      overcast: '4d439fc68c4d04f3',
       moonfm: '5d62459b4f4c8ff0',
       youtube: 'c5af83445f95fbc8',
       spotify: '59ca5c43a8fe5aa9',
