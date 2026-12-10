@@ -10,7 +10,6 @@ export default {
     {
       kind: 'layer',
       id: 'glyph',
-
       shapes: [
         {
           d: GLYPH,
@@ -18,6 +17,7 @@ export default {
           fillRule: 'evenodd',
         },
       ],
+      effects: { shadow: true, rim: true },
     },
   ],
 } satisfies Scene

@@ -15,6 +15,7 @@ export default {
           fill: { glass: fitPaint('mark'), flat: '#fff' },
         },
       ],
+      effects: { rim: true },
     },
   ],
 } satisfies Scene

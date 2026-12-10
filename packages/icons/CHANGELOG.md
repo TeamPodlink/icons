@@ -26,6 +26,7 @@
 - Replace Audible’s baked glow with a compact shadow fitted to its Liquid Glass render.
 - Refine the glass-variant glyph shadows and rims for ’sodes and Twitch.
 - Refine the default glass shadows, rims, and glyph shading for Bluesky, Anytime Player, Overcast, Podlink, and Instagram.
+- Give the Deezer, X, Kick, Substack, and SoundCloud glass SVGs the specular rims and shadows of their new Liquid Glass renders. Flat downloads are unchanged.
 - Match the Playapod reel, Goodpods headphones, and Hark arcs to the artwork shipped in their iPhone apps.
 - Use the shipped Discord and Snipd icon stacks to match the shading and rims in the default SVGs.
 - Refine the default iCatcher, JioSaavn, Pandora, Fountain, RSSRadio, and SoundCloud icons against their App Store artwork.

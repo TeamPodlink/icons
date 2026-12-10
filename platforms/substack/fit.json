@@ -1,0 +1,42 @@
+{
+  "paints": {
+    "plate": {
+      "kind": "linear",
+      "x1": 16,
+      "y1": 0,
+      "x2": 16,
+      "y2": 32,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#FF5900"],
+        [1, "#FF3F00"]
+      ]
+    }
+  },
+  "layers": {
+    "mark": {
+      "shadow": {
+        "kind": "drop",
+        "sigma": 0.625,
+        "dy": 1.25,
+        "color": "#000",
+        "opacity": 0.06
+      },
+      "rim": {
+        "shade": {
+          "kind": "linear",
+          "x1": 16,
+          "y1": 0,
+          "x2": 16,
+          "y2": 32,
+          "units": "userSpaceOnUse",
+          "stops": [
+            [0, "#e31e00"],
+            [1, "#ea0600"]
+          ]
+        },
+        "light": "#fff"
+      }
+    }
+  }
+}

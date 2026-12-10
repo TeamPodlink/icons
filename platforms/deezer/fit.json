@@ -1,0 +1,17 @@
+{
+  "layers": {
+    "heart": {
+      "shadow": {
+        "kind": "drop",
+        "sigma": 0.625,
+        "dy": 1,
+        "color": "#a035ff",
+        "opacity": 0.288
+      },
+      "rim": {
+        "shade": "#000",
+        "light": "#e861ff"
+      }
+    }
+  }
+}
