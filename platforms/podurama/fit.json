@@ -1,0 +1,116 @@
+{
+  "paints": {
+    "plate": {
+      "kind": "linear",
+      "id": "podurama-unmasked__a",
+      "x1": 0,
+      "y1": 0,
+      "x2": 32,
+      "y2": 32,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [
+          0.5,
+          "#EF2B7A"
+        ],
+        [
+          1,
+          "rgb(244,80,98)"
+        ]
+      ]
+    }
+  },
+  "layers": {
+    "glyph": {
+      "shadow": {
+        "kind": "drop",
+        "sigma": 0.625,
+        "dy": 1.25,
+        "color": "#000",
+        "opacity": 0.083,
+        "knockout": false
+      },
+      "fade": {
+        "y1": 4.8125,
+        "y2": 26.8438,
+        "maskType": "luminance",
+        "stops": [
+          [
+            0.05,
+            0.99
+          ],
+          [
+            0.15,
+            0.98
+          ],
+          [
+            0.25,
+            0.962
+          ],
+          [
+            0.35,
+            0.932
+          ],
+          [
+            0.45,
+            0.902
+          ],
+          [
+            0.55,
+            0.866
+          ],
+          [
+            0.65,
+            0.819
+          ],
+          [
+            0.75,
+            0.776
+          ],
+          [
+            0.85,
+            0.727
+          ],
+          [
+            0.95,
+            0.673
+          ]
+        ]
+      },
+      "rim": {
+        "shade": {
+          "kind": "linear",
+          "x1": 0,
+          "y1": 0,
+          "x2": 32,
+          "y2": 32,
+          "units": "userSpaceOnUse",
+          "stops": [
+            [
+              0.5,
+              "#df0040"
+            ],
+            [
+              1,
+              "#e31628"
+            ]
+          ]
+        },
+        "light": {
+          "kind": "solid",
+          "color": "#fff",
+          "opacity": 1
+        }
+      },
+      "translucentEdge": {
+        "sigma": 0.5,
+        "dy": 0.35,
+        "paint": {
+          "kind": "solid",
+          "color": "#fff",
+          "opacity": 0.13
+        }
+      }
+    }
+  }
+}

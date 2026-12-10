@@ -58,24 +58,14 @@
     {
       "hidden": false,
       "blend-mode": "normal",
-      "specular": false,
+      "specular": true,
       "translucency": {
-        "enabled": false,
-        "value": 0
+        "enabled": true,
+        "value": 0.4
       },
       "layers": [
         {
-          "image-name-specializations": [
-            {
-              "value": "icon.svg"
-            },
-            {
-              "appearance": "dark",
-              "value": "icon-dark.svg"
-            }
-          ],
-          "name": "icon",
-          "glass": false,
+          "name": "glyph",
           "position": {
             "scale": 32,
             "translation-in-points": [
@@ -83,15 +73,67 @@
               0
             ]
           },
-          "opacity-specializations": [
+          "glass-specializations": [
             {
-              "value": 1
+              "value": true
             },
             {
               "appearance": "dark",
-              "value": 1
+              "value": false
+            },
+            {
+              "appearance": "tinted",
+              "value": false
+            }
+          ],
+          "image-name-specializations": [
+            {
+              "value": "glyph.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "icon-dark.svg"
             }
           ]
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      }
+    },
+    {
+      "hidden-specializations": [
+        {
+          "value": false
+        },
+        {
+          "appearance": "dark",
+          "value": true
+        },
+        {
+          "appearance": "tinted",
+          "value": true
+        }
+      ],
+      "blend-mode": "normal",
+      "specular": false,
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      },
+      "layers": [
+        {
+          "image-name": "plate.svg",
+          "name": "plate",
+          "glass": false,
+          "position": {
+            "scale": 32,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
         }
       ]
     }

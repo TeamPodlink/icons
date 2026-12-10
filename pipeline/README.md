@@ -28,7 +28,7 @@ request time.
 
 ## Scene sources
 
-65 platforms (pilot `apple`, `overcast`, `pocketcasts` plus 62 migrated icons) use split scene sources in place of hand-maintained `icon.svg`:
+69 platforms (pilot `apple`, `overcast`, `pocketcasts` plus 66 migrated icons) use split scene sources in place of hand-maintained `icon.svg`:
 
 - `scene.ts` — human-authored plain data (erasable TypeScript, imported natively by Node): plate, artwork paths/rects/circles/ellipses (`rectElement` keeps a source's `<rect>`, which Chrome antialiases differently from the same rectangle as a path; `flatD`, `flatTransform`, or `cutouts` where glass and flat differ; `overlays` for shared-path multi-paint stacks), single or multi-step transforms, per-shape strokes (optional `lineCap`/`lineJoin`), clips/masks, layer stack with enabled effects (`shadow`, `fade`, `rim`, `translucentEdge`, optional `localEffects`), and optionally nested groups (`children`, `blur`, and per-facet artwork `filter`). An `artwork` item draws a vendored official SVG unmodified (ids prefixed; `dropFilters: 'blur'` strips its blur passes), as `subscribeonandroid` does with Google's Android robot heads in `official/`.
 - `fit.json` — tool-fitted parameters: paints (solid, linear, or radial gradients with optional `transform`, `stopsFrom`, `[offset, color]` / `[offset, color, opacity]` stops, and optional element `opacity`), drop (optional `dx`)/rim/chromatic shadows (drop and rim take `knockout`, which cuts the shadow out under the layer so a fade does not show it through), fade ramps (optional `bounds`), group blurs, artwork `filters` (`drop`, `inset`, `hardAlphaDrop`, `hardAlphaHighlight`), and rim options (`d`, `e`, `maxMiss`, `compact: { tol, bias, prec }`, paints, supplemental `insideShade`/`edgeLight` paints).
@@ -10946,6 +10946,18 @@ Podcast Addict scored better without it.
 | Kick | 1.97 | 13.78 | 2.96 (512, glass gradient) |
 | Substack | 2.21 | 18.92 | 3.22 (512) |
 | SoundCloud | 2.28 | 14.81 | 4.09 (512, glass gradient) |
+
+**Liquid Glass on Podkicker, Podchaser, Podcast Index, and Podurama (2026-12-10).**
+Same treatment: Default-only glass with specular on, translucency swept at
+0–0.8 and every value legible at 64 px. All four migrate to scene sources;
+their 12 plain static SVGs are pixel-identical at 512 px. Audits should keep
+these settings. Scores: glass SVG vs master, central RGB RMSE at 256 px;
+recipe, the adopted 512 lightmap (was 1.98–2.82 before glass).
+
+- **Podkicker**: layer-color 0.5 glow on black, 0.4 translucency. The bundle gradient's foot goes #FFB84B → #FFC860 so the base stays amber, not olive; the flat keeps #FFB84B. Glass SVG 2.66, no translucent edge (it scored worse); recipe 3.99 (glass gradient).
+- **Podchaser**: two glass layers on navy, the pink ring and the white P (the white ring opened by the tail, as one contour); the navy centre and tail are now plate. Neutral 0.5, 0.4 translucency. The flat keeps the stacked discs. Glass SVG 2.64 with the translucent edge on the P (2.67 without); recipe 3.61 (glass gradient).
+- **Podcast Index**: neutral 0.5 on white, 0.5 translucency (0.4 barely showed on white), which turns the stem foot pink. The glass SVG paint gains a little blue low down (#f00 → #ff0010), as ictool's blend raises blue before green. Glass SVG 2.30, no translucent edge; recipe 3.55.
+- **Podurama**: the earlier artwork kept. The diagonal plate cannot be a fill (fills run top to bottom), so it stays a non-glass layer in its own group under the glass glyph group; the glass does not stack on the plate's shading. The stroked arcs need an explicit `fill="none"`, or the glass fills their chords. Neutral 0.5, 0.4 translucency. Glass SVG 2.41 with the translucent edge (2.46 without); recipe 2.64 (glass gradient).
 
 ### Eight refreshed App Store matches (2026-12-09)
 
