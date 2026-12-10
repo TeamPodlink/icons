@@ -9,18 +9,18 @@
       "units": "userSpaceOnUse",
       "stops": [
         [0, "#fffffd"],
-        [0.0662, "#fdfbf9"],
-        [0.13415, "#fdfbf8"],
-        [0.20035, "#fcfaf7"],
-        [0.26655, "#fdfaf7"],
-        [0.33275, "#fdf9f5"],
-        [0.4007, "#fcf7f3"],
-        [0.5331, "#fdf4ef"],
-        [0.73345, "#feeee8"],
-        [0.79965, "#fcebe5"],
-        [0.86585, "#ffebe3"],
-        [0.9338, "#ffe8e0"],
-        [1, "#ffe7df"]
+        [0.0662, "#fdfbf8"],
+        [0.13415, "#fcf9f6"],
+        [0.20035, "#fcf8f3"],
+        [0.26655, "#fdf7f2"],
+        [0.33275, "#fdf4ed"],
+        [0.4007, "#fbf0e8"],
+        [0.5331, "#fce9df"],
+        [0.73345, "#fddbcd"],
+        [0.79965, "#fad4c6"],
+        [0.86585, "#ffcfc0"],
+        [0.9338, "#fec8b7"],
+        [1, "#ffc3b4"]
       ]
     }
   },
@@ -31,7 +31,7 @@
         "sigma": 0.6875,
         "dy": 1.0625,
         "color": "#000",
-        "opacity": 0.079
+        "opacity": 0.12
       },
       "rim": {
         "backdrop": "plate",
@@ -48,6 +48,15 @@
           ]
         },
         "light": "#fff"
+      },
+      "translucentEdge": {
+        "sigma": 0.14,
+        "dy": 0.375,
+        "paint": {
+          "kind": "solid",
+          "color": "#fff",
+          "opacity": 0.1
+        }
       }
     }
   }

@@ -18,9 +18,9 @@
         "source": "flat-svg-split",
         "appStoreId": 913943275,
         "hasDark": true,
-        "renderHash": "1002eaee723a",
+        "renderHash": "d66b2b8a3aef",
         "recipe": true,
-        "rmse": 3.2
+        "rmse": 2.71
       }
     ]
   }
