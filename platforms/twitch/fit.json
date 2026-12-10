@@ -1,0 +1,22 @@
+{
+  "layers": {
+    "silhouette": {
+      "shadow": {
+        "kind": "rim",
+        "rimSigma": 0.3375,
+        "sigma": 0.5625,
+        "dy": 0.9375,
+        "color": "#000",
+        "opacity": 0.62
+      },
+      "rim": {
+        "shade": { "kind": "solid", "color": "#5500d8", "opacity": 0.75 },
+        "light": [
+          { "kind": "solid", "color": "#fff", "opacity": 0.03 },
+          { "kind": "solid", "color": "#fff", "opacity": 0.12 },
+          { "kind": "solid", "color": "#fff", "opacity": 0.19 }
+        ]
+      }
+    }
+  }
+}
