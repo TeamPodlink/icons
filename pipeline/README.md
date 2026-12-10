@@ -28,17 +28,17 @@ request time.
 
 ## Scene sources
 
-30 platforms (pilot `apple`, `overcast`, `pocketcasts` plus 27 migrated icons) use split scene sources in place of hand-maintained `icon.svg`:
+59 platforms (pilot `apple`, `overcast`, `pocketcasts` plus 56 migrated icons) use split scene sources in place of hand-maintained `icon.svg`:
 
-- `scene.ts` — human-authored plain data (erasable TypeScript, imported natively by Node): plate, artwork paths/rects/circles (`flatD` or `cutouts` where glass and flat geometry differ), single or multi-step transforms, per-shape strokes, clips/masks, and layer/group stack with enabled effects (`shadow`, `fade`, `rim`, group `blur`).
-- `fit.json` — tool-fitted parameters: paints (solid or linear gradients with `[offset, color]` / `[offset, color, opacity]` stops and optional element `opacity`), drop/rim/chromatic shadows, fade ramps, group blurs, and rim options (`d`, `e`, `maxMiss`, `compact: { tol, bias, prec }`, paints, supplemental `insideShade`/`edgeLight` paints).
-- `derived.json` — committed lockfile of tool-derived geometry (`rims`, `paths`) with a `source` label and geometry-scoped sha256 `key` over `derive.ts` inputs only (rim-bearing artwork, transforms, clips, rim/compaction settings, backdrop regions, deriver version). Externally traced paths (e.g. `refract.py`) stamp `; key <12 hex>)` in `source`; `(imported)` paths carry no stamp.
+- `scene.ts` — human-authored plain data (erasable TypeScript, imported natively by Node): plate, artwork paths/rects/circles/ellipses (`flatD`, `flatTransform`, or `cutouts` where glass and flat differ; `overlays` for shared-path multi-paint stacks), single or multi-step transforms, per-shape strokes (optional `lineCap`/`lineJoin`), clips/masks, layer stack with enabled effects (`shadow`, `fade`, `rim`, optional `localEffects`), and optionally nested groups (`children`, `blur`, and per-facet artwork `filter`).
+- `fit.json` — tool-fitted parameters: paints (solid, linear, or radial gradients with optional `transform`, `stopsFrom`, `[offset, color]` / `[offset, color, opacity]` stops, and optional element `opacity`), drop (optional `dx`)/rim/chromatic shadows, fade ramps (optional `bounds`), group blurs, artwork `filters` (`drop`, `inset`, `hardAlphaDrop`, `hardAlphaHighlight`), and rim options (`d`, `e`, `maxMiss`, `compact: { tol, bias, prec }`, paints, supplemental `insideShade`/`edgeLight` paints).
+- `derived.json` — committed lockfile of tool-derived geometry (`rims`, `paths`) with a `source` label and a SHA-256 `key` over `derive.ts` inputs. Every imported path carries a `; key <12 hex>)` stamp in `source`. A scene can declare `derivedPathInputs` for external paths that depend on different artwork (e.g. `xiaoyuzhou`, `moonfm`, `threads`, `rumble`).
 - `icon.svg` — generated output committed alongside sources so package and web scripts work unchanged. Legacy writers (`pipeline/specular-flat.mjs apply` targeting `icon.svg`, `pipeline/podcastrepublic-flat/generate.mjs` without `--out`) refuse to overwrite it when `scene.ts` exists.
 
 Commands:
 
-- `node pipeline/scene/compile.ts [--only <id>] [--check]` — pure string assembly (no CanvasKit); emits glass + flat markers (`data-variant`, `data-flat-*`). `--check` verifies `derived.json` keys, rejects stale key stamps in derived path `source` labels, and checks every `icon.svg` byte-for-byte.
-- `node pipeline/scene/derive.ts --only <id>` — regenerates specular rim bands via pinned `canvaskit-wasm` (`bands.mjs` + `compact.mjs`, defaults `tol: 0.001`, `bias: 0.00005`, `prec: 3`) and updates `derived.json` with a fresh `key`. Fails loudly on unsupported rim geometry (circles, shape transforms, multi-step transforms, clips/masks).
+- `node pipeline/scene/compile.ts [--only <id>] [--check]` — pure string assembly (no CanvasKit); emits glass + flat markers (`data-variant`, `data-flat-*`). `--check` verifies rim keys and imported path key stamps, and checks every `icon.svg` byte-for-byte.
+- `node pipeline/scene/derive.ts --only <id>` — regenerates specular rim bands via pinned `canvaskit-wasm` (`bands.mjs` + `compact.mjs`, defaults `tol: 0.001`, `bias: 0.00005`, `prec: 3`) and updates `derived.json` with a fresh `key`. Shares compiler outline/transform resolution to support paths, rects, circles, ellipses, strokes, shape/layer multi-step transforms, clips, and artwork masks; external paths and separately fitted multi-pass light bands keep their stamps until refitted.
 
 Apple Podcasts refit chain (first step requires macOS + `ictool`; run `derive.ts --only apple` first if artwork or `rim.compact` changed):
 

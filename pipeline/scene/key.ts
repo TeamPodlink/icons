@@ -1,6 +1,19 @@
 import { createHash } from 'node:crypto'
+import { resolveGlassPaint, resolveOutline } from './compiler.ts'
 import { glassGeometry } from './types.ts'
-import type { ClipSpec, FitData, LayerNode, Scene, ShapeNode, TransformSpec } from './types.ts'
+import type {
+  ClipSpec,
+  DerivedData,
+  FitData,
+  LayerNode,
+  MaskedGroupNode,
+  Scene,
+  SceneItem,
+  ShapeNode,
+  TransformSpec,
+} from './types.ts'
+
+type PathInputs = Pick<DerivedData, 'paths'>
 
 /** Bump when derive.ts geometry generation changes. */
 export const DERIVER_VERSION = 'scene-derive-v1'
@@ -45,59 +58,126 @@ export function findSceneShape(
   scene: Scene,
   shapeId: string,
 ): { shape: ShapeNode; transform?: TransformSpec } {
-  let match: { shape: ShapeNode; transform?: TransformSpec } | null = null
-  for (const item of scene.items) {
-    for (const shape of item.shapes) {
-      if (shape.id !== shapeId) continue
-      if (match) {
-        throw new Error(`${scene.id}: duplicate shape id "${shapeId}"`)
+  const matches: { shape: ShapeNode; transform?: TransformSpec }[] = []
+  function visit(item: SceneItem, parent?: TransformSpec): void {
+    const transform =
+      parent && item.transform ? [parent, item.transform].flat() : (parent ?? item.transform)
+    const children = item.kind === 'layer' ? item.shapes : (item.children ?? item.shapes)
+    for (const child of children) {
+      if ('kind' in child) {
+        visit(child, transform)
+      } else if (child.id === shapeId) {
+        if (matches.length) {
+          throw new Error(`${scene.id}: duplicate shape id "${shapeId}"`)
+        }
+        matches.push({ shape: glassGeometry(child), transform })
       }
-      match = { shape: glassGeometry(shape), transform: item.transform }
     }
   }
+  for (const item of scene.items) visit(item)
+  const [match] = matches
   if (!match) {
     throw new Error(`${scene.id}: unknown backdrop region shape "${shapeId}"`)
   }
   return match
 }
 
-function shapeGeometryInput(shape: ShapeNode, context: string) {
-  // `transform` and `circle` are omitted from the key when absent, so keys of
-  // scenes that do not use them are unchanged.
-  if ('d' in shape) {
-    return { d: shape.d, fillRule: shape.fillRule ?? 'nonzero', transform: shape.transform }
+function strokeGeometryInput(shape: ShapeNode) {
+  if (!shape.stroke) return undefined
+  return {
+    width: shape.stroke.width,
+    lineCap: shape.stroke.lineCap,
+    lineJoin: shape.stroke.lineJoin,
+    fillNone: shape.fill === 'none' ? true : undefined,
   }
-  if ('rect' in shape) {
-    return { rect: shape.rect, fillRule: shape.fillRule ?? 'nonzero', transform: shape.transform }
-  }
-  if ('circle' in shape) {
-    return { circle: shape.circle, transform: shape.transform }
-  }
-  throw new Error(`${context}: derived shapes cannot be used as rim geometry input`)
 }
 
-function clipGeometryInput(clip: ClipSpec | undefined, context: string) {
+function shapeGeometryInput(shape: ShapeNode, derived: PathInputs, context: string) {
+  // Optional fields are omitted when absent, so keys of scenes that do not use
+  // them stay unchanged.
+  const stroke = strokeGeometryInput(shape)
+  if ('d' in shape) {
+    return { d: shape.d, fillRule: shape.fillRule ?? 'nonzero', transform: shape.transform, stroke }
+  }
+  if ('rect' in shape) {
+    return { rect: shape.rect, fillRule: shape.fillRule ?? 'nonzero', transform: shape.transform, stroke }
+  }
+  if ('circle' in shape) {
+    return { circle: shape.circle, transform: shape.transform, stroke }
+  }
+  if ('ellipse' in shape) {
+    return { ellipse: shape.ellipse, transform: shape.transform, stroke }
+  }
+  return { ...resolveOutline(shape, derived, context), transform: shape.transform, stroke }
+}
+
+function clipGeometryInput(clip: ClipSpec | undefined, derived: PathInputs, context: string) {
   if (!clip) return undefined
   const s = clip.shape
   if ('d' in s) return { d: s.d, clipRule: s.fillRule ?? 'nonzero' }
   if ('rect' in s) return { rect: s.rect, clipRule: s.fillRule ?? 'nonzero' }
   if ('circle' in s) return { circle: s.circle }
-  throw new Error(`${context}: derived shapes cannot be used as clip input`)
+  if ('ellipse' in s) return { ellipse: s.ellipse }
+  return resolveOutline(s, derived, context)
+}
+
+export function findMaskLayer(scene: Scene, owner: LayerNode, id: string): LayerNode {
+  const layer = scene.items
+    .slice(0, scene.items.indexOf(owner))
+    .find((item): item is LayerNode => item.kind === 'layer' && item.id === id)
+  if (!layer || !(layer.effects?.shadow || layer.effects?.fade)) {
+    throw new Error(`${scene.id}: mask references layer "${id}", which must come earlier and have shadow or fade`)
+  }
+  return layer
+}
+
+function layerMaskInput(scene: Scene, layer: LayerNode, fit: FitData, derived: PathInputs): unknown {
+  const mask = layer.mask
+  if (!mask) return undefined
+  const context = `${scene.id}/layer:${layer.id}/mask:${mask.id}`
+  const { bounds, maskType } = mask
+  if ('shape' in mask) {
+    return { bounds, maskType, shape: resolveOutline(mask.shape, derived, context), fill: mask.shape.fill }
+  }
+  const ref = findMaskLayer(scene, layer, mask.layer)
+  return {
+    bounds,
+    maskType,
+    layer: {
+      transform: ref.transform,
+      opacity: ref.opacity,
+      clip: clipGeometryInput(ref.clip, derived, context),
+      mask: layerMaskInput(scene, ref, fit, derived),
+      shapes: ref.shapes
+        .filter((shape) => shape.variant !== 'flat')
+        .map((shape) => ({
+          geometry: shapeGeometryInput(glassGeometry(shape), derived, context),
+          fill: resolveGlassPaint(shape.fill, fit, context),
+          stroke: shape.stroke && {
+            width: shape.stroke.width,
+            lineCap: shape.stroke.lineCap,
+            lineJoin: shape.stroke.lineJoin,
+            paint: resolveGlassPaint(shape.stroke.paint, fit, context),
+          },
+        })),
+    },
+  }
 }
 
 /**
  * Extract only the inputs derive.ts actually consumes:
- * - artwork paths/transforms/clips of rim-bearing layers
+ * - artwork paths, transforms, clips and masks of rim-bearing layers
  * - rim parameters (d, e, maxMiss, compaction, enabled flags)
  * - backdrop inputs (backdrop label and backdropRegion geometries/transforms)
  * - deriverVersion
  *
- * Excludes all paints, shadow parameters, fade ramps, opacity, and non-geometry metadata.
+ * Excludes material paints, shadows and fades. Artwork used as a mask supplies its own paint.
  */
 export function extractDeriveInputs(
   scene: Scene,
   fit: FitData,
-  deriverVersion: string = DERIVER_VERSION,
+  deriverVersion = DERIVER_VERSION,
+  derived: PathInputs = {},
 ) {
   const layers = []
   for (const item of scene.items) {
@@ -107,22 +187,23 @@ export function extractDeriveInputs(
     const e = rimFit.e ?? d / 2
     const maxMiss = rimFit.maxMiss ?? 12
     const shapes = rimTargetShapes(item).map((s) =>
-      shapeGeometryInput(s, `${scene.id}/layer:${item.id}`),
+      shapeGeometryInput(s, derived, `${scene.id}/layer:${item.id}`),
     )
     const backdropRegions = rimBackdropRegionIds(item).map((regionId) => {
       const ref = findSceneShape(scene, regionId)
       return {
         id: regionId,
         transform: ref.transform ?? null,
-        shape: shapeGeometryInput(ref.shape, `${scene.id}/layer:${item.id}/backdrop:${regionId}`),
+        shape: shapeGeometryInput(ref.shape, derived, `${scene.id}/layer:${item.id}/backdrop:${regionId}`),
         enabled: rimFit.shadeRegions?.[regionId] !== null,
       }
     })
-    const clip = clipGeometryInput(item.clip, `${scene.id}/layer:${item.id}`)
+    const clip = clipGeometryInput(item.clip, derived, `${scene.id}/layer:${item.id}`)
     layers.push({
       id: item.id,
       transform: item.transform ?? null,
       ...(clip ? { clip } : {}),
+      mask: layerMaskInput(scene, item, fit, derived),
       shapes,
       backdropRegions,
       rim: {
@@ -143,9 +224,57 @@ export function extractDeriveInputs(
 export function computeDerivedKey(
   scene: Scene,
   fit: FitData,
-  deriverVersion: string = DERIVER_VERSION,
+  deriverVersion = DERIVER_VERSION,
+  derived: PathInputs = {},
 ): string {
+  return hashInputs(extractDeriveInputs(scene, fit, deriverVersion, derived))
+}
+
+function collectSourceShapes(
+  item: SceneItem | MaskedGroupNode,
+  derived: PathInputs,
+  id: string,
+  parent?: TransformSpec,
+): unknown[] {
+  const transform: TransformSpec | undefined =
+    parent && item.transform ? [parent, item.transform].flat() : (parent ?? item.transform)
+  const children = item.kind === 'layer' ? item.shapes : (item.children ?? item.shapes)
+  const out: unknown[] = []
+  for (const child of children) {
+    if ('kind' in child) {
+      out.push(...collectSourceShapes(child, derived, id, transform))
+    } else if (child.variant !== 'flat' && !('derived' in child)) {
+      const glass = glassGeometry(child)
+      const mergedTransform: TransformSpec | undefined =
+        parent && transform
+          ? glass.transform
+            ? [transform, glass.transform].flat()
+            : transform
+          : glass.transform
+      out.push(shapeGeometryInput({ ...glass, transform: mergedTransform }, derived, id))
+    }
+  }
+  return out
+}
+
+/** Externally derived paths can declare their own source items. */
+export function computeDerivedPathKey(scene: Scene, derived: PathInputs, rimKey: string): string {
+  if (!scene.derivedPathInputs?.length) return rimKey
+  const sources = scene.derivedPathInputs.map((id) => {
+    const item = scene.items.find((entry) => entry.id === id)
+    if (!item) throw new Error(`${scene.id}: unknown derived path source item "${id}"`)
+    return {
+      id,
+      transform: item.transform,
+      clip: clipGeometryInput(item.clip, derived, id),
+      shapes: collectSourceShapes(item, derived, id),
+    }
+  })
+  return hashInputs(sources)
+}
+
+function hashInputs(inputs: unknown): string {
   return createHash('sha256')
-    .update(canonicalize(extractDeriveInputs(scene, fit, deriverVersion)))
+    .update(canonicalize(inputs))
     .digest('hex')
 }

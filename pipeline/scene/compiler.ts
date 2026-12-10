@@ -8,11 +8,14 @@
 
 import { glassGeometry } from './types.ts'
 import type {
+  ArtworkFilterFit,
   CircleGeometry,
   ClipSpec,
   DerivedData,
   DerivedPath,
+  EllipseGeometry,
   FadeFit,
+  FillRule,
   FitData,
   FitPaintRef,
   LayerNode,
@@ -22,6 +25,7 @@ import type {
   Paint,
   PaintSource,
   PathGeometry,
+  RadialGradientPaint,
   Scene,
   ShadowFit,
   ShapeNode,
@@ -49,6 +53,10 @@ function attr(name: string, value: string | undefined): string {
 
 function circleAttrs({ circle: [cx, cy, r] }: CircleGeometry): string {
   return ` cx="${fmtNum(cx)}" cy="${fmtNum(cy)}" r="${fmtNum(r)}"`
+}
+
+function ellipseAttrs({ ellipse: [cx, cy, rx, ry] }: EllipseGeometry): string {
+  return ` cx="${fmtNum(cx)}" cy="${fmtNum(cy)}" rx="${fmtNum(rx)}" ry="${fmtNum(ry)}"`
 }
 
 export function formatTransform(spec: TransformSpec | undefined): string | undefined {
@@ -103,15 +111,19 @@ function resolvePaintSource(src: PaintSource, fit: FitData, context: string): Pa
   if (found === undefined) {
     throw new Error(`${context}: missing fit.json paint "${src.fit}"`)
   }
-  if (src.id !== undefined && typeof found === 'object' && found.kind === 'linear') {
+  if (src.id !== undefined && typeof found === 'object' && found.kind !== 'solid') {
     return { ...found, id: src.id }
   }
   return found
 }
 
+export function resolveGlassPaint(paint: VariantPaint, fit: FitData, context: string): Paint {
+  return resolvePaintSource(isVariantSplit(paint) ? paint.glass : paint, fit, context)
+}
+
 function resolveGeometry(
   geom: PathGeometry,
-  derived: DerivedData,
+  derived: Pick<DerivedData, 'paths'>,
   context: string,
 ): { d: string; defaultFillRule?: 'evenodd' | 'nonzero' } {
   if ('d' in geom) return { d: geom.d }
@@ -126,14 +138,47 @@ function resolveGeometry(
   return { d: entry.d, defaultFillRule: entry.fillRule }
 }
 
-function serializeLinearGradient(
-  grad: LinearGradientPaint,
+export function resolveOutline(
+  shape: (PathGeometry | CircleGeometry | EllipseGeometry) & { fillRule?: FillRule },
+  derived: Pick<DerivedData, 'paths'>,
+  context: string,
+): CircleGeometry | EllipseGeometry | { d: string; fillRule: FillRule } {
+  if ('circle' in shape) return { circle: shape.circle }
+  if ('ellipse' in shape) return { ellipse: shape.ellipse }
+  const geom = resolveGeometry(shape, derived, context)
+  return { d: geom.d, fillRule: shape.fillRule ?? geom.defaultFillRule ?? 'nonzero' }
+}
+
+function serializeGradient(
+  grad: LinearGradientPaint | RadialGradientPaint,
   id: string,
   variant: 'both' | 'glass' | 'flat',
+  stopsHref?: string,
 ): string {
   const units = grad.units ?? 'userSpaceOnUse'
   const vAttr = variant === 'flat' ? ' data-variant="flat"' : ''
   const uAttr = units === 'userSpaceOnUse' ? ' gradientUnits="userSpaceOnUse"' : ''
+  if (grad.kind === 'radial') {
+    const head =
+      `<radialGradient id="${escapeAttr(id)}"${vAttr}` +
+      ` cx="${fmtNum(grad.cx)}" cy="${fmtNum(grad.cy)}" r="${fmtNum(grad.r)}"` +
+      `${attr('gradientTransform', formatTransform(grad.transform))}`
+    if (stopsHref !== undefined) {
+      // href inherits every unset attribute, so units and transform are always written.
+      if (!grad.transform) throw new Error(`gradient ${id}: stopsFrom requires a transform`)
+      return `${head} gradientUnits="${units}" href="#${escapeAttr(stopsHref)}"/>`
+    }
+    const stops = (grad.stops ?? [])
+      .map(([offset, color, opacity], i) => {
+        const oAttr = i === 0 && offset === 0 ? '' : ` offset="${fmtNum(offset)}"`
+        const cAttr = ` stop-color="${escapeAttr(color)}"`
+        const opAttr =
+          opacity !== undefined && opacity < 1 ? ` stop-opacity="${fmtNum(opacity)}"` : ''
+        return `<stop${oAttr}${cAttr}${opAttr}/>`
+      })
+      .join('')
+    return `${head}${uAttr}>${stops}</radialGradient>`
+  }
   const stops = grad.stops
     .map(([offset, color, opacity], i) => {
       const oAttr = i === 0 && offset === 0 ? '' : ` offset="${fmtNum(offset)}"`
@@ -163,21 +208,24 @@ function serializeFadeDefs(idPrefix: string, fade: FadeFit): string {
     })
     .join('')
   const styleAttr = maskType === 'alpha' ? ' style="mask-type:alpha"' : ''
+  const [x, y, w, h] = (fade.bounds ?? [0, 0, 32, 32]).map(fmtNum)
+  const rectXY = (x === '0' ? '' : ` x="${x}"`) + (y === '0' ? '' : ` y="${y}"`)
   return (
     `<linearGradient id="${escapeAttr(fadeId)}" gradientUnits="userSpaceOnUse"` +
     ` x1="0" x2="0" y1="${fmtNum(fade.y1)}" y2="${fmtNum(fade.y2)}">${stops}</linearGradient>` +
-    `<mask id="${escapeAttr(maskId)}" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32"${styleAttr}>` +
-    `<rect width="32" height="32" fill="url(#${escapeAttr(fadeId)})"/></mask>`
+    `<mask id="${escapeAttr(maskId)}" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}"${styleAttr}>` +
+    `<rect${rectXY} width="${w}" height="${h}" fill="url(#${escapeAttr(fadeId)})"/></mask>`
   )
 }
 
-function serializeShadowFilter(filterId: string, shadow: ShadowFit): string {
+function serializeShadowFilter(filterId: string, shadow: ShadowFit, flatOnly = false): string {
+  const vAttr = flatOnly ? ' data-variant="flat"' : ''
   if (shadow.kind === 'chromatic') {
     const [x, y, width, height] = shadow.bounds.map(fmtNum)
     const k = fmtNum(shadow.rgbScale)
     const alpha = fmtNum(shadow.opacity)
     return (
-      `<filter id="${escapeAttr(filterId)}" x="${x}%" y="${y}%" width="${width}%" height="${height}%"` +
+      `<filter id="${escapeAttr(filterId)}"${vAttr} x="${x}%" y="${y}%" width="${width}%" height="${height}%"` +
       ' color-interpolation-filters="sRGB">' +
       `<feGaussianBlur in="SourceGraphic" stdDeviation="${fmtNum(shadow.sigma)}"/>` +
       `<feOffset dy="${fmtNum(shadow.dy)}"/>` +
@@ -187,7 +235,7 @@ function serializeShadowFilter(filterId: string, shadow: ShadowFit): string {
   const [x, y, width, height] = shadow.bounds ?? [-8, -8, 48, 48]
   const color = shadow.color ?? '#000'
   const head =
-    `<filter id="${escapeAttr(filterId)}" filterUnits="userSpaceOnUse"` +
+    `<filter id="${escapeAttr(filterId)}"${vAttr} filterUnits="userSpaceOnUse"` +
     ` x="${fmtNum(x)}" y="${fmtNum(y)}" width="${fmtNum(width)}" height="${fmtNum(height)}"` +
     `${attr('color-interpolation-filters', shadow.colorInterpolation)}>`
   if (shadow.kind === 'rim') {
@@ -201,12 +249,65 @@ function serializeShadowFilter(filterId: string, shadow: ShadowFit): string {
       `<feComposite in="c" in2="o" operator="in"/></filter>`
     )
   }
+  const dxAttr = shadow.dx ? ` dx="${fmtNum(shadow.dx)}"` : ''
   return (
     head +
     `<feGaussianBlur in="SourceAlpha" stdDeviation="${fmtNum(shadow.sigma)}" result="b"/>` +
-    `<feOffset in="b" dy="${fmtNum(shadow.dy)}" result="o"/>` +
+    `<feOffset in="b"${dxAttr} dy="${fmtNum(shadow.dy)}" result="o"/>` +
     `<feFlood flood-color="${escapeAttr(color)}" flood-opacity="${fmtNum(shadow.opacity)}" result="c"/>` +
     `<feComposite in="c" in2="o" operator="in"/></filter>`
+  )
+}
+
+function serializeArtworkFilter(id: string, filter: ArtworkFilterFit, flatOnly: boolean): string {
+  if (filter.kind === 'drop') {
+    return serializeShadowFilter(id, filter, flatOnly)
+  }
+  const [x, y, width, height] = filter.bounds.map(fmtNum)
+  const head =
+    `<filter${attr('id', id)}${flatOnly ? ' data-variant="flat"' : ''}` +
+    ` x="${x}" y="${y}" width="${width}" height="${height}" color-interpolation-filters="sRGB"`
+  if (filter.kind === 'inset') {
+    const shadows = filter.shadows
+      .map(
+        ({ color, opacity, sigma, dy }, i) =>
+          `<feFlood${attr('flood-color', color)}${attr('flood-opacity', opacity === undefined ? undefined : fmtNum(opacity))} result="f${i}"/>` +
+          `<feComposite in="f${i}" in2="SourceAlpha" operator="out" result="inv${i}"/>` +
+          `<feGaussianBlur in="inv${i}" stdDeviation="${fmtNum(sigma)}" result="b${i}"/>` +
+          `<feOffset in="b${i}" dy="${fmtNum(dy)}" result="o${i}"/>` +
+          `<feComposite in="o${i}" in2="SourceAlpha" operator="in" result="s${i}"/>`,
+      )
+      .join('')
+    const merge = filter.shadows.map((_, i) => `<feMergeNode in="s${i}"/>`).join('')
+    return `${head}>${shadows}<feMerge><feMergeNode in="SourceGraphic"/>${merge}</feMerge></filter>`
+  }
+
+  // Match the hard-alpha mask made by the Figma export before coloring the effect.
+  const start = head + ' filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="clear"/>'
+  const hardAlpha =
+    '<feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>'
+  const [dx, dy] = filter.offset.map(fmtNum)
+  const offset = `<feOffset dx="${dx}" dy="${dy}"/>`
+  const alpha = fmtNum(filter.opacity)
+  if (filter.kind === 'hardAlphaDrop') {
+    return (
+      start +
+      hardAlpha +
+      offset +
+      `<feGaussianBlur stdDeviation="${fmtNum(filter.sigma)}"/>` +
+      `<feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ${alpha} 0"/>` +
+      '<feBlend in2="clear" mode="multiply" result="shadow"/>' +
+      '<feBlend in="SourceGraphic" in2="shadow"/></filter>'
+    )
+  }
+  return (
+    start +
+    '<feBlend in="SourceGraphic" in2="clear" result="shape"/>' +
+    hardAlpha +
+    offset +
+    '<feComposite in2="hardAlpha" k2="-1" k3="1" operator="arithmetic"/>' +
+    `<feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 ${alpha} 0"/>` +
+    '<feBlend in2="shape" mode="screen"/></filter>'
   )
 }
 
@@ -252,11 +353,12 @@ export function compile(scene: Scene, fit: FitData, derived: DerivedData): strin
   // 1. artwork fills, clips, and layer masks (plate + layer paints)
   // 2. material effects (fade, mask, shadow per glass layer)
   // 3. specular rim paints (shade, light per glass layer)
-  // 4. masked-group paints, blurs, clips & masks (e.g. refraction)
+  // 4. masked-group paints, blurs, artwork filters, clips & masks (e.g. refraction)
   const paintDefs: string[] = []
   const materialDefs: string[] = []
   const rimDefs: string[] = []
   const groupDefs: string[] = []
+  const artworkFilters = new Map<string, boolean>()
   const usedIds = new Set<string>()
   const defMarkup = new Map<string, string>()
   let autoId = 0
@@ -285,14 +387,13 @@ export function compile(scene: Scene, fit: FitData, derived: DerivedData): strin
   }
 
   function wrapClip(clip: ClipSpec, inner: string, bucket: string[], context: string): string {
-    let shape: string
-    if ('circle' in clip.shape) {
-      shape = `<circle${circleAttrs(clip.shape)}/>`
-    } else {
-      const geom = resolveGeometry(clip.shape, derived, `${context}/clip:${clip.id}`)
-      const rule = clip.shape.fillRule ?? geom.defaultFillRule
-      shape = `<path${attr('d', geom.d)}${rule && rule !== 'nonzero' ? attr('clip-rule', rule) : ''}/>`
-    }
+    const geom = resolveOutline(clip.shape, derived, `${context}/clip:${clip.id}`)
+    const shape =
+      'circle' in geom
+        ? `<circle${circleAttrs(geom)}/>`
+        : 'ellipse' in geom
+          ? `<ellipse${ellipseAttrs(geom)}/>`
+          : `<path${attr('d', geom.d)}${geom.fillRule !== 'nonzero' ? attr('clip-rule', geom.fillRule) : ''}/>`
     registerDef(bucket, clip.id, `<clipPath${attr('id', clip.id)}>${shape}</clipPath>`)
     return `<g${attr('clip-path', `url(#${clip.id})`)}>${inner}</g>`
   }
@@ -311,7 +412,17 @@ export function compile(scene: Scene, fit: FitData, derived: DerivedData): strin
       }
     }
     const id = paint.id ?? fallbackId
-    registerDef(bucket, id, serializeLinearGradient(paint, id, variant))
+    let stopsHref: string | undefined
+    if (paint.kind === 'radial' && paint.stopsFrom !== undefined) {
+      const from = fit.paints?.[paint.stopsFrom]
+      if (typeof from !== 'object' || from.kind === 'solid' || from.id === undefined) {
+        throw new Error(
+          `${scene.id}: stopsFrom "${paint.stopsFrom}" must name a fit gradient with an explicit id`,
+        )
+      }
+      stopsHref = from.id
+    }
+    registerDef(bucket, id, serializeGradient(paint, id, variant, stopsHref))
     return {
       fill: `url(#${id})`,
       ...(paint.opacity !== undefined && paint.opacity < 1 ? { opacity: paint.opacity } : {}),
@@ -329,7 +440,7 @@ export function compile(scene: Scene, fit: FitData, derived: DerivedData): strin
       const r = resolveSinglePaint(p, bucket, baseId, 'both')
       return attr('fill', r.fill) + attr('fill-opacity', r.opacity !== undefined ? fmtNum(r.opacity) : undefined)
     }
-    const gPaint = resolvePaintSource(vp.glass, fit, `${context} (glass)`)
+    const gPaint = resolveGlassPaint(vp, fit, `${context} (glass)`)
     const fPaint = resolvePaintSource(vp.flat, fit, `${context} (flat)`)
     const g = resolveSinglePaint(gPaint, bucket, baseId, 'glass')
     const f = resolveSinglePaint(fPaint, bucket, `${baseId}-flat`, 'flat')
@@ -352,21 +463,51 @@ export function compile(scene: Scene, fit: FitData, derived: DerivedData): strin
     const variantAttr =
       shape.variant && shape.variant !== 'both' ? attr('data-variant', shape.variant) : ''
     let extra = attr('transform', formatTransform(shape.transform))
+    if (shape.flatTransform !== undefined) {
+      extra += attr('data-flat-transform', formatTransform(shape.flatTransform ?? undefined) ?? '')
+    }
     if (shape.stroke) {
       const p = resolvePaintSource(shape.stroke.paint, fit, `${context} (stroke)`)
       const r = resolveSinglePaint(p, bucket, `${baseId}-stroke`, 'both')
       extra +=
         attr('stroke', r.fill) +
         attr('stroke-opacity', r.opacity !== undefined ? fmtNum(r.opacity) : undefined) +
-        attr('stroke-width', fmtNum(shape.stroke.width))
+        attr('stroke-width', fmtNum(shape.stroke.width)) +
+        attr('stroke-linecap', shape.stroke.lineCap) +
+        attr('stroke-linejoin', shape.stroke.lineJoin)
     }
-    if ('circle' in shape) {
-      return `<circle${fillAttrs}${circleAttrs(shape)}${extra}${variantAttr}/>`
+    const geom = resolveOutline(glassGeometry(shape), derived, context)
+    if ('circle' in geom) {
+      return `<circle${fillAttrs}${circleAttrs(geom)}${extra}${variantAttr}/>`
     }
-    const glassShape = glassGeometry(shape)
-    const geom = resolveGeometry(glassShape as PathGeometry, derived, context)
-    const fillRule = glassShape.fillRule ?? geom.defaultFillRule
-    const ruleAttr = fillRule && fillRule !== 'nonzero' ? attr('fill-rule', fillRule) : ''
+    if ('ellipse' in geom) {
+      return `<ellipse${fillAttrs}${ellipseAttrs(geom)}${extra}${variantAttr}/>`
+    }
+    const ruleAttr = geom.fillRule !== 'nonzero' ? attr('fill-rule', geom.fillRule) : ''
+    if (shape.overlays?.length) {
+      if (
+        ('d' in shape && shape.cutouts?.length) ||
+        shape.flatD !== undefined ||
+        shape.flatTransform !== undefined ||
+        shape.stroke
+      ) {
+        throw new Error(`${context}: overlays cannot combine with cutouts, flatD, flatTransform or stroke`)
+      }
+      const geomId = `${baseId}-geometry`
+      registerDef(bucket, geomId, `<path id="${escapeAttr(geomId)}"${ruleAttr}${attr('d', geom.d)}${extra}/>`)
+      const href = ` href="#${escapeAttr(geomId)}"`
+      const uses = shape.overlays.map((src, i) => {
+        const r = resolveSinglePaint(
+          resolvePaintSource(src, fit, `${context} (overlay ${i + 1})`),
+          bucket,
+          `${baseId}-overlay-${i + 1}`,
+          'both',
+        )
+        const opacity = attr('fill-opacity', r.opacity !== undefined ? fmtNum(r.opacity) : undefined)
+        return `<use${href}${attr('fill', r.fill)}${opacity}${variantAttr}/>`
+      })
+      return `<use${href}${fillAttrs}${variantAttr}/>${uses.join('')}`
+    }
     if ('d' in shape && shape.cutouts?.length) {
       const flatRule = shape.fillRule === 'evenodd' ? 'evenodd' : ''
       const paths = shape.cutouts.map(({ fill, d }) => `<path${attr('fill', fill)}${attr('d', d)}/>`).join('')
@@ -397,8 +538,13 @@ export function compile(scene: Scene, fit: FitData, derived: DerivedData): strin
     if (item.kind === 'layer') {
       compileLayer(item)
     } else {
-      compileGroup(item)
+      body.push(compileGroup(item))
     }
+  }
+  for (const [id, flatOnly] of artworkFilters) {
+    const spec = fit.filters?.[id]
+    if (!spec) throw new Error(`${scene.id}: filter "${id}" is missing from fit.filters`)
+    registerDef(groupDefs, id, serializeArtworkFilter(id, spec, flatOnly))
   }
 
   function compileLayer(layer: LayerNode): void {
@@ -423,9 +569,12 @@ export function compile(scene: Scene, fit: FitData, derived: DerivedData): strin
     const transformStr = formatTransform(layer.transform)
     const opacityStr =
       layer.opacity !== undefined && layer.opacity < 1 ? fmtNum(layer.opacity) : undefined
+    // localEffects: shadow and fade sit inside the layer transform (fit values in layer units).
+    const local = Boolean(layer.localEffects && transformStr && (effects.shadow || effects.fade))
+    const innerTransform = local ? undefined : transformStr
     let artwork =
-      layer.groupId || opacityStr || transformStr
-        ? `<g${attr('id', layer.groupId)}${attr('opacity', opacityStr)}${attr('transform', transformStr)}>${shapesMarkup}</g>`
+      layer.groupId || opacityStr || innerTransform
+        ? `<g${attr('id', layer.groupId)}${attr('opacity', opacityStr)}${attr('transform', innerTransform)}>${shapesMarkup}</g>`
         : shapesMarkup
 
     if (effects.fade) {
@@ -440,16 +589,18 @@ export function compile(scene: Scene, fit: FitData, derived: DerivedData): strin
       const filterId = `${scene.id}-material-${n}-shadow`
       registerDef(materialDefs, filterId, serializeShadowFilter(filterId, layerFit.shadow))
       body.push(
-        `<use href="#${escapeAttr(`${scene.id}-material-${n}-layer`)}" filter="url(#${escapeAttr(filterId)})" data-variant="glass"/>`,
+        `<use href="#${escapeAttr(`${scene.id}-material-${n}-layer`)}"${attr('transform', local ? transformStr : undefined)} filter="url(#${escapeAttr(filterId)})" data-variant="glass"/>`,
       )
     }
 
     if (effects.shadow || effects.fade) {
-      layerGroupIds.set(layer.id, `${scene.id}-material-${n}-layer`)
+      if (!local) layerGroupIds.set(layer.id, `${scene.id}-material-${n}-layer`)
       artwork = `<g id="${escapeAttr(`${scene.id}-material-${n}-layer`)}">${artwork}</g>`
     }
     if (effects.fade) {
-      artwork = `<g mask="url(#${escapeAttr(`${scene.id}-material-${n}-mask`)})" data-flat-mask="">${artwork}</g>`
+      artwork = `<g${attr('transform', local ? transformStr : undefined)} mask="url(#${escapeAttr(`${scene.id}-material-${n}-mask`)})" data-flat-mask="">${artwork}</g>`
+    } else if (local) {
+      artwork = `<g${attr('transform', transformStr)}>${artwork}</g>`
     }
     body.push(artwork)
 
@@ -517,13 +668,15 @@ export function compile(scene: Scene, fit: FitData, derived: DerivedData): strin
     }
   }
 
-  function compileGroup(group: MaskedGroupNode): void {
+  function compileGroup(group: MaskedGroupNode): string {
     const ctx = `${scene.id}/group:${group.id ?? 'anon'}`
-    const shapesMarkup = group.shapes
-      .map((s, i) => compileShape(s, groupDefs, `${scene.id}-g${++autoId}`, `${ctx}/shape[${i}]`))
+    let inner = (group.children ?? group.shapes)
+      .map((child, i) =>
+        'kind' in child
+          ? compileGroup(child)
+          : compileShape(child, groupDefs, `${scene.id}-g${++autoId}`, `${ctx}/shape[${i}]`),
+      )
       .join('')
-
-    let inner = shapesMarkup
     if (group.blur) {
       const blur = group.id && fit.groups?.[group.id]?.blur
       if (!blur) throw new Error(`${ctx}: blur is enabled but fit.groups.${group.id ?? '<missing id>'}.blur is missing`)
@@ -562,8 +715,19 @@ export function compile(scene: Scene, fit: FitData, derived: DerivedData): strin
           : ''
     const variantAttr =
       group.variant && group.variant !== 'both' ? attr('data-variant', group.variant) : ''
-    body.push(
-      `<g${attr('id', group.id)}${attr('transform', transformStr)}${flatIdAttr}${variantAttr}>${inner}</g>`,
+    const filterAttrs = compileGroupFilter(group.filter)
+    return `<g${attr('id', group.id)}${attr('transform', transformStr)}${flatIdAttr}${variantAttr}${filterAttrs}>${inner}</g>`
+  }
+
+  function compileGroupFilter(filter: MaskedGroupNode['filter']): string {
+    if (!filter) return ''
+    const glass = typeof filter === 'string' ? filter : filter.glass
+    const flat = typeof filter === 'string' ? filter : filter.flat
+    if (glass) artworkFilters.set(glass, false)
+    if (flat && !artworkFilters.has(flat)) artworkFilters.set(flat, true)
+    return (
+      attr('filter', glass ? `url(#${glass})` : undefined) +
+      (glass !== flat ? attr('data-flat-filter', flat ? `url(#${flat})` : '') : '')
     )
   }
 
