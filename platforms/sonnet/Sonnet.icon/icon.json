@@ -57,30 +57,70 @@
   "groups": [
     {
       "blend-mode": "normal",
-      "specular": false,
+      "specular": true,
       "translucency": {
-        "enabled": false,
-        "value": 0
+        "enabled": true,
+        "value": 0.4
       },
       "layers": [
         {
-          "image-name": "icon.svg",
-          "name": "icon",
-          "glass": false,
+          "image-name": "arcs.svg",
+          "name": "arcs",
           "position": {
             "scale": 32,
             "translation-in-points": [
               0,
               0
             ]
-          }
+          },
+          "glass-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "dark",
+              "value": false
+            },
+            {
+              "appearance": "tinted",
+              "value": false
+            }
+          ]
+        },
+        {
+          "image-name": "disc.svg",
+          "name": "disc",
+          "position": {
+            "scale": 32,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          },
+          "glass-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "dark",
+              "value": false
+            },
+            {
+              "appearance": "tinted",
+              "value": false
+            }
+          ]
         }
       ],
       "hidden-specializations": [
         {
           "value": false
         }
-      ]
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      }
     }
   ],
   "supported-platforms": {

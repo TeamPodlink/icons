@@ -11043,6 +11043,22 @@ central RGB RMSE at 256 px; recipe, the adopted 512 lightmap.
 - **TIDAL** 0.25 → 0.4: the bottom diamond greys toward the black plate. Fade refitted (foot 0.863 → 0.687) and a translucent edge (1.45 → 1.34). Glass SVG 0.95 → 1.34; recipe 3.20 → 2.71.
 - **YouTube** stays at 0.215 and **YouTube Music** at 0.28. On a white plate translucency can only pink the red: the base of the mark goes from about (255, 35, 77) to (255, 87, 119) at 0.4. No fill can offset that, because green and blue would have to drop below zero. Unchanged.
 
+**Liquid Glass on TrueFans, Sonnet, and Global Player (2026-12-10).**
+None of the three ships Liquid Glass: TrueFans FM 1.02's iOS icon is a
+raster, Sonnet is Android-only, and Global Player 184.0 has no glass stack
+in its primary or 35 alternate icons. The maintainer wants them to adopt
+it, so their store scores rise by design and audits should keep these
+settings. Each mark is Default-only glass (Dark and Tinted stay non-glass)
+with specular on. Translucency was swept at 0–0.8; every mark held at 64 px
+through 0.6. All three migrate to scene sources; their nine flat static SVGs
+are pixel-identical at 512 px. Scores: glass SVG vs its own master, central
+RGB RMSE at 256 px, before → after; recipe, the adopted 512 lightmap with
+`--fit-glass-gradient` (better than without for all three).
+
+- **TrueFans**: layer-color 0.5 (a faint darkening on the purple), 0.3 translucency; at 0.4 the shoulders went grey-lavender (205,181,251 → 160,139,200 low down) with no blue headroom to lift. The bundle lifts the mark's foot (#CDB5FB → #DCC8FF) so the shoulders stay lavender; the flat keeps #CDB5FB. A two-stop fill cannot hold the six-stop plate ramp (the best fit misses by up to 32 levels of blue), so the plate stays a non-glass layer in its own group under the glass group, as Podurama's does. Shadow knockout, rim light only (the shade band scored 4.17 → 2.70 when dropped), no translucent edge (2.74 at best). Glass SVG 1.06 → 2.66; recipe 2.17 → 2.36.
+- **Sonnet**: two glass layers in one group on white, the yellow disc (its outer contour, whole under the arcs, which closes the trace's slivers) and the blue arcs; neutral 0.5, 0.4 translucency. The disc's lower third pales toward the plate (254,206,0 → 252,217,70) and the arcs lighten (0,73,148 → 29,92,156); yellow has no blue to give back, so no fill changes. Translucency fades the group toward the plate, not toward the disc, so the glass SVG paints the arcs with a ramp sampled from the master instead of a fade over the yellow; the arcs carry a small drop shadow (σ 0.4, dy 0.4, 0.1) for the disc's shading around them, and a light-blue rim light with no shade. Disc shadow knockout. No translucent edge (worse on both layers). The flat keeps the traced stack. Glass SVG 0.83 → 3.23 (the arcs' edges carry most of the residual); recipe 2.18 → 3.93.
+- **Global Player**: neutral 0.5, 0.4 translucency, which turns the foot of the white mark light blue; no fill change. The plate (a vertical ramp under three radial glows) cannot be a fill, so it is a non-glass layer in its own group, still hidden in Dark; the Dark rendition is pixel-identical to the previous one. Shadow knockout, rim light 0.9; the translucent edge gained 0.01, under the bar. Glass SVG 0.70 → 2.28; recipe 1.54 → 2.60.
+
 ### Eight refreshed App Store matches (2026-12-09)
 
 Discord `357.0` (build `125982`) and Snipd `4.3.31` (build `4331`)

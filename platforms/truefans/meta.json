@@ -13,13 +13,13 @@
         "title": "TrueFans",
         "variant": null,
         "file": "TrueFans.icon",
-        "source": "flat-svg",
+        "source": "flat-svg-split",
         "appStoreId": 6747340246,
         "hasDark": false,
         "darkStatus": "native",
-        "renderHash": "504686b95fd4",
+        "renderHash": "036440f5a430",
         "recipe": true,
-        "rmse": 2.17
+        "rmse": 2.36
       }
     ]
   }
