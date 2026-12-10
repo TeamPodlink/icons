@@ -35,7 +35,7 @@ export default {
       id: 'glyph',
       transform: { translate: [0.6302, 0.6152], scale: 0.95773 },
       shapes: [{ d: GLYPH, fill: '#fff' }],
-      effects: { shadow: true, rim: true },
+      effects: { shadow: true, fade: true, rim: true },
     },
   ],
 } satisfies Scene

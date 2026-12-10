@@ -17,9 +17,9 @@
         "source": "flat-svg-split",
         "playStoreId": "com.bambuna.podcastaddict",
         "hasDark": true,
-        "renderHash": "d9b01e5a2a32",
+        "renderHash": "42392b51c86e",
         "recipe": true,
-        "rmse": 3.1
+        "rmse": 3.78
       }
     ]
   }

@@ -237,6 +237,10 @@ function serializeShadowFilter(filterId: string, shadow: ShadowFit, flatOnly = f
   }
   const [x, y, width, height] = shadow.bounds ?? [-8, -8, 48, 48]
   const color = shadow.color ?? '#000'
+  // knockout: no shadow under the layer itself, where a fade would show it through.
+  const knockout = shadow.knockout
+    ? ' result="s"/><feComposite in="s" in2="SourceAlpha" operator="out"/>'
+    : '/>'
   const head =
     `<filter id="${escapeAttr(filterId)}"${vAttr} filterUnits="userSpaceOnUse"` +
     ` x="${fmtNum(x)}" y="${fmtNum(y)}" width="${fmtNum(width)}" height="${fmtNum(height)}"` +
@@ -249,7 +253,7 @@ function serializeShadowFilter(filterId: string, shadow: ShadowFit, flatOnly = f
       `<feGaussianBlur in="r" stdDeviation="${fmtNum(shadow.sigma)}" result="b"/>` +
       `<feOffset in="b" dy="${fmtNum(shadow.dy)}" result="o"/>` +
       `<feFlood flood-color="${escapeAttr(color)}" flood-opacity="${fmtNum(shadow.opacity)}" result="c"/>` +
-      `<feComposite in="c" in2="o" operator="in"/></filter>`
+      `<feComposite in="c" in2="o" operator="in"${knockout}</filter>`
     )
   }
   const dxAttr = shadow.dx ? ` dx="${fmtNum(shadow.dx)}"` : ''
@@ -258,7 +262,7 @@ function serializeShadowFilter(filterId: string, shadow: ShadowFit, flatOnly = f
     `<feGaussianBlur in="SourceAlpha" stdDeviation="${fmtNum(shadow.sigma)}" result="b"/>` +
     `<feOffset in="b"${dxAttr} dy="${fmtNum(shadow.dy)}" result="o"/>` +
     `<feFlood flood-color="${escapeAttr(color)}" flood-opacity="${fmtNum(shadow.opacity)}" result="c"/>` +
-    `<feComposite in="c" in2="o" operator="in"/></filter>`
+    `<feComposite in="c" in2="o" operator="in"${knockout}</filter>`
   )
 }
 

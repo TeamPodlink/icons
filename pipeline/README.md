@@ -31,7 +31,7 @@ request time.
 65 platforms (pilot `apple`, `overcast`, `pocketcasts` plus 62 migrated icons) use split scene sources in place of hand-maintained `icon.svg`:
 
 - `scene.ts` — human-authored plain data (erasable TypeScript, imported natively by Node): plate, artwork paths/rects/circles/ellipses (`rectElement` keeps a source's `<rect>`, which Chrome antialiases differently from the same rectangle as a path; `flatD`, `flatTransform`, or `cutouts` where glass and flat differ; `overlays` for shared-path multi-paint stacks), single or multi-step transforms, per-shape strokes (optional `lineCap`/`lineJoin`), clips/masks, layer stack with enabled effects (`shadow`, `fade`, `rim`, optional `localEffects`), and optionally nested groups (`children`, `blur`, and per-facet artwork `filter`). An `artwork` item draws a vendored official SVG unmodified (ids prefixed; `dropFilters: 'blur'` strips its blur passes), as `subscribeonandroid` does with Google's Android robot heads in `official/`.
-- `fit.json` — tool-fitted parameters: paints (solid, linear, or radial gradients with optional `transform`, `stopsFrom`, `[offset, color]` / `[offset, color, opacity]` stops, and optional element `opacity`), drop (optional `dx`)/rim/chromatic shadows, fade ramps (optional `bounds`), group blurs, artwork `filters` (`drop`, `inset`, `hardAlphaDrop`, `hardAlphaHighlight`), and rim options (`d`, `e`, `maxMiss`, `compact: { tol, bias, prec }`, paints, supplemental `insideShade`/`edgeLight` paints).
+- `fit.json` — tool-fitted parameters: paints (solid, linear, or radial gradients with optional `transform`, `stopsFrom`, `[offset, color]` / `[offset, color, opacity]` stops, and optional element `opacity`), drop (optional `dx`)/rim/chromatic shadows (drop and rim take `knockout`, which cuts the shadow out under the layer so a fade does not show it through), fade ramps (optional `bounds`), group blurs, artwork `filters` (`drop`, `inset`, `hardAlphaDrop`, `hardAlphaHighlight`), and rim options (`d`, `e`, `maxMiss`, `compact: { tol, bias, prec }`, paints, supplemental `insideShade`/`edgeLight` paints).
 - `derived.json` — committed lockfile of tool-derived geometry (`rims`, `paths`) with a `source` label and a SHA-256 `key` over `derive.ts` inputs. Every imported path carries a `; key <12 hex>)` stamp in `source`. A scene can declare `derivedPathInputs` for external paths that depend on different artwork (e.g. `xiaoyuzhou`, `moonfm`, `threads`, `rumble`).
 - `icon.svg` — generated output committed alongside sources so package and web scripts work unchanged. Legacy writers (`pipeline/specular-flat.mjs apply` targeting `icon.svg`, `pipeline/podcastrepublic-flat/generate.mjs` without `--out`) refuse to overwrite it when `scene.ts` exists.
 
@@ -10747,8 +10747,22 @@ skip both platforms and leave them unchanged.
 store icon uses it, so their store scores rise by design; audits should
 skip both. Scores are central RGB RMSE at 256 px.
 
-- **PayPal:** two glass P layers over the navy plate, specular on, layer-color shadow at 1; the front P's 0.3 translucency lets the overlap read through. Master vs App Store 3.13 → 10.83; glass SVG vs master 1.92.
-- **Podcast Addict:** the long-shadow layer is gone; the white glyph is glass with specular and a neutral 0.75 shadow. The flat variant keeps the long shadow. Master vs Play Store 14.09 → 19.00; glass SVG vs master 1.91.
+- **PayPal:** two glass P layers over the navy plate, specular on, layer-color shadow at 1. The upper-left P sits on top (assets `upper-p.svg`, `lower-p.svg`) with 0.5 translucency, so the lower P shows through it and its stem fades toward the plate; the lower P is opaque. The flat keeps the brand stack, lower P on top. Master vs App Store 3.13 → 20.88; glass SVG vs master 2.70; recipe 2.87 (512).
+- **Podcast Addict:** the long-shadow layer is gone; the white glyph is glass with specular, a neutral 0.75 shadow and 0.4 translucency, which warms its lower half toward the plate. The flat variant keeps the long shadow. Master vs Play Store 14.09 → 27.35; glass SVG vs master 2.60; recipe 3.78 (512).
+
+Translucency sweep (2026-12-09). All seven bundles on this page and the
+next were rendered at 0, 0.2, 0.4, 0.6 and 0.8. The effect is a vertical
+blend toward the backdrop, near 0 at the top of the group and 0.75–0.95×
+the value in its bottom tenth; on a black plate that reads as the mark
+darkening downward, on a colored plate as the plate's color rising
+through it. Every mark stayed legible at 64 px through 0.6, so each now
+carries 0.4 (PayPal's upper P 0.5), with fill changes only where they
+kept the top of the mark at its old brightness. In the glass SVGs the
+translucency is a luminance fade read from the render
+(`material-flat.mjs measure`), and the rim light fades with it where that
+scored better. Recipes bake worse with translucency (the engine's
+translucency is approximate), so each took the better of the 512
+lightmap with and without `--fit-glass-gradient`.
 
 **Castro (2026-12-09).** The baked glow and shadow stacks are gone
 from the Dark and Tinted assets. The maintainer does not prioritise those
@@ -10888,15 +10902,21 @@ into their asset; it moved to the fill, which renders the same with glass
 off. All 15 plain static SVGs are pixel-identical at 512 px in Chrome.
 Audits should keep these settings and expect the store scores below.
 
-- **Deezer**: heart-only, layer-color shadow 0.75 (a purple glow on black);
-  translucency darkened the heart's lower half, so it stays off.
+- **Deezer**: heart-only, layer-color shadow 0.75 (a purple glow on black)
+  and 0.4 translucency, which deepens the heart's lower half. The glass
+  fill is lightened from #A238FF to #B25CFF so the top keeps its
+  brightness; the flat keeps #A238FF.
 - **X**: neutral shadow 0.5, which draws nothing on black; the glass SVG
-  carries only the light rim. No translucency: it greyed the lower X.
-- **Kick**: layer-color shadow 0.5, a faint green glow; no translucency.
-- **Substack**: layer-color shadow 0.75 and 0.06 translucency, which warms
-  the base of the white bookmark the way Facebook's 0.055 does.
-- **SoundCloud**: neutral shadow 0.35 under the dark glyph; translucency
-  turned the cloud brown, so it stays off.
+  carries only the light rim. 0.4 translucency greys the lower X, so the
+  bundle's baked grey gradient is gone and the asset is plain white.
+- **Kick**: layer-color shadow 0.5, a faint green glow, and 0.4
+  translucency. The bundle gradient is lightened (#51F717 → #60FF28 at
+  the top) to offset the darker base.
+- **Substack**: layer-color shadow 0.75 and 0.4 translucency (was 0.06);
+  the plate's orange rises through the base of the bookmark.
+- **SoundCloud**: neutral shadow 0.35 under the dark glyph and 0.4
+  translucency, which browns the cloud's base. The glyph is #000 in the
+  bundle (was #121212) so the top stays black; the flat keeps #121212.
 
 The glass SVGs are scene sources with fitted shadows and derived rims.
 Deezer and Kick shadows are additive glows on black, fitted as colored floods
@@ -10913,6 +10933,19 @@ Deezer, where 512 still scored 3.06.
 | Kick | 1.77 | 3.92 → 3.61 | 1.80 → 2.89 (256) |
 | Substack | 1.41 | 1.62 → 4.70 | 2.01 → 2.72 (512) |
 | SoundCloud | 1.74 | 1.57 → 7.03 | 1.70 → 2.80 (256) |
+
+With translucency (same day, after the sweep above). The fades expose the
+layer's own shadow through the mark, which ictool does not, so Deezer,
+Kick, Substack and SoundCloud set `knockout` on their shadows; PayPal and
+Podcast Addict scored better without it.
+
+| Platform | Glass SVG vs. master | Master vs. App Store | Recipe RMSE (lightmap) |
+| --- | ---: | ---: | ---: |
+| Deezer | 3.10 | 101.56 | 2.85 (512, glass gradient) |
+| X | 1.59 | 13.27 | 2.69 (512) |
+| Kick | 1.97 | 13.78 | 2.96 (512, glass gradient) |
+| Substack | 2.21 | 18.92 | 3.22 (512) |
+| SoundCloud | 2.28 | 14.81 | 4.09 (512, glass gradient) |
 
 ### Eight refreshed App Store matches (2026-12-09)
 
