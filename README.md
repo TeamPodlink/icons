@@ -1,52 +1,60 @@
 # refraction
 
-Flat and Liquid Glass podcast platform icons from
-[Podlink](https://pod.link). In the spirit of
+Podcast platform icons from [Podlink](https://pod.link), in two facets:
+flat vectors for the web and Liquid Glass icons rendered by Apple's own
+renderer. It covers 115 platforms: podcast apps, music services,
+membership, support and social platforms. The project is in the spirit of
 [svgl](https://github.com/pheralb/svgl).
 
-| Facet | What | How it ships |
+| Facet | What it is | How it ships |
 | --- | --- | --- |
-| **Liquid Glass** | Ground-truth renders of real `.icon` bundles by Apple's own Icon Composer renderer, light + dark renditions | Per-icon downloads on the [directory site](https://icons.podlink.com); images served from the immutable CDN prefix `icon-assets.podlink.com/<version>/` |
-| **Flat icons** | 32×32 vectors in superellipse (default), iOS squircle, and square shapes | [`@podlink/icons`](packages/icons) provides SVG strings, React components, and static SVGs |
+| **Flat** | 32×32 vectors in three shapes (superellipse, iOS and square), each as `glass` (approximating Liquid Glass) and `flat` | [`@podlink/icons`](packages/icons): React components, SVG strings and static SVGs |
+| **Liquid Glass** | Each platform's `.icon` bundle, rendered by Icon Composer (Default appearance) | Downloads on [icons.podlink.com](https://icons.podlink.com), served from `icon-assets.podlink.com/<version>/` |
 
-Flat-era icons could be tiny hand-drawn SVGs. Liquid Glass icons are
-continuous fields — refraction, speculars, measured lighting — which no
-small vector can carry, so that facet serves exact rendered pixels
-(a 32px-CSS icon costs ~2 KB). Six bundles additionally exist as
-**procedural recipes**: data modules rendered by a shared ~26 KB engine,
-calibrated to 1.8–5.1 visible-RGB RMSE against Apple's renderer.
+```sh
+npm i @podlink/icons
+```
+
+## Contributing an icon
+
+Each platform is one folder, `platforms/<id>/`. Adding a platform means
+adding that folder. [CONTRIBUTING.md](CONTRIBUTING.md) covers the artwork
+rules, `meta.json`, the flat `icon.svg` and the checks to run. If you can't
+open a PR, [request an icon](../../issues/new?template=request-icon.yml).
+App developers can [submit their `.icon` file](../../issues/new?template=submit-icon.yml).
 
 ## Repository layout
 
 ```
-platforms/<id>/        source of truth: meta.json + icon.svg
-                       + .icon bundles — one folder per platform,
-                       the unit of contribution
-packages/icons         @podlink/icons — flat icon library
-packages/refraction    @podlink/refraction — rendered Liquid Glass
-                       rasters (generated; exists only in npm tarballs)
-packages/engine        procedural render engine + recipes (research)
-apps/web               directory website + static JSON API
-pipeline               generation + validation scripts
+platforms/<id>/       source of truth: meta.json, icon.svg, <Name>.icon/
+packages/icons        @podlink/icons, the published flat icon library
+packages/refraction   Liquid Glass render staging (private; holds the release version)
+packages/engine       procedural recipes that re-render the bundles in JS (research)
+apps/web              directory site and static JSON API (icons.podlink.com)
+pipeline/             validation, generators, maintainer tools, measurement ledger
+docs/                 icon format reference and per-release provenance records
+.claude/skills/       agent playbooks: sourcing, flat assembly, glass-to-recipe
 ```
 
 ## Develop
 
 ```sh
 pnpm install
-pnpm --filter @podlink/icons build   # flat icons (any platform)
-pnpm dev                             # site on http://localhost:4173
+pnpm validate                          # structural checks (CI runs these)
+pnpm --filter @podlink/icons build     # flat icons: codegen, static SVGs, lib
+pnpm --filter @podlink/icons test
+pnpm dev                               # site on http://localhost:4173
 ```
 
-Rendering Liquid Glass assets requires macOS with Icon Composer;
-everything else runs anywhere. See [pipeline/README.md](pipeline/README.md)
-and [CONTRIBUTING.md](CONTRIBUTING.md).
+Everything above runs on any OS. Rendering Liquid Glass needs macOS with
+Icon Composer, and only maintainers do it, at release time. See
+[pipeline/README.md](pipeline/README.md) for the generators.
 
-## Credits & artwork
+## Credits and artwork
 
-Site design closely follows [svgl](https://github.com/pheralb/svgl)
-(MIT) by [@pheralb](https://github.com/pheralb). Bundle extraction uses
-[decant](https://github.com/kylebshr/decant). Code is MIT; **icon
-artwork remains the property of each platform's owner** and is
-reproduced for identification purposes only — takedown requests are
-honored promptly (see CONTRIBUTING.md).
+The site design follows [svgl](https://github.com/pheralb/svgl) (MIT) by
+[@pheralb](https://github.com/pheralb). Bundle extraction uses
+[decant](https://github.com/kylebshr/decant). The code is MIT. **Icon
+artwork belongs to each platform's owner.** It is reproduced only to
+identify the platform. We act on takedown requests promptly; see
+[CONTRIBUTING.md](CONTRIBUTING.md#artwork-policy).

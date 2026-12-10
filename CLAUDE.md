@@ -10,6 +10,9 @@ plus the directory website.
 - `pnpm --filter @podlink/icons test` — vitest (runs codegen first)
 - `pnpm dev` — website on :4173 (runs data/asset/api generation first)
 - `node pipeline/validate.mjs` — structural validation (any platform)
+- `node pipeline/scene/compile.ts [--only <id>] [--check]` — assemble
+  `icon.svg` from `scene.ts` + `fit.json` + `derived.json` (81 platforms);
+  CI runs `--check`
 - `node pipeline/build-assets.mjs` — render Default Liquid Glass rasters and record each bundle's
   `renderHash` (macOS + Icon Composer only). Add `--with-dark` for local Dark renders.
 - `node pipeline/vectorize-quiver.mjs --only <slug>` — QuiverAI Image-to-SVG
@@ -29,7 +32,10 @@ platforms/<id>/            ← SOURCE OF TRUTH, one folder per platform
                              (slug/title/variant/file/recipe/rmse/hasDark/
                              renderHash). validate.mjs requires url and
                              flatSource on active platforms.
-  icon.svg                   flat 32×32 (viewBox "0 0 32 32")
+  icon.svg                   flat 32×32 (viewBox "0 0 32 32"); GENERATED
+                             when scene.ts exists — edit the scene, compile
+  scene.ts, fit.json,        scene sources (pipeline/README.md, "Scene
+  derived.json               sources"); VectorMaterial.json = measured material
   <Name>.icon/               Liquid Glass bundles (Icon Composer format)
 
 packages/icons             @podlink/icons (published). Its codegen ASSEMBLES
@@ -55,10 +61,29 @@ apps/web                   Vite + React SPA (Cloudflare static assets,
 pipeline/                  lib.mjs (readPlatforms/readBundles) + generators.
 ```
 
+## Adding or changing a platform
+
+CONTRIBUTING.md is the procedure: meta.json fields and which are
+required, icon.svg rules, checks, CHANGELOG line, retirement
+(deprecate if published, delete if never published). The skills in
+.claude/skills/ are the maintainer playbooks: `ipatool` (source the
+shipped artwork), `icon-to-flat-svg` (build icon.svg), `glass-to-lut`
+(recipes).
+
+## Where to record things
+
+- pipeline/README.md: the script table and scene sources at the top, then
+  a dated measurement ledger. Add findings as a new dated `##` section;
+  don't rewrite old ones. Search it by platform id.
+- packages/icons/CHANGELOG.md: every user-visible change, under
+  `## Unreleased`.
+- docs/: provenance for additions (sources, hashes, retrieval dates).
+
 ## Conventions
 
-- Platform ids: flat lowercase alphanumeric (`pocketcasts`). Bundle
-  slugs: platform id, `-variant` suffix for alternates (none today).
+- Platform ids: flat lowercase alphanumeric (`pocketcasts`), permanent
+  once published. Bundle slugs: platform id, `-variant` suffix for
+  alternates (none today).
 - Aliases for old/alternate spellings live in meta.json `aliases`.
 - Generated files are NEVER committed: web public/{library,flat,api},
   lib/{platforms,lenses,asset-revisions}.gen.json, packages/refraction/{assets,manifest.json},

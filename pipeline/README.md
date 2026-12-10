@@ -4,12 +4,27 @@ Generation and validation for the monorepo. Sources live in
 `platforms/`; everything generated is gitignored and reproduced by these
 scripts.
 
+To add or change a platform, start with
+[CONTRIBUTING.md](../CONTRIBUTING.md). This file has three parts:
+
+1. **Scripts**: the table below.
+2. **[Scene sources](#scene-sources)**: how 81 flat icons are compiled
+   from `scene.ts`, `fit.json` and `derived.json`.
+3. **The ledger**: everything after that. It is a dated record of
+   measurements, laws and per-platform decisions. Search it by platform id
+   (`pocketcasts`) or by a law's name ("canvas rim", "stop law").
+   Later entries can correct earlier ones, and the heading says so. Add
+   new findings as a new dated `##` section rather than editing old ones.
+   [Records kept outside this ledger](#records-kept-outside-this-ledger)
+   lists rounds that were written up in their own files.
+
 | Script | Platform | What it does |
 | --- | --- | --- |
 | `review-store-materials.mjs` | macOS + Icon Composer 27 | Stages 36 material combinations per platform against refreshed store artwork. Does not adopt candidates automatically. See [October material review](liquid-glass-review-2026-10.md). |
-| `validate.mjs` | any (CI) | Structural checks: meta.json schema (active platforms need `url` + `flatSource`), bundle slugs/dirs, icon.json parses, layer assets exist, size caps, recipe presence, and each bundle's `renderHash` against its current content (a bundle edited since its last render fails) |
+| `validate.mjs` | any (CI) | Structural checks: meta.json schema (`name`, `categories`, `added`; active platforms need `url` + `flatSource`; the `deprecated` shape), bundle slugs/dirs, icon.json parses, layer assets exist, size caps, recipe presence, and each bundle's `renderHash` against its current content (a bundle edited since its last render fails) |
 | `build-data.mjs` | any | Emits `apps/web/lib/platforms.gen.json` — the merged dataset the site renders (debug categories are computed in the site lib from these fields) |
 | `sync-web-assets.mjs` | any | Copies Liquid Glass rasters and flat SVGs into `apps/web/public/`. Emits content revisions so Compare reloads changed inputs. Skips the raster copy when `VITE_ASSET_BASE` is set (production builds serve rasters from R2). Compare uses lossless PNG masters. |
+| `scene/compile.ts` | any (CI: `--check`) | Assembles `icon.svg` for scene-source platforms; see [Scene sources](#scene-sources) |
 | `upload-assets.mjs` | maintainer (R2 credentials) | Uploads Default assets and `manifest.json` to R2 under the immutable `<version>/` prefix and refreshes the PNG size snapshot. `--resume` adds missing files. `--force-verify` compares checksums. Use `--zip <out>` for a release archive and `--dry-run` to preview without credentials. Env: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` |
 | `build-assets.mjs` | **macOS + Icon Composer** | Renders Default macOS squircles via ictool as 32–512 px AVIF and WebP and 1024 px PNG files in `packages/refraction/assets`. Records `renderHash` in platform metadata. Use `--only <slug>` to render one bundle and `--with-dark` to render Dark locally. |
 | `build-svg-icons.mjs` | **macOS + Icon Composer + Chrome** | Builds `.icon` bundles from platforms' flat `icon.svg` (glassless platforms only), then attempts the dark-variant SPLIT on each by default. Emits review sheets for visual QA. See the header comment for modes, flags, and the split rules (Apple's automatic dark derivation, monochrome-only whitening, knockout detection) |

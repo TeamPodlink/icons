@@ -1,34 +1,31 @@
 ## What does this PR do?
 
-<!-- Brief description of the change -->
+<!-- One or two sentences. -->
 
-## Platforms affected
+## Platforms
 
-<!-- List platform IDs, e.g. spotify, apple -->
+<!-- Platform ids, e.g. pocketcasts, tidal -->
 
 -
 
 ## Type of change
 
-- [ ] New platform(s)
-- [ ] Update existing icon(s)
-- [ ] Remove platform(s)
-- [ ] Non-icon change (docs, scripts, etc.)
+- [ ] New platform
+- [ ] Updated icon
+- [ ] Retired platform (deprecated or removed)
+- [ ] Non-icon change (docs, scripts, site)
 
 ## Icon checklist
 
-<!-- Complete for PRs that add or modify source icons. Skip for non-icon changes. -->
+<!-- For platform changes. See CONTRIBUTING.md, "Add a platform". -->
 
-- [ ] `icon.svg` exists for each platform (`viewBox="0 0 32 32"`, `xmlns` set)
-- [ ] `platforms/<id>/meta.json` records `name` and `active`
-- [ ] Platform ID is lowercase alphanumeric (no special characters)
-- [ ] `pnpm validate` passes
-- [ ] `pnpm build` completes without errors
+- [ ] Artwork comes from the platform's own app or brand assets (source linked below)
+- [ ] `meta.json` has `name`, `active`, `categories`, `url`, `added` and, with an `icon.svg`, `flatSource`
+- [ ] `icon.svg` is a full-bleed square with `viewBox="0 0 32 32"`
+- [ ] `pnpm validate` passes (a new `.icon` bundle may fail only on "never rendered")
+- [ ] `pnpm --filter @podlink/icons test` passes
+- [ ] `packages/icons/CHANGELOG.md` has a line under `## Unreleased`
 
-## Notes
+## Source
 
-<!-- Any additional context, links to brand guidelines, etc. -->
-
-<!--
-See "Adding a new platform" in CLAUDE.md for the full guide.
--->
+<!-- Link the official artwork and the date you retrieved it. -->

@@ -6,9 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Can't produce a `.icon` bundle yourself? That's the normal case —
-        extraction needs macOS, the installed app, and tooling. Tell us which
-        app and we'll take it from there. (If you're the app's developer,
+        Can't produce a `.icon` bundle yourself? That's the normal case:
+        extraction needs macOS and maintainer tooling. Tell us which
+        platform and we'll take it from there. (If you're the app's developer,
         please use the *Submit an icon* template instead — it's faster.)
   - type: input
     id: app
@@ -19,7 +19,8 @@ body:
   - type: input
     id: store
     attributes:
-      label: App Store link
+      label: App Store or Google Play link
+      description: For a web-only platform, its home page.
       placeholder: https://apps.apple.com/...
     validations:
       required: true

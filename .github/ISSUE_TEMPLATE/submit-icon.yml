@@ -40,6 +40,6 @@ body:
     id: bundle
     attributes:
       label: Attach the zipped .icon bundle
-      description: Drag & drop the .zip here. Alternatively, open a PR adding it under icons/ (see CONTRIBUTING.md).
+      description: Drag & drop the .zip here. Alternatively, open a PR adding it under platforms/<id>/ (see CONTRIBUTING.md).
     validations:
       required: true

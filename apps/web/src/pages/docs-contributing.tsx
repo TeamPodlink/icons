@@ -8,7 +8,7 @@ export function ContributingDocs() {
   return (
     <DocsPage
       title="Contributing"
-      intro="The collection grows by request and by PR. The one hard rule: artwork comes from official sources, never redrawn by hand."
+      intro="The collection grows by request and by PR. The one hard rule: artwork comes from the platform itself, never recreated by eye."
     >
       <Section title="Request a platform">
         <P>
@@ -16,9 +16,9 @@ export function ContributingDocs() {
           <A href={`${REPO_URL}/issues/new?template=request-icon.yml`}>
             Request an icon
           </A>{" "}
-          issue with the platform&apos;s App Store link. Extracting a Liquid
-          Glass bundle requires macOS and the installed app, so maintainers
-          handle extraction for requests.
+          issue with the platform&apos;s App Store or Google Play link.
+          Extracting a Liquid Glass bundle requires macOS and maintainer
+          tooling, so maintainers source the artwork for requests.
         </P>
         <P>
           <strong>App developers:</strong> export the <code>.icon</code> file
@@ -35,10 +35,10 @@ export function ContributingDocs() {
         <P>
           Every icon must come from the platform&apos;s own official artwork:
           the app&apos;s shipped icon bundle, or brand assets the platform
-          publishes itself. Only official, current icons are accepted — no
-          fan redesigns, no mockups, no tracing or recreating a logo by eye.
-          If the artwork didn&apos;t ship from the platform, it doesn&apos;t
-          ship here.
+          publishes itself. Only official, current icons are accepted: no
+          fan redesigns, no mockups, no recreating a logo by eye. Where no
+          official vector exists, maintainers fit a drawing to the shipped
+          icon and keep it only when it measures closer.
         </P>
       </Section>
 
@@ -48,24 +48,24 @@ export function ContributingDocs() {
           lowercase id, e.g. <code>pocketcasts</code>):
         </P>
         <Code>{`platforms/overcast/
-  meta.json       name, url, added (YYYY-MM-DD), aliases,
-                  guidelinesUrl, liquidGlass.bundles[]
-  Overcast.icon/  the Liquid Glass bundle (Icon Composer format)
-  icon.svg        optional flat 32×32 vector (viewBox "0 0 32 32")`}</Code>
+  meta.json       name, active, categories, url, added (YYYY-MM-DD),
+                  flatSource, guidelinesUrl, aliases
+  icon.svg        flat 32×32 full-bleed square (viewBox "0 0 32 32")
+  Overcast.icon/  Liquid Glass bundle (Icon Composer format)`}</Code>
         <P>
-          Register the bundle in <code>meta.json</code> under{" "}
-          <code>liquidGlass.bundles</code> (slug = platform id, plus a{" "}
-          <code>-variant</code> suffix for alternates), and make sure{" "}
-          <code>node pipeline/validate.mjs</code> passes — CI runs the same
-          structural checks. Don&apos;t commit rendered images; maintainers
-          render and publish assets at release time.
+          A PR with <code>meta.json</code> and an official{" "}
+          <code>icon.svg</code> is complete: maintainers add the Liquid
+          Glass bundle and render it. App developers can include their own{" "}
+          <code>.icon</code> bundle. Run <code>pnpm validate</code> before
+          opening the PR. CI runs the same checks. Don&apos;t commit rendered
+          images.
         </P>
       </Section>
 
       <Section title="The deep version">
         <P>
-          Full checklists, release steps, and maintainer tooling live in the
-          repo&apos;s{" "}
+          Field reference, icon rules, checks, and maintainer tooling live in
+          the repo&apos;s{" "}
           <A href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}>
             CONTRIBUTING.md
           </A>

@@ -1,7 +1,7 @@
 # Apple Podcasts flat — the material, measured
 
-Apple Podcasts is a scene source (pipeline/README.md, "Scene sources
-(pilot)"): the bundle's three layers verbatim in `platforms/apple/scene.ts`,
+Apple Podcasts is a scene source (pipeline/README.md,
+"Scene sources"): the bundle's three layers verbatim in `platforms/apple/scene.ts`,
 under the Liquid Glass material as ictool renders it on this icon, the
 person's refraction included. These tools write `derived.json` and
 `fit.json`; the compiler writes `icon.svg`. The first step needs a
