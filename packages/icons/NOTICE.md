@@ -239,6 +239,12 @@ Its geometry comes from the developer's published vector and its cyan palette
 from the iPhone app. See the [logo guidelines](https://docs.wherever.audio/developers.html#logo)
 and `docs/wherever-icon.md` for provenance.
 
+## Brink
+
+Gowtham Oleti owns the Brink mark. The artwork comes from the iPhone app
+and identifies Brink. See the [App Store listing](https://apps.apple.com/us/app/brink-podcast-player/id6760338948)
+and [provenance record](../../docs/brink-icon.md).
+
 ## Subscribe on Android
 
 Google created the 3D Android head used in the glass variant and shares it

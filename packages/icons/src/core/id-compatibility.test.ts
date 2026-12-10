@@ -36,6 +36,7 @@ const added = [
   'fediverse',
   'tripod',
   'wherever',
+  'brink',
 ]
 
 const kept = released.platforms.filter((p) => !removed.includes(p.metadata.id))

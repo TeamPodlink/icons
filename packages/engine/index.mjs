@@ -15,6 +15,7 @@ export const recipeSlugs = [
   "audiomack",
   "bbcsounds",
   "bluesky",
+  "brink",
   "buymeacoffee",
   "cashapp",
   "castamatic",

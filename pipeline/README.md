@@ -8,7 +8,7 @@ To add or change a platform, start with
 [CONTRIBUTING.md](../CONTRIBUTING.md). This file has three parts:
 
 1. **Scripts**: the table below.
-2. **[Scene sources](#scene-sources)**: how 84 flat icons are compiled
+2. **[Scene sources](#scene-sources)**: how 85 flat icons are compiled
    from `scene.ts`, `fit.json` and `derived.json`.
 3. **The ledger**: everything after that. It is a dated record of
    measurements, laws and per-platform decisions. Search it by platform id
@@ -43,7 +43,7 @@ request time.
 
 ## Scene sources
 
-84 platforms (pilot `apple`, `overcast`, `pocketcasts`, 78 migrated icons, and the new `fediverse`, `tripod` and `wherever`) use split scene sources in place of hand-maintained `icon.svg`:
+85 platforms (pilot `apple`, `overcast`, `pocketcasts`, 78 migrated icons, and the new `brink`, `fediverse`, `tripod` and `wherever`) use split scene sources in place of hand-maintained `icon.svg`:
 
 - `scene.ts` — human-authored plain data (erasable TypeScript, imported natively by Node): plate, artwork paths/rects/circles/ellipses (`rectElement` keeps a source's `<rect>`, which Chrome antialiases differently from the same rectangle as a path; `flatD`, `flatTransform`, or `cutouts` where glass and flat differ; `overlays` for shared-path multi-paint stacks), single or multi-step transforms, per-shape strokes (optional `lineCap`/`lineJoin`), clips/masks, layer stack with enabled effects (`shadow`, `fade`, `rim`, `translucentEdge`, optional `localEffects`), and optionally nested groups (`children`, `blur`, and per-facet artwork `filter`). An `artwork` item draws a vendored official SVG unmodified (ids prefixed; `dropFilters: 'blur'` strips its blur passes), as `subscribeonandroid` does with Google's Android robot heads in `official/`.
 - `fit.json` — tool-fitted parameters: paints (solid, linear, or radial gradients with optional `transform`, `stopsFrom`, `[offset, color]` / `[offset, color, opacity]` stops, and optional element `opacity`), drop (optional `dx`)/rim/chromatic shadows (drop and rim take `knockout`, which cuts the shadow out under the layer so a fade does not show it through), fade ramps (optional `bounds`), group blurs, artwork `filters` (`drop`, `inset`, `hardAlphaDrop`, `hardAlphaHighlight`), and rim options (`d`, `e`, `maxMiss`, `compact: { tol, bias, prec }`, paints, supplemental `insideShade`/`edgeLight` paints).
@@ -11416,3 +11416,12 @@ glass SVG drift against the master from 5.68 to 2.18 central RGB RMSE at
 256 px. Glass SVG vs. the App Store scores 6.96, and the adopted recipe
 scores 2.65 at 1024 px. [Sources and sweep](../docs/wherever-icon.md).
 
+## Brink’s shipped Liquid Glass stack (2026-12-10)
+
+Brink 1.2.48 ships six SVG waveform bars. The decanted bundle keeps
+individual specular lighting, a neutral shadow at 0.45, and translucency
+at 0.2. The flat scene uses the original strokes, layer geometry, and
+declared P3 colors. The glass SVG adds a fitted plate, fade, shadow, and
+rim. At 256 px, central RMSE drops from 7.69 to 1.83 against the Liquid
+Glass render and from 7.78 to 2.46 against the App Store. The 512 px
+lightmap recipe scores 2.46 at 1024 px. [Brink provenance](../docs/brink-icon.md).
