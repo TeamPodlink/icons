@@ -30,7 +30,7 @@ export default {
           fill: '#fff',
         },
       ],
-      effects: { rim: true },
+      effects: { fade: true, rim: true },
     },
   ],
 } satisfies Scene

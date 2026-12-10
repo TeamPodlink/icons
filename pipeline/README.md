@@ -10974,6 +10974,22 @@ recipe, the adopted 512 lightmap (was 1.98–2.82 before glass).
 - **Podcast Index**: neutral 0.5 on white, 0.5 translucency (0.4 barely showed on white), which turns the stem foot pink. The glass SVG paint gains a little blue low down (#f00 → #ff0010), as ictool's blend raises blue before green. Glass SVG 2.30, no translucent edge; recipe 3.55.
 - **Podurama**: the earlier artwork kept. The diagonal plate cannot be a fill (fills run top to bottom), so it stays a non-glass layer in its own group under the glass glyph group; the glass does not stack on the plate's shading. The stroked arcs need an explicit `fill="none"`, or the glass fills their chords. Neutral 0.5, 0.4 translucency. Glass SVG 2.41 with the translucent edge (2.46 without); recipe 2.64 (glass gradient).
 
+**Translucency on Audacy, Audiomack, Castbox, Castro, and Gaana (2026-12-10).**
+None of these iPhone icons ships Liquid Glass (Castro only on an alternate
+Halloween icon), so their store scores rise by design and audits should keep
+these settings. Each already had a Default-only glass layer; Audacy, Gaana and
+Castro carried barely visible translucency (0.25–0.26), Audiomack and Castbox
+none. Swept at 0–0.8 with Dark and Tinted left off; shadows, specular and fills
+are unchanged. In the glass SVGs the fade is the measured weight unscaled
+(×0.8 and ×1.2 both scored worse). Scores: glass SVG vs master, central RGB
+RMSE at 256 px, before → after; recipe, the adopted 512 lightmap, before → after.
+
+- **Audacy**: 0.25 → 0.4; the A and dot turn peach toward the base. Shadow knockout, and the rim light fades to half opacity at the bottom. Glass SVG 1.51 → 1.61 with the translucent edge (1.64 without); recipe 3.56 → 3.15.
+- **Audiomack**: 0.3. At 0.4 the foot of the tall stroke went brown on the near-black plate, and no fill lift can offset it because red is already at full. The rim light fades to 0.3× at the bottom. Glass SVG 2.03 → 2.13, no translucent edge; recipe 3.18 → 2.43 (glass gradient).
+- **Castbox**: 0.4; the plate's orange rises through the lower bars. Translucency fades toward the "Preserved background" plate group, and the Default shadow stays off. Glass SVG 0.98 → 1.13, no translucent edge; recipe 3.65 → 1.99 (glass gradient).
+- **Castro**: 0.26 → 0.4; the arc's feet turn green. Shadow knockout, with the rim light at half opacity at the bottom. Glass SVG 1.92 → 2.16 with the translucent edge (2.18 without); recipe 2.57 → 2.71.
+- **Gaana**: 0.25 → 0.4; the g's tail turns pink. The rim light fades to 0.75× at the bottom; knockout scored worse. Glass SVG 1.47 → 1.64, no translucent edge; recipe 3.03 → 2.46.
+
 ### Eight refreshed App Store matches (2026-12-09)
 
 Discord `357.0` (build `125982`) and Snipd `4.3.31` (build `4331`)

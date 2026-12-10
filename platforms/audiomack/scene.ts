@@ -19,7 +19,7 @@ export default {
           fill: { kind: 'linear', id: 'audiomack-mark', x1: 5, y1: 16, x2: 27, y2: 16, stops: [[0, "#fbad02"], [1, "#ec6f08"]] },
         },
       ],
-      effects: { shadow: true, rim: true },
+      effects: { shadow: true, fade: true, rim: true },
     },
   ],
 } satisfies Scene

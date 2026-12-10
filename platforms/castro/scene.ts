@@ -24,7 +24,7 @@ export default {
         { d: ARC, fill: '#fff' },
         { circle: [16.005, 16.305, 3.385], fill: '#fff' },
       ],
-      effects: { shadow: true, fade: true, rim: true },
+      effects: { translucentEdge: true, shadow: true, fade: true, rim: true },
     },
   ],
 } satisfies Scene
