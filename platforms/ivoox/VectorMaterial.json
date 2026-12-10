@@ -1,7 +1,7 @@
 {
   "source": "Liquid Glass Default rendition",
   "designGeneration": 27,
-  "sourceHash": "d69e33679b83",
+  "sourceHash": "dc2712db9c15",
   "measurementCommand": "node pipeline/material-flat.mjs measure --only ivoox --translucency-only --json /tmp/ivoox-translucency.json",
   "groups": [
     {
@@ -13,19 +13,19 @@
         104,
         825
       ],
-      "translucency": 0.25,
+      "translucency": 0.4,
       "shadowOpacity": 0,
       "alpha": [
-        0.006,
-        0.006,
-        0.017,
-        0.024,
-        0.036,
-        0.048,
-        0.072,
-        0.094,
-        0.118,
-        0.14
+        0.009,
+        0.011,
+        0.034,
+        0.057,
+        0.088,
+        0.119,
+        0.174,
+        0.217,
+        0.268,
+        0.323
       ],
       "shadow": {
         "dy": 40,
@@ -85,5 +85,13 @@
       "ids": "ivoox-material-1-(layer|shadow)"
     },
     "appliedTo": "the flat as it was before the rim (git show e538925~1:platforms/ivoox/<file>), passed with --src; the tool refuses a file that already carries one"
+  },
+  "currentRevision": {
+    "date": "2026-12-10",
+    "method": "Raised Default translucency to 0.4 as an intentional Liquid Glass deviation. Remeasured the fade with material-flat.mjs measure --translucency-only and refined the stops and shadow opacity against the new Default render.",
+    "centralRmse": {
+      "svgVsMasterBefore": 1.78,
+      "svgVsMaster": 2.1
+    }
   }
 }

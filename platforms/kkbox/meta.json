@@ -19,9 +19,9 @@
         "appStoreId": 300915900,
         "appStoreCountry": "tw",
         "hasDark": true,
-        "renderHash": "651041590b4f",
+        "renderHash": "b3f7d2754cf6",
         "recipe": true,
-        "rmse": 3.15
+        "rmse": 4.16
       }
     ]
   }

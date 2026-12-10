@@ -10990,6 +10990,24 @@ RMSE at 256 px, before → after; recipe, the adopted 512 lightmap, before → a
 - **Castro**: 0.26 → 0.4; the arc's feet turn green. Shadow knockout, with the rim light at half opacity at the bottom. Glass SVG 1.92 → 2.16 with the translucent edge (2.18 without); recipe 2.57 → 2.71.
 - **Gaana**: 0.25 → 0.4; the g's tail turns pink. The rim light fades to 0.75× at the bottom; knockout scored worse. Glass SVG 1.47 → 1.64, no translucent edge; recipe 3.03 → 2.46.
 
+**Stronger translucency on iVoox, KKBOX, LiSTNR, Patreon, and Player FM (2026-12-10).**
+These five already had glass marks with 0.23–0.25 translucency, too faint
+to notice. iVoox, Patreon and Player FM ship PNG icons on the App Store,
+and KKBOX and LiSTNR (Taiwan and Australia storefronts) are assumed to as
+well, so like the batches above, this is an intentional deviation. A sweep at
+0, 0.2, 0.4, 0.6 and 0.8 kept every mark legible at 64 px through 0.6. All
+five now use 0.4. Shadows and rims are unchanged. Each glass SVG fade is
+remeasured (`material-flat.mjs measure --translucency-only`) and then
+refined stop by stop. All 15 flat static SVGs are byte-identical. Scores
+are glass SVG vs. master central RMSE at 256 px before → after, then the
+adopted 512 recipe before → after.
+
+- **iVoox**: the lower V turns peach. Glass SVG 1.78 → 2.10, no translucent edge; recipe 3.71 → 3.13.
+- **KKBOX**: the hexagon's foot and the K's legs take on the cyan. Glass SVG 1.93 → 2.12, no translucent edge; recipe 3.15 → 4.16 (128 and 256 bakes scored worse, at 5.66 and 4.79).
+- **LiSTNR**: the dark arc's tail and the dot lighten toward the mint. The fade deficit fits at ×1.1 of the measured weights. Glass SVG 1.66 → 1.71, no translucent edge; recipe 2.90 → 1.99 (glass gradient).
+- **Patreon**: the P darkens toward a grey foot on black. 0.5 and above read as a grey blob, so 0.4 is the ceiling. The bundle fill lifts #F8F8F8 → #FFF to keep the top white. The glass SVG keeps its fitted vertical gradient (#fdfdfd → #a3a3a3, was #f7f7f7 → #d7d7d7), not a fade. Glass SVG 1.20 → 1.57, no translucent edge; recipe 1.92 → 1.86.
+- **Player FM**: the lower ring turns pink. A white translucent edge (σ 0.15, dy 0.28, opacity 0.12) gains 0.02. Glass SVG 1.67 → 2.07; recipe 3.97 → 3.20.
+
 ### Eight refreshed App Store matches (2026-12-09)
 
 Discord `357.0` (build `125982`) and Snipd `4.3.31` (build `4331`)

@@ -1,7 +1,7 @@
 {
   "source": "Liquid Glass Default rendition",
   "designGeneration": 27,
-  "sourceHash": "763785a18ed4",
+  "sourceHash": "d9b05d1e7c8d",
   "measurementCommand": "node pipeline/material-flat.mjs measure --only playerfm --translucency-only --json /tmp/playerfm-translucency.json",
   "groups": [
     {
@@ -13,19 +13,19 @@
         119,
         848
       ],
-      "translucency": 0.25,
+      "translucency": 0.4,
       "shadowOpacity": 0,
       "alpha": [
-        0.005,
-        0.009,
-        0.014,
-        0.026,
-        0.037,
-        0.054,
-        0.073,
-        0.097,
-        0.117,
-        0.136
+        0.007,
+        0.018,
+        0.032,
+        0.058,
+        0.089,
+        0.129,
+        0.172,
+        0.218,
+        0.268,
+        0.315
       ],
       "shadow": {
         "dy": 40,
@@ -85,5 +85,13 @@
       "ids": "playerfm-material-1-(layer|shadow)"
     },
     "appliedTo": "the flat as it was before the rim (git show e538925~1:platforms/playerfm/<file>), passed with --src; the tool refuses a file that already carries one"
+  },
+  "currentRevision": {
+    "date": "2026-12-10",
+    "method": "Raised Default translucency to 0.4 as an intentional Liquid Glass deviation. Remeasured the fade with material-flat.mjs measure --translucency-only and refined the stops and shadow opacity against the new Default render. Added a translucent edge (white, sigma 0.15, dy 0.28, opacity 0.12).",
+    "centralRmse": {
+      "svgVsMasterBefore": 1.67,
+      "svgVsMaster": 2.07
+    }
   }
 }
