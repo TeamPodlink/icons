@@ -10774,7 +10774,8 @@ layer. Its shadow-region RMSE is 3.94 against the old baked shadow,
 against 5.08 with no shadow. Tinted renders without the glow: full-frame
 RMSE 10.15 for Tinted Light and 7.14 for Tinted Dark against the old
 renders. That is expected; don't restore the stacks. The bundle shrank
-from 79 KB to 11 KB.
+from 79 KB to 11 KB. Default changed later: translucency 0.26 → 0.4 on 2026-12-10 (see
+"Translucency on Audacy, Audiomack, Castbox, Castro, and Gaana" below).
 
 **Audible (2026-12-09).** Icon Composer now draws the Default chevron
 shadow in place of the baked glow in the iPhone 4.83.1 PNG. In the
