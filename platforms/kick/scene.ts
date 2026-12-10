@@ -17,7 +17,7 @@ export default {
           fillRule: 'evenodd',
         },
       ],
-      effects: { shadow: true, rim: true },
+      effects: { shadow: true, fade: true, rim: true },
     },
   ],
 } satisfies Scene

@@ -61,8 +61,47 @@
       "specular": true,
       "layers": [
         {
-          "image-name": "front-p.svg",
-          "name": "front P",
+          "image-name": "upper-p.svg",
+          "name": "upper P",
+          "position": {
+            "scale": 32,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          },
+          "glass-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "dark",
+              "value": false
+            },
+            {
+              "appearance": "tinted",
+              "value": false
+            }
+          ]
+        }
+      ],
+      "translucency": {
+        "enabled": true,
+        "value": 0.5
+      },
+      "shadow": {
+        "kind": "layer-color",
+        "opacity": 1
+      }
+    },
+    {
+      "hidden": false,
+      "blend-mode": "normal",
+      "specular": true,
+      "layers": [
+        {
+          "image-name": "lower-p.svg",
+          "name": "lower P",
           "position": {
             "scale": 32,
             "translation-in-points": [
@@ -89,45 +128,6 @@
               "value": {
                 "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
               }
-            }
-          ]
-        }
-      ],
-      "translucency": {
-        "enabled": true,
-        "value": 0.3
-      },
-      "shadow": {
-        "kind": "layer-color",
-        "opacity": 1
-      }
-    },
-    {
-      "hidden": false,
-      "blend-mode": "normal",
-      "specular": true,
-      "layers": [
-        {
-          "image-name": "back-p.svg",
-          "name": "back P",
-          "position": {
-            "scale": 32,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          },
-          "glass-specializations": [
-            {
-              "value": true
-            },
-            {
-              "appearance": "dark",
-              "value": false
-            },
-            {
-              "appearance": "tinted",
-              "value": false
             }
           ]
         }

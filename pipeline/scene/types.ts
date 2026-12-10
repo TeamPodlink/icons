@@ -258,6 +258,8 @@ export type DropShadowFit = {
   bounds?: readonly [number, number, number, number]
   /** Filter color-interpolation-filters (default: unset, i.e. linearRGB). */
   colorInterpolation?: 'sRGB' | 'linearRGB'
+  /** Cut the shadow out under the layer's own silhouette (a faded layer would show it through). */
+  knockout?: boolean
 }
 
 export type RimShadowFit = {
@@ -270,6 +272,8 @@ export type RimShadowFit = {
   bounds?: readonly [number, number, number, number]
   /** Filter color-interpolation-filters (default: unset, i.e. linearRGB). */
   colorInterpolation?: 'sRGB' | 'linearRGB'
+  /** Cut the shadow out under the layer's own silhouette (a faded layer would show it through). */
+  knockout?: boolean
 }
 
 export type ChromaticShadowFit = {
