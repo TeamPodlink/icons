@@ -32,17 +32,44 @@
     {
       "hidden": false,
       "blend-mode": "normal",
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.3
+      },
+      "layers": [
+        {
+          "image-name": "star.svg",
+          "name": "star",
+          "glass-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "dark",
+              "value": false
+            },
+            {
+              "appearance": "tinted",
+              "value": false
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      }
+    },
+    {
+      "hidden": false,
+      "blend-mode": "normal",
       "specular": false,
       "translucency": {
         "enabled": false,
         "value": 0
       },
       "layers": [
-        {
-          "image-name": "star.svg",
-          "name": "star",
-          "glass": false
-        },
         {
           "image-name": "background.svg",
           "name": "background",

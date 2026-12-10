@@ -24,9 +24,9 @@
         "source": "flat-svg-split",
         "playStoreId": "com.zvooq.openplay",
         "hasDark": true,
-        "renderHash": "05fd08dc7091",
+        "renderHash": "54a2183f71d1",
         "recipe": true,
-        "rmse": 1.84
+        "rmse": 3.21
       }
     ]
   }
