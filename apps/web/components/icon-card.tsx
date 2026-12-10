@@ -131,7 +131,8 @@ export function IconCard({
     : undefined;
 
   /** Right-click menu: "Open details", then exactly the detail hero's
-   *  menu (lib/asset-menus.ts menuItemsFor), offering both variants. */
+   *  menu (lib/asset-menus.ts menuItemsFor) for the grid's Liquid Glass /
+   *  Vector choice. */
   const menuItems: ContextMenuItem[] = [
     {
       label: "Open details",
@@ -139,7 +140,7 @@ export function IconCard({
       // Same navigation as a card click: background location + morph.
       onSelect: openDetails,
     },
-    ...menuItemsFor(p, ["glass", "flat"]),
+    ...menuItemsFor(p, [variant]),
   ];
 
   return (

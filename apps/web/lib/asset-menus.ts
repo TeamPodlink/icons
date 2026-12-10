@@ -1,8 +1,10 @@
 // Copy / Download menu trees, shared by the detail toolbar's anchored
-// dropdowns and the grid card's context menu. Vector actions serve the
-// superellipse SVG (the only shape the site offers; @podlink/icons ships
-// all three). Liquid Glass actions use the Default rendition, with nested
-// submenus for AVIF and WebP sizes.
+// dropdowns and the grid card's context menu. Both follow the Liquid
+// Glass / Vector toggle: the SVG comes in the selected variant, and the
+// Liquid Glass rasters are offered only with Liquid Glass selected.
+// Vector actions serve the superellipse SVG (the only shape the site
+// offers; @podlink/icons ships all three). Liquid Glass actions use the
+// Default rendition, with nested submenus for AVIF and WebP sizes.
 
 import {
   CodeXml,
@@ -44,15 +46,20 @@ function sizeRows(bundle: GlassBundle, format: "avif" | "webp"): ContextMenuItem
   }));
 }
 
+/** Liquid Glass rasters ride with the glass variant. A platform with no
+ *  flat icon offers no variants, and its rasters are all there is. */
+const offersRasters = (variants: IconVariant[]) =>
+  variants.length === 0 || variants.includes("glass");
+
 /** "SVG" when one variant is on offer (the detail page's choice), else
  *  one row per variant: "Glass SVG", "Flat SVG". */
 const svgLabel = (variant: IconVariant, variants: IconVariant[]) =>
   variants.length === 1 ? "SVG" : `${ICON_VARIANT_LABELS[variant]} SVG`;
 
-/** Copy options: the SVG in each offered variant, then the Liquid Glass
- *  PNG and its <picture> embed. */
+/** Copy options: the SVG in each offered variant, then (with glass) the
+ *  Liquid Glass PNG and its <picture> embed. */
 export function copyItemsFor(platform: Platform, variants: IconVariant[]): ContextMenuItem[] {
-  const bundle = platform.bundles[0];
+  const bundle = offersRasters(variants) ? platform.bundles[0] : undefined;
   return [
     ...variants.map((variant) => ({
       label: svgLabel(variant, variants),
@@ -80,10 +87,10 @@ export function copyItemsFor(platform: Platform, variants: IconVariant[]): Conte
   ];
 }
 
-/** Download options: the SVG in each offered variant, then the Liquid
- *  Glass rasters (PNG 1024, AVIF and WebP sizes). */
+/** Download options: the SVG in each offered variant, then (with glass)
+ *  the Liquid Glass rasters (PNG 1024, AVIF and WebP sizes). */
 export function downloadItemsFor(platform: Platform, variants: IconVariant[]): ContextMenuItem[] {
-  const bundle = platform.bundles[0];
+  const bundle = offersRasters(variants) ? platform.bundles[0] : undefined;
   return [
     ...variants.map((variant) => ({
       label: svgLabel(variant, variants),
