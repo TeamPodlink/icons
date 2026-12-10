@@ -18,7 +18,7 @@
 // Usage:
 //   node pipeline/podverse-flat/gen.mjs --svg | --write
 //   node pipeline/podverse-flat/gen.mjs --score [chrome|librsvg] [refinements.json]
-import { writeFileSync, readFileSync, mkdirSync, rmSync } from "node:fs";
+import { existsSync, writeFileSync, readFileSync, mkdirSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -134,7 +134,13 @@ export async function score(svgText, engine = "librsvg", work = "/tmp/podverse-f
 if (process.argv[1]?.endsWith("gen.mjs")) {
   const [cmd, ...rest] = process.argv.slice(2);
   if (cmd === "--svg") process.stdout.write(svg());
-  else if (cmd === "--write") { writeFileSync(join(root, "platforms/podverse/icon.svg"), svg()); console.log("wrote icon.svg"); }
+  else if (cmd === "--write") {
+    if (existsSync(join(root, "platforms/podverse/scene.ts"))) {
+      console.error("refusing to write platforms/podverse/icon.svg (uses scene.ts): copy the drawn paths into platforms/podverse/scene.ts, then run `node pipeline/scene/compile.ts --only podverse`.");
+      process.exit(1);
+    }
+    writeFileSync(join(root, "platforms/podverse/icon.svg"), svg()); console.log("wrote icon.svg");
+  }
   else if (cmd === "--score") { const engine = rest[0] ?? "librsvg"; const G = rest[1] ? apply(M, JSON.parse(readFileSync(rest[1], "utf8"))) : apply(M, R); console.log(`central ${engine}: ${(await score(svg(G), engine)).toFixed(3)}`); }
   else console.error("usage: gen.mjs --svg | --write | --score [chrome|librsvg] [refinements.json]");
 }

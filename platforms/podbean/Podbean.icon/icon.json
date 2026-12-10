@@ -1,60 +1,59 @@
 {
+  "fill": {
+    "linear-gradient": [
+      "srgb:0.18039,0.15294,0.19216,1.00000",
+      "srgb:0.11373,0.09412,0.12157,1.00000"
+    ],
+    "orientation": {
+      "start": {
+        "x": 0.5,
+        "y": 0
+      },
+      "stop": {
+        "x": 0.5,
+        "y": 1
+      }
+    }
+  },
   "groups": [
     {
-      "name": "glyph",
       "hidden": false,
       "blend-mode": "normal",
-      "specular": false,
+      "specular": true,
       "translucency": {
-        "enabled": false,
-        "value": 0
+        "enabled": true,
+        "value": 0.3
       },
       "layers": [
         {
           "image-name": "glyph.svg",
           "name": "glyph",
-          "glass": false,
-          "position-specializations": [
+          "position": {
+            "scale": 32,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          },
+          "glass-specializations": [
             {
-              "value": {
-                "scale": 32,
-                "translation-in-points": [
-                  0,
-                  0
-                ]
-              }
+              "value": true
+            },
+            {
+              "appearance": "dark",
+              "value": false
+            },
+            {
+              "appearance": "tinted",
+              "value": false
             }
           ]
         }
-      ]
-    },
-    {
-      "name": "plate",
-      "hidden": false,
-      "blend-mode": "normal",
-      "specular": false,
-      "translucency": {
-        "enabled": false,
-        "value": 0
-      },
-      "layers": [
-        {
-          "image-name": "plate.svg",
-          "name": "plate",
-          "glass": false,
-          "position-specializations": [
-            {
-              "value": {
-                "scale": 32,
-                "translation-in-points": [
-                  0,
-                  0
-                ]
-              }
-            }
-          ]
-        }
-      ]
+      ],
+      "shadow": {
+        "kind": "layer-color",
+        "opacity": 0.75
+      }
     }
   ],
   "supported-platforms": {
