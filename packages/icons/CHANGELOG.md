@@ -26,6 +26,7 @@
 - The iHeartRadio and Metacast glass icons adopt Liquid Glass (specular rims, glass shadows and translucency), and Wavlake takes stronger translucency (0.4), so each mark takes on its plate lower down. Flat variants are unchanged.
 - The RSSRadio, SiriusXM and TIDAL glass icons take more Liquid Glass translucency, so each mark takes on more of its plate lower down. YouTube and YouTube Music keep theirs, which protects the red. Flat variants are unchanged.
 - The Zvuk, Spreaker and Supercast glass icons adopt Liquid Glass: specular rims, glass shadows and translucency that lets each mark take on its plate lower down. Flat variants are unchanged.
+- The TrueFans, Sonnet and Global Player glass icons adopt Liquid Glass: specular rims, glass shadows and translucency that fades each mark toward its plate lower down. Flat variants are unchanged.
 - Minify shipped SVG artwork and downloads while keeping each static file’s stem in every SVG ID and scoping React IDs per instance.
 - Shrink the Apple Podcasts and Overcast glass SVGs while preserving byte-identical flat downloads.
 - Halve the size of gPodder's Liquid Glass artwork by sharing repeated paths.

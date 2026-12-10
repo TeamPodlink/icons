@@ -17,9 +17,9 @@
         "source": "flat-svg-split",
         "playStoreId": "com.sonnet.app",
         "hasDark": true,
-        "renderHash": "4abf03daa9e5",
+        "renderHash": "7df29c72dc61",
         "recipe": true,
-        "rmse": 2.18
+        "rmse": 3.93
       }
     ]
   }

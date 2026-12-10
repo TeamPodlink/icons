@@ -32,10 +32,10 @@
     {
       "hidden": false,
       "blend-mode": "normal",
-      "specular": false,
+      "specular": true,
       "translucency": {
-        "enabled": false,
-        "value": 0
+        "enabled": true,
+        "value": 0.4
       },
       "layers": [
         {
@@ -49,7 +49,6 @@
             }
           ],
           "name": "icon",
-          "glass": false,
           "opacity-specializations": [
             {
               "value": 1
@@ -69,8 +68,36 @@
                 ]
               }
             }
+          ],
+          "glass-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "dark",
+              "value": false
+            },
+            {
+              "appearance": "tinted",
+              "value": false
+            }
           ]
-        },
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      }
+    },
+    {
+      "hidden": false,
+      "blend-mode": "normal",
+      "specular": false,
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      },
+      "layers": [
         {
           "image-name": "plate.svg",
           "name": "plate",
