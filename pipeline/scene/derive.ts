@@ -235,17 +235,29 @@ function toDerivedPath(ck: any, path: any, source: string, compact: RimFit['comp
 
 function parseArgs(argv: string[]) {
   let only: string | null = null
+  let replaceImported = false
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--only') only = argv[++i] ?? null
+    else if (argv[i] === '--replace-imported') replaceImported = true
     else throw new Error(`unknown argument: ${argv[i]}`)
   }
   if (!only) throw new Error('usage: node pipeline/scene/derive.ts --only <id>')
-  return { only }
+  return { only, replaceImported }
 }
 
 async function main() {
-  const { only } = parseArgs(process.argv.slice(2))
+  const { only, replaceImported } = parseArgs(process.argv.slice(2))
   const { dir, scene, fit, derived: existing } = await loadSceneInputs(only)
+  // Imported rims were fitted by hand or by other tools; regenerating them shifts pixels.
+  const imported = Object.entries(existing.rims ?? {}).filter(([, rim]) =>
+    JSON.stringify(rim).includes('(imported'),
+  )
+  if (imported.length && !replaceImported) {
+    throw new Error(
+      `${only}: rims ${imported.map(([id]) => id).join(', ')} are imported; ` +
+        'pass --replace-imported to regenerate them (re-check RMSE against the Liquid Glass render)',
+    )
+  }
   const derivedPath = join(dir, 'derived.json')
 
   const ck = await initCanvasKitDirect()

@@ -38,7 +38,7 @@ request time.
 Commands:
 
 - `node pipeline/scene/compile.ts [--only <id>] [--check]` — pure string assembly (no CanvasKit); emits glass + flat markers (`data-variant`, `data-flat-*`). `--check` verifies rim keys and imported path key stamps, and checks every `icon.svg` byte-for-byte.
-- `node pipeline/scene/derive.ts --only <id>` — regenerates specular rim bands via pinned `canvaskit-wasm` (`bands.mjs` + `compact.mjs`, defaults `tol: 0.001`, `bias: 0.00005`, `prec: 3`) and updates `derived.json` with a fresh `key`. Shares compiler outline/transform resolution to support paths, rects, circles, ellipses, strokes, shape/layer multi-step transforms, clips, and artwork masks; external paths and separately fitted multi-pass light bands keep their stamps until refitted.
+- `node pipeline/scene/derive.ts --only <id>` — regenerates specular rim bands via pinned `canvaskit-wasm` (`bands.mjs` + `compact.mjs`, defaults `tol: 0.001`, `bias: 0.00005`, `prec: 3`) and updates `derived.json` with a fresh `key`. Shares compiler outline/transform resolution to support paths, rects, circles, ellipses, strokes, shape/layer multi-step transforms, clips, and artwork masks; external paths and separately fitted multi-pass light bands keep their stamps until refitted. Refuses to overwrite rims labelled `(imported` unless given `--replace-imported`.
 
 Apple Podcasts refit chain (first step requires macOS + `ictool`; run `derive.ts --only apple` first if artwork or `rim.compact` changed):
 
