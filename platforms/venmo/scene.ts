@@ -12,7 +12,7 @@ export default {
       id: 'glyph',
       transform: { translate: [-2.20662, -1.69444], scale: 0.035049872 },
       shapes: [{ d: GLYPH, fill: { glass: fitPaint('glyph', 'venmo-unmasked__b'), flat: '#fff' } }],
-      effects: { shadow: true, rim: true },
+      effects: { translucentEdge: true, shadow: true, rim: true },
     },
   ],
 } satisfies Scene

@@ -55,7 +55,7 @@ export default {
       id: 'top',
       transform: { translate: [0.0625, 0.0625] },
       shapes: [{ d: TOP, fill: '#E6E6E6' }],
-      effects: { shadow: true, fade: true, rim: { backdropRegions: ['center'] } },
+      effects: { translucentEdge: true, shadow: true, fade: true, rim: { backdropRegions: ['center'] } },
     },
   ],
 } satisfies Scene

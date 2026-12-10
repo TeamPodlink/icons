@@ -391,7 +391,7 @@ export function compile(
 
   // Group defs cleanly into canonical sections:
   // 1. artwork fills, clips, and layer masks (plate + layer paints)
-  // 2. material effects (fade, mask, shadow per glass layer)
+  // 2. material effects (fade, shadow, and translucent edge per glass layer)
   // 3. specular rim paints (shade, light per glass layer)
   // 4. masked-group paints, blurs, artwork filters, clips & masks (e.g. refraction)
   const paintDefs: string[] = []
@@ -602,7 +602,8 @@ export function compile(
   function compileLayer(layer: LayerNode): void {
     const ctx = `${scene.id}/layer:${layer.id}`
     const effects = layer.effects ?? {}
-    const hasGlassMaterial = Boolean(effects.shadow || effects.fade || effects.rim)
+    const hasMaterialArtwork = effects.shadow || effects.fade
+    const hasGlassMaterial = hasMaterialArtwork || effects.rim
     const n = hasGlassMaterial ? ++materialIndex : 0
     const layerFit = fit.layers?.[layer.id]
 
@@ -622,8 +623,11 @@ export function compile(
     const opacityStr =
       layer.opacity !== undefined && layer.opacity < 1 ? fmtNum(layer.opacity) : undefined
     // localEffects: shadow and fade sit inside the layer transform (fit values in layer units).
-    const local = Boolean(layer.localEffects && transformStr && (effects.shadow || effects.fade))
+    const local = Boolean(layer.localEffects && transformStr && hasMaterialArtwork)
     const innerTransform = local ? undefined : transformStr
+    const artworkId = hasMaterialArtwork
+      ? `${scene.id}-material-${n}-layer`
+      : `${scene.id}-${layer.id}-edge-layer`
     let artwork =
       layer.groupId || opacityStr || innerTransform
         ? `<g${attr('id', layer.groupId)}${attr('opacity', opacityStr)}${attr('transform', innerTransform)}>${shapesMarkup}</g>`
@@ -641,13 +645,15 @@ export function compile(
       const filterId = `${scene.id}-material-${n}-shadow`
       registerDef(materialDefs, filterId, serializeShadowFilter(filterId, layerFit.shadow))
       body.push(
-        `<use href="#${escapeAttr(`${scene.id}-material-${n}-layer`)}"${attr('transform', local ? transformStr : undefined)} filter="url(#${escapeAttr(filterId)})" data-variant="glass"/>`,
+        `<use href="#${escapeAttr(artworkId)}"${attr('transform', local ? transformStr : undefined)} filter="url(#${escapeAttr(filterId)})" data-variant="glass"/>`,
       )
     }
 
-    if (effects.shadow || effects.fade) {
-      if (!local) layerGroupIds.set(layer.id, `${scene.id}-material-${n}-layer`)
-      artwork = `<g id="${escapeAttr(`${scene.id}-material-${n}-layer`)}">${artwork}</g>`
+    if (hasMaterialArtwork) {
+      if (!local) layerGroupIds.set(layer.id, artworkId)
+      artwork = `<g id="${escapeAttr(artworkId)}">${artwork}</g>`
+    } else if (effects.translucentEdge) {
+      artwork = `<g id="${escapeAttr(artworkId)}" data-flat-id="">${artwork}</g>`
     }
     if (effects.fade) {
       artwork = `<g${attr('transform', local ? transformStr : undefined)} mask="url(#${escapeAttr(`${scene.id}-material-${n}-mask`)})" data-flat-mask="">${artwork}</g>`
@@ -655,6 +661,35 @@ export function compile(
       artwork = `<g${attr('transform', transformStr)}>${artwork}</g>`
     }
     body.push(artwork)
+
+    if (effects.translucentEdge) {
+      // S × (1 − shifted blur(S)), using the artwork's pre-fade alpha S.
+      // Tint the inset before the hard specular rim is painted.
+      const edge = layerFit?.translucentEdge
+      if (!edge) throw new Error(`${ctx}: effects.translucentEdge is enabled but fit.layers.${layer.id}.translucentEdge is missing`)
+      const prefix = `${scene.id}-${layer.id}-edge`
+      const filterId = `${prefix}-filter`
+      const maskId = `${prefix}-mask`
+      const [x, y, width, height] = viewBox.trim().split(/[\s,]+/).map(Number)
+      const bounds = ` x="${x}" y="${y}" width="${width}" height="${height}"`
+      const blur = `<feGaussianBlur in="SourceAlpha" stdDeviation="${fmtNum(edge.sigma)}" result="blur"/>`
+      const offset = edge.dy ? `<feOffset in="blur" dy="${fmtNum(edge.dy)}" result="shift"/>` : ''
+      registerDef(materialDefs, filterId,
+        `<filter${attr('id', filterId)} filterUnits="userSpaceOnUse"${bounds}>${blur}${offset}` +
+        `<feComposite in="SourceAlpha" in2="${offset ? 'shift' : 'blur'}" operator="out"/></filter>`,
+      )
+      const ref = `<use${attr('href', `#${artworkId}`)}${attr('transform', local ? transformStr : undefined)}/>`
+      registerDef(materialDefs, maskId,
+        `<mask${attr('id', maskId)} maskUnits="userSpaceOnUse" mask-type="alpha"${bounds}>` +
+        `<g${attr('filter', `url(#${filterId})`)}>${ref}</g></mask>`,
+      )
+      const paint = resolveSinglePaint(edge.paint, materialDefs, `${prefix}-paint`, 'glass')
+      body.push(
+        `<rect${bounds}${attr('fill', paint.fill)}` +
+        `${attr('fill-opacity', paint.opacity === undefined ? undefined : fmtNum(paint.opacity))}` +
+        `${attr('mask', `url(#${maskId})`)} data-variant="glass"/>`,
+      )
+    }
 
     if (effects.rim) {
       const rimFit = layerFit?.rim

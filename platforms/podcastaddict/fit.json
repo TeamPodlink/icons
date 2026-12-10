@@ -119,6 +119,15 @@
             ]
           ]
         }
+      },
+      "translucentEdge": {
+        "sigma": 1.25,
+        "paint": {
+          "kind": "solid",
+          "color": "#1e9acf",
+          "opacity": 0.02
+        },
+        "dy": 1.25
       }
     }
   }

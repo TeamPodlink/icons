@@ -47,6 +47,7 @@ export default {
           fill: { glass: fitPaint('waves', 'icatcher-glass-waves'), flat: '#fff' },
         },
       ],
+      effects: { translucentEdge: true },
     },
     {
       kind: 'group',

@@ -14,7 +14,7 @@ export default {
       shapes: [
         { d: GLYPH, fill: { glass: fitPaint('glyph', 'mastodon-glyph-tone'), flat: '#fff' } },
       ],
-      effects: { shadow: true, rim: true },
+      effects: { translucentEdge: true, shadow: true, rim: true },
     },
   ],
 } satisfies Scene

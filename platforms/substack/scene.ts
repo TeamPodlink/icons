@@ -13,7 +13,7 @@ export default {
         { rectElement: [8.7713, 11.3027, 14.4573, 1.8633], fill: '#fff' },
         { d: 'M8.7713 15.0333H23.2287V24.9539L16 20.1716 8.7713 24.9539Z', fill: '#fff' },
       ],
-      effects: { shadow: true, fade: true, rim: true },
+      effects: { translucentEdge: true, shadow: true, fade: true, rim: true },
     },
   ],
 } satisfies Scene

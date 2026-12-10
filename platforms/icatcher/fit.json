@@ -24,5 +24,26 @@
         [1, "#eeeff1"]
       ]
     }
+  },
+  "layers": {
+    "waves": {
+      "translucentEdge": {
+        "sigma": 1.25,
+        "paint": {
+          "kind": "linear",
+          "x1": 0,
+          "x2": 0,
+          "y1": 4.0,
+          "y2": 28.0,
+          "units": "userSpaceOnUse",
+          "opacity": 0.35,
+          "stops": [
+            [0, "#faf7f4"],
+            [1, "#ecf5ff"]
+          ]
+        },
+        "dy": -1.25
+      }
+    }
   }
 }

@@ -21,6 +21,7 @@ export default {
           flatTransform: PLACE,
         },
       ],
+      effects: { translucentEdge: true },
     },
     {
       kind: 'group',

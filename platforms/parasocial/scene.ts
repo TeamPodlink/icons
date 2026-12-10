@@ -36,7 +36,7 @@ export default {
         circle: [11, y, 0.9] as const,
         fill: { glass: fitPaint('violet', 'parasocial-dots-violet-glass'), flat: '#9D3EDF' },
       })),
-      effects: { rim: true },
+      effects: { translucentEdge: true, rim: true },
     },
     {
       kind: 'layer',

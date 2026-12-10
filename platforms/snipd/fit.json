@@ -105,6 +105,14 @@
           "color": "#fff",
           "opacity": 0.42
         }
+      },
+      "translucentEdge": {
+        "sigma": 0.140625,
+        "paint": {
+          "kind": "solid",
+          "color": "#00c493",
+          "opacity": 0.7
+        }
       }
     },
     "front": {

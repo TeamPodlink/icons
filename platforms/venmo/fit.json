@@ -28,6 +28,14 @@
         "backdrop": "plate",
         "shade": "#0057df",
         "light": "#fff"
+      },
+      "translucentEdge": {
+        "sigma": 0.140625,
+        "paint": {
+          "kind": "solid",
+          "color": "#00ffaf",
+          "opacity": 0.02
+        }
       }
     }
   }

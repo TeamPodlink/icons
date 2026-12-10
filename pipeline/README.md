@@ -30,7 +30,7 @@ request time.
 
 65 platforms (pilot `apple`, `overcast`, `pocketcasts` plus 62 migrated icons) use split scene sources in place of hand-maintained `icon.svg`:
 
-- `scene.ts` — human-authored plain data (erasable TypeScript, imported natively by Node): plate, artwork paths/rects/circles/ellipses (`rectElement` keeps a source's `<rect>`, which Chrome antialiases differently from the same rectangle as a path; `flatD`, `flatTransform`, or `cutouts` where glass and flat differ; `overlays` for shared-path multi-paint stacks), single or multi-step transforms, per-shape strokes (optional `lineCap`/`lineJoin`), clips/masks, layer stack with enabled effects (`shadow`, `fade`, `rim`, optional `localEffects`), and optionally nested groups (`children`, `blur`, and per-facet artwork `filter`). An `artwork` item draws a vendored official SVG unmodified (ids prefixed; `dropFilters: 'blur'` strips its blur passes), as `subscribeonandroid` does with Google's Android robot heads in `official/`.
+- `scene.ts` — human-authored plain data (erasable TypeScript, imported natively by Node): plate, artwork paths/rects/circles/ellipses (`rectElement` keeps a source's `<rect>`, which Chrome antialiases differently from the same rectangle as a path; `flatD`, `flatTransform`, or `cutouts` where glass and flat differ; `overlays` for shared-path multi-paint stacks), single or multi-step transforms, per-shape strokes (optional `lineCap`/`lineJoin`), clips/masks, layer stack with enabled effects (`shadow`, `fade`, `rim`, `translucentEdge`, optional `localEffects`), and optionally nested groups (`children`, `blur`, and per-facet artwork `filter`). An `artwork` item draws a vendored official SVG unmodified (ids prefixed; `dropFilters: 'blur'` strips its blur passes), as `subscribeonandroid` does with Google's Android robot heads in `official/`.
 - `fit.json` — tool-fitted parameters: paints (solid, linear, or radial gradients with optional `transform`, `stopsFrom`, `[offset, color]` / `[offset, color, opacity]` stops, and optional element `opacity`), drop (optional `dx`)/rim/chromatic shadows (drop and rim take `knockout`, which cuts the shadow out under the layer so a fade does not show it through), fade ramps (optional `bounds`), group blurs, artwork `filters` (`drop`, `inset`, `hardAlphaDrop`, `hardAlphaHighlight`), and rim options (`d`, `e`, `maxMiss`, `compact: { tol, bias, prec }`, paints, supplemental `insideShade`/`edgeLight` paints).
 - `derived.json` — committed lockfile of tool-derived geometry (`rims`, `paths`) with a `source` label and a SHA-256 `key` over `derive.ts` inputs. Every imported path carries a `; key <12 hex>)` stamp in `source`. A scene can declare `derivedPathInputs` for external paths that depend on different artwork (e.g. `xiaoyuzhou`, `moonfm`, `threads`, `rumble`).
 - `icon.svg` — generated output committed alongside sources so package and web scripts work unchanged. Legacy writers (`pipeline/specular-flat.mjs apply` targeting `icon.svg`, `pipeline/podcastrepublic-flat/generate.mjs` without `--out`) refuse to overwrite it when `scene.ts` exists.
@@ -11115,6 +11115,45 @@ central and full-frame RMSE fell for each fit in `audit-facet-drift.mjs`.
   4.25 to 1.53.
 
 All 15 plain static SVGs compare byte for byte with their baselines.
+
+## Translucent glass edges (2026-12-09)
+
+Temporary Icon Composer bundles rendered at 1024 px in macOS Default,
+design generation 27. Pairs switched translucency, shadow, and specular
+independently. Probes used 256–640 px rectangles, 8 and 32 px bars, a
+circle, a diamond, a cutout, and a 16 px gap. Samples below are signed
+sRGB channel levels. Enabled with value zero reproduced disabled exactly.
+
+- **Specular.** With shadow and specular off, turning translucency on
+  changed the fill uniformly across a row, within one level. With
+  specular on, a white glyph on black at translucency 0.4 gained
+  `[87, 62, 45, 31, 10, 6, 4, 1]` at inward depths
+  `[0, 1, 2, 3, 4, 6, 8, 12]` from the bottom edge. At 0.1, 0.2,
+  and 0.8 the first-pixel gain was 7, 27, and 87. The profile adds
+  light up to channel headroom: the 0.4 peak falls to 44 on gray and
+  becomes RGB `[6, 44, 74]` on orange. Blue glass on black gained
+  `[73, 87, 118]`. The gray-plate diamond gains about 18 on a lower
+  diagonal. Vertical faces gain 0–1. The 32 px bar keeps the 4–12 px
+  falloff, while the 8 px bar truncates it.
+- **Shadow.** At 0.4, a 0.75 neutral shadow on gray beneath white glass
+  gives roughly `[-6, -7, -5, -3, -1, 0]` at inward side depths
+  `[0, 8, 20, 32, 40, 64]`. Bottom shade fades by 24 px. Top shade
+  peaks around 40 px inward and fades by 80–96 px. Cutout walls show
+  the side profile. A 16 px gap raises the peak from −7 to −9. The
+  8 px bar has 0–1 level of neutral shade through its center.
+- **Paint response.** At matched side depth (8 px) and height (90%),
+  the gray/white neutral probe loses 2, 4, 7, and 11 levels at
+  translucency 0.1, 0.2, 0.4, and 0.8, about `0.08 × value` as black
+  opacity. Layer-color shadow on black can reverse sign with height.
+  For white, an empirical side gain is `46T − min(20t, 6)` levels,
+  where `t` is translucency and `T` is the local plate fraction.
+  At 0.4, white gives −6 near the top and +8 near the bottom. Blue
+  gives RGB `[-4,-7,-9]` and `[0,1,4]` at the same samples.
+
+The SVG tints `S × (1 − shift(blur(S)))` for unfaded artwork alpha `S`.
+A narrow fit can carry the specular tail. Enable `effects.translucentEdge`
+and set the paint, blur, and offset in `fit.layers.<id>.translucentEdge`.
+The glass marker lets flat prune the overlay, mask, filter, and paint.
 
 ## Glass variant shadow and edge fits (2026-12-09)
 

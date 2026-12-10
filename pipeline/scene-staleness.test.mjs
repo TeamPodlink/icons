@@ -4,6 +4,8 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, wri
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { sourceVariant } from '../packages/icons/scripts/variants.ts'
+import { compile } from './scene/compiler.ts'
 
 test('scene check detects stale imported rear-orbit paths with a current SVG and rim key', (t) => {
   const root = mkdtempSync(join(realpathSync(tmpdir()), 'podlink-scene-'))
@@ -35,4 +37,28 @@ test('scene check detects stale imported rear-orbit paths with a current SVG and
   assert.equal(checked.status, 1)
   assert.match(checked.stderr, /derived paths\.rearOrbit\.refraction1 key stamp is stale/)
   assert.doesNotMatch(checked.stderr, /derived\.json key is stale|icon\.svg differs/)
+})
+
+test('a translucent edge reuses unfaded artwork and is removed from the flat SVG', () => {
+  const layer = {
+    kind: 'layer',
+    id: 'glyph',
+    shapes: [{ circle: [16, 16, 10], fill: '#fff' }],
+    effects: { fade: true },
+  }
+  const scene = { id: 'fixture', plate: '#000', items: [layer] }
+  const glyph = {
+    fade: { y1: 6, y2: 26, stops: [[0, 1], [1, 0.6]] },
+    translucentEdge: { sigma: 0.75, dy: 0.25, paint: '#ddd' },
+  }
+  const fit = { layers: { glyph } }
+  const derived = { key: '', deriverVersion: '' }
+  const baseline = compile(scene, fit, derived)
+  layer.effects.translucentEdge = true
+  const shaded = compile(scene, fit, derived)
+  const glass = sourceVariant(shaded, 'glass')
+
+  assert.match(glass, /<mask id="fixture-glyph-edge-mask"[^>]*>.*?<use href="#fixture-material-1-layer"/s)
+  assert.match(glass, /<feComposite in="SourceAlpha" in2="shift" operator="out"\/>/)
+  assert.equal(sourceVariant(shaded, 'flat'), sourceVariant(baseline, 'flat'))
 })

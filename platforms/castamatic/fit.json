@@ -125,6 +125,23 @@
           "color": "#fff",
           "opacity": 0.95
         }
+      },
+      "translucentEdge": {
+        "sigma": 1.25,
+        "paint": {
+          "kind": "linear",
+          "x1": 0,
+          "x2": 0,
+          "y1": 4.531,
+          "y2": 14.25,
+          "units": "userSpaceOnUse",
+          "opacity": 0.1,
+          "stops": [
+            [0, "#7bfffd"],
+            [1, "#ff798e"]
+          ]
+        },
+        "dy": 1.25
       }
     }
   }

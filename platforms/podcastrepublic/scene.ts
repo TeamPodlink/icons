@@ -29,7 +29,7 @@ export default {
       kind: 'layer',
       id: 'glyph',
       shapes: [{ d: GLASS_FIT, flatD: DRAWN, fill: '#fff' }],
-      effects: { shadow: true, fade: true, rim: true },
+      effects: { translucentEdge: true, shadow: true, fade: true, rim: true },
     },
   ],
 } satisfies Scene
