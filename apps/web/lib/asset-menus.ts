@@ -115,23 +115,22 @@ export function downloadItemsFor(platform: Platform, variants: IconVariant[]): C
   ];
 }
 
-/** Dev server only: reveal a source in Finder through the vite.config.ts
- *  /__reveal middleware. import.meta.env.DEV folds at build time, so a
- *  production build drops the rows and their fetch. */
+/** Dev server only: open the platform's folder in Finder through the
+ *  vite.config.ts /__reveal middleware. import.meta.env.DEV folds at build
+ *  time, so a production build drops the row and its fetch. */
 function revealItems(platform: Platform): ContextMenuItem[] {
   if (!import.meta.env.DEV) return [];
-  const reveal = (facet: "flat" | "glass") => () =>
-    void fetch(`/__reveal?${new URLSearchParams({ platform: platform.id, facet })}`);
   return [
-    { label: "Open icon.svg in Finder", icon: FolderOpen, onSelect: reveal("flat") },
-    ...(platform.bundles.length > 0
-      ? [{ label: "Open .icon in Finder", icon: FolderOpen, onSelect: reveal("glass") }]
-      : []),
+    {
+      label: "Open in Finder",
+      icon: FolderOpen,
+      onSelect: () => void fetch(`/__reveal?${new URLSearchParams({ platform: platform.id })}`),
+    },
   ];
 }
 
 /** The one context-menu tree — Copy ▸, Download ▸ and, on the dev
- *  server, the Finder reveals. The detail's hero menu IS this list; the
+ *  server, "Open in Finder". The detail's hero menu IS this list; the
  *  grid card prepends "Open details", so the two can never drift apart. */
 export function menuItemsFor(platform: Platform, variants: IconVariant[]): ContextMenuItem[] {
   if (!platform.hasFlat && platform.bundles.length === 0) return revealItems(platform);

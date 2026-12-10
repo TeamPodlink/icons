@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
@@ -10,12 +10,9 @@ const webRoot = fileURLToPath(new URL(".", import.meta.url)).slice(0, -1);
 const platformsDir = resolve(webRoot, "../../platforms");
 
 /**
- * Dev-server-only maintainer convenience: the context menus' "Open
- * icon.svg / .icon in Finder" rows (lib/asset-menus.ts, gated on
- * import.meta.env.DEV) hit
- * GET /__reveal?platform=<id>&facet=glass|flat[&slug=<bundle>] and
- * the .icon bundle (glass) or icon.svg (flat) is revealed in Finder
- * (`open -R`).
+ * Dev-server-only maintainer convenience: the context menus' "Open in
+ * Finder" row (lib/asset-menus.ts, gated on import.meta.env.DEV) hits
+ * GET /__reveal?platform=<id> and the platform's folder opens in Finder.
  * `apply: "serve"` keeps it out of the production build entirely; the
  * platform id is validated against the id grammar so the path can only
  * land inside platforms/. macOS only — elsewhere the endpoint says so.
@@ -28,8 +25,6 @@ function revealInFinder(): Plugin {
       server.middlewares.use("/__reveal", (req, res) => {
         const url = new URL(req.url ?? "/", "http://localhost");
         const id = url.searchParams.get("platform") ?? "";
-        const facet = url.searchParams.get("facet") ?? "glass";
-        const slug = url.searchParams.get("slug");
         const fail = (code: number, msg: string) => {
           res.statusCode = code;
           res.end(msg);
@@ -38,15 +33,7 @@ function revealInFinder(): Plugin {
         if (!/^[a-z0-9]+$/.test(id)) return fail(400, "bad platform id");
         const dir = join(platformsDir, id);
         if (!existsSync(join(dir, "meta.json"))) return fail(404, "unknown platform");
-        let target = dir;
-        if (facet === "glass") {
-          const meta = JSON.parse(readFileSync(join(dir, "meta.json"), "utf8"));
-          const bundles: { slug: string; file: string }[] = meta.liquidGlass?.bundles ?? [];
-          const b = bundles.find((x) => x.slug === slug) ?? bundles[0];
-          if (b) target = join(dir, b.file);
-        } else if (facet === "flat") target = join(dir, "icon.svg");
-        if (!existsSync(target)) target = dir;
-        execFile("open", ["-R", target], (err) => {
+        execFile("open", [dir], (err) => {
           if (err) return fail(500, String(err));
           res.statusCode = 204;
           res.end();
