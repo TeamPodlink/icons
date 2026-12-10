@@ -1,0 +1,26 @@
+{
+  "name": "Tripod",
+  "active": true,
+  "categories": [
+    "podcasts"
+  ],
+  "url": "https://benricemccarthy.com/tripod",
+  "added": "2026-12-10",
+  "flatSource": "drawn",
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "tripod",
+        "title": "Tripod",
+        "variant": null,
+        "file": "Tripod.icon",
+        "source": "decanted",
+        "appStoreId": 6824844745,
+        "hasDark": true,
+        "renderHash": "1795101547e0",
+        "recipe": true,
+        "rmse": 4.52
+      }
+    ]
+  }
+}

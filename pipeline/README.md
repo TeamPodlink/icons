@@ -11388,3 +11388,19 @@ to 3.00 central and 7.25 full-frame RGB RMSE against the Default render.
 The 512 px lightmap recipe scores 2.95 at 1024 px. [Artwork and
 measurements](../docs/fediverse-icon.md).
 
+## Tripod's shipped Liquid Glass stack (2026-12-10)
+
+Tripod 2026.8 ships two white raster layers over a charcoal-to-black
+gradient. The decanted bundle keeps the two glass groups, individual
+specular lighting, neutral shadows at 0.5, and translucency at 0.5.
+SVG contours fitted to the PNG layers pass the raster replacement bar
+at 3.47 Default and 3.50 Dark central RMSE. Transparent corner paths
+preserve the full-layer bounds that Icon Composer uses for the fade.
+
+The flat uses those contours and the declared canvas gradient. The fitted
+SVG adds marked plate, fade, shadow, and rim effects. Central drift falls
+from 18.32 to 3.50 against Liquid Glass and from 18.50 to 3.78 against
+the App Store. The native render and the App Store score 1.94 against
+each other. The procedural recipe scores 4.52 at 1024 px. See the source
+hashes and rendition scores in [Tripod provenance](../docs/tripod-icon.md).
+

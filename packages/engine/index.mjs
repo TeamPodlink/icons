@@ -106,6 +106,7 @@ export const recipeSlugs = [
   "supportingcast",
   "tidal",
   "tiktok",
+  "tripod",
   "truefans",
   "tunein",
   "tunestr",
