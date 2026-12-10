@@ -11056,6 +11056,22 @@ lightmap, before → after.
 - **Metacast**: the pink mark is one Default glass layer with specular and a layer-color 0.5 shadow, a pink glow on the charcoal plate. Translucency 0.3: at 0.4 the mark's foot dulled from (255, 44, 85) to (188, 38, 66), and red is already at full, so no fill lift can offset it (the Audiomack case). The glass SVG's shadow is a colour flood (#c62342 at 0.271, `knockout`); no translucent edge (every candidate scored worse). Glass SVG 0.64 → 2.34; recipe 1.71 → 2.78 (glass gradient).
 - **Wavlake**: 0.25 → 0.4; the feet grey toward the black plate. Specular stays off and the neutral shadow draws nothing on black, so the glass SVG is only the refitted fade (measured weights, refined stop by stop); no translucent edge. Glass SVG 1.28 → 1.29; recipe 2.30 → 1.74.
 
+**Liquid Glass on Zvuk, Spreaker, and Supercast (2026-12-10).**
+Spreaker 7.95.8 and Supercast 1.0.19 ship raster iPhone icons without
+Liquid Glass; Zvuk's iOS app could not be checked and is assumed to as
+well. As in the batches above, the glass is ours: each mark is a
+Default-only glass layer with specular on, so store scores rise by design
+and audits should keep these settings. Translucency was swept at 0–0.8.
+All three migrate to scene sources; their nine plain static SVGs are
+pixel-identical at 512 px. Each glass SVG fade is the
+`material-flat.mjs measure` weight curve at ×1.0 (×0.8–1.35 scored worse).
+Scores: glass SVG vs its own master, central RGB RMSE at 256 px, before →
+after; recipe, the adopted 512 lightmap, before → after.
+
+- **Zvuk**: neutral 0.5 and 0.4 translucency; the black mark's lower half turns deep green. No fill change, because the mark is already near black. The glass SVG's outer rim band is a darker green (#00923a) and its light band white at 0.2. The shadow takes `knockout`. No translucent edge (it gained 0.01). Glass SVG 1.02 → 2.14; recipe 1.84 → 3.21 (glass gradient; 3.22 without).
+- **Spreaker**: the star is glass over the plate ramp and orange glow, which stay a non-glass layer in their own group, because a radial glow cannot be a fill. Neutral 0.5. Translucency is 0.3: at 0.4 the star's foot went from (222, 139, 1) to a tan (220, 163, 67), and darkening the fill turned it salmon, because blue cannot drop below zero. At 0.3 the bundle's star ramp is darkened row by row against the measured weight (foot rgb(222,139,4) → rgb(220,125,0)), so the foot renders (218, 135, 38) and stays orange. The flat keeps the measured ramp. The source stays `adaptive-icon`: the star was already a vector layer. In the glass SVG, the rim light is #ffd84a at 0.7 with no shade, and the shadow takes `knockout`. A translucent edge (#ffa800 at 0.7, σ 0.15, dy 0.1) gains 0.15. Glass SVG 0.92 → 2.82; recipe 1.23 → 2.51 (glass gradient; 2.84 without).
+- **Supercast**: neutral 0.5 and 0.4 translucency; the lower bars turn pink. The white mark needs no fill change. In the glass SVG, the outer rim band is #d82020 and the light band is white at full opacity. `knockout` scored worse, so the shadow does not use it. A white translucent edge (0.2, σ 0.1, dy 0.35) gains 0.09. Glass SVG 0.75 → 1.84; recipe 1.60 → 2.70 (3.14 with the glass gradient).
+
 ### Eight refreshed App Store matches (2026-12-09)
 
 Discord `357.0` (build `125982`) and Snipd `4.3.31` (build `4331`)

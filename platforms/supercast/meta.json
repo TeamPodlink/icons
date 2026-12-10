@@ -16,9 +16,9 @@
         "file": "Supercast.icon",
         "source": "flat-svg-split",
         "hasDark": true,
-        "renderHash": "1edba62b0b69",
+        "renderHash": "dd3814a81912",
         "recipe": true,
-        "rmse": 1.6
+        "rmse": 2.7
       }
     ]
   }
