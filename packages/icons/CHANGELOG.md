@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Deprecated
+
+- Deprecate podStation, Glow and Acast+ (2026-12-10 retirement audit). podStation's Chrome extension was delisted in August 2026; Glow shut down on August 31, 2025; Acast retired Acast+ and moved its creators to Supercast. Each is now `active: false` with `deprecated: { since: '0.8.0', reason }`. Their IDs and artwork keep resolving until the next major release. Stop offering them for new links.
+
 ### Added
 
 - Goodpods, Playapod and Buy Me a Coffee round their coordinates (14.2 → 11.0, 8.0 → 6.3, 8.9 → 7.7 KB) with no visible change (render RMSE ≤ 0.26).
@@ -16,6 +20,7 @@
 
 ### Changed
 
+- Correct the display names AntennaPod (was Antennapod), SoundCloud (was Soundcloud) and Anytime Podcast Player (was Anytime Player). IDs are unchanged.
 - PayPal and Podcast Addict's glass icons adopt Liquid Glass: specular rims and glass shadows, a translucent front P for PayPal, and no long shadow for Podcast Addict. Their flat variants are unchanged.
 - AntennaPod, Downcast, Podbean and Podverse's glass icons adopt Liquid Glass: specular rims, glass shadows (a glow on Podbean and Podverse) and translucency that lets each mark take on its plate lower down. Their flat variants are unchanged.
 - The PayPal, Podcast Addict, Deezer, X, Kick, Substack and SoundCloud glass icons gain Liquid Glass translucency: each mark fades toward its plate lower down, and PayPal's upper-left P now sits on top, with the lower P showing through it. Flat variants are unchanged.

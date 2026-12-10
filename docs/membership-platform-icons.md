@@ -45,3 +45,7 @@ edges. Because the `+` is traced, `flatSource` is `drawn`.
 | Acast `favicon-32x32.png` | `1b9cb83f592dc4b28230ffd507894f6fe856678cb3a4a6fa1d1bed795099711b` |
 | acast.com header wordmark `<svg>`, extracted byte for byte | `37a0e0a00a891d21fe2650649fece9a43f8696f03a58b7a68b9102e4d21a6e2c` |
 | "Acast+ Access" lockup PNG | `f315513f4a9af6b0956f3f6bdcddcf0ae7101a0e6667bad594db4771334ae3ad` |
+
+## Deprecated (2026-12-10)
+
+`glow` and `acastplus` are deprecated (`active: false`, `deprecated.since` 0.8.0): Glow shut down on August 31, 2025, and Acast retired Acast+, both moving creators to Supercast. Their IDs and artwork keep resolving until the next major release.

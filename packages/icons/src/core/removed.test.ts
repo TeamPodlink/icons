@@ -15,7 +15,15 @@ describe('removed legacy platforms', () => {
     expect(core.getIconData('hungama')).toBeUndefined()
   })
 
-  it('leaves no deprecated or inactive platforms', () => {
-    expect(core.platforms.filter((p) => p.deprecated || !p.active)).toEqual([])
+  // 2026-12-10 retirement audit: deprecated in 0.8.0, resolving until the
+  // next major release. No other platform is deprecated or inactive.
+  it('deprecates only the 2026-12-10 retirements', () => {
+    const flagged = core.platforms.filter((p) => p.deprecated || !p.active)
+    expect(flagged.map((p) => p.id).sort()).toEqual(['acastplus', 'glow', 'podstation'])
+    for (const p of flagged) {
+      expect(p.active).toBe(false)
+      expect(p.deprecated?.since).toBe('0.8.0')
+      expect(core.getIconData(p.id)).toBeDefined()
+    }
   })
 })

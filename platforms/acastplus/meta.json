@@ -1,6 +1,6 @@
 {
   "name": "Acast+",
-  "active": true,
+  "active": false,
   "categories": [
     "membership"
   ],
@@ -21,5 +21,9 @@
         "rmse": 2.36
       }
     ]
+  },
+  "deprecated": {
+    "since": "0.8.0",
+    "reason": "Acast retired its Acast+ membership program and moved creators to Supercast; plus.acast.com now lands on a generic sign-in page (2026-12-10 retirement audit). The ID keeps resolving until the next major release."
   }
 }

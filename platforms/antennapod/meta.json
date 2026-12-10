@@ -1,5 +1,5 @@
 {
-  "name": "Antennapod",
+  "name": "AntennaPod",
   "active": true,
   "categories": [
     "podcasts"
@@ -12,7 +12,7 @@
     "bundles": [
       {
         "slug": "antennapod",
-        "title": "Antennapod",
+        "title": "AntennaPod",
         "variant": null,
         "file": "Antennapod.icon",
         "source": "flat-svg-split",
