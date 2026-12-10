@@ -23,6 +23,7 @@
 - The Audacy, Audiomack, Castbox, Castro and Gaana glass icons gain stronger Liquid Glass translucency: each mark takes on its plate color lower down. Flat variants are unchanged.
 - The iVoox, KKBOX, LiSTNR, Patreon and Player FM glass icons take on more of their plate lower down, matching stronger Liquid Glass translucency (0.4). Flat variants are unchanged.
 - The Podcast App, Podcasts Tracker, Podimo, Radio Thmanyah and RSS glass icons take stronger Liquid Glass translucency (0.4), so each mark takes on more of its plate lower down. Flat variants are unchanged.
+- The iHeartRadio and Metacast glass icons adopt Liquid Glass (specular rims, glass shadows and translucency), and Wavlake takes stronger translucency (0.4), so each mark takes on its plate lower down. Flat variants are unchanged.
 - The RSSRadio, SiriusXM and TIDAL glass icons take more Liquid Glass translucency, so each mark takes on more of its plate lower down. YouTube and YouTube Music keep theirs, which protects the red. Flat variants are unchanged.
 - Minify shipped SVG artwork and downloads while keeping each static file’s stem in every SVG ID and scoping React IDs per instance.
 - Shrink the Apple Podcasts and Overcast glass SVGs while preserving byte-identical flat downloads.

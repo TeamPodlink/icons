@@ -19,9 +19,9 @@
         "source": "official-svg",
         "appStoreId": 290638154,
         "hasDark": true,
-        "renderHash": "f4030824ac50",
+        "renderHash": "e851d325ffc4",
         "recipe": true,
-        "rmse": 2.81
+        "rmse": 3.02
       }
     ]
   }

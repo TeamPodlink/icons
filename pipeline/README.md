@@ -11043,6 +11043,19 @@ central RGB RMSE at 256 px; recipe, the adopted 512 lightmap.
 - **TIDAL** 0.25 → 0.4: the bottom diamond greys toward the black plate. Fade refitted (foot 0.863 → 0.687) and a translucent edge (1.45 → 1.34). Glass SVG 0.95 → 1.34; recipe 3.20 → 2.71.
 - **YouTube** stays at 0.215 and **YouTube Music** at 0.28. On a white plate translucency can only pink the red: the base of the mark goes from about (255, 35, 77) to (255, 87, 119) at 0.4. No fill can offset that, because green and blue would have to drop below zero. Unchanged.
 
+**Liquid Glass on iHeartRadio and Metacast, more translucency on Wavlake (2026-12-10).**
+iHeart 10.68.0, Metacast 1.31.0 and Wavlake 1.1.8 ship raster iPhone icons
+without Liquid Glass, so this is an intentional deviation; audits should keep
+these settings. Swept at 0–0.8 with Dark and Tinted left non-glass. iHeart and
+Metacast become scene sources; all nine flat static SVGs are pixel-identical at
+512 px (Wavlake's byte-identical). Scores: glass SVG vs its master, central RGB
+RMSE at 256 px, before (old SVG vs old render) → after; recipe, the adopted 512
+lightmap, before → after.
+
+- **iHeartRadio**: the white heart is one Default glass layer with specular, a neutral 0.5 shadow and 0.4 translucency, which pinks the heart's lower half; the store-fitted vignette stays a non-glass layer under it. No fill change (white cannot lift). Glass SVG: black drop shadow with `knockout`, rim light 0.8, shade #ad0000, and a white translucent edge (σ 0.1, dy 0.2, 0.15; 2.26 → 2.21). Glass SVG 1.21 → 2.15; recipe 2.81 → 3.02 (the glass-gradient bake scored 3.90).
+- **Metacast**: the pink mark is one Default glass layer with specular and a layer-color 0.5 shadow, a pink glow on the charcoal plate. Translucency 0.3: at 0.4 the mark's foot dulled from (255, 44, 85) to (188, 38, 66), and red is already at full, so no fill lift can offset it (the Audiomack case). The glass SVG's shadow is a colour flood (#c62342 at 0.271, `knockout`); no translucent edge (every candidate scored worse). Glass SVG 0.64 → 2.34; recipe 1.71 → 2.78 (glass gradient).
+- **Wavlake**: 0.25 → 0.4; the feet grey toward the black plate. Specular stays off and the neutral shadow draws nothing on black, so the glass SVG is only the refitted fade (measured weights, refined stop by stop); no translucent edge. Glass SVG 1.28 → 1.29; recipe 2.30 → 1.74.
+
 ### Eight refreshed App Store matches (2026-12-09)
 
 Discord `357.0` (build `125982`) and Snipd `4.3.31` (build `4331`)
