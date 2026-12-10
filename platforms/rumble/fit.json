@@ -1,0 +1,84 @@
+{
+  "paints": {
+    "glyph": {
+      "kind": "linear",
+      "x1": 0,
+      "y1": 6.9433281,
+      "x2": 0,
+      "y2": 25.3996801,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#85c542"],
+        [0.1756522, "#88c845"],
+        [0.573913, "#8dcb4e"],
+        [0.906087, "#94ce58"],
+        [1, "#97d05c"]
+      ]
+    },
+    "rimLight1": {
+      "kind": "linear",
+      "x1": 0,
+      "y1": 5.6594,
+      "x2": 0,
+      "y2": 26.5231,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#a4ff4e"],
+        [1, "#baff70"]
+      ],
+      "opacity": 0.798
+    },
+    "rimShade2": {
+      "kind": "linear",
+      "x1": 0,
+      "y1": 5.6594,
+      "x2": 0,
+      "y2": 26.5231,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#6bb907"],
+        [1, "#4fa914"]
+      ],
+      "opacity": 0.217
+    },
+    "rimShade3": {
+      "kind": "linear",
+      "x1": 0,
+      "y1": 5.6594,
+      "x2": 0,
+      "y2": 26.5231,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#53a900"],
+        [1, "#3f7700"]
+      ],
+      "opacity": 0.489
+    },
+    "rimLight4": {
+      "kind": "linear",
+      "x1": 0,
+      "y1": 5.6594,
+      "x2": 0,
+      "y2": 26.5231,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#f5ff97"],
+        [1, "#ffffaf"]
+      ],
+      "opacity": 0.541
+    }
+  },
+  "layers": {
+    "mark": {
+      "shadow": {
+        "kind": "rim",
+        "rimSigma": 0.375,
+        "sigma": 0.53125,
+        "dy": 0.96875,
+        "color": "#407d03",
+        "opacity": 1,
+        "colorInterpolation": "sRGB"
+      }
+    }
+  }
+}

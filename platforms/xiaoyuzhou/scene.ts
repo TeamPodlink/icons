@@ -13,6 +13,7 @@ export default {
   id: 'xiaoyuzhou',
   note: 'The Default globe and front orbit over a soft image of the rear orbit.',
   plate: '#fbf4f3',
+  derivedPathInputs: ['rearOrbit', 'globe', 'xiaoyuzhou-rear-orbit-refraction'],
   items: [
     {
       kind: 'group',

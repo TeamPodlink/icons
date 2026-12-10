@@ -8,14 +8,18 @@
  *   node pipeline/scene/derive.ts --only <id>
  */
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
-import { CHECK, bitmap, buildBands, mul, pathOp, xform } from '../specular-flat/bands.mjs'
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import type { CanvasKit, Path } from 'canvaskit-wasm'
+import { CHECK, bitmap, buildBands, mul, parseTransform, pathOp, xform } from '../specular-flat/bands.mjs'
 import { compactPath } from '../specular-flat/compact.mjs'
+import { loadSceneInputs } from './compile.ts'
+import { formatTransform, resolveGlassPaint, resolveOutline } from './compiler.ts'
+import { glassGeometry } from './types.ts'
 import {
   computeDerivedKey,
   DERIVER_VERSION,
+  findMaskLayer,
   findSceneShape,
   rimBackdropRegionIds,
   rimTargetShapes,
@@ -26,15 +30,15 @@ import type {
   DerivedRim,
   FitData,
   LayerNode,
+  MaskSpec,
+  Paint,
   RimFit,
   Scene,
-  ShapeNode,
-  Transform,
-  TransformSpec,
+  ShapeStroke,
 } from './types.ts'
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
-const PLATFORMS_DIR = join(ROOT, 'platforms')
+type MaskType = NonNullable<MaskSpec['maskType']>
+const IDENTITY = [1, 0, 0, 1, 0, 0]
 
 async function initCanvasKitDirect() {
   const CanvasKitInit = (await import('canvaskit-wasm/full')).default
@@ -43,85 +47,130 @@ async function initCanvasKitDirect() {
   return CanvasKitInit({ locateFile: (file: string) => binDir + file })
 }
 
-function transformToMatrix(spec: TransformSpec | undefined, context: string): number[] {
-  let m = [1, 0, 0, 1, 0, 0]
-  if (!spec) return m
-  if (Array.isArray(spec)) {
-    throw new Error(`${context}: derive.ts does not support multi-step transforms`)
+function outlinePath(ck: CanvasKit, outline: ReturnType<typeof resolveOutline>, context: string): Path {
+  if ('circle' in outline) {
+    const builder = new ck.PathBuilder()
+    const path = builder.addCircle(...outline.circle).detach()
+    builder.delete()
+    return path
   }
-  const t = spec as Transform
-  if (t.translate) {
-    m = mul(m, [1, 0, 0, 1, t.translate[0], t.translate[1]])
+  if ('ellipse' in outline) {
+    const [cx, cy, rx, ry] = outline.ellipse
+    const builder = new ck.PathBuilder()
+    const path = builder.addOval(ck.LTRBRect(cx - rx, cy - ry, cx + rx, cy + ry)).detach()
+    builder.delete()
+    return path
   }
-  if (t.rotate !== undefined) {
-    const [deg, cx, cy] = Array.isArray(t.rotate) ? t.rotate : [t.rotate, 0, 0]
-    const r = (deg * Math.PI) / 180
-    const c = Math.cos(r)
-    const s = Math.sin(r)
-    const R = [c, s, -s, c, 0, 0]
-    m = Array.isArray(t.rotate)
-      ? mul(mul(mul(m, [1, 0, 0, 1, cx, cy]), R), [1, 0, 0, 1, -cx, -cy])
-      : mul(m, R)
-  }
-  if (t.scale !== undefined) {
-    const [sx, sy] = Array.isArray(t.scale) ? t.scale : [t.scale, t.scale]
-    m = mul(m, [sx, 0, 0, sy, 0, 0])
-  }
-  if (t.matrix) {
-    m = mul(m, [...t.matrix])
-  }
-  return m
+  const path = ck.Path.MakeFromSVGString(outline.d)
+  if (!path) throw new Error(`${context}: failed to parse SVG path`)
+  path.setFillType(outline.fillRule === 'evenodd' ? ck.FillType.EvenOdd : ck.FillType.Winding)
+  return path
 }
 
-function buildShapePath(
-  ck: any,
-  shape: ShapeNode,
-  transform: TransformSpec | undefined,
-  context: string,
-) {
-  if (shape.transform) {
-    throw new Error(`${context}: derive.ts does not support shape transforms`)
+function strokeOptions(ck: CanvasKit, stroke: ShapeStroke) {
+  const capMap = {
+    butt: ck.StrokeCap.Butt,
+    round: ck.StrokeCap.Round,
+    square: ck.StrokeCap.Square,
+  } as const
+  const joinMap = {
+    miter: ck.StrokeJoin.Miter,
+    round: ck.StrokeJoin.Round,
+    bevel: ck.StrokeJoin.Bevel,
+  } as const
+  return {
+    width: stroke.width,
+    miter_limit: 4,
+    precision: 4,
+    cap: capMap[stroke.lineCap ?? 'butt'],
+    join: joinMap[stroke.lineJoin ?? 'miter'],
   }
-  if ('circle' in shape) {
-    throw new Error(`${context}: derive.ts does not support circle geometry`)
-  }
-  let d: string
-  if ('d' in shape) d = shape.d
-  else if ('rect' in shape) {
-    const [x, y, w, h] = shape.rect
-    d = `M${x} ${y}h${w}v${h}h${-w}z`
-  } else {
-    throw new Error(`${context}: derived shapes cannot be used as rim silhouette input`)
-  }
-  const raw = ck.Path.MakeFromSVGString(d)
-  if (!raw) throw new Error(`${context}: failed to parse SVG path`)
-  raw.setFillType(shape.fillRule === 'evenodd' ? ck.FillType.EvenOdd : ck.FillType.Winding)
-  const transformed = xform(ck, raw, transformToMatrix(transform, context))
-  raw.delete()
-  return transformed
 }
 
-function buildLayerSilhouette(ck: any, sceneId: string, layer: LayerNode) {
-  const ctx = `${sceneId}/layer:${layer.id}`
+/** Check whether a paint produces visible coverage (for masks and rim silhouettes). */
+function paintsCoverage(ck: CanvasKit, fit: FitData, paint: Paint, maskType: MaskType): boolean {
+  if (typeof paint !== 'string') {
+    if ((paint.opacity ?? 1) <= 0) return false
+    if (paint.kind === 'solid') return paintsCoverage(ck, fit, paint.color, maskType)
+    const stops =
+      paint.kind === 'radial' && paint.stopsFrom !== undefined
+        ? (() => {
+            const from = fit.paints?.[paint.stopsFrom]
+            return typeof from === 'object' && from.kind !== 'solid' ? (from.stops ?? []) : []
+          })()
+        : (paint.stops ?? [])
+    return stops.some(([, color, opacity = 1]) => opacity > 0 && paintsCoverage(ck, fit, color, maskType))
+  }
+  const color = paint.trim().toLowerCase()
+  if (color === 'none' || color === 'transparent') return false
+  if (color === 'black') return maskType === 'alpha'
+  if (!/^(#|rgba?\([^)]*,)/.test(color)) return true
+  const [r, g, b, a] = ck.parseColorString(color)
+  return a > 0 && (maskType === 'alpha' || r > 0 || g > 0 || b > 0)
+}
+
+function buildLayerSilhouette(
+  ck: CanvasKit,
+  scene: Scene,
+  layer: LayerNode,
+  fit: FitData,
+  derived: DerivedData,
+  parent = IDENTITY,
+  maskType?: MaskType,
+): Path {
+  const context = `${scene.id}/layer:${layer.id}`
+  const transform = mul(parent, parseTransform(formatTransform(layer.transform)))
+  let silhouette = new ck.Path()
+
+  function combine(path: Path, matrix: number[], op: 'Union' | 'Intersect') {
+    const transformed = xform(ck, path, matrix)
+    const result = pathOp(ck, silhouette, transformed, op)
+    silhouette.delete()
+    transformed.delete()
+    silhouette = result
+  }
+
+  const shapes = maskType
+    ? layer.shapes.filter((shape) => shape.variant !== 'flat').map(glassGeometry)
+    : rimTargetShapes(layer)
+  if (maskType && layer.opacity === 0) return silhouette
+  const coverageMode: MaskType = maskType ?? 'alpha'
+  for (const shape of shapes) {
+    const raw = outlinePath(ck, resolveOutline(shape, derived, context), context)
+    const matrix = mul(transform, parseTransform(formatTransform(shape.transform)))
+    if (paintsCoverage(ck, fit, resolveGlassPaint(shape.fill, fit, context), coverageMode)) {
+      combine(raw, matrix, 'Union')
+    }
+    const stroke = shape.stroke
+    if (stroke && stroke.width > 0 && paintsCoverage(ck, fit, resolveGlassPaint(stroke.paint, fit, context), coverageMode)) {
+      const outline = raw.makeStroked(strokeOptions(ck, stroke))
+      if (!outline) throw new Error(`${context}: failed to outline stroke`)
+      combine(outline, matrix, 'Union')
+      outline.delete()
+    }
+    raw.delete()
+  }
   if (layer.clip) {
-    throw new Error(`${ctx}: derive.ts does not support clips on rim layers`)
+    const clip = outlinePath(ck, resolveOutline(layer.clip.shape, derived, context), context)
+    combine(clip, transform, 'Intersect')
+    clip.delete()
   }
   if (layer.mask) {
-    throw new Error(`${ctx}: derive.ts does not support masks on rim layers`)
+    const mask = layer.mask
+    const type = mask.maskType ?? 'luminance'
+    const coverage =
+      'layer' in mask
+        ? buildLayerSilhouette(ck, scene, findMaskLayer(scene, layer, mask.layer), fit, derived, transform, type)
+        : paintsCoverage(ck, fit, mask.shape.fill ?? '#000', type)
+          ? outlinePath(ck, resolveOutline(mask.shape, derived, context), context)
+          : new ck.Path()
+    combine(coverage, 'layer' in mask ? IDENTITY : transform, 'Intersect')
+    coverage.delete()
+    const bounds = outlinePath(ck, resolveOutline({ rect: mask.bounds }, derived, context), context)
+    combine(bounds, transform, 'Intersect')
+    bounds.delete()
   }
-  if (Array.isArray(layer.transform)) {
-    throw new Error(`${ctx}: derive.ts does not support multi-step transforms`)
-  }
-  let S = new ck.Path()
-  for (const shape of rimTargetShapes(layer)) {
-    const transformed = buildShapePath(ck, shape, layer.transform, ctx)
-    const union = ck.Path.MakeFromOp(S, transformed, ck.PathOp.Union)
-    if (!union) throw new Error(`${ctx}: silhouette union failed`)
-    S.delete()
-    transformed.delete()
-    S = union
-  }
-  return S
+  return silhouette
 }
 
 /** Divide the outside shade band across overlapping backdrop regions, from front to back. */
@@ -196,19 +245,8 @@ function parseArgs(argv: string[]) {
 
 async function main() {
   const { only } = parseArgs(process.argv.slice(2))
-  const dir = join(PLATFORMS_DIR, only)
-  const scenePath = join(dir, 'scene.ts')
-  if (!existsSync(scenePath)) throw new Error(`platforms/${only}/scene.ts not found`)
-
-  const scene = ((await import(pathToFileURL(scenePath).href)) as { default: Scene }).default
-  const fitPath = join(dir, 'fit.json')
-  const fit: FitData = existsSync(fitPath)
-    ? (JSON.parse(readFileSync(fitPath, 'utf8')) as FitData)
-    : {}
+  const { dir, scene, fit, derived: existing } = await loadSceneInputs(only)
   const derivedPath = join(dir, 'derived.json')
-  const existing: Partial<DerivedData> = existsSync(derivedPath)
-    ? (JSON.parse(readFileSync(derivedPath, 'utf8')) as Partial<DerivedData>)
-    : {}
 
   const ck = await initCanvasKitDirect()
   const rims: Record<string, DerivedRim> = {}
@@ -220,7 +258,7 @@ async function main() {
     const e = rimFit.e ?? d / 2
     const maxMiss = rimFit.maxMiss ?? 12
 
-    const S = buildLayerSilhouette(ck, only, item)
+    const S = buildLayerSilhouette(ck, scene, item, fit, existing)
     const { shade, light } = buildBands(ck, S, {
       name: `${only}/${item.id}`,
       d,
@@ -234,10 +272,12 @@ async function main() {
     if (regionIds.length) {
       const regionPaths = regionIds.map((regionId) => {
         const ref = findSceneShape(scene, regionId)
-        return {
-          id: regionId,
-          path: buildShapePath(ck, ref.shape, ref.transform, `${only}/${item.id}/backdrop:${regionId}`),
-        }
+        const context = `${only}/${item.id}/backdrop:${regionId}`
+        const raw = outlinePath(ck, resolveOutline(ref.shape, existing, context), context)
+        const matrix = parseTransform(formatTransform(ref.transform))
+        const path = xform(ck, raw, mul(matrix, parseTransform(formatTransform(ref.shape.transform))))
+        raw.delete()
+        return { id: regionId, path }
       })
       const partitioned = partitionShadeRegions(ck, shade, regionPaths)
       if (rimFit.shade !== null && !partitioned.base.isEmpty()) {
@@ -261,7 +301,15 @@ async function main() {
     }
 
     let lightLen = 0
-    if (rimFit.light !== null) {
+    if (Array.isArray(rimFit.light)) {
+      // Each imported pass has its own contour, which a paint list alone cannot recover.
+      const passes = existing.rims?.[item.id]?.light
+      if (!Array.isArray(passes) || passes.length !== rimFit.light.length) {
+        throw new Error(`${only}/${item.id}: missing fitted light band geometry`)
+      }
+      entry.light = passes
+      lightLen = passes.reduce((bytes, pass) => bytes + pass.d.length, 0)
+    } else if (rimFit.light !== null) {
       const lightEntry = toDerivedPath(ck, light, source, rimFit.compact)
       entry.light = lightEntry
       lightLen = lightEntry.d.length
@@ -282,7 +330,7 @@ async function main() {
   }
 
   const nextDerived: DerivedData = {
-    key: computeDerivedKey(scene, fit, DERIVER_VERSION),
+    key: computeDerivedKey(scene, fit, DERIVER_VERSION, existing),
     deriverVersion: DERIVER_VERSION,
     ...(Object.keys(rims).length ? { rims } : {}),
     ...(existing.paths ? { paths: existing.paths } : {}),

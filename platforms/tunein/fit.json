@@ -1,0 +1,16 @@
+{
+  "paints": {
+    "plate": {
+      "kind": "linear",
+      "x1": 0,
+      "y1": 3.28125,
+      "x2": 0,
+      "y2": 28.71875,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#23294B"],
+        [1, "#1B203E"]
+      ]
+    }
+  }
+}

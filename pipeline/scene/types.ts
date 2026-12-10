@@ -23,18 +23,40 @@ export type GradientStop =
   | readonly [number, string]
   | readonly [number, string, number]
 
-export type LinearGradientPaint = {
-  kind: 'linear'
+type GradientPaintFields = {
   id?: string
+  units?: 'userSpaceOnUse' | 'objectBoundingBox'
+  /** Element fill-opacity / stroke-opacity applied with this gradient (not part of the gradient def). */
+  opacity?: number
+}
+
+export type LinearGradientPaint = GradientPaintFields & {
+  kind: 'linear'
   x1: number
   y1: number
   x2: number
   y2: number
-  units?: 'userSpaceOnUse' | 'objectBoundingBox'
   stops: readonly GradientStop[]
-  /** Element fill-opacity / stroke-opacity applied with this gradient (not part of the gradient def). */
-  opacity?: number
 }
+
+/** A `<radialGradient>`; `transform` becomes its gradientTransform. */
+export type RadialGradientPaint = GradientPaintFields & {
+  kind: 'radial'
+  cx: number
+  cy: number
+  r: number
+  transform?: TransformSpec
+} & (
+  | {
+      stops: readonly GradientStop[]
+      stopsFrom?: never
+    }
+  | {
+      /** Fit paint name (with an explicit `id`) whose stops this gradient shares via href. */
+      stopsFrom: string
+      stops?: never
+    }
+)
 
 export type SolidPaint = {
   kind: 'solid'
@@ -42,7 +64,7 @@ export type SolidPaint = {
   opacity?: number
 }
 
-export type Paint = string | SolidPaint | LinearGradientPaint
+export type Paint = string | SolidPaint | LinearGradientPaint | RadialGradientPaint
 
 export type FitPaintRef = {
   fit: string
@@ -70,9 +92,14 @@ export type PathGeometry =
 /** A `<circle>` element: [cx, cy, r]. */
 export type CircleGeometry = { circle: readonly [cx: number, cy: number, radius: number] }
 
+/** An `<ellipse>` element: [cx, cy, rx, ry]. Chrome rasterizes it differently from arc paths. */
+export type EllipseGeometry = { ellipse: readonly [cx: number, cy: number, rx: number, ry: number] }
+
 export type ShapeStroke = {
   paint: PaintSource
   width: number
+  lineCap?: 'butt' | 'round' | 'square'
+  lineJoin?: 'miter' | 'round' | 'bevel'
 }
 
 type ArtworkPath = {
@@ -81,7 +108,12 @@ type ArtworkPath = {
   cutouts?: readonly { d: string; fill: string }[]
 }
 
-export type ShapeNode = (ArtworkPath | Exclude<PathGeometry, { d: string }> | CircleGeometry) & {
+export type ShapeNode = (
+  | ArtworkPath
+  | Exclude<PathGeometry, { d: string }>
+  | CircleGeometry
+  | EllipseGeometry
+) & {
   /** Optional semantic identifier (referenced by rim.shapes or rim.backdropRegions). */
   id?: string
   fill: VariantPaint
@@ -89,7 +121,11 @@ export type ShapeNode = (ArtworkPath | Exclude<PathGeometry, { d: string }> | Ci
   variant?: GeometryVariant
   /** Transform on the shape element itself (inside the layer/group transform). */
   transform?: TransformSpec
+  /** Replace the shape transform for flat, or remove it with null (emits data-flat-transform). */
+  flatTransform?: TransformSpec | null
   stroke?: ShapeStroke
+  /** Paints layered over `fill` on the same `d`: one shared path in defs, one `<use>` per paint. */
+  overlays?: readonly PaintSource[]
   /**
    * Flat-variant path data replacing `d` (emits data-flat-d). For glass
    * geometry refit to a Liquid Glass master while the flat keeps the drawn
@@ -100,7 +136,7 @@ export type ShapeNode = (ArtworkPath | Exclude<PathGeometry, { d: string }> | Ci
 
 export type ClipSpec = {
   id: string
-  shape: (PathGeometry | CircleGeometry) & { fillRule?: FillRule }
+  shape: (PathGeometry | CircleGeometry | EllipseGeometry) & { fillRule?: FillRule }
 }
 
 export type MaskSpec = {
@@ -147,6 +183,8 @@ export type LayerNode = {
   /** Optional group opacity applied to the layer's artwork (both variants). */
   opacity?: number
   transform?: TransformSpec
+  /** Apply shadow and fade inside `transform`, so their fit values are in layer units. */
+  localEffects?: boolean
   /** Artwork-local mask or clip, also applied before casting the shadow. */
   mask?: MaskSpec
   clip?: ClipSpec
@@ -165,8 +203,12 @@ export type MaskedGroupNode = {
   clip?: ClipSpec
   /** Apply a Gaussian blur filter from fit.groups[id].blur around the group's shapes. */
   blur?: boolean
-  shapes: readonly ShapeNode[]
-}
+  /** Artwork filter id in fit.filters, optionally selected per facet. */
+  filter?: string | { glass?: string; flat?: string }
+} & (
+  | { shapes: readonly ShapeNode[]; children?: never }
+  | { shapes?: never; children: readonly (ShapeNode | MaskedGroupNode)[] }
+)
 
 export type SceneItem = LayerNode | MaskedGroupNode
 
@@ -176,6 +218,8 @@ export type Scene = {
   note?: string
   plate: VariantPaint
   items: readonly SceneItem[]
+  /** Source item IDs for derived.paths. Defaults to the rim inputs. */
+  derivedPathInputs?: readonly string[]
 }
 
 // ───────────────────────── fit.json types ─────────────────────────
@@ -183,6 +227,7 @@ export type Scene = {
 export type DropShadowFit = {
   kind: 'drop'
   sigma: number
+  dx?: number
   dy: number
   color?: string
   opacity: number
@@ -219,6 +264,8 @@ export type FadeFit = {
   y1: number
   y2: number
   maskType?: 'alpha' | 'luminance'
+  /** userSpaceOnUse mask region and ramp rect [x, y, width, height] (default [0, 0, 32, 32]). */
+  bounds?: readonly [number, number, number, number]
   /** [offset, stopOpacity] pairs. */
   stops: readonly (readonly [number, number])[]
 }
@@ -230,6 +277,25 @@ export type BlurFit = {
   /** Filter color-interpolation-filters (default: unset, i.e. linearRGB). */
   colorInterpolation?: 'sRGB' | 'linearRGB'
 }
+
+/** Filters intrinsic to the artwork (e.g. Queue emboss, Tunestr Figma filters, JioSaavn halos). */
+export type ArtworkFilterFit =
+  | DropShadowFit
+  | {
+      kind: 'inset'
+      /** Bounding-box fractions [x, y, width, height]. */
+      bounds: readonly [number, number, number, number]
+      shadows: readonly { color: string; opacity?: number; sigma: number; dy: number }[]
+    }
+  | ({
+      /** User-space [x, y, width, height]. */
+      bounds: readonly [number, number, number, number]
+      offset: readonly [dx: number, dy: number]
+      opacity: number
+    } & (
+      | { kind: 'hardAlphaDrop'; sigma: number }
+      | { kind: 'hardAlphaHighlight' }
+    ))
 
 export type RimFit = {
   /** Band width in 32-unit viewBox coordinates (default 0.125 = 4 px of 1024). */
@@ -267,6 +333,7 @@ export type FitData = {
   paints?: Record<string, Paint>
   layers?: Record<string, LayerFit>
   groups?: Record<string, { blur: BlurFit }>
+  filters?: Record<string, ArtworkFilterFit>
 }
 
 // ───────────────────────── derived.json types ─────────────────────────

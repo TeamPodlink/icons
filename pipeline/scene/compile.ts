@@ -12,12 +12,12 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from '
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { compile } from './compiler.ts'
-import { computeDerivedKey, DERIVER_VERSION } from './key.ts'
+import { computeDerivedKey, computeDerivedPathKey, DERIVER_VERSION } from './key.ts'
 import type { DerivedData, DerivedPath, FitData, Scene } from './types.ts'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const PLATFORMS_DIR = join(ROOT, 'platforms')
-const KEY_STAMP_RE = /\bkey ([0-9a-f]{12,64})\b/i
+const KEY_STAMP_RE = /; key ([0-9a-f]{12,64})\)$/i
 
 function collectDerivedPaths(derived: DerivedData): Array<{ label: string; entry: DerivedPath }> {
   const out: Array<{ label: string; entry: DerivedPath }> = []
@@ -46,19 +46,26 @@ function collectDerivedPaths(derived: DerivedData): Array<{ label: string; entry
   return out
 }
 
-function findStaleStamps(id: string, derived: DerivedData, expectedKey: string): string[] {
-  const stale: string[] = []
+function findInvalidStamps(scene: Scene, derived: DerivedData, rimKey: string): string[] {
+  const pathKey = derived.paths ? computeDerivedPathKey(scene, derived, rimKey) : rimKey
+  const invalid: string[] = []
   for (const { label, entry } of collectDerivedPaths(derived)) {
-    const match = entry.source?.match(KEY_STAMP_RE)
-    if (!match) continue
+    const match = entry.source.match(KEY_STAMP_RE)
+    if (!match) {
+      if (/\(imported\b/.test(entry.source)) {
+        invalid.push(`${scene.id}: derived ${label} is missing its imported geometry key stamp`)
+      }
+      continue
+    }
+    const expectedKey = label.startsWith('paths.') ? pathKey : rimKey
     const stamp = match[1].toLowerCase()
     if (!expectedKey.startsWith(stamp)) {
-      stale.push(
-        `${id}: derived ${label} key stamp is stale (got ${match[1]}, expected ${expectedKey.slice(0, stamp.length)})`,
+      invalid.push(
+        `${scene.id}: derived ${label} key stamp is stale (got ${match[1]}, expected ${expectedKey.slice(0, stamp.length)})`,
       )
     }
   }
-  return stale
+  return invalid
 }
 
 function parseArgs(argv: string[]) {
@@ -131,9 +138,9 @@ async function main() {
 
   for (const id of ids) {
     const { dir, scene, fit, derived, hasDerived } = await loadSceneInputs(id)
-    const expectedKey = computeDerivedKey(scene, fit, DERIVER_VERSION)
+    const expectedKey = computeDerivedKey(scene, fit, DERIVER_VERSION, derived)
     const keyStale = hasDerived && (derived.key !== expectedKey || derived.deriverVersion !== DERIVER_VERSION)
-    const staleStamps = hasDerived ? findStaleStamps(id, derived, expectedKey) : []
+    const invalidStamps = hasDerived ? findInvalidStamps(scene, derived, expectedKey) : []
     const svg = compile(scene, fit, derived)
     const outPath = join(dir, 'icon.svg')
 
@@ -143,7 +150,7 @@ async function main() {
           `${id}: derived.json key is stale (got ${derived.key.slice(0, 12) || '<empty>'}, expected ${expectedKey.slice(0, 12)}) — run \`node pipeline/scene/derive.ts --only ${id}\``,
         )
       }
-      errors.push(...staleStamps)
+      errors.push(...invalidStamps)
       if (!existsSync(outPath)) {
         errors.push(`${id}: icon.svg is missing — run \`node pipeline/scene/compile.ts --only ${id}\``)
       } else {
@@ -160,7 +167,7 @@ async function main() {
           `warn: ${id}/derived.json key is stale (got ${derived.key.slice(0, 12)}, expected ${expectedKey.slice(0, 12)})`,
         )
       }
-      for (const s of staleStamps) console.warn(`warn: ${s}`)
+      for (const s of invalidStamps) console.warn(`warn: ${s}`)
       writeFileSync(outPath, svg)
       console.log(`compiled ${id} → platforms/${id}/icon.svg (${Buffer.byteLength(svg)} B)`)
     }

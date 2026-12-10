@@ -1,0 +1,32 @@
+{
+  "paints": {
+    "plate": {
+      "kind": "linear",
+      "x1": 0,
+      "y1": 2.5,
+      "x2": 0,
+      "y2": 27.5,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#0a0a0a"],
+        [1, "#000"]
+      ]
+    },
+    "glyph": {
+      "kind": "linear",
+      "x1": 0,
+      "y1": 1.53693,
+      "x2": 0,
+      "y2": 1060.48295,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#ffffff"],
+        [0.073, "#fafafa"],
+        [0.247, "#f9f9f9"],
+        [0.554, "#eaeaea"],
+        [0.925, "#cecece"],
+        [1, "#c9c9c9"]
+      ]
+    }
+  }
+}

@@ -1,0 +1,293 @@
+{
+  "paints": {
+    "plate": {
+      "kind": "linear",
+      "x1": 0,
+      "y1": 0,
+      "x2": 0,
+      "y2": 1,
+      "units": "objectBoundingBox",
+      "stops": [
+        [0, "#0078ff"],
+        [1, "#0069ff"]
+      ]
+    },
+    "edge": {
+      "kind": "linear",
+      "x1": 0,
+      "y1": 120,
+      "x2": 0,
+      "y2": 548.879,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#a0ccff"],
+        [1, "#73b3ff"]
+      ]
+    },
+    "light1Right": {
+      "kind": "radial",
+      "id": "bluesky-light-1-right",
+      "cx": 0,
+      "cy": 0,
+      "r": 1,
+      "transform": {
+        "matrix": [10.237, -210.649, 189.943, 9.23, 720.48, 396.943]
+      },
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#fefeff", 0.9946],
+        [0.3563, "#fefeff", 0.9894],
+        [0.4016, "#fefeff", 0.9827],
+        [0.4469, "#fefeff", 0.9697],
+        [0.4921, "#fefeff", 0.9465],
+        [0.5374, "#fefeff", 0.9075],
+        [0.5826, "#fefeff", 0.8466],
+        [0.6279, "#fefeff", 0.758],
+        [0.6732, "#fefeff", 0.6395],
+        [0.7184, "#fefeff", 0.4961],
+        [0.7637, "#fefeff", 0.3426],
+        [0.809, "#fefeff", 0.2022],
+        [0.8542, "#fefeff", 0.0968],
+        [0.8995, "#fefeff", 0.0352],
+        [0.9447, "#fefeff", 0.009],
+        [0.99, "#fefeff", 0.0015],
+        [1, "#fefeff", 0]
+      ]
+    },
+    "light1Left": {
+      "kind": "radial",
+      "id": "bluesky-light-1-left",
+      "cx": 0,
+      "cy": 0,
+      "r": 1,
+      "transform": {
+        "matrix": [-10.237, -210.649, -189.943, 9.23, 303.02, 396.943]
+      },
+      "units": "userSpaceOnUse",
+      "stopsFrom": "light1Right"
+    },
+    "light2Right": {
+      "kind": "radial",
+      "id": "bluesky-light-2-right",
+      "cx": 0,
+      "cy": 0,
+      "r": 1,
+      "transform": {
+        "matrix": [-115.731, -225.347, 141.471, -72.655, 610.035, 651.156]
+      },
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#fefeff", 0.998],
+        [0.2411, "#fefeff", 0.9466],
+        [0.2782, "#fefeff", 0.9153],
+        [0.3153, "#fefeff", 0.8737],
+        [0.3524, "#fefeff", 0.8213],
+        [0.3895, "#fefeff", 0.7582],
+        [0.4266, "#fefeff", 0.6856],
+        [0.4637, "#fefeff", 0.6053],
+        [0.5008, "#fefeff", 0.5203],
+        [0.5379, "#fefeff", 0.4341],
+        [0.575, "#fefeff", 0.3504],
+        [0.6121, "#fefeff", 0.2727],
+        [0.6492, "#fefeff", 0.204],
+        [0.6863, "#fefeff", 0.1461],
+        [0.7234, "#fefeff", 0.0998],
+        [0.7605, "#fefeff", 0.0648],
+        [1, "#fefeff", 0]
+      ]
+    },
+    "light2Left": {
+      "kind": "radial",
+      "id": "bluesky-light-2-left",
+      "cx": 0,
+      "cy": 0,
+      "r": 1,
+      "transform": {
+        "matrix": [115.731, -225.347, -141.471, -72.655, 413.465, 651.156]
+      },
+      "units": "userSpaceOnUse",
+      "stopsFrom": "light2Right"
+    },
+    "light3Right": {
+      "kind": "radial",
+      "id": "bluesky-light-3-right",
+      "cx": 0,
+      "cy": 0,
+      "r": 1,
+      "transform": {
+        "matrix": [194.23, -187.735, 104.019, 107.617, 608.457, 495.54]
+      },
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#fefeff", 0.9818],
+        [0.3213, "#fefeff", 0.9683],
+        [0.3691, "#fefeff", 0.9531],
+        [0.4169, "#fefeff", 0.9267],
+        [0.4646, "#fefeff", 0.8842],
+        [0.5124, "#fefeff", 0.8209],
+        [0.5601, "#fefeff", 0.7333],
+        [0.6079, "#fefeff", 0.6217],
+        [0.6557, "#fefeff", 0.4915],
+        [0.7034, "#fefeff", 0.355],
+        [0.7512, "#fefeff", 0.2284],
+        [0.799, "#fefeff", 0.1271],
+        [0.8467, "#fefeff", 0.059],
+        [0.8945, "#fefeff", 0.022],
+        [0.9422, "#fefeff", 0.0063],
+        [0.99, "#fefeff", 0.0013],
+        [1, "#fefeff", 0]
+      ]
+    },
+    "light3Left": {
+      "kind": "radial",
+      "id": "bluesky-light-3-left",
+      "cx": 0,
+      "cy": 0,
+      "r": 1,
+      "transform": {
+        "matrix": [-194.23, -187.735, -104.019, 107.617, 415.043, 495.54]
+      },
+      "units": "userSpaceOnUse",
+      "stopsFrom": "light3Right"
+    },
+    "light4Right": {
+      "kind": "radial",
+      "id": "bluesky-light-4-right",
+      "cx": 0,
+      "cy": 0,
+      "r": 1,
+      "transform": {
+        "matrix": [161.455, -120.843, 87.513, 116.924, 690.309, 680.549]
+      },
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#fefeff", 0.998],
+        [0.2719, "#fefeff", 0.9637],
+        [0.3137, "#fefeff", 0.9375],
+        [0.3555, "#fefeff", 0.8993],
+        [0.3973, "#fefeff", 0.8473],
+        [0.4392, "#fefeff", 0.7804],
+        [0.481, "#fefeff", 0.699],
+        [0.5228, "#fefeff", 0.6053],
+        [0.5647, "#fefeff", 0.5036],
+        [0.6065, "#fefeff", 0.3998],
+        [0.6483, "#fefeff", 0.3006],
+        [0.6901, "#fefeff", 0.2123],
+        [0.732, "#fefeff", 0.1397],
+        [0.7738, "#fefeff", 0.0848],
+        [0.8156, "#fefeff", 0.0471],
+        [0.8574, "#fefeff", 0.0236],
+        [1, "#fefeff", 0]
+      ]
+    },
+    "light4Left": {
+      "kind": "radial",
+      "id": "bluesky-light-4-left",
+      "cx": 0,
+      "cy": 0,
+      "r": 1,
+      "transform": {
+        "matrix": [-161.455, -120.843, -87.513, 116.924, 333.191, 680.549]
+      },
+      "units": "userSpaceOnUse",
+      "stopsFrom": "light4Right"
+    },
+    "light5Right": {
+      "kind": "radial",
+      "id": "bluesky-light-5-right",
+      "cx": 0,
+      "cy": 0,
+      "r": 1,
+      "transform": {
+        "matrix": [-11.892, -281.488, 146.253, -6.179, 622.557, 577.288]
+      },
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#fefeff", 0.4629],
+        [0.3774, "#fefeff", 0.4619],
+        [0.4211, "#fefeff", 0.4603],
+        [0.4649, "#fefeff", 0.457],
+        [0.5087, "#fefeff", 0.4507],
+        [0.5524, "#fefeff", 0.4391],
+        [0.5962, "#fefeff", 0.4193],
+        [0.6399, "#fefeff", 0.3876],
+        [0.6837, "#fefeff", 0.3409],
+        [0.7275, "#fefeff", 0.278],
+        [0.7712, "#fefeff", 0.203],
+        [0.815, "#fefeff", 0.1263],
+        [0.8587, "#fefeff", 0.0628],
+        [0.9025, "#fefeff", 0.0229],
+        [0.9462, "#fefeff", 0.0055],
+        [0.99, "#fefeff", 0.0007],
+        [1, "#fefeff", 0]
+      ]
+    },
+    "light5Left": {
+      "kind": "radial",
+      "id": "bluesky-light-5-left",
+      "cx": 0,
+      "cy": 0,
+      "r": 1,
+      "transform": {
+        "matrix": [11.892, -281.488, -146.253, -6.179, 400.943, 577.288]
+      },
+      "units": "userSpaceOnUse",
+      "stopsFrom": "light5Right"
+    },
+    "light6Right": {
+      "kind": "radial",
+      "id": "bluesky-light-6-right",
+      "cx": 0,
+      "cy": 0,
+      "r": 1,
+      "transform": {
+        "matrix": [35.656, -222.049, 149.693, 24.037, 780.308, 264.564]
+      },
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#fefeff", 0.9911],
+        [0.2773, "#fefeff", 0.9597],
+        [0.32, "#fefeff", 0.9347],
+        [0.3626, "#fefeff", 0.8976],
+        [0.4053, "#fefeff", 0.8462],
+        [0.4479, "#fefeff", 0.7792],
+        [0.4906, "#fefeff", 0.6967],
+        [0.5333, "#fefeff", 0.6011],
+        [0.5759, "#fefeff", 0.4968],
+        [0.6186, "#fefeff", 0.3902],
+        [0.6612, "#fefeff", 0.2887],
+        [0.7039, "#fefeff", 0.1994],
+        [0.7466, "#fefeff", 0.1272],
+        [0.7892, "#fefeff", 0.0742],
+        [0.8319, "#fefeff", 0.0391],
+        [0.8745, "#fefeff", 0.0184],
+        [1, "#fefeff", 0]
+      ]
+    },
+    "light6Left": {
+      "kind": "radial",
+      "id": "bluesky-light-6-left",
+      "cx": 0,
+      "cy": 0,
+      "r": 1,
+      "transform": {
+        "matrix": [-35.656, -222.049, -149.693, 24.037, 243.192, 264.564]
+      },
+      "units": "userSpaceOnUse",
+      "stopsFrom": "light6Right"
+    }
+  },
+  "layers": {
+    "outline": {
+      "shadow": {
+        "kind": "drop",
+        "sigma": 48.3,
+        "dy": 46.4,
+        "color": "#001953",
+        "opacity": 0.457,
+        "bounds": [0, 0, 1024, 1024],
+        "colorInterpolation": "sRGB"
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "layers": {
+    "petals": {
+      "shadow": {
+        "kind": "drop",
+        "sigma": 0.75,
+        "dy": 1.125,
+        "color": "#000",
+        "opacity": 0.095
+      }
+    }
+  }
+}

@@ -1,0 +1,443 @@
+{
+  "paints": {
+    "seamDark": {
+      "kind": "linear",
+      "x1": 23.128,
+      "y1": 19.632,
+      "x2": 21.142,
+      "y2": 22.128,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#3761D3"],
+        [1, "#3F68D6"]
+      ]
+    },
+    "sweep0": {
+      "kind": "linear",
+      "x1": 21.142,
+      "y1": 22.128,
+      "x2": 20,
+      "y2": 22.928,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#3F68D6"],
+        [1, "#436BD7"]
+      ]
+    },
+    "sweep1": {
+      "kind": "linear",
+      "x1": 20,
+      "y1": 22.928,
+      "x2": 18.736,
+      "y2": 23.518,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#436BD7"],
+        [1, "#476ED8"]
+      ]
+    },
+    "sweep2": {
+      "kind": "linear",
+      "x1": 18.736,
+      "y1": 23.518,
+      "x2": 17.389,
+      "y2": 23.878,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#476ED8"],
+        [1, "#4A71D9"]
+      ]
+    },
+    "sweep3": {
+      "kind": "linear",
+      "x1": 17.389,
+      "y1": 23.878,
+      "x2": 16,
+      "y2": 24,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#4A71D9"],
+        [1, "#4E74DA"]
+      ]
+    },
+    "sweep4": {
+      "kind": "linear",
+      "x1": 16,
+      "y1": 24,
+      "x2": 14.611,
+      "y2": 23.878,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#4E74DA"],
+        [1, "#5277DB"]
+      ]
+    },
+    "sweep5": {
+      "kind": "linear",
+      "x1": 14.611,
+      "y1": 23.878,
+      "x2": 13.264,
+      "y2": 23.518,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#5277DB"],
+        [1, "#557ADC"]
+      ]
+    },
+    "sweep6": {
+      "kind": "linear",
+      "x1": 13.264,
+      "y1": 23.518,
+      "x2": 12,
+      "y2": 22.928,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#557ADC"],
+        [1, "#597DDE"]
+      ]
+    },
+    "sweep7": {
+      "kind": "linear",
+      "x1": 12,
+      "y1": 22.928,
+      "x2": 10.858,
+      "y2": 22.128,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#597DDE"],
+        [1, "#5D80DF"]
+      ]
+    },
+    "sweep8": {
+      "kind": "linear",
+      "x1": 10.858,
+      "y1": 22.128,
+      "x2": 9.872,
+      "y2": 21.142,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#5D80DF"],
+        [1, "#6083E0"]
+      ]
+    },
+    "sweep9": {
+      "kind": "linear",
+      "x1": 9.872,
+      "y1": 21.142,
+      "x2": 9.072,
+      "y2": 20,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#6083E0"],
+        [1, "#6486E1"]
+      ]
+    },
+    "sweep10": {
+      "kind": "linear",
+      "x1": 9.072,
+      "y1": 20,
+      "x2": 8.482,
+      "y2": 18.736,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#6486E1"],
+        [1, "#6889E2"]
+      ]
+    },
+    "sweep11": {
+      "kind": "linear",
+      "x1": 8.482,
+      "y1": 18.736,
+      "x2": 8.122,
+      "y2": 17.389,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#6889E2"],
+        [1, "#6B8CE3"]
+      ]
+    },
+    "sweep12": {
+      "kind": "linear",
+      "x1": 8.122,
+      "y1": 17.389,
+      "x2": 8,
+      "y2": 16,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#6B8CE3"],
+        [1, "#6F8EE4"]
+      ]
+    },
+    "sweep13": {
+      "kind": "linear",
+      "x1": 8,
+      "y1": 16,
+      "x2": 8.122,
+      "y2": 14.611,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#6F8EE4"],
+        [1, "#7391E6"]
+      ]
+    },
+    "sweep14": {
+      "kind": "linear",
+      "x1": 8.122,
+      "y1": 14.611,
+      "x2": 8.482,
+      "y2": 13.264,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#7391E6"],
+        [1, "#7694E7"]
+      ]
+    },
+    "sweep15": {
+      "kind": "linear",
+      "x1": 8.482,
+      "y1": 13.264,
+      "x2": 9.072,
+      "y2": 12,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#7694E7"],
+        [1, "#7A97E8"]
+      ]
+    },
+    "sweep16": {
+      "kind": "linear",
+      "x1": 9.072,
+      "y1": 12,
+      "x2": 9.872,
+      "y2": 10.858,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#7A97E8"],
+        [1, "#7E9AE9"]
+      ]
+    },
+    "sweep17": {
+      "kind": "linear",
+      "x1": 9.872,
+      "y1": 10.858,
+      "x2": 10.858,
+      "y2": 9.872,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#7E9AE9"],
+        [1, "#819DEA"]
+      ]
+    },
+    "sweep18": {
+      "kind": "linear",
+      "x1": 10.858,
+      "y1": 9.872,
+      "x2": 12,
+      "y2": 9.072,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#819DEA"],
+        [1, "#85A0EB"]
+      ]
+    },
+    "sweep19": {
+      "kind": "linear",
+      "x1": 12,
+      "y1": 9.072,
+      "x2": 13.264,
+      "y2": 8.482,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#85A0EB"],
+        [1, "#89A3EC"]
+      ]
+    },
+    "sweep20": {
+      "kind": "linear",
+      "x1": 13.264,
+      "y1": 8.482,
+      "x2": 14.611,
+      "y2": 8.122,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#89A3EC"],
+        [1, "#8CA6EE"]
+      ]
+    },
+    "sweep21": {
+      "kind": "linear",
+      "x1": 14.611,
+      "y1": 8.122,
+      "x2": 16,
+      "y2": 8,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#8CA6EE"],
+        [1, "#90A9EF"]
+      ]
+    },
+    "sweep22": {
+      "kind": "linear",
+      "x1": 16,
+      "y1": 8,
+      "x2": 17.389,
+      "y2": 8.122,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#90A9EF"],
+        [1, "#94ACF0"]
+      ]
+    },
+    "sweep23": {
+      "kind": "linear",
+      "x1": 17.389,
+      "y1": 8.122,
+      "x2": 18.736,
+      "y2": 8.482,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#94ACF0"],
+        [1, "#97AFF1"]
+      ]
+    },
+    "sweep24": {
+      "kind": "linear",
+      "x1": 18.736,
+      "y1": 8.482,
+      "x2": 20,
+      "y2": 9.072,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#97AFF1"],
+        [1, "#9BB2F2"]
+      ]
+    },
+    "sweep25": {
+      "kind": "linear",
+      "x1": 20,
+      "y1": 9.072,
+      "x2": 21.142,
+      "y2": 9.872,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#9BB2F2"],
+        [1, "#9FB5F3"]
+      ]
+    },
+    "sweep26": {
+      "kind": "linear",
+      "x1": 21.142,
+      "y1": 9.872,
+      "x2": 22.128,
+      "y2": 10.858,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#9FB5F3"],
+        [1, "#A2B8F4"]
+      ]
+    },
+    "sweep27": {
+      "kind": "linear",
+      "x1": 22.128,
+      "y1": 10.858,
+      "x2": 22.928,
+      "y2": 12,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#A2B8F4"],
+        [1, "#A6BBF6"]
+      ]
+    },
+    "sweep28": {
+      "kind": "linear",
+      "x1": 22.928,
+      "y1": 12,
+      "x2": 23.518,
+      "y2": 13.264,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#A6BBF6"],
+        [1, "#AABEF7"]
+      ]
+    },
+    "sweep29": {
+      "kind": "linear",
+      "x1": 23.518,
+      "y1": 13.264,
+      "x2": 23.878,
+      "y2": 14.611,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#AABEF7"],
+        [1, "#ADC1F8"]
+      ]
+    },
+    "sweep30": {
+      "kind": "linear",
+      "x1": 23.878,
+      "y1": 14.611,
+      "x2": 24,
+      "y2": 16,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#ADC1F8"],
+        [1, "#B1C4F9"]
+      ]
+    },
+    "sweep31": {
+      "kind": "linear",
+      "x1": 24,
+      "y1": 16,
+      "x2": 23.878,
+      "y2": 17.389,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#B1C4F9"],
+        [1, "#B5C7FA"]
+      ]
+    },
+    "seamLight": {
+      "kind": "linear",
+      "x1": 23.878,
+      "y1": 17.389,
+      "x2": 23.128,
+      "y2": 19.632,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#B5C7FA"],
+        [1, "#BBCCFC"]
+      ]
+    }
+  },
+  "filters": {
+    "is": {
+      "kind": "inset",
+      "bounds": [-0.2, -0.2, 1.4, 1.4],
+      "shadows": [
+        {
+          "color": "#000",
+          "opacity": 0.2,
+          "sigma": 0.3,
+          "dy": 0.3
+        }
+      ]
+    },
+    "pe": {
+      "kind": "inset",
+      "bounds": [-0.2, -0.2, 1.4, 1.4],
+      "shadows": [
+        {
+          "color": "#fff",
+          "sigma": 0.15,
+          "dy": 0.3
+        },
+        {
+          "color": "#000",
+          "opacity": 0.1,
+          "sigma": 0.3,
+          "dy": -0.4
+        }
+      ]
+    }
+  }
+}

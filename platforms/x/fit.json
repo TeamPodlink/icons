@@ -1,0 +1,17 @@
+{
+  "paints": {
+    "mark": {
+      "kind": "linear",
+      "x1": 16,
+      "y1": 6.625,
+      "x2": 16,
+      "y2": 25.375,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#fbfbfb"],
+        [0.5, "#ededed"],
+        [1, "#d9d9d9"]
+      ]
+    }
+  }
+}

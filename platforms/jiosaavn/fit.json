@@ -1,0 +1,22 @@
+{
+  "filters": {
+    "jiosaavn-baked-shadow": {
+      "kind": "drop",
+      "sigma": 1.875,
+      "dx": -1.25,
+      "dy": -1.5625,
+      "color": "#000",
+      "opacity": 0.3822,
+      "bounds": [-16, -16, 64, 64]
+    },
+    "jiosaavn-baked-glow": {
+      "kind": "drop",
+      "sigma": 3.75,
+      "dx": 1.875,
+      "dy": 1.875,
+      "color": "rgb(30,204,175)",
+      "opacity": 0.2606,
+      "bounds": [-16, -16, 64, 64]
+    }
+  }
+}
