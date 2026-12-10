@@ -27,6 +27,7 @@ since; see the [CHANGELOG](../packages/icons/CHANGELOG.md).
 | [membership-platform-icons.md](membership-platform-icons.md) | 1.0.0 | supercast, memberful, supportingcast |
 | [fediverse-icon.md](fediverse-icon.md) | 1.0.0 | fediverse |
 | [tripod-icon.md](tripod-icon.md) | 1.0.0 | tripod |
+| [wherever-icon.md](wherever-icon.md) | 1.0.0 | wherever |
 
 The October 2026 consumer-service additions are recorded in
 [pipeline/platform-additions-2026-10/](../pipeline/platform-additions-2026-10/README.md).

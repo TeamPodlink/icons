@@ -232,6 +232,13 @@ of each owner and falls outside the package's MIT code license.
 See docs/podcast-platform-icons.md for source URLs, SHA-256 hashes, and
 comparisons with the distributed artwork.
 
+## Wherever.Audio
+
+The mark belongs to Bitknits LLC and is reproduced to identify Wherever.Audio.
+Its geometry comes from the developer's published vector and its cyan palette
+from the iPhone app. See the [logo guidelines](https://docs.wherever.audio/developers.html#logo)
+and `docs/wherever-icon.md` for provenance.
+
 ## Subscribe on Android
 
 Google created the 3D Android head used in the glass variant and shares it

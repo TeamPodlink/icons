@@ -1,0 +1,30 @@
+{
+  "name": "Wherever.Audio",
+  "active": true,
+  "categories": [
+    "podcasts"
+  ],
+  "url": "https://wherever.audio",
+  "guidelinesUrl": "https://docs.wherever.audio/developers.html#logo",
+  "aliases": [
+    "whereveraudio"
+  ],
+  "flatSource": "official",
+  "added": "2026-12-10",
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "wherever",
+        "title": "Wherever.Audio",
+        "variant": null,
+        "file": "Wherever.icon",
+        "source": "flat-svg-split",
+        "appStoreId": 6756679221,
+        "hasDark": true,
+        "renderHash": "b1a3598103ec",
+        "recipe": true,
+        "rmse": 2.65
+      }
+    ]
+  }
+}
