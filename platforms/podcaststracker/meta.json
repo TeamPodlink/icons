@@ -17,9 +17,9 @@
         "source": "flat-svg-split",
         "appStoreId": 1450382384,
         "playStoreId": "com.jonathanantoine.Podcasts",
-        "renderHash": "694747a1ebef",
+        "renderHash": "0d11a3ba3410",
         "recipe": true,
-        "rmse": 2.81
+        "rmse": 2.98
       }
     ]
   }

@@ -11008,6 +11008,26 @@ adopted 512 recipe before → after.
 - **Patreon**: the P darkens toward a grey foot on black. 0.5 and above read as a grey blob, so 0.4 is the ceiling. The bundle fill lifts #F8F8F8 → #FFF to keep the top white. The glass SVG keeps its fitted vertical gradient (#fdfdfd → #a3a3a3, was #f7f7f7 → #d7d7d7), not a fade. Glass SVG 1.20 → 1.57, no translucent edge; recipe 1.92 → 1.86.
 - **Player FM**: the lower ring turns pink. A white translucent edge (σ 0.15, dy 0.28, opacity 0.12) gains 0.02. Glass SVG 1.67 → 2.07; recipe 3.97 → 3.20.
 
+**Stronger translucency on Podcast App, Podcasts Tracker, Podimo, Radio Thmanyah, and RSS (2026-12-10).**
+These five already had glass layers with specular on. Podcasts Tracker's
+translucency was off; the other four carried 0.235–0.28, fitted to match
+store PNGs that do not use Liquid Glass. RSS is the generic feed mark with
+no app. All five now carry 0.4, so their store scores rise by design and
+audits should keep these settings. The sweep (0–0.8) held every mark at
+64 px through 0.6; the white marks need no fill lift, and shadows and
+rims are unchanged in the bundles. Each glass SVG's fade is the
+`material-flat.mjs measure` weight curve at ×1.0 (×0.96 for Podcast App and
+Podcasts Tracker, a tie), not the ×0.6–0.7 deficit of earlier fits. All 15
+flat static SVGs are pixel-identical at 512 px. Scores: glass SVG vs
+master, central RGB RMSE at 256 px, before → after the change (the old SVG
+against the new render reads 7.6–10.1); recipes are the adopted 512 bakes.
+
+- **Podcast App:** 0.235 → 0.4; the lower cradle blues. The rim light drops to 0.8 opacity (2.14 → 2.02). Glass SVG 1.86 → 2.02, no translucent edge; recipe 2.86 → 3.01.
+- **Podcasts Tracker:** off → 0.4; the tower's base takes on the plate and the long shadow's edge shows through it. Gains a fade and the only translucent edge of the five (1.62 → 1.53); the imported rim is kept. Glass SVG 1.22 → 1.53; recipe 2.81 → 2.98.
+- **Podimo:** 0.25 → 0.4; the dot and arc feet turn lavender. The shadow takes `knockout` (2.17 → 1.77). Glass SVG 1.65 → 1.77, no translucent edge; recipe 3.43 → 2.96.
+- **Radio Thmanyah:** 0.28 → 0.4; the feet turn pink. The shadow takes `knockout` (2.15 → 1.71). Glass SVG 1.68 → 1.71, no translucent edge; recipe 3.00 → 1.94.
+- **RSS:** 0.25 → 0.4; the dot and arc feet turn peach over the diagonal plate. The imported rim is kept. Glass SVG 2.68 → 2.88, no translucent edge; recipe 4.91 → 3.28 (glass gradient).
+
 ### Eight refreshed App Store matches (2026-12-09)
 
 Discord `357.0` (build `125982`) and Snipd `4.3.31` (build `4331`)
