@@ -6,6 +6,7 @@ const BLUE = "M23.219 24.844H8.812c-1.096 0-1.987-.813-1.987-1.813V9.91c0-1.622 
 
 export default {
   id: 'moonfm',
+  derivedPathInputs: ['mark'],
   note: 'Moon FM Liquid Glass Default stack: white underlay, pink and blue triangles; plate gradient fitted to glass (flat: the developer’s 255 → 236 gradient); glass material, seam shade and rims imported from the hand-fitted icon.svg.',
   plate: {
     glass: fitPaint('plate', 'moonfm-plate'),
