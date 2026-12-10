@@ -67,7 +67,7 @@ Resources           /resources           A-Z`}</Code>
       <Section title="Hotlinking">
         <P>
           The fastest correct Liquid Glass embed is{" "}
-          <strong>Liquid Glass embed HTML</strong> in an icon's Copy menu
+          <strong>Embed HTML</strong> in an icon's Copy menu, with Liquid Glass selected
           (or a card's right-click menu). You get a complete{" "}
           <code>&lt;picture&gt;</code>{" "}
           element with AVIF and WebP sources at 1x and 2x for a 64px icon,

@@ -4,7 +4,8 @@
 // Liquid Glass rasters are offered only with Liquid Glass selected.
 // SVG actions serve the superellipse SVG (the only shape the site
 // offers; @podlink/icons ships all three). Liquid Glass actions use the
-// Default rendition, with nested submenus for AVIF and WebP sizes.
+// Default rendition, listed beside the SVG, with size submenus for AVIF
+// and WebP.
 
 import {
   CodeXml,
@@ -15,7 +16,6 @@ import {
   Image as ImageIcon,
 } from "lucide-react";
 import type { ContextMenuItem } from "@/components/context-menu";
-import { MaterialsIcon } from "@/components/materials-icon";
 import {
   copyImage,
   copySvg,
@@ -73,12 +73,12 @@ export function copyItemsFor(platform: Platform, variants: IconVariant[]): Conte
     ...(bundle
       ? [
           {
-            label: "Liquid Glass PNG",
+            label: "PNG",
             icon: ImageIcon,
             onSelect: () => copyImage(assetPath(bundle.slug), `${bundle.title} — 1024px PNG`),
           },
           {
-            label: "Liquid Glass embed HTML",
+            label: "Embed HTML",
             icon: CodeXml,
             onSelect: () => copyText(embedHtml(bundle), `${bundle.title} — <picture> embed`),
           },
@@ -104,18 +104,12 @@ export function downloadItemsFor(platform: Platform, variants: IconVariant[]): C
     ...(bundle
       ? [
           {
-            label: "Liquid Glass",
-            icon: MaterialsIcon,
-            children: [
-              {
-                label: "PNG 1024",
-                icon: ImageIcon,
-                onSelect: () => downloadAsset(assetPath(bundle.slug), `${bundle.slug}.png`),
-              },
-              { label: "AVIF", icon: FileImage, children: sizeRows(bundle, "avif") },
-              { label: "WebP", icon: FileImage, children: sizeRows(bundle, "webp") },
-            ],
+            label: "PNG 1024",
+            icon: ImageIcon,
+            onSelect: () => downloadAsset(assetPath(bundle.slug), `${bundle.slug}.png`),
           },
+          { label: "AVIF", icon: FileImage, children: sizeRows(bundle, "avif") },
+          { label: "WebP", icon: FileImage, children: sizeRows(bundle, "webp") },
         ]
       : []),
   ];
