@@ -25,6 +25,7 @@ since; see the [CHANGELOG](../packages/icons/CHANGELOG.md).
 | [npr-bbcsounds-icons.md](npr-bbcsounds-icons.md) | 0.6.0 | npr, bbcsounds |
 | [podcast-platform-icons.md](podcast-platform-icons.md) | 1.0.0 | podlink, soundcarrot, podcaststracker |
 | [membership-platform-icons.md](membership-platform-icons.md) | 1.0.0 | supercast, memberful, supportingcast |
+| [tripod-icon.md](tripod-icon.md) | Unreleased | tripod |
 
 The October 2026 consumer-service additions are recorded in
 [pipeline/platform-additions-2026-10/](../pipeline/platform-additions-2026-10/README.md).

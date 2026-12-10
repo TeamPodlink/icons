@@ -8,6 +8,7 @@
 
 ### Added
 
+- Add Tripod (`tripod`) to the core, React, and static icon exports.
 - Add the `PlatformDeprecation` type and `Platform.deprecated`: a deprecated platform is `active: false` and carries `deprecated: { since, reason }`. Its ID keeps resolving until the next major release.
 - Add `rootFill` and `shapeVariants` to `IconData`.
 - Goodpods, Playapod and Buy Me a Coffee round their coordinates (14.2 → 11.0, 8.0 → 6.3, 8.9 → 7.7 KB) with no visible change (render RMSE ≤ 0.26).

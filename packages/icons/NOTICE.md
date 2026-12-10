@@ -78,6 +78,11 @@ The layered artwork belongs to the respective app owners and is reproduced
 for identification. See `docs/social-platform-icons.md` for the App Store IDs,
 package dates, and layer descriptions.
 
+Tripod uses Ben McCarthy's primary iPhone icon from Tripod 2026.8, retrieved
+2026-12-10. Both variants use vector contours fitted to the shipped layers.
+The artwork belongs to Ben McCarthy and is reproduced for identification.
+See `docs/tripod-icon.md` for provenance and measurements.
+
 ## Discord, Reddit, WhatsApp and supporter services
 
 The following official vectors were retrieved 2026-10-25 and uniformly scaled
