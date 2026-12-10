@@ -10974,6 +10974,20 @@ recipe, the adopted 512 lightmap (was 1.98–2.82 before glass).
 - **Podcast Index**: neutral 0.5 on white, 0.5 translucency (0.4 barely showed on white), which turns the stem foot pink. The glass SVG paint gains a little blue low down (#f00 → #ff0010), as ictool's blend raises blue before green. Glass SVG 2.30, no translucent edge; recipe 3.55.
 - **Podurama**: the earlier artwork kept. The diagonal plate cannot be a fill (fills run top to bottom), so it stays a non-glass layer in its own group under the glass glyph group; the glass does not stack on the plate's shading. The stroked arcs need an explicit `fill="none"`, or the glass fills their chords. Neutral 0.5, 0.4 translucency. Glass SVG 2.41 with the translucent edge (2.46 without); recipe 2.64 (glass gradient).
 
+**More translucency on RSSRadio, SiriusXM, TIDAL, YouTube, and YouTube Music (2026-12-10).**
+All five ship PNG icons on iOS, so the glass is ours. Their bundles already
+had translucency at the store-matched 0.215–0.3, which barely shows. Swept
+at 0–0.8; RSSRadio, SiriusXM and TIDAL were legible at 64 px through 0.6
+and move to 0.4, the batch norm. No fill changes: the marks are white, so
+the top cannot be brightened and the lower tint is the plate's. Plain
+static SVGs are byte-identical. Scores: glass SVG vs its own master,
+central RGB RMSE at 256 px; recipe, the adopted 512 lightmap.
+
+- **RSSRadio** 0.24 → 0.4: the dot and lower arcs warm to peach. The glass paint ramp is resampled from the new master (foot #ffe7df → #ffc3b4), which edged out a fade over a white paint (2.79 vs 2.81); shadow 0.079 → 0.12 and a translucent edge (2.26 → 2.23). Imported rim kept. Glass SVG 2.67 → 2.23; recipe 3.17 → 3.29.
+- **SiriusXM** 0.3 → 0.4: the lower S turns lavender. Fade refitted to the measured weights (foot 0.807 → 0.682); shadow `knockout` (2.11 → 1.92); no translucent edge (no candidate gained). Imported rim kept. Glass SVG 1.89 → 1.92; recipe 4.29 → 3.72.
+- **TIDAL** 0.25 → 0.4: the bottom diamond greys toward the black plate. Fade refitted (foot 0.863 → 0.687) and a translucent edge (1.45 → 1.34). Glass SVG 0.95 → 1.34; recipe 3.20 → 2.71.
+- **YouTube** stays at 0.215 and **YouTube Music** at 0.28. On a white plate translucency can only pink the red: the base of the mark goes from about (255, 35, 77) to (255, 87, 119) at 0.4. No fill can offset that, because green and blue would have to drop below zero. Unchanged.
+
 ### Eight refreshed App Store matches (2026-12-09)
 
 Discord `357.0` (build `125982`) and Snipd `4.3.31` (build `4331`)

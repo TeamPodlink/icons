@@ -90,7 +90,7 @@ export default {
           fill: '#fff',
         },
       ],
-      effects: { shadow: true, rim: true },
+      effects: { shadow: true, rim: true, translucentEdge: true },
     },
   ],
 } satisfies Scene
