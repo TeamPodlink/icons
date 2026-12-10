@@ -2,7 +2,7 @@
 
 Podcast platform icons from [Podlink](https://pod.link), in two facets:
 flat vectors for the web and Liquid Glass icons rendered by Apple's own
-renderer. It covers 115 platforms: podcast apps, music services,
+renderer. It covers 118 platforms: podcast apps, music services,
 membership, support and social platforms. The project is in the spirit of
 [svgl](https://github.com/pheralb/svgl).
 
