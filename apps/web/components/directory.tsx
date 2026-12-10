@@ -152,7 +152,7 @@ export function Directory({
    *  card chip under those sorts. */
   metric?: (card: Card, sort: Sort) => Score | null;
   /** /dev only: controls centered in the toolbar, replacing the
-   *  Liquid Glass / Vector switch. */
+   *  Liquid Glass / Flat switch. */
   toolbar?: ReactNode;
   /** Detail route prefix for the cards (IconCard). */
   linkBase?: string;

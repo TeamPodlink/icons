@@ -91,7 +91,7 @@ export function IconCard({
   gridOrder?: GridOrder;
   /** The value currently used to rank this card; absent for other sort orders. */
   score?: { value: number; label: string; unit: "rmse" | "bytes" } | null;
-  /** The grid's Liquid Glass / Vector choice; the detail opens on it. */
+  /** The grid's Liquid Glass / Flat choice; the detail opens on it. */
   variant?: IconVariant;
 }) {
   const navigate = useTransitionNavigate();
@@ -132,7 +132,7 @@ export function IconCard({
 
   /** Right-click menu: "Open details", then exactly the detail hero's
    *  menu (lib/asset-menus.ts menuItemsFor) for the grid's Liquid Glass /
-   *  Vector choice. */
+   *  Flat choice. */
   const menuItems: ContextMenuItem[] = [
     {
       label: "Open details",

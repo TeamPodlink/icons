@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { VectorSquare } from "lucide-react";
+import { Square } from "lucide-react";
 import { MaterialsIcon } from "@/components/materials-icon";
 import { ICON_VARIANTS, type IconVariant } from "@/lib/icon-variant";
 import { cn } from "@/lib/cn";
@@ -50,10 +50,10 @@ export function Segmented<T extends string>({
 
 const VARIANT_OPTIONS: Record<IconVariant, { title: string; icon: SegmentIcon }> = {
   glass: { title: "Liquid Glass", icon: MaterialsIcon },
-  flat: { title: "Vector", icon: VectorSquare },
+  flat: { title: "Flat", icon: Square },
 };
 
-/** The Liquid Glass / Vector switch shared by the grid and the detail. */
+/** The Liquid Glass / Flat switch shared by the grid and the detail. */
 export function VariantToggle({
   value,
   onChange,

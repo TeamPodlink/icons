@@ -45,7 +45,7 @@ Resources           /resources           A-Z`}</Code>
           approximates Apple's Liquid Glass. <strong>Flat</strong> is the
           mark as the brand drew it, with no added effects. Many brand
           guidelines forbid modified marks; use Flat there. Switch with
-          the Liquid Glass and Vector buttons above any grid or on an
+          the Liquid Glass and Flat buttons above any grid or on an
           icon's page.
         </P>
         <P>
@@ -57,9 +57,10 @@ Resources           /resources           A-Z`}</Code>
       <Section title="Per-icon downloads">
         <P>
           Open an icon to copy or download its SVG in the variant you
-          chose, or its Liquid Glass rendition: a 1024px PNG, AVIF and
-          WebP from 32 to 512px, and embed HTML. Right-click a card for the
-          same actions without opening it, with both SVG variants.
+          chose. With Liquid Glass chosen, you also get its Liquid Glass
+          rendition: a 1024px PNG, AVIF and WebP from 32 to 512px, and
+          embed HTML. Right-click a card for the same actions without
+          opening it.
         </P>
       </Section>
 

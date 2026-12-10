@@ -1,8 +1,8 @@
 // Copy / Download menu trees, shared by the detail toolbar's anchored
 // dropdowns and the grid card's context menu. Both follow the Liquid
-// Glass / Vector toggle: the SVG comes in the selected variant, and the
+// Glass / Flat toggle: the SVG comes in the selected variant, and the
 // Liquid Glass rasters are offered only with Liquid Glass selected.
-// Vector actions serve the superellipse SVG (the only shape the site
+// SVG actions serve the superellipse SVG (the only shape the site
 // offers; @podlink/icons ships all three). Liquid Glass actions use the
 // Default rendition, with nested submenus for AVIF and WebP sizes.
 
