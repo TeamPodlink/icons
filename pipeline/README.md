@@ -28,7 +28,7 @@ request time.
 
 ## Scene sources
 
-60 platforms (pilot `apple`, `overcast`, `pocketcasts` plus 57 migrated icons) use split scene sources in place of hand-maintained `icon.svg`:
+62 platforms (pilot `apple`, `overcast`, `pocketcasts` plus 59 migrated icons) use split scene sources in place of hand-maintained `icon.svg`:
 
 - `scene.ts` — human-authored plain data (erasable TypeScript, imported natively by Node): plate, artwork paths/rects/circles/ellipses (`flatD`, `flatTransform`, or `cutouts` where glass and flat differ; `overlays` for shared-path multi-paint stacks), single or multi-step transforms, per-shape strokes (optional `lineCap`/`lineJoin`), clips/masks, layer stack with enabled effects (`shadow`, `fade`, `rim`, optional `localEffects`), and optionally nested groups (`children`, `blur`, and per-facet artwork `filter`). An `artwork` item draws a vendored official SVG unmodified (ids prefixed; `dropFilters: 'blur'` strips its blur passes), as `subscribeonandroid` does with Google's Android robot heads in `official/`.
 - `fit.json` — tool-fitted parameters: paints (solid, linear, or radial gradients with optional `transform`, `stopsFrom`, `[offset, color]` / `[offset, color, opacity]` stops, and optional element `opacity`), drop (optional `dx`)/rim/chromatic shadows, fade ramps (optional `bounds`), group blurs, artwork `filters` (`drop`, `inset`, `hardAlphaDrop`, `hardAlphaHighlight`), and rim options (`d`, `e`, `maxMiss`, `compact: { tol, bias, prec }`, paints, supplemental `insideShade`/`edgeLight` paints).
@@ -10742,6 +10742,13 @@ looks defective. The .icon audit of 2026-12-08 matched
 both to the store (commit 0daf966). Those changes were reverted, so
 their high Liquid Glass vs App Store scores are expected. Audits should
 skip both platforms and leave them unchanged.
+
+**PayPal and Podcast Addict adopt Liquid Glass (2026-12-09).** Neither
+store icon uses it, so their store scores rise by design; audits should
+skip both. Scores are central RGB RMSE at 256 px.
+
+- **PayPal:** two glass P layers over the navy plate, specular on, layer-color shadow at 1; the front P's 0.3 translucency lets the overlap read through. Master vs App Store 3.13 → 10.83; glass SVG vs master 1.92.
+- **Podcast Addict:** the long-shadow layer is gone; the white glyph is glass with specular and a neutral 0.75 shadow. The flat variant keeps the long shadow. Master vs Play Store 14.09 → 19.00; glass SVG vs master 1.91.
 
 **Castro (2026-12-09).** The baked glow and shadow stacks are gone
 from the Dark and Tinted assets. The maintainer does not prioritise those

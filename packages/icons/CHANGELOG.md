@@ -16,6 +16,7 @@
 
 ### Changed
 
+- PayPal and Podcast Addict's glass icons adopt Liquid Glass: specular rims and glass shadows, a translucent front P for PayPal, and no long shadow for Podcast Addict. Their flat variants are unchanged.
 - Minify shipped SVG artwork and downloads while keeping each static file’s stem in every SVG ID and scoping React IDs per instance.
 - Shrink the Apple Podcasts and Overcast glass SVGs while preserving byte-identical flat downloads.
 - Halve the size of gPodder's Liquid Glass artwork by sharing repeated paths.

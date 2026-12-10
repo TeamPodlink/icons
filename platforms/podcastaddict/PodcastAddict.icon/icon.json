@@ -32,7 +32,7 @@
     {
       "hidden": false,
       "blend-mode": "normal",
-      "specular": false,
+      "specular": true,
       "translucency": {
         "enabled": false,
         "value": 0
@@ -72,35 +72,18 @@
             {
               "appearance": "dark",
               "value": false
-            }
-          ]
-        },
-        {
-          "image-name": "long-shadow.svg",
-          "name": "Long shadow",
-          "glass": false,
-          "position": {
-            "scale": 32,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          },
-          "opacity-specializations": [
-            {
-              "value": 1
-            },
-            {
-              "appearance": "dark",
-              "value": 0
             },
             {
               "appearance": "tinted",
-              "value": 0
+              "value": false
             }
           ]
         }
-      ]
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.75
+      }
     }
   ],
   "supported-platforms": {

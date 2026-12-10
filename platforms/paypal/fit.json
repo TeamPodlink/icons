@@ -1,0 +1,73 @@
+{
+  "paints": {
+    "front": {
+      "kind": "linear",
+      "x1": 0,
+      "y1": 14.4956,
+      "x2": 0,
+      "y2": 47.5432,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#fdfdfd"],
+        [0.0851, "#f8f8f8"],
+        [0.2552, "#f8f9fb"],
+        [0.4855, "#eff1f8"],
+        [0.8631, "#d3d9ea"],
+        [1, "#c5cee3"]
+      ]
+    },
+    "overlap": {
+      "kind": "linear",
+      "x1": 0,
+      "y1": 12.4387,
+      "x2": 0,
+      "y2": 25.0544,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#fefefe"],
+        [0.2011, "#f8f8f8"],
+        [0.4728, "#fefefe"],
+        [1, "#fbfcfd"]
+      ]
+    }
+  },
+  "layers": {
+    "back": {
+      "shadow": {
+        "kind": "rim",
+        "rimSigma": 0.375,
+        "sigma": 0.625,
+        "dy": 0.875,
+        "color": "#000",
+        "opacity": 0.718
+      },
+      "rim": {
+        "backdrop": "plate",
+        "shade": "#000078",
+        "light": {
+          "kind": "solid",
+          "color": "#fff",
+          "opacity": 0.28
+        }
+      }
+    },
+    "front": {
+      "shadow": {
+        "kind": "rim",
+        "rimSigma": 0.375,
+        "sigma": 0.625,
+        "dy": 0.875,
+        "color": "#000",
+        "opacity": 0.718
+      },
+      "rim": {
+        "backdrop": "plate",
+        "shade": "#000078",
+        "shadeRegions": {
+          "backP": "#6d7da8"
+        },
+        "light": "#fff"
+      }
+    }
+  }
+}
