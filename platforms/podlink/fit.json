@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "glyph": {
+      "shadow": {
+        "kind": "drop",
+        "sigma": 0.7417,
+        "dy": 1.0896,
+        "color": "#000",
+        "opacity": 0.0931,
+        "bounds": [-4, -4, 40, 40]
+      }
+    }
+  }
+}

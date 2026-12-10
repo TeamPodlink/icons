@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "tower": {
+      "rim": {
+        "backdrop": "plate",
+        "shade": "#7214e6",
+        "shadeRegions": {
+          "longShadow": "#5b0cbd"
+        },
+        "light": "#fff"
+      }
+    }
+  }
+}

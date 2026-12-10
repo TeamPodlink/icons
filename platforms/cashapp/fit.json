@@ -1,0 +1,35 @@
+{
+  "paints": {
+    "glyph": {
+      "kind": "linear",
+      "x1": 0,
+      "y1": 37.6903146,
+      "x2": 0,
+      "y2": 171.5620322,
+      "units": "userSpaceOnUse",
+      "stops": [
+        [0, "#fbfdfb"],
+        [0.2317073, "#f7fcf7"],
+        [0.5838415, "#ecfced"],
+        [0.8185976, "#e0f9e2"],
+        [1, "#d7f9da"]
+      ]
+    }
+  },
+  "layers": {
+    "glyph": {
+      "shadow": {
+        "kind": "drop",
+        "sigma": 0.625,
+        "dy": 1.1875,
+        "color": "#000",
+        "opacity": 0.08
+      },
+      "rim": {
+        "backdrop": "plate",
+        "shade": "#00ad00",
+        "light": "#fff"
+      }
+    }
+  }
+}

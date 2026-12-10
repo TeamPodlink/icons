@@ -22,8 +22,9 @@ describe('NPR and BBC Sounds', () => {
     expect(
       document.querySelector('image, filter, linearGradient, radialGradient, parsererror'),
     ).toBeNull()
-    expect(document.querySelectorAll('svg > rect')).toHaveLength(1)
-    expect(document.querySelector('svg > rect')?.getAttribute('fill')).toBe('#fff')
+    expect(document.querySelectorAll('svg > path')).toHaveLength(1)
+    expect(document.querySelector('svg > path')?.getAttribute('d')).toBe('M0 0h32v32H0z')
+    expect(document.querySelector('svg > path')?.getAttribute('fill')).toBe('#fff')
     const paths = [...document.querySelectorAll('g > path')]
     expect(paths.map((path) => path.getAttribute('fill'))).toEqual([
       '#d62021',
@@ -41,7 +42,7 @@ describe('NPR and BBC Sounds', () => {
 
   it('sets the NPR logo at 75% of the icon width, as on NPR’s app icons', () => {
     const transform = source('npr').querySelector('svg > g')?.getAttribute('transform')
-    expect(transform).toBe('translate(4 12) scale(0.008)')
+    expect(transform).toBe('translate(4 12) scale(.008)')
     // 3000×1000 source units become 24×8: 75% of 32, centred, inside r=16.
     const [width, height] = [3000 * 0.008, 1000 * 0.008]
     expect(width / 32).toBe(0.75)
