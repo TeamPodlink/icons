@@ -1,7 +1,7 @@
 {
   "source": "Liquid Glass Default rendition",
   "designGeneration": 27,
-  "sourceHash": "32c72ceb8cfb",
+  "sourceHash": "81fddf7ad0d0",
   "measurementCommand": "node pipeline/material-flat.mjs measure --only listnr --json /tmp/listnr-material.json",
   "groups": [
     {
@@ -13,19 +13,19 @@
         181,
         753
       ],
-      "translucency": 0.24,
+      "translucency": 0.4,
       "shadowOpacity": 0.375,
       "alpha": [
         0,
-        0.001,
         0.007,
-        0.016,
-        0.029,
-        0.042,
-        0.06,
+        0.024,
+        0.047,
         0.081,
-        0.1,
-        0.125
+        0.114,
+        0.159,
+        0.212,
+        0.261,
+        0.314
       ],
       "shadow": {
         "dy": 40,
@@ -91,5 +91,13 @@
       "ids": "listnr-material-1-(layer|shadow)"
     },
     "appliedTo": "the existing flat with the shadow and rim removed and the translucency mask refitted"
+  },
+  "currentRevision": {
+    "date": "2026-12-10",
+    "method": "Raised Default translucency to 0.4 as an intentional Liquid Glass deviation. Remeasured the fade with material-flat.mjs measure --translucency-only and refined the stops and shadow opacity against the new Default render.",
+    "centralRmse": {
+      "svgVsMasterBefore": 1.66,
+      "svgVsMaster": 1.71
+    }
   }
 }

@@ -1,7 +1,7 @@
 {
   "source": "Liquid Glass Default rendition",
   "designGeneration": 27,
-  "sourceHash": "f846329358fa",
+  "sourceHash": "de7a766c7589",
   "measurementCommand": "node pipeline/material-flat.mjs measure --only kkbox --translucency-only --json /tmp/kkbox-translucency.json",
   "groups": [
     {
@@ -13,19 +13,19 @@
         93,
         930
       ],
-      "translucency": 0.25,
+      "translucency": 0.4,
       "shadowOpacity": 0,
       "alpha": [
-        0.005,
-        0.009,
-        0.016,
-        0.031,
-        0.043,
-        0.059,
-        0.075,
-        0.1,
-        0.117,
-        0.14
+        0.008,
+        0.017,
+        0.036,
+        0.062,
+        0.096,
+        0.132,
+        0.172,
+        0.226,
+        0.266,
+        0.319
       ],
       "shadow": {
         "dy": 32,
@@ -85,5 +85,13 @@
       "ids": "kkbox-material-1-(layer|shadow)"
     },
     "appliedTo": "the flat as it was before the rim (git show e538925~1:platforms/kkbox/<file>), passed with --src; the tool refuses a file that already carries one"
+  },
+  "currentRevision": {
+    "date": "2026-12-10",
+    "method": "Raised Default translucency to 0.4 as an intentional Liquid Glass deviation. Remeasured the fade with material-flat.mjs measure --translucency-only and refined the stops and shadow opacity against the new Default render.",
+    "centralRmse": {
+      "svgVsMasterBefore": 1.93,
+      "svgVsMaster": 2.12
+    }
   }
 }
