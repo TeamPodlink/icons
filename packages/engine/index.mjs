@@ -27,6 +27,7 @@ export const recipeSlugs = [
   "disctopia",
   "downcast",
   "facebook",
+  "fediverse",
   "fountain",
   "gaana",
   "globalplayer",

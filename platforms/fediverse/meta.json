@@ -1,0 +1,26 @@
+{
+  "name": "Fediverse",
+  "active": true,
+  "categories": [
+    "social"
+  ],
+  "url": "https://fediverse.info",
+  "guidelinesUrl": "https://symbol.fediverse.info/en",
+  "flatSource": "official",
+  "added": "2026-12-10",
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "fediverse",
+        "title": "Fediverse",
+        "variant": null,
+        "file": "Fediverse.icon",
+        "source": "flat-svg-split",
+        "hasDark": true,
+        "renderHash": "dc5d0adcf16d",
+        "recipe": true,
+        "rmse": 2.95
+      }
+    ]
+  }
+}

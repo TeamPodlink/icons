@@ -235,3 +235,10 @@ on a white 32×32 canvas, prefixes SVG IDs, and uses white fills in the alpha
 masks for compatibility with Icon Composer.
 [Source artwork](https://developer.android.com/static/images/brand/android-head_3D.svg),
 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+
+## Fediverse
+
+The Fediverse asterism comes from the project’s graphic pack, retrieved
+2026-12-10 and dedicated to the public domain under CC0 1.0.
+[Source artwork](https://symbol.fediverse.info/en),
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
