@@ -210,7 +210,23 @@ export type MaskedGroupNode = {
   | { shapes?: never; children: readonly (ShapeNode | MaskedGroupNode)[] }
 )
 
-export type SceneItem = LayerNode | MaskedGroupNode
+/**
+ * A vendored official SVG drawn as-is (e.g. a brand's own shaded artwork),
+ * with its ids prefixed and its root attributes moved onto a wrapper group.
+ */
+export type ArtworkNode = {
+  kind: 'artwork'
+  /** File path relative to platforms/<id>/. */
+  file: string
+  /** Prefix for every id in the file (`<prefix>-<id>`). */
+  idPrefix: string
+  variant?: GeometryVariant
+  transform?: TransformSpec
+  /** 'blur' removes every feGaussianBlur, and any filter that then does nothing. */
+  dropFilters?: 'blur'
+}
+
+export type SceneItem = LayerNode | MaskedGroupNode | ArtworkNode
 
 export type Scene = {
   id: string

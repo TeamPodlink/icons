@@ -25,7 +25,7 @@ const { compile } = await import(process.env.SCENE_DIR + '/compiler.ts')
 let s = ''
 for await (const c of process.stdin) s += c
 const i = JSON.parse(s)
-process.stdout.write(compile(i.scene, i.fit, i.derived))
+process.stdout.write(compile(i.scene, i.fit, i.derived, i.assets))
 """
 
 

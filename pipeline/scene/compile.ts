@@ -107,6 +107,7 @@ export async function loadSceneInputs(id: string): Promise<{
   fit: FitData
   derived: DerivedData
   hasDerived: boolean
+  assets: Record<string, string>
 }> {
   const dir = join(PLATFORMS_DIR, id)
   const mod = (await import(pathToFileURL(join(dir, 'scene.ts')).href)) as { default: Scene }
@@ -123,7 +124,11 @@ export async function loadSceneInputs(id: string): Promise<{
   const derived: DerivedData = hasDerived
     ? (JSON.parse(readFileSync(derivedPath, 'utf8')) as DerivedData)
     : { key: '', deriverVersion: '' }
-  return { dir, scene, fit, derived, hasDerived }
+  const assets: Record<string, string> = {}
+  for (const item of scene.items) {
+    if (item.kind === 'artwork') assets[item.file] = readFileSync(join(dir, item.file), 'utf8')
+  }
+  return { dir, scene, fit, derived, hasDerived, assets }
 }
 
 async function main() {
@@ -137,11 +142,11 @@ async function main() {
   const errors: string[] = []
 
   for (const id of ids) {
-    const { dir, scene, fit, derived, hasDerived } = await loadSceneInputs(id)
+    const { dir, scene, fit, derived, hasDerived, assets } = await loadSceneInputs(id)
     const expectedKey = computeDerivedKey(scene, fit, DERIVER_VERSION, derived)
     const keyStale = hasDerived && (derived.key !== expectedKey || derived.deriverVersion !== DERIVER_VERSION)
     const invalidStamps = hasDerived ? findInvalidStamps(scene, derived, expectedKey) : []
-    const svg = compile(scene, fit, derived)
+    const svg = compile(scene, fit, derived, assets)
     const outPath = join(dir, 'icon.svg')
 
     if (check) {

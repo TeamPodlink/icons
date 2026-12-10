@@ -74,7 +74,7 @@ export function findSceneShape(
       }
     }
   }
-  for (const item of scene.items) visit(item)
+  for (const item of scene.items) if (item.kind !== 'artwork') visit(item)
   const [match] = matches
   if (!match) {
     throw new Error(`${scene.id}: unknown backdrop region shape "${shapeId}"`)
@@ -261,7 +261,7 @@ function collectSourceShapes(
 export function computeDerivedPathKey(scene: Scene, derived: PathInputs, rimKey: string): string {
   if (!scene.derivedPathInputs?.length) return rimKey
   const sources = scene.derivedPathInputs.map((id) => {
-    const item = scene.items.find((entry) => entry.id === id)
+    const item = scene.items.find((entry) => 'id' in entry && entry.id === id)
     if (!item) throw new Error(`${scene.id}: unknown derived path source item "${id}"`)
     return {
       id,

@@ -346,7 +346,40 @@ type ResolvedFill = {
   opacity?: number
 }
 
-export function compile(scene: Scene, fit: FitData, derived: DerivedData): string {
+/** Inline a vendored SVG: strip the root element, prefix ids, optionally drop blur filters. */
+export function inlineArtwork(svg: string, prefix: string, dropFilters?: 'blur'): { rootAttrs: string; inner: string } {
+  const root = /<svg\b([^>]*)>([\s\S]*)<\/svg>\s*$/.exec(svg.trim())
+  if (!root) throw new Error('artwork: not an <svg> document')
+  const rootAttrs = [...root[1].matchAll(/\s(fill|stroke|opacity)="([^"]*)"/g)].map((m) => m[0]).join('')
+  let inner = root[2]
+  if (dropFilters === 'blur') {
+    const dropped = new Set<string>()
+    inner = inner.replace(/<filter\b[^>]*\bid="([^"]+)"[^>]*>[\s\S]*?<\/filter>/g, (whole, id: string) => {
+      const sharp = whole.replace(/<feGaussianBlur\b[^>]*\/>/g, '')
+      // A filter left with only flood + blend passes its source through unchanged.
+      const primitives = sharp.match(/<fe[A-Za-z]+/g) ?? []
+      if (primitives.every((p) => p === '<feFlood' || p === '<feBlend')) {
+        dropped.add(id)
+        return ''
+      }
+      return sharp
+    })
+    inner = inner.replace(/\sfilter="url\(#([^)]+)\)"/g, (whole, id: string) => (dropped.has(id) ? '' : whole))
+  }
+  inner = inner
+    .replace(/\sid="([^"]+)"/g, ` id="${prefix}-$1"`)
+    .replace(/url\(#([^)]+)\)/g, `url(#${prefix}-$1)`)
+    .replace(/(\s(?:xlink:)?href=")#([^"]+)"/g, `$1#${prefix}-$2"`)
+  return { rootAttrs, inner }
+}
+
+export function compile(
+  scene: Scene,
+  fit: FitData,
+  derived: DerivedData,
+  /** Vendored artwork file contents keyed by ArtworkNode.file. */
+  assets: Record<string, string> = {},
+): string {
   const viewBox = scene.viewBox ?? '0 0 32 32'
 
   // Group defs cleanly into canonical sections:
@@ -537,6 +570,12 @@ export function compile(scene: Scene, fit: FitData, derived: DerivedData): strin
   for (const item of scene.items) {
     if (item.kind === 'layer') {
       compileLayer(item)
+    } else if (item.kind === 'artwork') {
+      const text = assets[item.file]
+      if (text === undefined) throw new Error(`${scene.id}: artwork file "${item.file}" was not loaded`)
+      const { rootAttrs, inner } = inlineArtwork(text, item.idPrefix, item.dropFilters)
+      const variantAttr = item.variant && item.variant !== 'both' ? attr('data-variant', item.variant) : ''
+      body.push(`<g${variantAttr}${attr('transform', formatTransform(item.transform))}${rootAttrs}>${inner}</g>`)
     } else {
       body.push(compileGroup(item))
     }
