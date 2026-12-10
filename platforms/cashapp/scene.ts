@@ -27,7 +27,7 @@ export default {
           fill: { glass: fitPaint('glyph', 'cashapp-glyph'), flat: '#fff' },
         },
       ],
-      effects: { shadow: true, rim: true },
+      effects: { translucentEdge: true, shadow: true, rim: true },
     },
   ],
 } satisfies Scene

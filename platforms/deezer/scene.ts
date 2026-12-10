@@ -17,7 +17,7 @@ export default {
           transform: { translate: [-1.4908, -1.6159], scale: 1.09541 },
         },
       ],
-      effects: { shadow: true, fade: true, rim: true },
+      effects: { translucentEdge: true, shadow: true, fade: true, rim: true },
     },
   ],
 } satisfies Scene

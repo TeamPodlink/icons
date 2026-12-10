@@ -28,6 +28,23 @@
       "rim": {
         "shade": "#0036a3",
         "light": "#fff"
+      },
+      "translucentEdge": {
+        "sigma": 0.75,
+        "paint": {
+          "kind": "linear",
+          "x1": 0,
+          "x2": 0,
+          "y1": 5.656,
+          "y2": 26.0,
+          "units": "userSpaceOnUse",
+          "opacity": 0.05,
+          "stops": [
+            [0, "#ffffff"],
+            [1, "#1b0000"]
+          ]
+        },
+        "dy": 0.75
       }
     }
   }

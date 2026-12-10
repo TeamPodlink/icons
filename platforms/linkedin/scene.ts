@@ -20,7 +20,7 @@ export default {
           fill: '#fff',
         },
       ],
-      effects: { shadow: true, fade: true, rim: true },
+      effects: { translucentEdge: true, shadow: true, fade: true, rim: true },
     },
   ],
 } satisfies Scene

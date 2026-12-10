@@ -20,7 +20,7 @@ export default {
       id: 'clyde',
       transform: { scale: 0.03125 },
       shapes: [{ d: CLYDE, fill: fitPaint('clyde', 'discord-glass-clyde'), variant: 'glass' }],
-      effects: { shadow: true, rim: true },
+      effects: { translucentEdge: true, shadow: true, rim: true },
     },
   ],
 } satisfies Scene

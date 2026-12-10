@@ -28,5 +28,18 @@
         [1, "#c9c9c9"]
       ]
     }
+  },
+  "layers": {
+    "glyph": {
+      "translucentEdge": {
+        "sigma": 0.140625,
+        "paint": {
+          "kind": "solid",
+          "color": "#ffffff",
+          "opacity": 0.42
+        },
+        "dy": 0.09375
+      }
+    }
   }
 }

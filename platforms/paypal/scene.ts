@@ -41,7 +41,7 @@ export default {
       transform: PLACEMENT,
       clip: CLIP,
       shapes: [{ d: UPPER_P, variant: 'glass', fill: '#b5c3e8' }],
-      effects: { shadow: true, fade: true, rim: { backdropRegions: ['lowerP'] } },
+      effects: { translucentEdge: true, shadow: true, fade: true, rim: { backdropRegions: ['lowerP'] } },
     },
   ],
 } satisfies Scene

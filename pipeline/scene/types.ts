@@ -180,6 +180,7 @@ export type LayerEffects = {
   shadow?: boolean
   fade?: boolean
   rim?: RimEffect
+  translucentEdge?: boolean
 }
 
 export type LayerNode = {
@@ -298,6 +299,13 @@ export type FadeFit = {
   stops: readonly (readonly [number, number])[]
 }
 
+/** A tinted, blurred inset on a translucent glass layer. Dimensions are in viewBox units. */
+export type TranslucentEdgeFit = {
+  sigma: number
+  dy?: number
+  paint: Paint
+}
+
 export type BlurFit = {
   sigma: number
   /** userSpaceOnUse filter region [x, y, width, height] (default [0, 0, 32, 32]). */
@@ -355,6 +363,7 @@ export type LayerFit = {
   shadow?: ShadowFit
   fade?: FadeFit
   rim?: RimFit
+  translucentEdge?: TranslucentEdgeFit
 }
 
 export type FitData = {

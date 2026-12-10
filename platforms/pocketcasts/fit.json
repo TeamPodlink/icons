@@ -31,6 +31,22 @@
         "backdrop": "plate",
         "shade": "#db0400",
         "light": "#fff"
+      },
+      "translucentEdge": {
+        "sigma": 0.140625,
+        "paint": {
+          "kind": "linear",
+          "x1": 0,
+          "x2": 0,
+          "y1": 4.625,
+          "y2": 27.344,
+          "units": "userSpaceOnUse",
+          "opacity": 0.8,
+          "stops": [
+            [0, "#ffffff"],
+            [1, "#faece9"]
+          ]
+        }
       }
     }
   }

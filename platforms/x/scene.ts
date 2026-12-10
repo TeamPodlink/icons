@@ -15,7 +15,7 @@ export default {
           fill: '#fff',
         },
       ],
-      effects: { fade: true, rim: true },
+      effects: { translucentEdge: true, fade: true, rim: true },
     },
   ],
 } satisfies Scene

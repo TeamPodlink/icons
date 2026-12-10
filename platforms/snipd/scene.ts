@@ -49,7 +49,7 @@ export default {
           },
         },
       ],
-      effects: { shadow: true, rim: true },
+      effects: { translucentEdge: true, shadow: true, rim: true },
     },
     {
       kind: 'layer',

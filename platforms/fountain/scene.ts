@@ -28,7 +28,7 @@ export default {
         ...GLYPH_FIT,
       ],
       shapes: [{ d: LOWER, fill: 'rgb(251,161,38)' }],
-      effects: { rim: true },
+      effects: { translucentEdge: true, rim: true },
     },
     {
       kind: 'layer',

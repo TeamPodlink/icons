@@ -61,6 +61,14 @@
             [1, "#feffff"]
           ]
         }
+      },
+      "translucentEdge": {
+        "sigma": 0.34375,
+        "paint": {
+          "kind": "solid",
+          "color": "#feffff",
+          "opacity": 0.26
+        }
       }
     }
   }

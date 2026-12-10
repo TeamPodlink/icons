@@ -188,6 +188,22 @@
           "color": "#fff",
           "opacity": 0.28
         }
+      },
+      "translucentEdge": {
+        "sigma": 0.140625,
+        "paint": {
+          "kind": "linear",
+          "x1": 0,
+          "x2": 0,
+          "y1": 7.281,
+          "y2": 24.719,
+          "units": "userSpaceOnUse",
+          "opacity": 0.55,
+          "stops": [
+            [0, "#fc41ff"],
+            [1, "#9527f8"]
+          ]
+        }
       }
     },
     "coral": {

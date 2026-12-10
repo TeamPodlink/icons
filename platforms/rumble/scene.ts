@@ -24,7 +24,7 @@ export default {
           fill: { glass: fitPaint('glyph', 'rumble-glyph'), flat: '#74cc1d' },
         },
       ],
-      effects: { shadow: true },
+      effects: { translucentEdge: true, shadow: true },
     },
     {
       kind: 'group',

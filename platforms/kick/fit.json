@@ -106,6 +106,23 @@
             ]
           ]
         }
+      },
+      "translucentEdge": {
+        "sigma": 1.25,
+        "paint": {
+          "kind": "linear",
+          "x1": 0,
+          "x2": 0,
+          "y1": 7.031,
+          "y2": 24.969,
+          "units": "userSpaceOnUse",
+          "opacity": 0.05,
+          "stops": [
+            [0, "#00ff01"],
+            [1, "#0a8c02"]
+          ]
+        },
+        "dy": -1.25
       }
     }
   }
