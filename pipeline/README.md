@@ -10735,8 +10735,10 @@ Parasocial's 512 bake scored 4.67 with the standard material fit and
 
 The maintainer keeps Deezer and Podurama on their earlier artwork, which
 differs on purpose from the current iPhone icons. Deezer stays heart-only,
-without the "DEEZER" wordmark under a raised heart. Podurama keeps its
-larger glyph and earlier shading. The .icon audit of 2026-12-08 matched
+without the "DEEZER" wordmark under a raised heart: the heart is strong on
+its own, and Podlink already names every platform. Podurama keeps its
+larger glyph and earlier shading, because its current official artwork
+looks defective. The .icon audit of 2026-12-08 matched
 both to the store (commit 0daf966). Those changes were reverted, so
 their high Liquid Glass vs App Store scores are expected. Audits should
 skip both platforms and leave them unchanged.
