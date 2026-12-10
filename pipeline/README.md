@@ -11372,3 +11372,15 @@ the same artwork without the plate (24.7 KB → 4.5 KB). Vector vs master
 is 0.88 central, and the recipe was re-adopted at 2.46 (was 2.06).
 There is no store raster to compare against.
 
+## Wherever.Audio added (2026-12-10)
+
+The iPhone 2.6.0 app ships Default, Dark and Tinted raster art. The flat
+scene registers Bitknits LLC's published vector against the Default
+catalog image and uses the iPhone's cyan palette. The assembled `.icon`
+uses glass for the earcups in Default, with specular and a `layer-color`
+shadow at 0.5. A translucency of 0.3 keeps the lower earcups charcoal with
+a cyan tint. A measured fade, specular bands and a rim-cast shadow lower
+glass SVG drift against the master from 5.68 to 2.18 central RGB RMSE at
+256 px. Glass SVG vs. the App Store scores 6.96, and the adopted recipe
+scores 2.65 at 1024 px. [Sources and sweep](../docs/wherever-icon.md).
+

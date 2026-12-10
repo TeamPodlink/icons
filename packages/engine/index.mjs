@@ -112,6 +112,7 @@ export const recipeSlugs = [
   "venmo",
   "wavlake",
   "whatsapp",
+  "wherever",
   "x",
   "xiaoyuzhou",
   "yoto",

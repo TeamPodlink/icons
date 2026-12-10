@@ -33,6 +33,7 @@ const added = [
   'podlink',
   'soundcarrot',
   'podcaststracker',
+  'wherever',
 ]
 
 const kept = released.platforms.filter((p) => !removed.includes(p.metadata.id))
