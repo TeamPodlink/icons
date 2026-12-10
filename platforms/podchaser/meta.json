@@ -15,9 +15,9 @@
         "file": "Podchaser.icon",
         "source": "flat-svg-split",
         "hasDark": true,
-        "renderHash": "031a41bb2496",
+        "renderHash": "a8198bb26e14",
         "recipe": true,
-        "rmse": 2.6
+        "rmse": 3.61
       }
     ]
   }

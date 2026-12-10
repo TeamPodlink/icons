@@ -16,9 +16,9 @@
         "file": "PodcastIndex.icon",
         "source": "flat-svg-split",
         "hasDark": true,
-        "renderHash": "f30e39bdf46f",
+        "renderHash": "c41e12035861",
         "recipe": true,
-        "rmse": 2.82
+        "rmse": 3.55
       }
     ]
   }

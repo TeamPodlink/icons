@@ -16,9 +16,9 @@
         "source": "flat-svg-split",
         "playStoreId": "ait.podka",
         "hasDark": true,
-        "renderHash": "eb0b8272811b",
+        "renderHash": "70b7321893f6",
         "recipe": true,
-        "rmse": 2.59
+        "rmse": 3.99
       }
     ]
   }
