@@ -8,6 +8,8 @@
 
 ### Added
 
+- Add the `PlatformDeprecation` type and `Platform.deprecated`: a deprecated platform is `active: false` and carries `deprecated: { since, reason }`. Its ID keeps resolving until the next major release.
+- Add `rootFill` and `shapeVariants` to `IconData`.
 - Goodpods, Playapod and Buy Me a Coffee round their coordinates (14.2 → 11.0, 8.0 → 6.3, 8.9 → 7.7 KB) with no visible change (render RMSE ≤ 0.26).
 - SoundCarrot's icon is retraced from the official artwork: closer to the app's carrot, and 25 KB → 4.9 KB.
 - Castro's Liquid Glass bundle drops its baked Dark and Tinted glow (79 KB → 11 KB); Dark uses Icon Composer's shadow and Default is unchanged.
@@ -20,6 +22,7 @@
 
 ### Changed
 
+- Flat icons now come from the refraction catalog: most shared platforms are redrawn, and `platforms` is sorted by ID.
 - Correct the display names AntennaPod (was Antennapod), SoundCloud (was Soundcloud) and Anytime Podcast Player (was Anytime Player). IDs are unchanged.
 - PayPal and Podcast Addict's glass icons adopt Liquid Glass: specular rims and glass shadows, a translucent front P for PayPal, and no long shadow for Podcast Addict. Their flat variants are unchanged.
 - AntennaPod, Downcast, Podbean and Podverse's glass icons adopt Liquid Glass: specular rims, glass shadows (a glow on Podbean and Podverse) and translucency that lets each mark take on its plate lower down. Their flat variants are unchanged.
@@ -70,18 +73,16 @@
 - Match Metacast's glyph placement to its current iPhone icon.
 - Use the shipped iPhone Liquid Glass artwork for Parasocial and Pocket Casts and match the glass SVGs to it.
 
+### Fixed
+
+- `resolvePlatformId`, `getPlatform` and `getIconData` returned Zvuk for an empty string, for punctuation, and for any input with no Latin letters or digits. They now return `undefined` for those inputs. The Anghami, Xiaoyuzhou and Zvuk aliases in other scripts (`أنغامي`, `小宇宙`, `Звук`) now resolve to their own platforms, and accents are folded (`Claro Música` → `claromusica`).
+
 ### Breaking
 
 - Removed Hungama. Its ID and aliases no longer resolve and its icon exports are gone. Map stored references to another platform or drop them.
-- Removed the 23 legacy platforms deprecated in 0.7.0 (#14): apollo, breaker, breez, bullhorn, deepcast, fathom, google, instacast, itunes, jam, lnbeats, luminary, mixerbox, podhero, podknife, podvine, podyssey, radiopublic, resso, samsungfree, stenofm, stitcher and wondery. Their IDs and aliases no longer resolve and their icon exports are gone. Map stored references to another platform or drop them.
+- Removed 23 legacy platforms whose services have shut down or stopped distributing podcasts (#14): apollo, breaker, breez, bullhorn, deepcast, fathom, google, instacast, itunes, jam, lnbeats, luminary, mixerbox, podhero, podknife, podvine, podyssey, radiopublic, resso, samsungfree, stenofm, stitcher and wondery. Their IDs and aliases no longer resolve and their icon exports are gone. Map stored references to another platform or drop them.
 - Removed `circle` from `IconShape`, the React `shape` prop, and static `<id>-circle.svg` exports. Use `square` or `superellipse` in React and `<id>-square.svg` or `<id>.svg` for static icons.
 - Removed `PlatformBadge`, the core badge helpers and data fields, badge metadata, and the `@podlink/icons/static/badges/*` exports.
-
-## 0.7.0
-
-- Deprecate 23 legacy platforms whose services have shut down or stopped distributing podcasts: apollo, breaker, breez, bullhorn, deepcast, fathom, google, instacast, itunes, jam, lnbeats, luminary, mixerbox, podhero, podknife, podvine, podyssey, radiopublic, resso, samsungfree, stenofm, stitcher and wondery. Each is now `active: false` and carries `deprecated: { since: '0.7.0', reason }` (new `PlatformDeprecation` type). Their IDs, aliases and artwork keep resolving; they will be removed in the next major release (#14). Stop offering them for new links and migrate stored references.
-- Flat icons and badges now come from the refraction catalog: most shared platforms are redrawn, and `platforms` is sorted by ID.
-- Add `rootFill`, `shapeVariants`, `hasBadgeArtwork` and `resolveBadgeRootFill`. Badge artwork keeps its own clipping, so `shape` on `<PlatformBadge>` applies only to platforms without badge artwork.
 
 ## 0.6.0
 

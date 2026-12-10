@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import * as core from './index.js'
 import removed from './__fixtures__/removed-issue-14.json'
 
-// Issue #14: deprecated in 0.7.0, removed in the next major release.
+// Issue #14: removed in 1.0.0 (their services shut down or stopped
+// distributing podcasts).
 
 describe('removed legacy platforms', () => {
   it.each(removed)('%s no longer resolves', (id) => {

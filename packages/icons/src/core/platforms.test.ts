@@ -28,6 +28,25 @@ describe('platform resolution', () => {
     expect(resolvePlatformId('not-a-platform')).toBeUndefined()
     expect(getPlatform('not-a-platform')).toBeUndefined()
   })
+
+  it('resolves aliases written in other scripts', () => {
+    expect(resolvePlatformId('أنغامي')).toBe('anghami')
+    expect(resolvePlatformId('小宇宙')).toBe('xiaoyuzhou')
+    expect(resolvePlatformId('Звук')).toBe('zvuk')
+    expect(resolvePlatformId('СберЗвук')).toBe('zvuk')
+  })
+
+  it('folds accents', () => {
+    expect(resolvePlatformId('Claro Música')).toBe('claromusica')
+  })
+
+  it('resolves nothing for input with no letters or digits', () => {
+    for (const input of ['', '   ', '!!!', '—']) {
+      expect(resolvePlatformId(input)).toBeUndefined()
+      expect(getIconData(input)).toBeUndefined()
+    }
+    expect(resolvePlatformId('Неизвестно')).toBeUndefined()
+  })
 })
 
 describe('icon lookup resolution', () => {

@@ -47,7 +47,8 @@ resolvePlatformId('amazon')      // 'amazonmusic'
 getPlatformsByCategory('music').filter((p) => p.active)
 ```
 
-Lookups accept ids and aliases, ignoring case, spaces and punctuation.
+Lookups accept ids and aliases in any script, ignoring case, accents,
+spaces and punctuation.
 Use `platforms` for the full list and `PLATFORM_CATEGORIES` for the
 category order. `shapes.<shape>` gives the outline and rim markup for
 custom renderers.

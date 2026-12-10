@@ -5,11 +5,19 @@ import platformData from '../data/platforms.json'
 const platformMap = new Map<string, Platform>()
 const platformIdMap = new Map<string, PlatformId>()
 
+// Lowercase letters and digits in any script, accents folded: `Claro Música`
+// → `claromusica`, `Звук` → `звук`. Anything that normalizes to '' matches
+// nothing.
 function normalizePlatformInput(input: string): string {
   return input
-    .trim()
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]/g, '')
+    .replace(/[^\p{L}\p{N}]/gu, '')
+}
+
+function register(key: string, id: PlatformId) {
+  if (key) platformIdMap.set(key, id)
 }
 
 // The catalog validator checks category IDs in the source metadata.
@@ -17,10 +25,10 @@ export const platforms = platformData.platforms as Platform[]
 
 for (const p of platforms) {
   platformMap.set(p.id, p)
-  platformIdMap.set(normalizePlatformInput(p.id), p.id as PlatformId)
+  register(normalizePlatformInput(p.id), p.id as PlatformId)
 
   for (const alias of p.aliases ?? []) {
-    platformIdMap.set(normalizePlatformInput(alias), p.id as PlatformId)
+    register(normalizePlatformInput(alias), p.id as PlatformId)
   }
 }
 
