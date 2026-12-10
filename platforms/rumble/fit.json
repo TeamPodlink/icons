@@ -78,23 +78,6 @@
         "color": "#407d03",
         "opacity": 1,
         "colorInterpolation": "sRGB"
-      },
-      "translucentEdge": {
-        "sigma": 0.34375,
-        "paint": {
-          "kind": "linear",
-          "x1": 0,
-          "x2": 0,
-          "y1": 6.75,
-          "y2": 25.281,
-          "units": "userSpaceOnUse",
-          "opacity": 0.05,
-          "stops": [
-            [0, "#639900"],
-            [1, "#daff9a"]
-          ]
-        },
-        "dy": -0.34375
       }
     }
   }

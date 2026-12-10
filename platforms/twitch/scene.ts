@@ -14,7 +14,7 @@ export default {
           fill: '#000',
         },
       ],
-      effects: { translucentEdge: true, shadow: true, rim: true },
+      effects: { shadow: true, rim: true },
     },
     {
       kind: 'layer',

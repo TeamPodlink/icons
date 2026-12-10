@@ -16,14 +16,6 @@
           { "kind": "solid", "color": "#fff", "opacity": 0.12 },
           { "kind": "solid", "color": "#fff", "opacity": 0.19 }
         ]
-      },
-      "translucentEdge": {
-        "sigma": 0.078125,
-        "paint": {
-          "kind": "solid",
-          "color": "#000000",
-          "opacity": 0.42
-        }
       }
     }
   }

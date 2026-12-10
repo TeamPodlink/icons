@@ -11155,6 +11155,12 @@ A narrow fit can carry the specular tail. Enable `effects.translucentEdge`
 and set the paint, blur, and offset in `fit.layers.<id>.translucentEdge`.
 The glass marker lets flat prune the overlay, mask, filter, and paint.
 
+It is adopted on 19 scene platforms where it lowers the glass variant's
+central RMSE against the Default master by at least 0.02. Apple, Cash App,
+Facebook, Rumble, Twitch and Venmo gained less than that (0.003–0.018)
+for about 500 B each, so they keep their earlier glass SVGs. Xiaoyuzhou
+got worse with every candidate.
+
 ## Glass variant shadow and edge fits (2026-12-09)
 
 On the 1024 px Default masters, signed RGB and distance-to-edge maps

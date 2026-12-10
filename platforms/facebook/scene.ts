@@ -15,7 +15,7 @@ export default {
           fill: { glass: fitPaint('glyph'), flat: '#fff' },
         },
       ],
-      effects: { translucentEdge: true, shadow: true, rim: true },
+      effects: { shadow: true, rim: true },
     },
   ],
 } satisfies Scene
