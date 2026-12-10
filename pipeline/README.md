@@ -28,9 +28,9 @@ request time.
 
 ## Scene sources
 
-60 platforms (pilot `apple`, `overcast`, `pocketcasts` plus 57 migrated icons) use split scene sources in place of hand-maintained `icon.svg`:
+63 platforms (pilot `apple`, `overcast`, `pocketcasts` plus 60 migrated icons) use split scene sources in place of hand-maintained `icon.svg`:
 
-- `scene.ts` — human-authored plain data (erasable TypeScript, imported natively by Node): plate, artwork paths/rects/circles/ellipses (`flatD`, `flatTransform`, or `cutouts` where glass and flat differ; `overlays` for shared-path multi-paint stacks), single or multi-step transforms, per-shape strokes (optional `lineCap`/`lineJoin`), clips/masks, layer stack with enabled effects (`shadow`, `fade`, `rim`, optional `localEffects`), and optionally nested groups (`children`, `blur`, and per-facet artwork `filter`). An `artwork` item draws a vendored official SVG unmodified (ids prefixed; `dropFilters: 'blur'` strips its blur passes), as `subscribeonandroid` does with Google's Android robot heads in `official/`.
+- `scene.ts` — human-authored plain data (erasable TypeScript, imported natively by Node): plate, artwork paths/rects/circles/ellipses (`rectElement` keeps a source's `<rect>`, which Chrome antialiases differently from the same rectangle as a path; `flatD`, `flatTransform`, or `cutouts` where glass and flat differ; `overlays` for shared-path multi-paint stacks), single or multi-step transforms, per-shape strokes (optional `lineCap`/`lineJoin`), clips/masks, layer stack with enabled effects (`shadow`, `fade`, `rim`, optional `localEffects`), and optionally nested groups (`children`, `blur`, and per-facet artwork `filter`). An `artwork` item draws a vendored official SVG unmodified (ids prefixed; `dropFilters: 'blur'` strips its blur passes), as `subscribeonandroid` does with Google's Android robot heads in `official/`.
 - `fit.json` — tool-fitted parameters: paints (solid, linear, or radial gradients with optional `transform`, `stopsFrom`, `[offset, color]` / `[offset, color, opacity]` stops, and optional element `opacity`), drop (optional `dx`)/rim/chromatic shadows, fade ramps (optional `bounds`), group blurs, artwork `filters` (`drop`, `inset`, `hardAlphaDrop`, `hardAlphaHighlight`), and rim options (`d`, `e`, `maxMiss`, `compact: { tol, bias, prec }`, paints, supplemental `insideShade`/`edgeLight` paints).
 - `derived.json` — committed lockfile of tool-derived geometry (`rims`, `paths`) with a `source` label and a SHA-256 `key` over `derive.ts` inputs. Every imported path carries a `; key <12 hex>)` stamp in `source`. A scene can declare `derivedPathInputs` for external paths that depend on different artwork (e.g. `xiaoyuzhou`, `moonfm`, `threads`, `rumble`).
 - `icon.svg` — generated output committed alongside sources so package and web scripts work unchanged. Legacy writers (`pipeline/specular-flat.mjs apply` targeting `icon.svg`, `pipeline/podcastrepublic-flat/generate.mjs` without `--out`) refuse to overwrite it when `scene.ts` exists.
@@ -10871,6 +10871,41 @@ The 512 px lightmap recipes are scored against their 1024 px masters.
 | Bluesky | 923,953 → 25,859 | 3,693 → 13,272 | 1.48 | 0.77 → 2.51 | 1.51 |
 | Mastodon | 286,499 → 1,892 | 7,079 → 7,077 | 1.99 | 1.35 → 1.35 | 2.86 |
 | Queue | 929,496 → 11,737 | 11,909 → 11,565 | 3.40 | 0.83 → 4.81 | 1.39 |
+
+**Liquid Glass on Deezer, X, Kick, Substack, and SoundCloud (2026-12-09).**
+These five matched App Store icons that never adopted Liquid Glass. The
+maintainer wants them to adopt it anyway. Each mark is now a glass layer
+(Default only; Dark and Tinted stay non-glass) over a plain plate in the
+`icon.json` fill, with specular on. Deezer and X had the black plate baked
+into their asset; it moved to the fill, which renders the same with glass
+off. All 15 plain static SVGs are pixel-identical at 512 px in Chrome.
+Audits should keep these settings and expect the store scores below.
+
+- **Deezer**: heart-only, layer-color shadow 0.75 (a purple glow on black);
+  translucency darkened the heart's lower half, so it stays off.
+- **X**: neutral shadow 0.5, which draws nothing on black; the glass SVG
+  carries only the light rim. No translucency: it greyed the lower X.
+- **Kick**: layer-color shadow 0.5, a faint green glow; no translucency.
+- **Substack**: layer-color shadow 0.75 and 0.06 translucency, which warms
+  the base of the white bookmark the way Facebook's 0.055 does.
+- **SoundCloud**: neutral shadow 0.35 under the dark glyph; translucency
+  turned the cloud brown, so it stays off.
+
+The glass SVGs are scene sources with fitted shadows and derived rims.
+Deezer and Kick shadows are additive glows on black, fitted as colored floods
+(`shadowfit.py`'s black-flood model has no solution there). Their light
+bands use the specular law's color for the glyph paint, which scored better
+than white at 0.28 (Kick 2.60 → 1.77, Deezer 2.58 → 2.33). Central RGB RMSE
+at 256 px; recipes use the smallest lightmap at or below 3, or 256 for
+Deezer, where 512 still scored 3.06.
+
+| Platform | Glass SVG vs. master | Master vs. App Store, before → after | Recipe RMSE (lightmap) |
+| --- | ---: | ---: | ---: |
+| Deezer | 2.33 | 105.88 → 105.73 (heart-only) | 1.85 → 3.29 (256) |
+| X | 1.37 | 2.46 → 1.03 | 2.78 → 2.77 (512) |
+| Kick | 1.77 | 3.92 → 3.61 | 1.80 → 2.89 (256) |
+| Substack | 1.41 | 1.62 → 4.70 | 2.01 → 2.72 (512) |
+| SoundCloud | 1.74 | 1.57 → 7.03 | 1.70 → 2.80 (256) |
 
 ### Eight refreshed App Store matches (2026-12-09)
 

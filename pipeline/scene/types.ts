@@ -95,6 +95,13 @@ export type CircleGeometry = { circle: readonly [cx: number, cy: number, radius:
 /** An `<ellipse>` element: [cx, cy, rx, ry]. Chrome rasterizes it differently from arc paths. */
 export type EllipseGeometry = { ellipse: readonly [cx: number, cy: number, rx: number, ry: number] }
 
+/**
+ * A `<rect>` element: [x, y, width, height]. Chrome antialiases it differently
+ * from the same rectangle as a path (`rect`), so a source drawn with `<rect>`
+ * keeps it to stay pixel-identical. Rims and keys read it as the `rect` path.
+ */
+export type RectElementGeometry = { rectElement: readonly [x: number, y: number, width: number, height: number] }
+
 export type ShapeStroke = {
   paint: PaintSource
   width: number
@@ -113,6 +120,7 @@ export type ShapeNode = (
   | Exclude<PathGeometry, { d: string }>
   | CircleGeometry
   | EllipseGeometry
+  | RectElementGeometry
 ) & {
   /** Optional semantic identifier (referenced by rim.shapes or rim.backdropRegions). */
   id?: string

@@ -1,0 +1,18 @@
+{
+  "key": "e425d457461a0ee91c2abc8c01aced557de571fa78543ecd72dcaf15335116b9",
+  "deriverVersion": "scene-derive-v1",
+  "rims": {
+    "mark": {
+      "shade": {
+        "d": "M8.771 7.563h-.125v1.87h.125V9.37 7.625zm14.458 1.87v-1.87h.125v1.87zm-14.458 1.87h-.125v1.863h.125v-.062-1.739zm14.458 1.863v-1.863h.125v1.863zM8.771 15.033h-.125v9.921l.125-.083zm.125 9.901v.02l7.104-4.7 7.104 4.7v-.02L16 20.234zm14.333-.063.125.083v-9.921h-.125z",
+        "fillRule": "evenodd",
+        "source": "specular-flat/bands (generated, scene-derive-v1)"
+      },
+      "light": {
+        "d": "M23.166 7.688H8.834v-.125h14.332zM8.834 9.433v-.125h14.332v.125zm14.332 1.995H8.834v-.125h14.332zM8.834 13.166v-.125h14.332v.125zm0 1.867v.125h14.332v-.125zM16 20.047l-7.166 4.741v.083l7.104-4.699.031.02.031-.02.031.02.032-.02 7.103 4.699v-.083z",
+        "fillRule": "evenodd",
+        "source": "specular-flat/bands (generated, scene-derive-v1)"
+      }
+    }
+  }
+}

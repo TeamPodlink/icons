@@ -13,5 +13,32 @@
         [1, "#48d814"]
       ]
     }
+  },
+  "layers": {
+    "glyph": {
+      "shadow": {
+        "kind": "drop",
+        "sigma": 0.75,
+        "dy": 1,
+        "color": "#53ff17",
+        "opacity": 0.123
+      },
+      "rim": {
+        "shade": "#000",
+        "light": {
+          "kind": "linear",
+          "x1": 16,
+          "y1": 7.03125,
+          "x2": 16,
+          "y2": 24.96875,
+          "units": "userSpaceOnUse",
+          "stops": [
+            [0, "#89ff41"],
+            [0.5, "#80ff3a"],
+            [1, "#6fff2f"]
+          ]
+        }
+      }
+    }
   }
 }

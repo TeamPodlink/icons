@@ -1,0 +1,21 @@
+{
+  "layers": {
+    "mark": {
+      "shadow": {
+        "kind": "drop",
+        "sigma": 0.75,
+        "dy": 0.75,
+        "color": "#000",
+        "opacity": 0.093
+      },
+      "rim": {
+        "shade": "#e01900",
+        "light": {
+          "kind": "solid",
+          "color": "#fff",
+          "opacity": 0.28
+        }
+      }
+    }
+  }
+}

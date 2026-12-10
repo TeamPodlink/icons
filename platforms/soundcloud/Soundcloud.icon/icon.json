@@ -58,7 +58,7 @@
     {
       "hidden": false,
       "blend-mode": "normal",
-      "specular": false,
+      "specular": true,
       "translucency": {
         "enabled": false,
         "value": 0
@@ -67,7 +67,6 @@
         {
           "image-name": "icon.svg",
           "name": "icon",
-          "glass": false,
           "position": {
             "scale": 32,
             "translation-in-points": [
@@ -82,9 +81,26 @@
                 "solid": "srgb:1.00000,0.33333,0.00000,1.00000"
               }
             }
+          ],
+          "glass-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "dark",
+              "value": false
+            },
+            {
+              "appearance": "tinted",
+              "value": false
+            }
           ]
         }
-      ]
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.35
+      }
     }
   ],
   "supported-platforms": {

@@ -17,12 +17,12 @@
         "title": "X",
         "variant": null,
         "file": "X.icon",
-        "source": "flat-svg",
+        "source": "flat-svg-split",
         "appStoreId": 333903271,
         "hasDark": false,
-        "renderHash": "20ddb637c5fb",
+        "renderHash": "2781923669ec",
         "recipe": true,
-        "rmse": 2.78
+        "rmse": 2.77
       }
     ]
   }

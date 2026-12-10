@@ -26,6 +26,7 @@ import type {
   PaintSource,
   PathGeometry,
   RadialGradientPaint,
+  RectElementGeometry,
   Scene,
   ShadowFit,
   ShapeNode,
@@ -139,13 +140,15 @@ function resolveGeometry(
 }
 
 export function resolveOutline(
-  shape: (PathGeometry | CircleGeometry | EllipseGeometry) & { fillRule?: FillRule },
+  shape: (PathGeometry | CircleGeometry | EllipseGeometry | RectElementGeometry) & { fillRule?: FillRule },
   derived: Pick<DerivedData, 'paths'>,
   context: string,
 ): CircleGeometry | EllipseGeometry | { d: string; fillRule: FillRule } {
   if ('circle' in shape) return { circle: shape.circle }
   if ('ellipse' in shape) return { ellipse: shape.ellipse }
-  const geom = resolveGeometry(shape, derived, context)
+  const geom = 'rectElement' in shape
+    ? resolveGeometry({ rect: shape.rectElement }, derived, context)
+    : resolveGeometry(shape, derived, context)
   return { d: geom.d, fillRule: shape.fillRule ?? geom.defaultFillRule ?? 'nonzero' }
 }
 
@@ -515,6 +518,12 @@ export function compile(
     }
     if ('ellipse' in geom) {
       return `<ellipse${fillAttrs}${ellipseAttrs(geom)}${extra}${variantAttr}/>`
+    }
+    if ('rectElement' in shape) {
+      if (shape.overlays?.length) throw new Error(`${context}: overlays cannot combine with rectElement`)
+      const [x, y, w, h] = shape.rectElement.map(fmtNum)
+      const ruleAttr = shape.fillRule === 'evenodd' ? attr('fill-rule', 'evenodd') : ''
+      return `<rect${fillAttrs}${ruleAttr} x="${x}" y="${y}" width="${w}" height="${h}"${extra}${variantAttr}/>`
     }
     const ruleAttr = geom.fillRule !== 'nonzero' ? attr('fill-rule', geom.fillRule) : ''
     if (shape.overlays?.length) {
