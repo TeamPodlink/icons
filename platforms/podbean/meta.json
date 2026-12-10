@@ -16,11 +16,10 @@
         "file": "Podbean.icon",
         "source": "flat-svg",
         "appStoreId": 973361050,
-        "hasDark": false,
-        "darkStatus": "native",
-        "renderHash": "2a24fbdaae83",
+        "hasDark": true,
+        "renderHash": "879bc84089a9",
         "recipe": true,
-        "rmse": 1.79
+        "rmse": 4.26
       }
     ]
   }

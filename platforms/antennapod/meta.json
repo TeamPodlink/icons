@@ -18,9 +18,9 @@
         "source": "flat-svg-split",
         "playStoreId": "de.danoeh.antennapod",
         "hasDark": true,
-        "renderHash": "0f5a2bdaaf98",
+        "renderHash": "3cc8ef61f5f0",
         "recipe": true,
-        "rmse": 2.95
+        "rmse": 3.85
       }
     ]
   }

@@ -28,7 +28,7 @@ request time.
 
 ## Scene sources
 
-65 platforms (pilot `apple`, `overcast`, `pocketcasts` plus 62 migrated icons) use split scene sources in place of hand-maintained `icon.svg`:
+69 platforms (pilot `apple`, `overcast`, `pocketcasts` plus 66 migrated icons) use split scene sources in place of hand-maintained `icon.svg`:
 
 - `scene.ts` — human-authored plain data (erasable TypeScript, imported natively by Node): plate, artwork paths/rects/circles/ellipses (`rectElement` keeps a source's `<rect>`, which Chrome antialiases differently from the same rectangle as a path; `flatD`, `flatTransform`, or `cutouts` where glass and flat differ; `overlays` for shared-path multi-paint stacks), single or multi-step transforms, per-shape strokes (optional `lineCap`/`lineJoin`), clips/masks, layer stack with enabled effects (`shadow`, `fade`, `rim`, `translucentEdge`, optional `localEffects`), and optionally nested groups (`children`, `blur`, and per-facet artwork `filter`). An `artwork` item draws a vendored official SVG unmodified (ids prefixed; `dropFilters: 'blur'` strips its blur passes), as `subscribeonandroid` does with Google's Android robot heads in `official/`.
 - `fit.json` — tool-fitted parameters: paints (solid, linear, or radial gradients with optional `transform`, `stopsFrom`, `[offset, color]` / `[offset, color, opacity]` stops, and optional element `opacity`), drop (optional `dx`)/rim/chromatic shadows (drop and rim take `knockout`, which cuts the shadow out under the layer so a fade does not show it through), fade ramps (optional `bounds`), group blurs, artwork `filters` (`drop`, `inset`, `hardAlphaDrop`, `hardAlphaHighlight`), and rim options (`d`, `e`, `maxMiss`, `compact: { tol, bias, prec }`, paints, supplemental `insideShade`/`edgeLight` paints).
@@ -10946,6 +10946,21 @@ Podcast Addict scored better without it.
 | Kick | 1.97 | 13.78 | 2.96 (512, glass gradient) |
 | Substack | 2.21 | 18.92 | 3.22 (512) |
 | SoundCloud | 2.28 | 14.81 | 4.09 (512, glass gradient) |
+
+**Liquid Glass on AntennaPod, Downcast, Podbean, and Podverse (2026-12-09).**
+Same treatment as the five above: each was matched to a store icon without
+Liquid Glass, so their store scores rise by design and audits should skip
+them. The mark is one Default-only glass layer over a plain plate in the
+`icon.json` fill, with specular on; baked shadows and plate layers left the
+bundles. All four migrated to scene sources and all 12 flat static SVGs are
+pixel-identical at 512 px. Translucency was swept 0–0.8; every mark held at
+64 px through 0.6. Scores are central RGB RMSE at 256 px (glass SVG vs master,
+master vs store before → after); recipes are the better 512 bake.
+
+- **AntennaPod:** neutral shadow 0.5, translucency 0.4, which blues the tower's lower legs; fills unchanged. The asset drops its 12-step baked shadow (9,381 → 1,272 B); the flat keeps the official branding shadow as a flat-only artwork item (`shadow.svg`). Glass SVG 2.91; Play Store 1.89 → 12.73; recipe 2.95 → 3.85.
+- **Downcast:** neutral shadow 0.5, translucency 0.4, which turns the lower glyph pink. `plate.svg` is gone, so the plate is the fill's two-stop ramp (#E60000 → #B40000); the flat keeps its drawn six-stop ramp. Glass SVG 2.91; App Store 1.18 → 19.94; recipe 2.90 → 2.76.
+- **Podbean:** layer-color shadow 0.75, a green glow that replaces the baked stroke glow (kept in the flat as `glow.svg`), and translucency 0.3, because at 0.4 the white dot at the bottom of the ramp went grey. The glass fills are lifted (#77A637 → #7BAC39, #81B43A → #86BB3C, #8EC63F → #99D444, dot #F4F4F4 → #FFF) to offset the dimming, and the plate layer became the fill (#2E2731 → #1D181F). Glass SVG 2.77; App Store 3.84 → 9.05; recipe 1.79 → 4.26.
+- **Podverse:** layer-color shadow 0.75, a blue glow on black, and translucency 0.4; the glass fill is #0D81BB (flat #0D7AB3) so the headband keeps its brightness. The only one of the four whose glass SVG gains from `translucentEdge` (2.61 → 2.07). Glass SVG 2.07; App Store 1.53 → 12.74; recipe 2.04 → 3.12 (glass gradient).
 
 ### Eight refreshed App Store matches (2026-12-09)
 
