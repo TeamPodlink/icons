@@ -1,0 +1,26 @@
+{
+  "name": "Brink",
+  "active": true,
+  "categories": [
+    "podcasts"
+  ],
+  "url": "https://trybrink.app/",
+  "added": "2026-12-10",
+  "flatSource": "official",
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "brink",
+        "title": "Brink",
+        "variant": null,
+        "file": "Brink.icon",
+        "source": "decanted",
+        "appStoreId": 6760338948,
+        "hasDark": true,
+        "renderHash": "fe55f7a279fd",
+        "recipe": true,
+        "rmse": 2.46
+      }
+    ]
+  }
+}

@@ -1,0 +1,264 @@
+{
+  "fill": {
+    "linear-gradient": [
+      "display-p3:1.00000,0.52500,0.30000,1.00000",
+      "display-p3:0.93300,0.28900,0.14900,1.00000"
+    ],
+    "orientation": {
+      "start": {
+        "x": 0.5,
+        "y": 0
+      },
+      "stop": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "fill-specializations": [
+      {
+        "value": {
+          "linear-gradient": [
+            "display-p3:1.00000,0.52500,0.30000,1.00000",
+            "display-p3:0.93300,0.28900,0.14900,1.00000"
+          ],
+          "orientation": {
+            "start": {
+              "x": 0.5,
+              "y": 0
+            },
+            "stop": {
+              "x": 0.5,
+              "y": 1
+            }
+          }
+        }
+      },
+      {
+        "appearance": "dark",
+        "value": {
+          "linear-gradient": [
+            "gray:0.19200,1.00000",
+            "gray:0.07800,1.00000"
+          ],
+          "orientation": {
+            "start": {
+              "x": 0.5,
+              "y": 0
+            },
+            "stop": {
+              "x": 0.5,
+              "y": 1
+            }
+          }
+        }
+      }
+    ]
+  },
+  "groups": [
+    {
+      "hidden": false,
+      "layers": [
+        {
+          "image-name": "Glass-Bar-1.svg",
+          "name": "Glass-Bar-1",
+          "position": {
+            "scale": 1.05957,
+            "translation-in-points": [
+              -0.5,
+              -0.5
+            ]
+          },
+          "fill-specializations": [
+            {
+              "value": {
+                "linear-gradient": [
+                  "display-p3:1.00000,1.00000,1.00000,1.00000",
+                  "display-p3:1.00000,0.85100,0.80400,1.00000"
+                ]
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "display-p3:1.00000,0.52500,0.30000,1.00000",
+                  "display-p3:0.93300,0.28900,0.14900,1.00000"
+                ]
+              }
+            }
+          ],
+          "glass": true
+        },
+        {
+          "image-name": "Glass-Bar-2.svg",
+          "name": "Glass-Bar-2",
+          "position": {
+            "scale": 1.05957,
+            "translation-in-points": [
+              -0.5,
+              -0.5
+            ]
+          },
+          "fill-specializations": [
+            {
+              "value": {
+                "linear-gradient": [
+                  "display-p3:1.00000,1.00000,1.00000,1.00000",
+                  "display-p3:1.00000,0.85100,0.80400,1.00000"
+                ]
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "display-p3:1.00000,0.52500,0.30000,1.00000",
+                  "display-p3:0.93300,0.28900,0.14900,1.00000"
+                ]
+              }
+            }
+          ],
+          "glass": true
+        },
+        {
+          "image-name": "Glass-Bar-3.svg",
+          "name": "Glass-Bar-3",
+          "position": {
+            "scale": 1.05957,
+            "translation-in-points": [
+              -0.5,
+              -0.5
+            ]
+          },
+          "fill-specializations": [
+            {
+              "value": {
+                "linear-gradient": [
+                  "display-p3:1.00000,1.00000,1.00000,1.00000",
+                  "display-p3:1.00000,0.85100,0.80400,1.00000"
+                ]
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "display-p3:1.00000,0.52500,0.30000,1.00000",
+                  "display-p3:0.93300,0.28900,0.14900,1.00000"
+                ]
+              }
+            }
+          ],
+          "glass": true
+        },
+        {
+          "image-name": "Glass-Bar-4.svg",
+          "name": "Glass-Bar-4",
+          "position": {
+            "scale": 1.05957,
+            "translation-in-points": [
+              -0.5,
+              -0.5
+            ]
+          },
+          "fill-specializations": [
+            {
+              "value": {
+                "linear-gradient": [
+                  "display-p3:1.00000,1.00000,1.00000,1.00000",
+                  "display-p3:1.00000,0.85100,0.80400,1.00000"
+                ]
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "display-p3:1.00000,0.52500,0.30000,1.00000",
+                  "display-p3:0.93300,0.28900,0.14900,1.00000"
+                ]
+              }
+            }
+          ],
+          "glass": true
+        },
+        {
+          "image-name": "Glass-Bar-5.svg",
+          "name": "Glass-Bar-5",
+          "position": {
+            "scale": 1.05957,
+            "translation-in-points": [
+              -0.5,
+              -0.5
+            ]
+          },
+          "fill-specializations": [
+            {
+              "value": {
+                "linear-gradient": [
+                  "display-p3:1.00000,1.00000,1.00000,1.00000",
+                  "display-p3:1.00000,0.85100,0.80400,1.00000"
+                ]
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "display-p3:1.00000,0.52500,0.30000,1.00000",
+                  "display-p3:0.93300,0.28900,0.14900,1.00000"
+                ]
+              }
+            }
+          ],
+          "glass": true
+        },
+        {
+          "image-name": "Glass-Bar-6.svg",
+          "name": "Glass-Bar-6",
+          "position": {
+            "scale": 1.05957,
+            "translation-in-points": [
+              -0.5,
+              -0.5
+            ]
+          },
+          "fill-specializations": [
+            {
+              "value": {
+                "linear-gradient": [
+                  "display-p3:1.00000,1.00000,1.00000,1.00000",
+                  "display-p3:1.00000,0.85100,0.80400,1.00000"
+                ]
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "display-p3:1.00000,0.52500,0.30000,1.00000",
+                  "display-p3:0.93300,0.28900,0.14900,1.00000"
+                ]
+              }
+            }
+          ],
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.45
+      },
+      "blend-mode": "normal",
+      "lighting": "individual",
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.2
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}
