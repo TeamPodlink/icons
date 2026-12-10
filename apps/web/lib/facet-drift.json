@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-09",
-  "pairs": 117,
+  "pairs": 115,
   "central": {
     "xiaoyuzhou": 4.39,
     "instagram": 4.38,
@@ -72,7 +72,6 @@
     "tunein": 1.13,
     "spotify": 1.12,
     "disctopia": 1.12,
-    "acastplus": 1.08,
     "podcastindex": 1.08,
     "jiosaavn": 1.06,
     "truefans": 1.06,
@@ -92,7 +91,6 @@
     "podstation": 0.94,
     "podurama": 0.94,
     "spreaker": 0.92,
-    "glow": 0.91,
     "soundcarrot": 0.88,
     "rephonic": 0.87,
     "memberful": 0.86,

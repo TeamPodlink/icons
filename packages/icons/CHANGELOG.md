@@ -4,7 +4,7 @@
 
 ### Deprecated
 
-- Deprecate podStation, Glow and Acast+ (2026-12-10 retirement audit). podStation's Chrome extension was delisted in August 2026; Glow shut down on August 31, 2025; Acast retired Acast+ and moved its creators to Supercast. Each is now `active: false` with `deprecated: { since: '0.8.0', reason }`. Their IDs and artwork keep resolving until the next major release. Stop offering them for new links.
+- Deprecate podStation: its Chrome extension was delisted from the Chrome Web Store in August 2026 (2026-12-10 retirement audit). It is now `active: false` with `deprecated: { since: '1.0.0', reason }`; its ID and artwork keep resolving until the next major release. Stop offering it for new links.
 
 ### Added
 
@@ -14,7 +14,7 @@
 - Add Podlink, SoundCarrot, and Podcasts Tracker to the core, React, and static icon exports.
 - Add `Platform.categories` with the primary category first, the ordered `PLATFORM_CATEGORIES` list, the `PlatformCategory` type, and `getPlatformsByCategory()` to the core API. Categories: `podcasts`, `music`, `membership`, `support`, `social`, `video`, `resources`.
 - Added the `ios` shape to `PlatformIcon` and static `<id>-ios.svg` exports. The default remains `superellipse`.
-- Add Supercast, Memberful, Supporting Cast, Glow, and Acast+ to the core, React, and static icon exports.
+- Add Supercast, Memberful, and Supporting Cast to the core, React, and static icon exports.
 - The `superellipse` and `ios` shapes now carry the Liquid Glass canvas rim: light along the top and bottom edges and shade along the sides, as plain strokes and gradients inside the shape. It is on by default in `PlatformIcon` (`specular={false}` turns it off) and in static `<id>.svg` and `<id>-ios.svg`; `square` and `<id>-square.svg` are unchanged. `shapes.superellipse.specularRim(size, idPrefix)` and `shapes.ios.specularRim(size, idPrefix)` return the markup for custom renderers.
 - A `flat` variant of every icon, beside the default `glass`: the same artwork without the effects added to approximate Liquid Glass (specular rims, material shadows, translucency fades, drawn refraction, plate fills fitted to glass renders) and without the canvas rim. Brand-authored shading stays. `<PlatformIcon variant="flat">`, `getIconData(id, 'flat')`, the `IconVariant` type, and static `<id>-flat.svg`, `<id>-flat-ios.svg` and `<id>-flat-square.svg`. Glass output is unchanged.
 

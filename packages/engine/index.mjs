@@ -4,7 +4,6 @@
 export { createLiquidRenderer, encodePng } from "./engine.mjs";
 
 export const recipeSlugs = [
-  "acastplus",
   "airshow",
   "amazonmusic",
   "anghami",
@@ -31,7 +30,6 @@ export const recipeSlugs = [
   "fountain",
   "gaana",
   "globalplayer",
-  "glow",
   "goodpods",
   "gpodder",
   "greatpods",

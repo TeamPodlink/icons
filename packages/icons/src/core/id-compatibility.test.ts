@@ -30,8 +30,6 @@ const added = [
   'supercast',
   'memberful',
   'supportingcast',
-  'glow',
-  'acastplus',
   'podlink',
   'soundcarrot',
   'podcaststracker',

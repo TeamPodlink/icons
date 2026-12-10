@@ -22,7 +22,7 @@
     ]
   },
   "deprecated": {
-    "since": "0.8.0",
+    "since": "1.0.0",
     "reason": "The Chrome extension was delisted from the Chrome Web Store in August 2026, after its maintainer asked users to export their subscriptions in May 2024 (2026-12-10 retirement audit). The ID keeps resolving until the next major release."
   }
 }

@@ -2347,40 +2347,6 @@
       },
       "materialOff": null
     },
-    "acastplus": {
-      "primary": "floor",
-      "causes": [],
-      "central": 1.08,
-      "glassLayers": 0,
-      "specular": false,
-      "struct": 0,
-      "signed": [
-        0.3,
-        0.3,
-        0.3
-      ],
-      "lumaShare": 0.94,
-      "edgeShare": 0.75,
-      "plateShare": 0.74,
-      "plateSigned": [
-        0.5,
-        0.3,
-        0.4
-      ],
-      "plateRmse": 0.61,
-      "glyphSigned": [
-        0,
-        1.1,
-        0
-      ],
-      "filter": false,
-      "fit": {
-        "tx": 0,
-        "ty": 0.0156,
-        "s": 1
-      },
-      "materialOff": null
-    },
     "podcastindex": {
       "primary": "floor",
       "causes": [],
@@ -3013,32 +2979,6 @@
         "ty": 0,
         "s": 1
       },
-      "materialOff": null
-    },
-    "glow": {
-      "primary": "floor",
-      "causes": [],
-      "central": 0.91,
-      "glassLayers": 0,
-      "specular": false,
-      "struct": 0,
-      "signed": [
-        -0.5,
-        0,
-        -0.7
-      ],
-      "lumaShare": 0.55,
-      "edgeShare": 0.51,
-      "plateShare": 0.65,
-      "plateSigned": [
-        -0.8,
-        0,
-        -0.8
-      ],
-      "plateRmse": 0.79,
-      "glyphSigned": null,
-      "filter": false,
-      "fit": null,
       "materialOff": null
     },
     "rephonic": {
