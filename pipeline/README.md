@@ -11372,3 +11372,19 @@ the same artwork without the plate (24.7 KB → 4.5 KB). Vector vs master
 is 0.88 central, and the recipe was re-adopted at 2.46 (was 2.06).
 There is no store raster to compare against.
 
+## Fediverse icon (2026-12-10)
+
+The plain SVG keeps the CC0 graphic pack's white asterism and diagonal
+purple gradient on a full-bleed square. Icon Composer 27.2 uses both
+source colors in the canvas fill and renders the ramp vertically.
+Default uses specular glass, 0.3 translucency, and a layer-color shadow
+at 0.5 opacity. For translucency 0, 0.2, 0.3, 0.4, 0.6, and 0.8, central
+RMSE against the official flat was 8.70, 9.76, 12.77, 17.54, 30.65, and
+45.14. The neutral shadow scored 9.20, 10.23, 13.15, 17.93, 31.20, and
+45.90. At 0.3 the lower arms stay legible with a lavender tint.
+
+The plate, fade, shadow, rim, and inner-edge fit bring the 256 px audit
+to 3.00 central and 7.25 full-frame RGB RMSE against the Default render.
+The 512 px lightmap recipe scores 2.95 at 1024 px. [Artwork and
+measurements](../docs/fediverse-icon.md).
+

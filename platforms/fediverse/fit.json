@@ -1,0 +1,52 @@
+{
+  "paints": {
+    "plate": {
+      "kind": "linear",
+      "x1": 16,
+      "y1": 3.28125,
+      "x2": 16,
+      "y2": 28.71875,
+      "stops": [[0, "#752b70"], [1, "#441c60"]]
+    }
+  },
+  "layers": {
+    "mark": {
+      "shadow": {
+        "kind": "drop",
+        "sigma": 0.625,
+        "dy": 1,
+        "opacity": 0.062,
+        "colorInterpolation": "sRGB",
+        "knockout": true
+      },
+      "fade": {
+        "y1": 4.875,
+        "y2": 25.125,
+        "maskType": "luminance",
+        "stops": [
+          [0.05, 0.854],
+          [0.15, 0.851],
+          [0.25, 0.836],
+          [0.35, 0.827],
+          [0.45, 0.808],
+          [0.55, 0.789],
+          [0.65, 0.773],
+          [0.75, 0.738],
+          [0.85, 0.721],
+          [0.95, 0.679]
+        ]
+      },
+      "rim": {
+        "d": 0.140625,
+        "e": 0.0625,
+        "shade": { "kind": "solid", "color": "#000", "opacity": 0.35 },
+        "light": { "kind": "solid", "color": "#fff", "opacity": 0.75 }
+      },
+      "translucentEdge": {
+        "sigma": 0.11,
+        "dy": 0.225,
+        "paint": { "kind": "solid", "color": "#fff", "opacity": 0.14 }
+      }
+    }
+  }
+}
