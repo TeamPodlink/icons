@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "glyph": {
+      "shadow": {
+        "kind": "rim",
+        "rimSigma": 0.5,
+        "sigma": 0.625,
+        "dy": 1,
+        "color": "#000",
+        "opacity": 0.735
+      },
+      "rim": {
+        "backdrop": "plate",
+        "shade": "#bf4100",
+        "light": "#fff"
+      }
+    }
+  }
+}
