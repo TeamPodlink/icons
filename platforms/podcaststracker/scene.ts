@@ -34,6 +34,8 @@ export default {
         },
       ],
       effects: {
+        fade: true,
+        translucentEdge: true,
         rim: { backdropRegions: ['longShadow'] },
       },
     },

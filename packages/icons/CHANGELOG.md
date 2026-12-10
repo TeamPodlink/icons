@@ -20,6 +20,7 @@
 - AntennaPod, Downcast, Podbean and Podverse's glass icons adopt Liquid Glass: specular rims, glass shadows (a glow on Podbean and Podverse) and translucency that lets each mark take on its plate lower down. Their flat variants are unchanged.
 - The PayPal, Podcast Addict, Deezer, X, Kick, Substack and SoundCloud glass icons gain Liquid Glass translucency: each mark fades toward its plate lower down, and PayPal's upper-left P now sits on top, with the lower P showing through it. Flat variants are unchanged.
 - The Podkicker, Podchaser, Podcast Index and Podurama glass icons adopt Liquid Glass: specular rims, glass shadows and translucency that fades each mark toward its plate lower down. Flat variants are unchanged.
+- The Podcast App, Podcasts Tracker, Podimo, Radio Thmanyah and RSS glass icons take stronger Liquid Glass translucency (0.4), so each mark takes on more of its plate lower down. Flat variants are unchanged.
 - Minify shipped SVG artwork and downloads while keeping each static file’s stem in every SVG ID and scoping React IDs per instance.
 - Shrink the Apple Podcasts and Overcast glass SVGs while preserving byte-identical flat downloads.
 - Halve the size of gPodder's Liquid Glass artwork by sharing repeated paths.

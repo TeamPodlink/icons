@@ -19,9 +19,9 @@
         "file": "RSS.icon",
         "source": "official-svg",
         "hasDark": true,
-        "renderHash": "5e1ac471af26",
+        "renderHash": "0a33dc0d6e78",
         "recipe": true,
-        "rmse": 4.91
+        "rmse": 3.28
       }
     ]
   }
