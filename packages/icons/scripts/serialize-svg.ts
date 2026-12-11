@@ -125,6 +125,7 @@ function compactPathData(d: string, decimals: number | undefined): string {
       if (!(U in PATH_CMD_ARGS)) return d
       if (U === 'Z') {
         cmds.push([cur])
+        cur = ''
         continue
       }
     } else if (!cur) {
@@ -150,11 +151,13 @@ function compactPathData(d: string, decimals: number | undefined): string {
   let out = ''
   let lastCmd = ''
   for (const [cmd, ...args] of cmds) {
+    const U = cmd.toUpperCase()
     const omitCmd =
-      cmd === lastCmd || (lastCmd === 'M' && cmd === 'L') || (lastCmd === 'm' && cmd === 'l')
+      (cmd === lastCmd && U !== 'M') ||
+      (lastCmd === 'M' && cmd === 'L') ||
+      (lastCmd === 'm' && cmd === 'l')
     if (!omitCmd) out += cmd
     lastCmd = cmd
-    const U = cmd.toUpperCase()
     let prev = omitCmd ? 'NUM' : ''
     for (let k = 0; k < args.length; k++) {
       if (U === 'A' && (k === 3 || k === 4)) {
@@ -185,7 +188,7 @@ function compactArtworkMarkup(svg: string, round: boolean): string {
       return tag.replace(ATTRIBUTE, (attr, start, name, quote, value) => {
         if (isStop) {
           // Normalize single-property `style="stop-color:..."` so stops deduplicate cleanly.
-          if (name === 'style') {
+          if (name === 'style' && !/\sstop-color\s*=/.test(tag)) {
             const m = /^\s*stop-color\s*:\s*([^;]+?)\s*;?\s*$/.exec(value)
             if (m)
               return `${start.replace(/\bstyle\s*=\s*$/, 'stop-color=')}${quote}${m[1]}${quote}`
@@ -237,8 +240,9 @@ function convertWhiteLuminanceMasks(svg: string): string {
     const [oldMask, maskAttrs] = m
     const gradId = m[3]
     if (/mask-type/.test(maskAttrs)) continue
-    const refRe = new RegExp(`url\\(#${escapeRe(gradId)}\\)`, 'g')
-    if ((svg.match(refRe)?.length ?? 0) !== 1) continue
+    const refRe = new RegExp(`url\\(\\s*['"]?#${escapeRe(gradId)}['"]?\\s*\\)`, 'g')
+    const hrefRe = new RegExp(`\\b(?:xlink:)?href\\s*=\\s*["']#${escapeRe(gradId)}["']`)
+    if ((svg.match(refRe)?.length ?? 0) !== 1 || hrefRe.test(svg)) continue
     const gradRe = new RegExp(
       `<linearGradient\\b[^>]*\\bid="${escapeRe(gradId)}"[^>]*>([\\s\\S]*?)</linearGradient>`,
     )
@@ -293,9 +297,11 @@ function reduceMonoOpacityStops(svg: string): string {
         const col = (getAttr(sm[0], 'stop-color') ?? '#000').toLowerCase()
         colors.add(col)
         const offRaw = getAttr(sm[0], 'offset') ?? '0'
-        const off = offRaw.endsWith('%') ? Number(offRaw.slice(0, -1)) / 100 : Number(offRaw)
-        const op = Number(getAttr(sm[0], 'stop-opacity') ?? '1')
-        if (!Number.isFinite(off) || !Number.isFinite(op)) return full
+        const rawOff = offRaw.endsWith('%') ? Number(offRaw.slice(0, -1)) / 100 : Number(offRaw)
+        const rawOp = Number(getAttr(sm[0], 'stop-opacity') ?? '1')
+        if (!Number.isFinite(rawOff) || !Number.isFinite(rawOp)) return full
+        const off = Math.min(1, Math.max(0, rawOff))
+        const op = Math.min(1, Math.max(0, rawOp))
         pts.push({ off, op, raw: sm[0] })
       }
       if (colors.size !== 1) return full
@@ -363,7 +369,10 @@ function deduplicateSvgResources(svg: string): string {
     },
   )
   for (const [dup, owner] of filterAliases) {
-    out = out.replace(new RegExp(`url\\(#${escapeRe(dup)}\\)`, 'g'), `url(#${owner})`)
+    out = out.replace(
+      new RegExp(`url\\(\\s*['"]?#${escapeRe(dup)}['"]?\\s*\\)`, 'g'),
+      `url(#${owner})`,
+    )
   }
 
   // 2. Deduplicate identical gradient stop lists via href="#owner".
@@ -534,8 +543,8 @@ function deduplicateSvgResources(svg: string): string {
     }
     if (newDefs.length > 0) {
       if (firstDefsOpenEnd >= 0) {
-        // Re-locate first <defs> opening end after edits.
-        const dm = /<defs(?:\s[^>]*)?>/.exec(out)
+        // Re-locate first non-self-closing <defs> opening end after edits.
+        const dm = /<defs(?:\s[^>]*)?(?<!\/)>/.exec(out)
         if (dm) {
           const pos = dm.index + dm[0].length
           out = out.slice(0, pos) + newDefs.join('') + out.slice(pos)
@@ -591,7 +600,8 @@ function stripInvisiblePaths(svg: string): string {
       name === 'defs' ||
       name === 'mask' ||
       name === 'clipPath' ||
-      /\s(?:stroke|filter|id)\s*=/.test(full)
+      /\s(?:stroke|filter|id)\s*=/.test(full) ||
+      /\sstyle\s*=\s*(["'])[^"']*\bstroke\s*:/i.test(full)
     stack.push({ name, protected: selfProtected })
   }
 

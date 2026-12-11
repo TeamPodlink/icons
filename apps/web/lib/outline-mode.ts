@@ -142,12 +142,12 @@ export function toOutlineSvgTemplate(rawSvg: string): string {
 
   const promoted: Element[] = [];
   const promotedIds = new Set<string>();
-  const clipShapesById = new Map<string, Element[]>();
+  const refShapesById = new Map<string, { kind: "mask" | "clip"; shapes: Element[] }>();
 
   // 1. Collect vector contours from <mask> and <clipPath> (like Illustrator
   //    showing clipping masks as wireframe paths instead of clipping).
-  //    <clipPath> coordinates live in the referencing element's user space,
-  //    so keep them keyed by id and insert them right inside the clipped node.
+  //    Both live in the referencing element's user space, so keep them keyed
+  //    by id and insert them right inside the referencing node.
   for (const container of Array.from(svg.querySelectorAll("mask, clipPath"))) {
     const isMask = container.localName === "mask";
     const shapes: Element[] = [];
@@ -160,24 +160,28 @@ export function toOutlineSvgTemplate(rawSvg: string): string {
       clone.removeAttribute("id");
       shapes.push(clone);
     }
-    if (isMask) {
+    const cid = container.getAttribute("id");
+    if (cid && shapes.length > 0) {
+      refShapesById.set(cid, { kind: isMask ? "mask" : "clip", shapes });
+    } else if (shapes.length > 0) {
       promoted.push(...shapes);
-    } else {
-      const cid = container.getAttribute("id");
-      if (cid && shapes.length > 0) clipShapesById.set(cid, shapes);
-      else promoted.push(...shapes);
     }
     container.remove();
   }
 
-  for (const clipped of Array.from(svg.querySelectorAll("[clip-path]"))) {
-    const m = /url\(#([^)]+)\)/.exec(clipped.getAttribute("clip-path") ?? "");
-    const shapes = m ? clipShapesById.get(m[1]) : undefined;
-    if (!shapes) continue;
-    const g = doc.createElementNS("http://www.w3.org/2000/svg", "g");
-    g.setAttribute("data-outline-clips", "true");
-    for (const shape of shapes) g.appendChild(shape.cloneNode(true));
-    clipped.appendChild(g);
+  for (const attrName of ["clip-path", "mask"] as const) {
+    for (const target of Array.from(svg.querySelectorAll(`[${attrName}]`))) {
+      const m = /url\(\s*['"]?#([^)'"\s]+)['"]?\s*\)/.exec(target.getAttribute(attrName) ?? "");
+      const entry = m ? refShapesById.get(m[1]) : undefined;
+      if (!entry) continue;
+      const g = doc.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.setAttribute(
+        entry.kind === "mask" ? "data-outline-masks" : "data-outline-clips",
+        "true"
+      );
+      for (const shape of entry.shapes) g.appendChild(shape.cloneNode(true));
+      target.appendChild(g);
+    }
   }
 
   // 2. Drop pure filter-only shadow <use> clones and <use>s pointing to mask

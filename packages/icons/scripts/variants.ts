@@ -136,7 +136,7 @@ function stripMarkers(open: string): string {
 function references(svg: string): Set<string> {
   const ids = new Set<string>()
   for (const m of svg.matchAll(/url\(\s*['"]?#([^)'"\s]+)['"]?\s*\)/g)) ids.add(m[1])
-  for (const m of svg.matchAll(/\shref\s*=\s*["']#([^"']+)["']/g)) ids.add(m[1])
+  for (const m of svg.matchAll(/\s(?:xlink:)?href\s*=\s*["']#([^"']+)["']/g)) ids.add(m[1])
   return ids
 }
 
