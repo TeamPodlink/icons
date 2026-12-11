@@ -38,7 +38,7 @@ function FlatPreview({ card, variant }: { card: Card; variant: IconVariant }) {
   const { outline } = useOutlineMode();
   const src = flatPath(card.platform.id, "superellipse", variant);
   const alt = `${card.platform.name} icon`;
-  if (import.meta.env.DEV && outline) {
+  if (outline) {
     return (
       <OutlineSvg
         src={src}
@@ -166,7 +166,7 @@ export function IconCard({
         e.preventDefault();
         setMenu({ x: e.clientX, y: e.clientY });
       }}
-      className="group relative flex flex-col items-center justify-center rounded-md border border-neutral-200 px-3.5 py-3 hover:bg-neutral-100/80 dark:border-neutral-800 dark:hover:bg-neutral-800/20"
+      className="group relative flex min-w-0 flex-col items-center justify-center rounded-md border border-neutral-200 px-3.5 py-3 hover:bg-neutral-100/80 dark:border-neutral-800 dark:hover:bg-neutral-800/20"
     >
       <div className="flex h-6 w-full items-center justify-end space-x-2 pb-0.5">
         {lensesEnabled && comparison !== null && comparison !== "glass" && card.bundle?.storeArt === "legacy" && (
@@ -207,8 +207,8 @@ export function IconCard({
         </div>
       </div>
 
-      <div className="mb-3 flex items-center justify-center space-x-1.5">
-        <p className="truncate text-balance text-center text-[15px] font-medium">
+      <div className="mb-3 flex w-full min-w-0 items-center justify-center space-x-1.5">
+        <p title={card.title} className="min-w-0 truncate text-center text-[15px] font-medium">
           {card.title}
         </p>
         {/* Website link: above the stretched card link (z-10) and out of

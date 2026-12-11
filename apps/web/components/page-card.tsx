@@ -22,7 +22,7 @@ export function PageCard({
           bottomClassName="from-white dark:from-[#0f0f0f]"
           viewportClassName={cn(
             withSearch
-              ? "max-h-[calc(100vh-7.6rem)] min-h-[calc(100vh-7.6rem)]"
+              ? "max-h-[calc(100vh-7.6rem)] min-h-[calc(100vh-7.6rem)] lg:max-h-[calc(100vh-4.5rem)] lg:min-h-[calc(100vh-4.5rem)]"
               : "max-h-[calc(100vh-4.5rem)] min-h-[calc(100vh-4.5rem)]",
             viewportClassName
           )}

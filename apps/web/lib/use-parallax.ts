@@ -17,13 +17,21 @@ const LIFT_SCALE = 1.04;
  * specular highlight). Styles are written imperatively per pointer frame
  * (rAF-coalesced) so tracking never re-renders React.
  */
-export function useParallax<T extends HTMLElement>() {
+export function useParallax<T extends HTMLElement>(enabled = true) {
   const ref = useRef<T | null>(null);
   const shineRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (!enabled) {
+      el.style.transition = "";
+      el.style.transform = "";
+      el.style.filter = "";
+      const shine = shineRef.current;
+      if (shine) shine.style.opacity = "0";
+      return;
+    }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let raf = 0;
     let point: { x: number; y: number } | null = null;
@@ -85,7 +93,7 @@ export function useParallax<T extends HTMLElement>() {
       reduced.removeEventListener("change", rest);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [enabled]);
 
   return { ref, shineRef };
 }

@@ -2,7 +2,7 @@ import { A, Code, DocsPage, P, Section } from "@/components/docs";
 import { useTitle } from "@/lib/use-title";
 
 export function PackagesDocs() {
-  useTitle("Packages · Podlink Icons");
+  useTitle("Packages · Podcast Icon Studio");
   return (
     <DocsPage
       title="Packages"

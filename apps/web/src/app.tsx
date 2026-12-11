@@ -1,7 +1,9 @@
+import { createContext, useCallback, useContext, useState } from "react";
 import { Route, Routes } from "react-router";
 import { Toaster } from "sonner";
 import { Header } from "@/components/header";
 import { Sidebar } from "@/components/sidebar";
+import { cn } from "@/lib/cn";
 import { ContributingDocs } from "@/src/pages/docs-contributing";
 import { GuideDocs } from "@/src/pages/docs-guide";
 import { IconDetailPage } from "@/src/pages/icon-detail";
@@ -13,13 +15,49 @@ import { DevGridPage, DevIconDetailPage } from "@/src/pages/dev";
 import { categories, lensesEnabled } from "@/lib/platforms";
 import { NotFound } from "@/src/pages/not-found";
 
+const SIDEBAR_STORAGE_KEY = "sidebar-collapsed";
+
+const HeaderCenterContext = createContext<HTMLDivElement | null>(null);
+export function useHeaderCenterSlot() {
+  return useContext(HeaderCenterContext);
+}
+
 export function App() {
+  const [headerCenter, setHeaderCenter] = useState<HTMLDivElement | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_STORAGE_KEY) !== "1";
+    } catch {
+      return true;
+    }
+  });
+
+  const toggleSidebar = useCallback(() => {
+    setSidebarOpen((prev) => {
+      const next = !prev;
+      try {
+        if (next) localStorage.removeItem(SIDEBAR_STORAGE_KEY);
+        else localStorage.setItem(SIDEBAR_STORAGE_KEY, "1");
+      } catch {}
+      return next;
+    });
+  }, []);
+
   return (
-    <>
+    <HeaderCenterContext.Provider value={headerCenter}>
       <Toaster position="bottom-right" />
-      <Header />
-      <Sidebar />
-      <main className="overflow-hidden px-2 md:mr-4 md:ml-56 md:px-0">
+      <Header
+        sidebarOpen={sidebarOpen}
+        onToggleSidebar={toggleSidebar}
+        onCenterSlot={setHeaderCenter}
+      />
+      <Sidebar open={sidebarOpen} />
+      <main
+        className={cn(
+          "overflow-hidden px-2 transition-[margin] duration-200 ease-out motion-reduce:transition-none md:mr-4 md:px-0",
+          sidebarOpen ? "md:ml-56" : "md:ml-4"
+        )}
+      >
         <Routes>
           <Route path="/" element={<AllIconsPage />} />
           {categories.map((c) => (
@@ -40,6 +78,6 @@ export function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-    </>
+    </HeaderCenterContext.Provider>
   );
 }

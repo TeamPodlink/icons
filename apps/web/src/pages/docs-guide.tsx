@@ -4,7 +4,7 @@ import { useTitle } from "@/lib/use-title";
 const REPO_URL = "https://github.com/TeamPodlink/icons";
 
 export function GuideDocs() {
-  useTitle("Guide · Podlink Icons");
+  useTitle("Guide · Podcast Icon Studio");
   return (
     <DocsPage
       title="Guide"

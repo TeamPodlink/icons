@@ -36,7 +36,7 @@ const SHOWCASE: ShowcaseEntry[] = [
 ];
 
 export function ShowcaseDocs() {
-  useTitle("Showcase · Podlink Icons");
+  useTitle("Showcase · Podcast Icon Studio");
   return (
     <DocsPage
       title="Showcase"

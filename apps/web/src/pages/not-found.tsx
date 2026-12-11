@@ -3,7 +3,7 @@ import { PageCard } from "@/components/page-card";
 import { useTitle } from "@/lib/use-title";
 
 export function NotFound() {
-  useTitle("Not found · Podlink Icons");
+  useTitle("Not found · Podcast Icon Studio");
   return (
     <PageCard>
       <div className="flex min-h-[calc(100vh-4.5rem)] flex-col items-center justify-center space-y-3 text-center">

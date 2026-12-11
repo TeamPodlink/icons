@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useLocation, useSearchParams } from "react-router";
 import Fuse from "fuse.js";
-import { ArrowDownUp, ArrowUpDown, Check, FileDown, Ruler, Search, TrendingUp } from "lucide-react";
+import { ArrowDownUp, ArrowUpDown, Check, FileDown, Ruler, Search, TrendingUp, X } from "lucide-react";
 import { IconCard } from "@/components/icon-card";
 import { WarningBanner } from "@/components/warning-banner";
 import { PageCard } from "@/components/page-card";
@@ -10,6 +11,21 @@ import { gridOrderOf } from "@/lib/grid-order";
 import { PUBLIC_SORTS, sortCards, svgSize, type Sort } from "@/lib/sort";
 import { VariantToggle } from "@/components/segmented";
 import { parseIconVariant } from "@/lib/icon-variant";
+import { useHeaderCenterSlot } from "@/src/app";
+
+function useIsWideHeader() {
+  const [wide, setWide] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(min-width: 1024px)").matches : false
+  );
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => setWide(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return wide;
+}
 
 function useUrlState(key: string, initial: string) {
   const [params, setParams] = useSearchParams();
@@ -166,6 +182,8 @@ export function Directory({
   const [variantRaw, setVariant] = useUrlState("variant", "glass");
   const variant = parseIconVariant(variantRaw);
   const inputRef = useRef<HTMLInputElement>(null);
+  const headerSlot = useHeaderCenterSlot();
+  const inHeader = useIsWideHeader() && headerSlot !== null;
   // Anchor inside the PageCard viewport, for scroll save/restore.
   const toolbarRef = useRef<HTMLDivElement>(null);
   useScrollMemory(toolbarRef);
@@ -201,23 +219,49 @@ export function Directory({
     [shown, location.pathname, location.search]
   );
 
+  const searchField = (compact: boolean) => (
+    <div className={compact ? "relative w-full max-w-sm" : "relative mb-2"}>
+      <Search
+        size={compact ? 15 : 18}
+        className={
+          compact
+            ? "pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-400"
+            : "pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-400"
+        }
+      />
+      <input
+        ref={inputRef}
+        type="search"
+        placeholder={`Search ${cards.length} icons...`}
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        onKeyDown={(e) => e.key === "Escape" && setQuery("")}
+        className={
+          compact
+            ? "shadow-xs h-8 w-full rounded-md border border-neutral-200 bg-white pl-8 pr-8 text-sm focus:border-neutral-400 focus:outline-none dark:border-neutral-800 dark:bg-neutral-900 [&::-webkit-search-cancel-button]:hidden"
+            : "shadow-xs w-full rounded-md border border-neutral-200 bg-white py-1.5 pl-10 pr-9 text-lg focus:border-neutral-400 focus:outline-none dark:border-neutral-800 dark:bg-neutral-900 [&::-webkit-search-cancel-button]:hidden"
+        }
+      />
+      {query && (
+        <button
+          type="button"
+          aria-label="Clear search"
+          title="Clear search"
+          onClick={() => {
+            setQuery("");
+            inputRef.current?.focus();
+          }}
+          className="absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-neutral-400 hover:bg-neutral-200/70 hover:text-black dark:hover:bg-neutral-800 dark:hover:text-white"
+        >
+          <X size={compact ? 14 : 16} strokeWidth={1.8} />
+        </button>
+      )}
+    </div>
+  );
+
   return (
     <>
-      <div className="relative mb-2">
-        <Search
-          size={18}
-          className="absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-400"
-        />
-        <input
-          ref={inputRef}
-          type="search"
-          placeholder={`Search ${cards.length} icons...`}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => e.key === "Escape" && setQuery("")}
-          className="shadow-xs w-full rounded-md border border-neutral-200 bg-white py-1.5 pl-10 pr-3 text-lg focus:border-neutral-400 focus:outline-none dark:border-neutral-800 dark:bg-neutral-900"
-        />
-      </div>
+      {inHeader ? createPortal(searchField(true), headerSlot) : searchField(false)}
       <PageCard withSearch>
         <div
           ref={toolbarRef}
