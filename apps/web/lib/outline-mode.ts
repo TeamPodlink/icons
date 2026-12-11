@@ -132,7 +132,21 @@ function inheritedAttr(el: Element, name: string): string | null {
   return null;
 }
 
-function effectiveStrokeInfo(el: Element): {
+const SVG_LENGTH_RE = /^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*(px|pt|pc|mm|cm|in|em|ex|rem|%)?\s*$/i;
+
+function parsePositiveSvgLength(raw: string | null): string | null {
+  if (raw === null) return null;
+  const m = SVG_LENGTH_RE.exec(raw);
+  if (!m) return null;
+  const n = Number(m[1]);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return raw.trim();
+}
+
+function effectiveStrokeInfo(
+  el: Element,
+  fallback?: Element
+): {
   width: string;
   linecap: string | null;
   linejoin: string | null;
@@ -141,7 +155,8 @@ function effectiveStrokeInfo(el: Element): {
   if (el.closest("defs, mask, clipPath, [data-outline-masks], [data-outline-clips]")) {
     return null;
   }
-  const stroke = inheritedAttr(el, "stroke")?.trim().toLowerCase();
+  const getAttr = (name: string) => inheritedAttr(el, name) ?? (fallback ? inheritedAttr(fallback, name) : null);
+  const stroke = getAttr("stroke")?.trim().toLowerCase();
   if (!stroke || stroke === "none" || stroke === "transparent") return null;
 
   let opacity = 1;
@@ -152,23 +167,49 @@ function effectiveStrokeInfo(el: Element): {
       if (Number.isFinite(n)) opacity *= n;
     }
   }
-  const strokeOp = inheritedAttr(el, "stroke-opacity");
+  if (fallback) {
+    const fop = fallback.getAttribute("opacity");
+    if (fop !== null) {
+      const n = Number(fop);
+      if (Number.isFinite(n)) opacity *= n;
+    }
+  }
+  const strokeOp = getAttr("stroke-opacity");
   if (strokeOp !== null) {
     const n = Number(strokeOp);
     if (Number.isFinite(n)) opacity *= n;
   }
   if (opacity < 0.1) return null;
 
-  const rawWidth = inheritedAttr(el, "stroke-width") ?? "1";
-  const wNum = Number(rawWidth);
-  if (!Number.isFinite(wNum) || wNum <= 0) return null;
+  const rawWidth = getAttr("stroke-width") ?? "1";
+  const width = parsePositiveSvgLength(rawWidth);
+  if (!width) return null;
 
   return {
-    width: rawWidth,
-    linecap: inheritedAttr(el, "stroke-linecap"),
-    linejoin: inheritedAttr(el, "stroke-linejoin"),
-    miterlimit: inheritedAttr(el, "stroke-miterlimit"),
+    width,
+    linecap: getAttr("stroke-linecap"),
+    linejoin: getAttr("stroke-linejoin"),
+    miterlimit: getAttr("stroke-miterlimit"),
   };
+}
+
+function styleGhostStroke(
+  ghost: Element,
+  info: { width: string; linecap: string | null; linejoin: string | null; miterlimit: string | null }
+) {
+  ghost.removeAttribute("id");
+  for (const attr of STRIP_ATTRS) ghost.removeAttribute(attr);
+  ghost.setAttribute("data-outline-stroke", "true");
+  ghost.setAttribute("fill", "none");
+  ghost.setAttribute("stroke", "currentColor");
+  ghost.setAttribute("stroke-opacity", "0.14");
+  ghost.setAttribute("stroke-width", info.width);
+  if (info.linecap) ghost.setAttribute("stroke-linecap", info.linecap);
+  else ghost.removeAttribute("stroke-linecap");
+  if (info.linejoin) ghost.setAttribute("stroke-linejoin", info.linejoin);
+  else ghost.removeAttribute("stroke-linejoin");
+  if (info.miterlimit) ghost.setAttribute("stroke-miterlimit", info.miterlimit);
+  else ghost.removeAttribute("stroke-miterlimit");
 }
 
 /**
@@ -280,27 +321,45 @@ export function toOutlineSvgTemplate(rawSvg: string): string {
   }
 
   // 5b. Preserve stroked paths (Figma Outline Mode style): insert a translucent
-  //     ghost clone behind each visibly stroked shape using its original
-  //     stroke-width/cap/join, while the original becomes the 1px centerline.
+  //     ghost clone behind each visibly stroked shape or <use> instance using its
+  //     original stroke-width/cap/join, while the original becomes the 1px centerline.
+  const defsById = new Map<string, Element>();
+  for (const el of Array.from(svg.querySelectorAll("[id]"))) {
+    const id = el.getAttribute("id");
+    if (id) defsById.set(id, el);
+  }
+
   for (const el of Array.from(svg.querySelectorAll("*"))) {
-    if (!SHAPE_TAGS.has(el.localName)) continue;
-    const info = effectiveStrokeInfo(el);
-    if (!info || !el.parentElement) continue;
-    const ghost = el.cloneNode(false) as Element;
-    ghost.removeAttribute("id");
-    for (const attr of STRIP_ATTRS) ghost.removeAttribute(attr);
-    ghost.setAttribute("data-outline-stroke", "true");
-    ghost.setAttribute("fill", "none");
-    ghost.setAttribute("stroke", "currentColor");
-    ghost.setAttribute("stroke-opacity", "0.14");
-    ghost.setAttribute("stroke-width", info.width);
-    if (info.linecap) ghost.setAttribute("stroke-linecap", info.linecap);
-    else ghost.removeAttribute("stroke-linecap");
-    if (info.linejoin) ghost.setAttribute("stroke-linejoin", info.linejoin);
-    else ghost.removeAttribute("stroke-linejoin");
-    if (info.miterlimit) ghost.setAttribute("stroke-miterlimit", info.miterlimit);
-    else ghost.removeAttribute("stroke-miterlimit");
-    el.parentElement.insertBefore(ghost, el);
+    if (!el.parentElement) continue;
+    if (SHAPE_TAGS.has(el.localName)) {
+      const info = effectiveStrokeInfo(el);
+      if (!info) continue;
+      const ghost = el.cloneNode(false) as Element;
+      styleGhostStroke(ghost, info);
+      el.parentElement.insertBefore(ghost, el);
+    } else if (el.localName === "use") {
+      const href = getHref(el);
+      const target = href?.startsWith("#") ? defsById.get(href.slice(1)) : undefined;
+      if (!target || !SHAPE_TAGS.has(target.localName)) continue;
+      const info = effectiveStrokeInfo(el, target);
+      if (!info) continue;
+      const ghost = target.cloneNode(false) as Element;
+      styleGhostStroke(ghost, info);
+      const useTf = el.getAttribute("transform");
+      const ux = Number(el.getAttribute("x") ?? "0");
+      const uy = Number(el.getAttribute("y") ?? "0");
+      const targetTf = target.getAttribute("transform");
+      const parts = [
+        useTf,
+        Number.isFinite(ux) && Number.isFinite(uy) && (ux !== 0 || uy !== 0)
+          ? `translate(${ux} ${uy})`
+          : null,
+        targetTf,
+      ].filter(Boolean);
+      if (parts.length > 0) ghost.setAttribute("transform", parts.join(" "));
+      else ghost.removeAttribute("transform");
+      el.parentElement.insertBefore(ghost, el);
+    }
   }
 
   // 6. Normalize every element to wireframe styling and scope remaining IDs.

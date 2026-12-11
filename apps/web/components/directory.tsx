@@ -223,11 +223,7 @@ export function Directory({
     <div className={compact ? "relative w-full max-w-sm" : "relative mb-2"}>
       <Search
         size={compact ? 15 : 18}
-        className={
-          compact
-            ? "pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-400"
-            : "pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-400"
-        }
+        className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-400"
       />
       <input
         ref={inputRef}

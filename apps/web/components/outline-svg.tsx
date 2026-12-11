@@ -78,10 +78,8 @@ export function OutlineSvg({
   boxRef.current = box;
   const dragRef = useRef<{
     pointerId: number;
-    startX: number;
-    startY: number;
-    dx: number;
-    dy: number;
+    lastX: number;
+    lastY: number;
   } | null>(null);
 
   useEffect(() => {
@@ -139,6 +137,10 @@ export function OutlineSvg({
     () => (template ? instantiateOutlineSvg(template, prefix) : null),
     [template, prefix]
   );
+
+  // Memoize the prop object itself so drag-state re-renders don't replace
+  // the live SVG DOM and wipe out the imperative zoomed viewBox.
+  const innerHtml = useMemo(() => (html ? { __html: html } : undefined), [html]);
 
   const anchors = useMemo(
     () => ((showAnchors || interactive) && template ? extractOutlineAnchors(template) : null),
@@ -335,10 +337,8 @@ export function OutlineSvg({
     e.currentTarget.setPointerCapture(e.pointerId);
     dragRef.current = {
       pointerId: e.pointerId,
-      startX: e.clientX,
-      startY: e.clientY,
-      dx: viewport.dx,
-      dy: viewport.dy,
+      lastX: e.clientX,
+      lastY: e.clientY,
     };
     setDragging(true);
   };
@@ -351,11 +351,13 @@ export function OutlineSvg({
     const [, , vbW, vbH] = baseVbRef.current;
     const cur = viewportRef.current;
     const [vw, vh] = viewSizeForZoom(cur.zoom, rect.width, rect.height, vbW, vbH);
-    const deltaX = ((e.clientX - drag.startX) / rect.width) * vw;
-    const deltaY = ((e.clientY - drag.startY) / rect.height) * vh;
+    const deltaX = ((e.clientX - drag.lastX) / rect.width) * vw;
+    const deltaY = ((e.clientY - drag.lastY) / rect.height) * vh;
+    drag.lastX = e.clientX;
+    drag.lastY = e.clientY;
     setViewport((prev) =>
       clampViewport(
-        { zoom: prev.zoom, dx: drag.dx - deltaX, dy: drag.dy - deltaY },
+        { zoom: prev.zoom, dx: prev.dx - deltaX, dy: prev.dy - deltaY },
         vbW,
         vbH,
         fillCanvas
@@ -421,7 +423,7 @@ export function OutlineSvg({
       onDoubleClick={handleDoubleClick}
       className={cn(
         "relative block text-neutral-900 dark:text-neutral-100",
-        interactive && "touch-none",
+        interactive && (isModified ? "touch-none" : "touch-pinch-zoom"),
         !fillCanvas &&
           isModified &&
           "rounded-2xl ring-1 ring-neutral-200/80 dark:ring-neutral-800/80",
@@ -438,7 +440,7 @@ export function OutlineSvg({
             ? "overflow-hidden rounded-[inherit] [&>svg]:overflow-hidden"
             : "[&>svg]:overflow-visible"
         )}
-        dangerouslySetInnerHTML={html ? { __html: html } : undefined}
+        dangerouslySetInnerHTML={innerHtml}
       />
       {showAnchors && anchors && anchorPath && (
         <svg

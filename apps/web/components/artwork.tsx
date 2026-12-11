@@ -146,11 +146,16 @@ export function FlatArtwork({
   viewportRef.current = viewport;
   const dragRef = useRef<{
     pointerId: number;
-    startX: number;
-    startY: number;
-    tx: number;
-    ty: number;
+    lastX: number;
+    lastY: number;
   } | null>(null);
+
+  useEffect(() => {
+    if (showOutline) {
+      dragRef.current = null;
+      setDragging(false);
+    }
+  }, [showOutline]);
 
   const isZoomed = !showOutline && fillCanvas && viewport.zoom > 1.001;
   const parallax = useParallax<HTMLDivElement>(!showOutline && !isZoomed);
@@ -324,10 +329,8 @@ export function FlatArtwork({
     e.currentTarget.setPointerCapture(e.pointerId);
     dragRef.current = {
       pointerId: e.pointerId,
-      startX: e.clientX,
-      startY: e.clientY,
-      tx: viewport.tx,
-      ty: viewport.ty,
+      lastX: e.clientX,
+      lastY: e.clientY,
     };
     setDragging(true);
   };
@@ -337,12 +340,16 @@ export function FlatArtwork({
     if (!drag || drag.pointerId !== e.pointerId) return;
     const { w: bw, h: bh } = boxRef.current;
     const heroPx = heroSizeForBox(bw, bh);
+    const dx = e.clientX - drag.lastX;
+    const dy = e.clientY - drag.lastY;
+    drag.lastX = e.clientX;
+    drag.lastY = e.clientY;
     setViewport((prev) =>
       clampImageViewport(
         {
           zoom: prev.zoom,
-          tx: drag.tx + (e.clientX - drag.startX),
-          ty: drag.ty + (e.clientY - drag.startY),
+          tx: prev.tx + dx,
+          ty: prev.ty + dy,
         },
         bw,
         bh,
@@ -396,7 +403,8 @@ export function FlatArtwork({
         onPointerCancel={endDrag}
         onDoubleClick={handleDoubleClick}
         className={cn(
-          "relative flex h-full w-full items-center justify-center overflow-hidden touch-none",
+          "relative flex h-full w-full items-center justify-center overflow-hidden",
+          isZoomed ? "touch-none" : "touch-pinch-zoom",
           isZoomed && (dragging ? "cursor-grabbing" : "cursor-grab")
         )}
       >
