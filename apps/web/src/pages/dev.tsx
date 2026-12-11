@@ -50,7 +50,7 @@ export function DevGridPage() {
   const [params, setParams] = useSearchParams();
   const comparison = parseCompareReference(params.get("ref"));
   const lensName = lens ? getLenses().find((l) => l.slug === lens)?.name : undefined;
-  useTitle(`${lensName ?? "Dev"} · Podlink Icons`);
+  useTitle(`${lensName ?? "Dev"} · Podcast Icon Studio`);
 
   const metric = useCallback(
     (card: Card, sort: Sort): Score | null => {

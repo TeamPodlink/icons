@@ -135,9 +135,17 @@ export function SiteNav({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-export function Sidebar() {
+export function Sidebar({ open = true }: { open?: boolean }) {
   return (
-    <aside className="w-54 hidden h-[calc(100vh-4.5rem)] flex-col space-y-3 overflow-x-hidden bg-neutral-100 px-2 md:fixed md:left-1 md:flex dark:bg-neutral-950">
+    <aside
+      id="desktop-sidebar"
+      aria-hidden={!open}
+      inert={!open || undefined}
+      className={cn(
+        "w-54 hidden h-[calc(100vh-4.5rem)] flex-col space-y-3 overflow-x-hidden bg-neutral-100 px-2 transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none md:fixed md:left-1 md:flex dark:bg-neutral-950",
+        !open && "pointer-events-none -translate-x-[calc(100%+1rem)] opacity-0"
+      )}
+    >
       <SiteNav />
     </aside>
   );

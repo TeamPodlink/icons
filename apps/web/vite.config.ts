@@ -43,6 +43,33 @@ function revealInFinder(): Plugin {
   };
 }
 
+const CF_WEB_ANALYTICS_TOKEN = "77c032ee32a24f06b63503d06305fffd";
+
+/**
+ * Inject the Cloudflare Web Analytics beacon into production builds only
+ * (icons.podlink.com is a Workers Custom Domain, so zone-level auto-install
+ * does not run on it, and local dev stays out of analytics).
+ */
+function cloudflareWebAnalytics(): Plugin {
+  return {
+    name: "refraction-cloudflare-web-analytics",
+    apply: "build",
+    transformIndexHtml() {
+      return [
+        {
+          tag: "script",
+          attrs: {
+            type: "module",
+            src: "https://static.cloudflareinsights.com/beacon.min.js",
+            "data-cf-beacon": JSON.stringify({ token: CF_WEB_ANALYTICS_TOKEN }),
+          },
+          injectTo: "body",
+        },
+      ];
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   // Same switch as lensesEnabled in lib/platforms.ts: the dev server
   // (and `--mode development`) or VITE_SHOW_LENSES=1. Anything else is a
@@ -50,7 +77,12 @@ export default defineConfig(({ mode }) => {
   const lenses =
     mode !== "production" || loadEnv(mode, webRoot, "VITE_").VITE_SHOW_LENSES === "1";
   return {
-    plugins: [react(), tailwindcss(), revealInFinder()],
+    plugins: [
+      react(),
+      tailwindcss(),
+      revealInFinder(),
+      ...(!lenses ? [cloudflareWebAnalytics()] : []),
+    ],
     resolve: {
       alias: [
         {

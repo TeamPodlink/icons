@@ -124,6 +124,7 @@ export function DetailShell({
     actions?: ReactNode;
     hero: ReactNode;
     menu?: ContextMenuItem[];
+    fullCanvas?: boolean;
   };
 }) {
   const { id = "" } = useParams();
@@ -132,7 +133,7 @@ export function DetailShell({
   const [params, setParams] = useSearchParams();
   const [heroMenu, setHeroMenu] = useState<{ x: number; y: number } | null>(null);
   const platform = resolvePlatform(id);
-  useTitle(platform ? `${platform.name} · Podlink Icons` : "Not found · Podlink Icons");
+  useTitle(platform ? `${platform.name} · Podcast Icon Studio` : "Not found · Podcast Icon Studio");
 
   // ← / → step to the previous / next platform of the grid this detail
   // was opened from (router state from the card; the home grid's Popular
@@ -182,7 +183,7 @@ export function DetailShell({
     else next.set(key, value);
     setParams(next, { replace: true, preventScrollReset: true });
   };
-  const { center, actions, hero, menu } = children(p, setParam);
+  const { center, actions, hero, menu, fullCanvas } = children(p, setParam);
 
   // The back affordance: pop when there's in-app history to return to
   // (replaying any recorded morph); on a direct load go to `home`
@@ -240,9 +241,16 @@ export function DetailShell({
           setHeroMenu({ x: e.clientX, y: e.clientY });
         }}
         data-detail-artwork=""
-        className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden px-6"
+        className={cn(
+          "relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden",
+          !fullCanvas && "px-6"
+        )}
       >
-        <div style={{ width: SQUARE_HERO_WIDTH }}>{hero}</div>
+        {fullCanvas ? (
+          <div className="absolute inset-0">{hero}</div>
+        ) : (
+          <div style={{ width: SQUARE_HERO_WIDTH }}>{hero}</div>
+        )}
       </div>
 
       {heroMenu && menu && (
@@ -282,9 +290,16 @@ export function IconDetailPage() {
           </>
         ),
         menu: menuItemsFor(p, [variant]),
+        fullCanvas: p.hasFlat,
         hero: p.hasFlat && (
-          <div style={cardTransitionStyle(p.id)}>
-            <FlatArtwork platform={p} variant={variant} />
+          <div style={cardTransitionStyle(p.id)} className="h-full w-full">
+            <FlatArtwork
+              key={p.id}
+              platform={p}
+              variant={variant}
+              showAnchors
+              fillCanvas
+            />
           </div>
         ),
       })}

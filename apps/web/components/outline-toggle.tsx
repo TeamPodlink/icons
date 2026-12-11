@@ -1,35 +1,9 @@
 import { useEffect } from "react";
+import { EyeDashed } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useOutlineMode } from "@/lib/outline-mode";
 
-/** Lucide `vector-polygon` glyph (24×24, 2px stroke). */
-function VectorPolygonIcon({ size = 18 }: { size?: number }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="m12.828 4.813 5.344 2.375" />
-      <path d="m15.769 18.153 3.461-8.306" />
-      <path d="m5.687 14.074 7.625 4.852" />
-      <path d="M9.772 5.579 5.228 11.42" />
-      <circle cx="11" cy="4" r="2" />
-      <circle cx="15" cy="20" r="2" />
-      <circle cx="20" cy="8" r="2" />
-      <circle cx="4" cy="13" r="2" />
-    </svg>
-  );
-}
-
-/** Local-dev toggle for Adobe Illustrator–style Outline Mode (Ctrl+Y). */
+/** Toggle for Adobe Illustrator / Figma–style Outline Mode (Ctrl+Y). */
 export function OutlineToggle() {
   const { outline, toggle } = useOutlineMode();
 
@@ -60,7 +34,7 @@ export function OutlineToggle() {
           : "text-neutral-600 hover:bg-neutral-200 hover:text-black dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white"
       )}
     >
-      <VectorPolygonIcon size={18} />
+      <EyeDashed size={18} strokeWidth={1.8} />
     </button>
   );
 }

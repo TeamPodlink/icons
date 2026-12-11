@@ -1,5 +1,4 @@
-// Local-dev-only Illustrator-style Outline Mode state and SVG wireframe
-// transformer. Gated on import.meta.env.DEV so production builds tree-shake it.
+// Illustrator/Figma-style Outline Mode state and SVG wireframe transformer.
 
 import { useCallback, useSyncExternalStore } from "react";
 import { assetRevisions } from "@/lib/dev-data";
@@ -37,7 +36,7 @@ const STRIP_ATTRS = [
 ];
 
 let enabled = false;
-if (import.meta.env.DEV && typeof window !== "undefined") {
+if (typeof window !== "undefined") {
   try {
     enabled = localStorage.getItem(STORAGE_KEY) === "1";
   } catch {}
@@ -47,7 +46,7 @@ const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
 export function setOutlineMode(next: boolean) {
-  if (!import.meta.env.DEV || next === enabled) return;
+  if (next === enabled) return;
   enabled = next;
   try {
     if (next) localStorage.setItem(STORAGE_KEY, "1");
@@ -63,11 +62,10 @@ export function toggleOutlineMode() {
 export function useOutlineMode() {
   const outline = useSyncExternalStore(
     (cb) => {
-      if (!import.meta.env.DEV) return () => {};
       listeners.add(cb);
       return () => listeners.delete(cb);
     },
-    () => (import.meta.env.DEV ? enabled : false),
+    () => enabled,
     () => false
   );
   const toggle = useCallback(() => toggleOutlineMode(), []);
@@ -124,6 +122,94 @@ function isFullCanvasSquare(el: Element, vw: number, vh: number): boolean {
   }
 
   return false;
+}
+
+function inheritedAttr(el: Element, name: string): string | null {
+  for (let cur: Element | null = el; cur && cur.localName !== "svg"; cur = cur.parentElement) {
+    const v = cur.getAttribute(name);
+    if (v !== null) return v;
+  }
+  return null;
+}
+
+const SVG_LENGTH_RE = /^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*(px|pt|pc|mm|cm|in|em|ex|rem|%)?\s*$/i;
+
+function parsePositiveSvgLength(raw: string | null): string | null {
+  if (raw === null) return null;
+  const m = SVG_LENGTH_RE.exec(raw);
+  if (!m) return null;
+  const n = Number(m[1]);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return raw.trim();
+}
+
+function effectiveStrokeInfo(
+  el: Element,
+  fallback?: Element
+): {
+  width: string;
+  linecap: string | null;
+  linejoin: string | null;
+  miterlimit: string | null;
+} | null {
+  if (el.closest("defs, mask, clipPath, [data-outline-masks], [data-outline-clips]")) {
+    return null;
+  }
+  const getAttr = (name: string) => inheritedAttr(el, name) ?? (fallback ? inheritedAttr(fallback, name) : null);
+  const stroke = getAttr("stroke")?.trim().toLowerCase();
+  if (!stroke || stroke === "none" || stroke === "transparent") return null;
+
+  let opacity = 1;
+  for (let cur: Element | null = el; cur && cur.localName !== "svg"; cur = cur.parentElement) {
+    const op = cur.getAttribute("opacity");
+    if (op !== null) {
+      const n = Number(op);
+      if (Number.isFinite(n)) opacity *= n;
+    }
+  }
+  if (fallback) {
+    const fop = fallback.getAttribute("opacity");
+    if (fop !== null) {
+      const n = Number(fop);
+      if (Number.isFinite(n)) opacity *= n;
+    }
+  }
+  const strokeOp = getAttr("stroke-opacity");
+  if (strokeOp !== null) {
+    const n = Number(strokeOp);
+    if (Number.isFinite(n)) opacity *= n;
+  }
+  if (opacity < 0.1) return null;
+
+  const rawWidth = getAttr("stroke-width") ?? "1";
+  const width = parsePositiveSvgLength(rawWidth);
+  if (!width) return null;
+
+  return {
+    width,
+    linecap: getAttr("stroke-linecap"),
+    linejoin: getAttr("stroke-linejoin"),
+    miterlimit: getAttr("stroke-miterlimit"),
+  };
+}
+
+function styleGhostStroke(
+  ghost: Element,
+  info: { width: string; linecap: string | null; linejoin: string | null; miterlimit: string | null }
+) {
+  ghost.removeAttribute("id");
+  for (const attr of STRIP_ATTRS) ghost.removeAttribute(attr);
+  ghost.setAttribute("data-outline-stroke", "true");
+  ghost.setAttribute("fill", "none");
+  ghost.setAttribute("stroke", "currentColor");
+  ghost.setAttribute("stroke-opacity", "0.14");
+  ghost.setAttribute("stroke-width", info.width);
+  if (info.linecap) ghost.setAttribute("stroke-linecap", info.linecap);
+  else ghost.removeAttribute("stroke-linecap");
+  if (info.linejoin) ghost.setAttribute("stroke-linejoin", info.linejoin);
+  else ghost.removeAttribute("stroke-linejoin");
+  if (info.miterlimit) ghost.setAttribute("stroke-miterlimit", info.miterlimit);
+  else ghost.removeAttribute("stroke-miterlimit");
 }
 
 /**
@@ -234,6 +320,48 @@ export function toOutlineSvgTemplate(rawSvg: string): string {
     }
   }
 
+  // 5b. Preserve stroked paths (Figma Outline Mode style): insert a translucent
+  //     ghost clone behind each visibly stroked shape or <use> instance using its
+  //     original stroke-width/cap/join, while the original becomes the 1px centerline.
+  const defsById = new Map<string, Element>();
+  for (const el of Array.from(svg.querySelectorAll("[id]"))) {
+    const id = el.getAttribute("id");
+    if (id) defsById.set(id, el);
+  }
+
+  for (const el of Array.from(svg.querySelectorAll("*"))) {
+    if (!el.parentElement) continue;
+    if (SHAPE_TAGS.has(el.localName)) {
+      const info = effectiveStrokeInfo(el);
+      if (!info) continue;
+      const ghost = el.cloneNode(false) as Element;
+      styleGhostStroke(ghost, info);
+      el.parentElement.insertBefore(ghost, el);
+    } else if (el.localName === "use") {
+      const href = getHref(el);
+      const target = href?.startsWith("#") ? defsById.get(href.slice(1)) : undefined;
+      if (!target || !SHAPE_TAGS.has(target.localName)) continue;
+      const info = effectiveStrokeInfo(el, target);
+      if (!info) continue;
+      const ghost = target.cloneNode(false) as Element;
+      styleGhostStroke(ghost, info);
+      const useTf = el.getAttribute("transform");
+      const ux = Number(el.getAttribute("x") ?? "0");
+      const uy = Number(el.getAttribute("y") ?? "0");
+      const targetTf = target.getAttribute("transform");
+      const parts = [
+        useTf,
+        Number.isFinite(ux) && Number.isFinite(uy) && (ux !== 0 || uy !== 0)
+          ? `translate(${ux} ${uy})`
+          : null,
+        targetTf,
+      ].filter(Boolean);
+      if (parts.length > 0) ghost.setAttribute("transform", parts.join(" "));
+      else ghost.removeAttribute("transform");
+      el.parentElement.insertBefore(ghost, el);
+    }
+  }
+
   // 6. Normalize every element to wireframe styling and scope remaining IDs.
   const idMap = new Map<string, string>();
   for (const el of Array.from(svg.querySelectorAll("[id]"))) {
@@ -245,6 +373,7 @@ export function toOutlineSvgTemplate(rawSvg: string): string {
   }
 
   for (const el of Array.from(svg.querySelectorAll("*"))) {
+    if (el.hasAttribute("data-outline-stroke")) continue;
     for (const attr of STRIP_ATTRS) el.removeAttribute(attr);
 
     for (const hrefAttr of ["href", "xlink:href"]) {
@@ -258,6 +387,7 @@ export function toOutlineSvgTemplate(rawSvg: string): string {
     if (SHAPE_TAGS.has(el.localName)) {
       el.setAttribute("fill", "none");
       el.setAttribute("stroke", "currentColor");
+      el.setAttribute("style", "stroke-width:var(--ol-sw,1px)");
       el.setAttribute("vector-effect", "non-scaling-stroke");
       el.setAttribute("stroke-linejoin", "round");
       el.setAttribute("stroke-linecap", "round");
@@ -299,4 +429,353 @@ export function fetchOutlineSvgTemplate(src: string): Promise<string> {
 
 export function instantiateOutlineSvg(template: string, instancePrefix: string): string {
   return template.replaceAll(ID_TOKEN, instancePrefix);
+}
+
+type Mat2D = readonly [number, number, number, number, number, number];
+const IDENTITY: Mat2D = [1, 0, 0, 1, 0, 0];
+
+function mulMat(a: Mat2D, b: Mat2D): Mat2D {
+  return [
+    a[0] * b[0] + a[2] * b[1],
+    a[1] * b[0] + a[3] * b[1],
+    a[0] * b[2] + a[2] * b[3],
+    a[1] * b[2] + a[3] * b[3],
+    a[0] * b[4] + a[2] * b[5] + a[4],
+    a[1] * b[4] + a[3] * b[5] + a[5],
+  ];
+}
+
+function applyMat(m: Mat2D, x: number, y: number): [number, number] {
+  return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+}
+
+export function parseSvgTransform(raw: string | null): Mat2D {
+  if (!raw) return IDENTITY;
+  let m: Mat2D = IDENTITY;
+  const fnRe = /(matrix|translate|scale|rotate|skewX|skewY)\s*\(([^)]*)\)/g;
+  for (const match of raw.matchAll(fnRe)) {
+    const kind = match[1];
+    const args = (match[2].match(/[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g) ?? []).map(Number);
+    if (args.some((n) => !Number.isFinite(n))) continue;
+    let t: Mat2D = IDENTITY;
+    if (kind === "matrix" && args.length >= 6) {
+      t = [args[0], args[1], args[2], args[3], args[4], args[5]];
+    } else if (kind === "translate" && args.length >= 1) {
+      t = [1, 0, 0, 1, args[0], args[1] ?? 0];
+    } else if (kind === "scale" && args.length >= 1) {
+      t = [args[0], 0, 0, args[1] ?? args[0], 0, 0];
+    } else if (kind === "rotate" && args.length >= 1) {
+      const rad = (args[0] * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      const cx = args[1] ?? 0;
+      const cy = args[2] ?? 0;
+      t = [cos, sin, -sin, cos, cx - cos * cx + sin * cy, cy - sin * cx - cos * cy];
+    } else if (kind === "skewX" && args.length >= 1) {
+      t = [1, 0, Math.tan((args[0] * Math.PI) / 180), 1, 0, 0];
+    } else if (kind === "skewY" && args.length >= 1) {
+      t = [1, Math.tan((args[0] * Math.PI) / 180), 0, 1, 0, 0];
+    }
+    m = mulMat(m, t);
+  }
+  return m;
+}
+
+/** Extract on-curve anchor vertices from an SVG `<path d="...">` string. */
+export function parsePathAnchors(d: string): [number, number][] {
+  const pts: [number, number][] = [];
+  const len = d.length;
+  let i = 0;
+
+  const skipWs = () => {
+    while (i < len && (d[i] === " " || d[i] === "\t" || d[i] === "\n" || d[i] === "\r" || d[i] === ",")) {
+      i++;
+    }
+  };
+
+  const readNum = (): number | null => {
+    skipWs();
+    if (i >= len) return null;
+    const m = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/.exec(d.slice(i));
+    if (!m) return null;
+    i += m[0].length;
+    const v = Number(m[0]);
+    return Number.isFinite(v) ? v : null;
+  };
+
+  const readFlag = (): number | null => {
+    skipWs();
+    if (i >= len || (d[i] !== "0" && d[i] !== "1")) return null;
+    return Number(d[i++]);
+  };
+
+  let cmd = "";
+  let cx = 0;
+  let cy = 0;
+  let sx = 0;
+  let sy = 0;
+
+  while (i < len) {
+    skipWs();
+    if (i >= len) break;
+    const ch = d[i];
+    if (/[A-Za-z]/.test(ch)) {
+      cmd = ch;
+      i++;
+    } else if (!cmd) {
+      break;
+    }
+
+    const start = i;
+    const rel = cmd === cmd.toLowerCase();
+    const upper = cmd.toUpperCase();
+
+    if (upper === "Z") {
+      cx = sx;
+      cy = sy;
+      cmd = "";
+      continue;
+    }
+
+    if (upper === "M") {
+      const x = readNum();
+      const y = readNum();
+      if (x === null || y === null) break;
+      cx = rel ? cx + x : x;
+      cy = rel ? cy + y : y;
+      sx = cx;
+      sy = cy;
+      pts.push([cx, cy]);
+      cmd = rel ? "l" : "L";
+    } else if (upper === "L" || upper === "T") {
+      const x = readNum();
+      const y = readNum();
+      if (x === null || y === null) break;
+      cx = rel ? cx + x : x;
+      cy = rel ? cy + y : y;
+      pts.push([cx, cy]);
+    } else if (upper === "H") {
+      const x = readNum();
+      if (x === null) break;
+      cx = rel ? cx + x : x;
+      pts.push([cx, cy]);
+    } else if (upper === "V") {
+      const y = readNum();
+      if (y === null) break;
+      cy = rel ? cy + y : y;
+      pts.push([cx, cy]);
+    } else if (upper === "C") {
+      const x1 = readNum();
+      const y1 = readNum();
+      const x2 = readNum();
+      const y2 = readNum();
+      const x = readNum();
+      const y = readNum();
+      if (x1 === null || y1 === null || x2 === null || y2 === null || x === null || y === null) break;
+      cx = rel ? cx + x : x;
+      cy = rel ? cy + y : y;
+      pts.push([cx, cy]);
+    } else if (upper === "S" || upper === "Q") {
+      const x1 = readNum();
+      const y1 = readNum();
+      const x = readNum();
+      const y = readNum();
+      if (x1 === null || y1 === null || x === null || y === null) break;
+      cx = rel ? cx + x : x;
+      cy = rel ? cy + y : y;
+      pts.push([cx, cy]);
+    } else if (upper === "A") {
+      const rx = readNum();
+      const ry = readNum();
+      const rot = readNum();
+      const la = readFlag();
+      const sw = readFlag();
+      const x = readNum();
+      const y = readNum();
+      if (rx === null || ry === null || rot === null || la === null || sw === null || x === null || y === null) {
+        break;
+      }
+      cx = rel ? cx + x : x;
+      cy = rel ? cy + y : y;
+      pts.push([cx, cy]);
+    } else {
+      break;
+    }
+
+    if (i === start) break;
+  }
+
+  return pts;
+}
+
+function shapeLocalAnchors(el: Element): [number, number][] {
+  const tag = el.localName;
+  if (tag === "path") {
+    return parsePathAnchors(el.getAttribute("d") ?? "");
+  }
+  if (tag === "rect") {
+    const x = Number(el.getAttribute("x") ?? "0");
+    const y = Number(el.getAttribute("y") ?? "0");
+    const w = Number(el.getAttribute("width") ?? "0");
+    const h = Number(el.getAttribute("height") ?? "0");
+    if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) return [];
+    const rxAttr = el.getAttribute("rx");
+    const ryAttr = el.getAttribute("ry");
+    let rx = rxAttr !== null ? Number(rxAttr) : ryAttr !== null ? Number(ryAttr) : 0;
+    let ry = ryAttr !== null ? Number(ryAttr) : rxAttr !== null ? Number(rxAttr) : 0;
+    rx = Math.min(Math.max(0, Number.isFinite(rx) ? rx : 0), w / 2);
+    ry = Math.min(Math.max(0, Number.isFinite(ry) ? ry : 0), h / 2);
+    if (rx === 0 && ry === 0) {
+      return [
+        [x, y],
+        [x + w, y],
+        [x + w, y + h],
+        [x, y + h],
+      ];
+    }
+    return [
+      [x + rx, y],
+      [x + w - rx, y],
+      [x + w, y + ry],
+      [x + w, y + h - ry],
+      [x + w - rx, y + h],
+      [x + rx, y + h],
+      [x, y + h - ry],
+      [x, y + ry],
+    ];
+  }
+  if (tag === "circle") {
+    const cx = Number(el.getAttribute("cx") ?? "0");
+    const cy = Number(el.getAttribute("cy") ?? "0");
+    const r = Number(el.getAttribute("r") ?? "0");
+    if (!Number.isFinite(r) || r <= 0) return [];
+    return [
+      [cx, cy - r],
+      [cx + r, cy],
+      [cx, cy + r],
+      [cx - r, cy],
+    ];
+  }
+  if (tag === "ellipse") {
+    const cx = Number(el.getAttribute("cx") ?? "0");
+    const cy = Number(el.getAttribute("cy") ?? "0");
+    const rx = Number(el.getAttribute("rx") ?? "0");
+    const ry = Number(el.getAttribute("ry") ?? "0");
+    if (!Number.isFinite(rx) || !Number.isFinite(ry) || rx <= 0 || ry <= 0) return [];
+    return [
+      [cx, cy - ry],
+      [cx + rx, cy],
+      [cx, cy + ry],
+      [cx - rx, cy],
+    ];
+  }
+  if (tag === "line") {
+    const x1 = Number(el.getAttribute("x1") ?? "0");
+    const y1 = Number(el.getAttribute("y1") ?? "0");
+    const x2 = Number(el.getAttribute("x2") ?? "0");
+    const y2 = Number(el.getAttribute("y2") ?? "0");
+    return [
+      [x1, y1],
+      [x2, y2],
+    ];
+  }
+  if (tag === "polygon" || tag === "polyline") {
+    const nums = ((el.getAttribute("points") ?? "").match(/[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g) ?? []).map(
+      Number
+    );
+    const out: [number, number][] = [];
+    for (let j = 0; j + 1 < nums.length; j += 2) {
+      out.push([nums[j], nums[j + 1]]);
+    }
+    return out;
+  }
+  return [];
+}
+
+export interface OutlineAnchorData {
+  viewBox: readonly [number, number, number, number];
+  points: readonly [number, number][];
+}
+
+/**
+ * Extract all unique on-curve anchor vertices from an Outline Mode SVG template
+ * in root viewBox coordinates, resolving nested transforms and `<use>` clones.
+ */
+export function extractOutlineAnchors(templateSvg: string): OutlineAnchorData {
+  const doc = new DOMParser().parseFromString(templateSvg, "image/svg+xml");
+  const svg = doc.documentElement;
+  if (!svg || svg.localName !== "svg") {
+    return { viewBox: [0, 0, 32, 32], points: [] };
+  }
+
+  const vbParts = (svg.getAttribute("viewBox") ?? "0 0 32 32").trim().split(/[\s,]+/).map(Number);
+  const viewBox: readonly [number, number, number, number] =
+    vbParts.length === 4 && vbParts.every(Number.isFinite) && vbParts[2] > 0 && vbParts[3] > 0
+      ? [vbParts[0], vbParts[1], vbParts[2], vbParts[3]]
+      : [0, 0, 32, 32];
+
+  const byId = new Map<string, Element>();
+  for (const el of Array.from(svg.querySelectorAll("[id]"))) {
+    const id = el.getAttribute("id");
+    if (id) byId.set(id, el);
+  }
+
+  const rawPoints: [number, number][] = [];
+  const visit = (el: Element, parentMat: Mat2D, activeUseIds: Set<string>) => {
+    const tag = el.localName;
+    if (tag === "defs" || el.hasAttribute("data-outline-stroke")) return;
+
+    const mat = mulMat(parentMat, parseSvgTransform(el.getAttribute("transform")));
+
+    if (tag === "use") {
+      const href = getHref(el);
+      if (!href?.startsWith("#")) return;
+      const refId = href.slice(1);
+      if (activeUseIds.has(refId)) return;
+      const target = byId.get(refId);
+      if (!target) return;
+      const ux = Number(el.getAttribute("x") ?? "0");
+      const uy = Number(el.getAttribute("y") ?? "0");
+      const useMat =
+        Number.isFinite(ux) && Number.isFinite(uy) && (ux !== 0 || uy !== 0)
+          ? mulMat(mat, [1, 0, 0, 1, ux, uy])
+          : mat;
+      activeUseIds.add(refId);
+      visit(target, useMat, activeUseIds);
+      activeUseIds.delete(refId);
+      return;
+    }
+
+    if (SHAPE_TAGS.has(tag)) {
+      for (const [lx, ly] of shapeLocalAnchors(el)) {
+        const [gx, gy] = applyMat(mat, lx, ly);
+        if (Number.isFinite(gx) && Number.isFinite(gy)) {
+          rawPoints.push([gx, gy]);
+        }
+      }
+      return;
+    }
+
+    for (const child of Array.from(el.children)) {
+      visit(child, mat, activeUseIds);
+    }
+  };
+
+  for (const child of Array.from(svg.children)) {
+    visit(child, IDENTITY, new Set());
+  }
+
+  // Deduplicate coincident anchors (e.g. closing vertex meeting subpath start)
+  // using a grid tolerance of ~0.002 of the viewBox width (~0.03 px at 512 px).
+  const step = Math.max(viewBox[2], viewBox[3]) / 16000;
+  const seen = new Set<string>();
+  const points: [number, number][] = [];
+  for (const pt of rawPoints) {
+    const key = `${Math.round(pt[0] / step)},${Math.round(pt[1] / step)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    points.push(pt);
+  }
+
+  return { viewBox, points };
 }
