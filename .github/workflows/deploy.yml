@@ -12,7 +12,7 @@ name: Deploy
 
 on:
   push:
-    branches: [refraction]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
