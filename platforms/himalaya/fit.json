@@ -1,0 +1,41 @@
+{
+  "layers": {
+    "mark": {
+      "shadow": {
+        "kind": "drop",
+        "sigma": 0.74775,
+        "dy": 1.0625,
+        "color": "#b32828",
+        "opacity": 0.16,
+        "colorInterpolation": "sRGB",
+        "knockout": true
+      },
+      "fade": {
+        "y1": 6.5,
+        "y2": 25.25,
+        "maskType": "alpha",
+        "stops": [
+          [0.01667, 1.0],
+          [0.27, 0.9898],
+          [0.52833, 0.9674],
+          [0.82833, 0.9241],
+          [0.97, 0.8947]
+        ]
+      },
+      "rim": {
+        "d": 0.140625,
+        "e": 0.0625,
+        "light": {
+          "kind": "solid",
+          "color": "#fff",
+          "opacity": 0.98
+        },
+        "shade": {
+          "kind": "solid",
+          "color": "#ea0303",
+          "opacity": 0.95
+        }
+      }
+    }
+  }
+}

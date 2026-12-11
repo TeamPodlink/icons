@@ -245,6 +245,12 @@ Gowtham Oleti owns the Brink mark. The artwork comes from the iPhone app
 and identifies Brink. See the [App Store listing](https://apps.apple.com/us/app/brink-podcast-player/id6760338948)
 and [provenance record](../../docs/brink-icon.md).
 
+## Himalaya
+
+Himalaya Media Inc. owns the “hi” mark. The vector follows the mark in the
+iPhone app’s launcher icon, retrieved 2026-12-10, and identifies Himalaya.
+See the [provenance record](../../docs/himalaya-icon.md).
+
 ## Subscribe on Android
 
 Google created the 3D Android head used in the glass variant and shares it
