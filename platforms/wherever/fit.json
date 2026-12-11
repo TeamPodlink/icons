@@ -2,6 +2,7 @@
   "layers": {
     "earcups": {
       "rim": {
+        "compact": { "tol": 0.008, "bias": 0.0016, "prec": 3 },
         "light": {
           "kind": "solid",
           "color": "#fff",

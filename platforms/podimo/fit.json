@@ -59,6 +59,7 @@
       "rim": {
         "d": 0.125,
         "e": 0.0625,
+        "compact": { "tol": 0.006, "bias": 0.0012, "prec": 3 },
         "backdrop": "plate",
         "shade": "#4914dd",
         "light": "#fff"

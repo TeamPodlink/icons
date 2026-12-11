@@ -64,6 +64,63 @@ python3 pipeline/apple-flat/material.py --abl "$work/abl" --work "$work"  # writ
 node pipeline/scene/compile.ts --only apple       # assembles platforms/apple/icon.svg
 ```
 
+## 120-icon Liquid Glass outline audit & compaction pass (2026-12-11)
+
+Inspected all 120 Liquid Glass superellipse SVGs side-by-side with Outline Mode
+wireframes plus automated rim-compaction, `derived.paths`, and gradient-stop
+audits across all 87 scene sources and 120 static exports. Executed across four
+disjoint batches without touching any `.icon` bundle (all `renderHash` values
+preserved):
+
+1. **Serializer gradient fixes & generalization (`packages/icons/scripts/serialize-svg.ts`, 27 unit tests added and wired into `vitest.config.ts`):**
+   - Fixed gradient-body regexes in `reduceGradientStops`, `deduplicateSvgResources`,
+     and `convertWhiteLuminanceMasks` to exclude self-closing `<…Gradient …/>`
+     tags (which previously swallowed the following gradient, blocking stop
+     reduction on `bluesky_5..13` and other `href`-sharing gradients).
+   - Generalized `reduceMonoOpacityStops` to `reduceGradientStops` (4-channel
+     sRGB+alpha DP subsetting within `1/255` plus sampled 8-bit check on rounded
+     glass exports), aliased and removed exact-duplicate gradients directly, and
+     normalized integer `rgb(r,g,b)` color attributes to shortest hex
+     (`−9,842 B` across 360 glass exports + `−2,844 B` pixel-identical across 360
+     flat exports; Chrome RGB `maxDiff <= 1` on glass, `0` on flat).
+2. **Generated specular rim compaction (45 scene-source platforms):**
+   - Added `compact: { tol: 0.012, bias: 0.0024, prec: 2 }` (tightened where
+     needed to stay within `<= +0.05` central `audit-facet-drift` delta) across
+     43 scene-source platforms still sitting on the default `0.001 / prec 3`
+     deriver output (`himalaya`, `metacast`, `deezer`, `listnr`, `audible`,
+     `ivoox`, `podcastrepublic`, `zvuk`, `tripod`, `iheartradio`, `soundcloud`,
+     `discord`, `podverse`, `antennapod`, `sonnet` `arcs`, `fountain`,
+     `podurama`, `brink`, `supercast`, `castro`, `podcastaddict`, `pocketcasts`,
+     `gaana`, `globalplayer`, `truefans`, `podbean`, `downcast`, `castbox`,
+     `fediverse`, `podkicker`, `playerfm`, `cashapp`, `podcastindex`, `podimo`,
+     `podchaser`, `tidal`, `castamatic`, `paypal`, `patreon`, `wherever`,
+     `netflix`, `radiothmanyah`, `venmo`) plus legacy tight `overcast`
+     (`0.002 → 0.006 / prec 2`, `13,302 → 12,034 B` source, `>40` `0.008% → 0.004%`)
+     and `apple` (`0.0015 → 0.003 / prec 3`).
+   - On `apple`, also simplified noisy multi-stop gradients (`refractionOuter`
+     `18 → 4`, `refractionInner` `10 → 4`, `person` `8 → 7`, `personFlat` `9 → 4`)
+     and compacted its five 1024-unit `derived.paths` refraction contours
+     (`2,266 → 1,693 B`) while preserving key stamps (`16,747 → 14,730 B` source;
+     central drift `+0.0075`, 512 px Chrome RGB RMSE `0.3308`).
+   - Combined source savings across the 45 generated-rim platforms: `−54,401 B`
+     (`−37,320 B` Batch 2 + `−17,081 B` Batch 3), max central RMSE increase
+     `+0.0432` (`tidal`).
+3. **Imported rims & custom `derived.paths` compaction (16 platforms):**
+   - Compacted imported rim and custom specular `d` strings in-place in
+     `derived.json` (preserving every `(imported …; key <12hex>)` stamp) across
+     `whatsapp`, `podcaststracker`, `parasocial`, `mastodon`, `rssradio`,
+     `linkedin`, `siriusxm`, `sodes`, `snipd`, `rss`, `moonfm`, `twitch`,
+     `rumble`, `threads`, `youtubemusic`, and `youtube` (`−7,465 B` source,
+     max 512 px Chrome RGB RMSE `0.4944`, max central drift `+0.0303`, zero
+     `>40` regressions).
+4. **Combined impact (after PR #17 baseline):**
+   - All 720 static SVGs: `3,238,386 → 3,036,949 B` (**−201,437 B / −6.22%**).
+   - 360 glass static SVGs: `2,318,639 → 2,124,420 B` (**−194,219 B / −8.38%**;
+     superellipse `811,140 → 746,481 B`, iOS `869,704 → 804,957 B`, square
+     `637,795 → 572,982 B`).
+   - 360 flat static SVGs: `919,747 → 912,529 B` (**−7,218 B / −0.78%**).
+   - `packages/icons/dist/core/index.js`: `823,350 → 756,279 B` (**−67,071 B / −8.15%**).
+
 ## 120-icon flat outline audit & compaction pass (2026-12-11)
 
 Inspected all 120 `*-flat.svg` exports side-by-side with Outline Mode

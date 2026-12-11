@@ -57,6 +57,11 @@
         ]
       },
       "rim": {
+        "compact": {
+          "tol": 0.012,
+          "bias": 0.0024,
+          "prec": 2
+        },
         "backdrop": "plate",
         "shade": "#bf4100",
         "light": {

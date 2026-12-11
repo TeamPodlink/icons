@@ -56,6 +56,11 @@
         ]
       },
       "rim": {
+        "compact": {
+          "tol": 0.006,
+          "bias": 0.0012,
+          "prec": 3
+        },
         "shade": "#d82020",
         "light": {
           "kind": "solid",

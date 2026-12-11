@@ -38,6 +38,7 @@
         "opacity": 0.718
       },
       "rim": {
+        "compact": { "tol": 0.012, "bias": 0.0024, "prec": 2 },
         "backdrop": "plate",
         "shade": "#000078",
         "light": "#fff"
@@ -100,6 +101,7 @@
         ]
       },
       "rim": {
+        "compact": { "tol": 0.012, "bias": 0.0024, "prec": 2 },
         "backdrop": "plate",
         "shade": "#000078",
         "shadeRegions": {

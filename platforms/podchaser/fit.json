@@ -57,6 +57,7 @@
         ]
       },
       "rim": {
+        "compact": { "tol": 0.006, "bias": 0.0012, "prec": 2 },
         "shade": "#000e42",
         "light": {
           "kind": "solid",
@@ -122,6 +123,7 @@
         ]
       },
       "rim": {
+        "compact": { "tol": 0.006, "bias": 0.0012, "prec": 2 },
         "shade": "#000e42",
         "light": {
           "kind": "solid",

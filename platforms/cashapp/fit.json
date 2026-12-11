@@ -26,6 +26,7 @@
         "opacity": 0.08
       },
       "rim": {
+        "compact": { "tol": 0.012, "bias": 0.0024, "prec": 2 },
         "backdrop": "plate",
         "shade": "#00ad00",
         "light": "#fff"
