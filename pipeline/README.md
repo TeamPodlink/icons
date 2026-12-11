@@ -64,6 +64,45 @@ python3 pipeline/apple-flat/material.py --abl "$work/abl" --work "$work"  # writ
 node pipeline/scene/compile.ts --only apple       # assembles platforms/apple/icon.svg
 ```
 
+## 120-icon flat outline audit & compaction pass (2026-12-11)
+
+Inspected all 120 `*-flat.svg` exports side-by-side with Outline Mode
+wireframes plus automated per-shape ablation, gradient-stop DP analysis, and
+coordinate-precision scans. Verified 16 optimization targets across three
+disjoint batches (all within `< 0.8` 512 px Chrome flat RMSE and
+`<= +0.006` Liquid Glass central RMSE drift; no `.icon` bundles touched):
+
+1. **Dead/occluded paths, redundant stops, and sub-pixel precision bloat:**
+   - `buymeacoffee`: dropped 12 invisible 0-pixel Illustrator specks, 1 occluded
+     `#FFDD00` fill covered by the white coffee fill, and 4 dust subpaths, plus
+     compacted the cup outline (`7,769 → 4,450 B` flat, RMSE `0.49`, drift
+     `1.62 → 1.59`).
+   - `kofi`: dropped occluded 462 B duplicate white mug path under the opaque
+     `#202020` mug and replaced the luminance mask with a smaller alpha mask
+     (`3,514 → 2,996 B`, `maxDiff = 0`).
+   - `podfriend`: dropped 3 occluded `<use>` eye circles drawn beneath the white
+     sclera before being drawn again on top (`2,503 → 2,410 B`, `maxDiff = 0`).
+   - `greatpods` (`3,817 → 2,351 B`, RMSE `0.04`), `tunein` (`5,239 → 4,015 B`,
+     RMSE `0.009`), and `iheartradio` (`4,180 → 3,062 B`, RMSE `0.002`): trimmed
+     6-decimal sub-pixel precision in large coordinate spaces.
+   - `spreaker` (`5,652 → 3,320 B`, drift `2.84 → 2.82`), `fountain`
+     (`3,729 → 3,250 B`), and `apple` (`6,310 → 5,660 B`): DP-reduced redundant
+     multi-stop gradient ramps within `<= 1.5/255`.
+2. **Drawn bitmap-traced contours compacted (`compactPath`):**
+   - Raw icons: `goodpods` (`11,013 → 6,383 B`, RMSE `0.77`), `playapod`
+     (`6,266 → 3,098 B`, RMSE `0.79`), `claromusica` (`4,574 → 2,802 B`,
+     RMSE `0.79`, drift `1.243 → 1.238`).
+   - Scene icons (contours compacted + rims re-derived): `sonnet`
+     (`5,952 → 4,005 B` flat, `10,469 → 8,995 B` glass), `audiomack`
+     (`4,093 → 2,842 B` flat, `14,616 → 9,453 B` glass), `podcastapp`
+     (`3,676 → 1,494 B` flat, `11,199 → 5,724 B` glass), `kkbox`
+     (`3,653 → 2,225 B` flat, `13,265 → 9,003 B` glass).
+
+Combined totals across all 720 static exports fell from `3,427,536 B` to
+`3,238,386 B` (`-189.2 KB` / `-5.5%`; flat `1,002,511 → 919,747 B`, glass
+`2,425,025 → 2,318,639 B`). `@podlink/icons` `dist/core/index.js` dropped from
+`871,415 B` to `823,350 B` (`-48.1 KB`).
+
 ## Xiaoyuzhou, Reddit flat split, and redundant clip/plate cleanup (2026-12-11)
 
 - **Xiaoyuzhou (`platforms/xiaoyuzhou`):** Reduced `paints.globe` (28 → 5 stops

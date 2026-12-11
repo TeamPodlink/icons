@@ -11,6 +11,9 @@
   - Compact Xiaoyuzhou's globe gradient, fade ramp, clipped refraction contours, and front-orbit rim bands, and strip unpainted no-stroke `<path fill="none">` anchors in the serializer (`xiaoyuzhou.svg` 15.0 → 8.8 KB, `xiaoyuzhou-flat.svg` 2.7 → 2.4 KB; central RMSE 4.39 → 4.38 against Liquid Glass).
   - Use Reddit's official 2-color full-bleed mark (`Reddit_Icon_2Color_FullBleed.svg`) for the `flat` variant while keeping the 3D-shaded Snoo for `glass` (`reddit-flat.svg` 4.9 → 1.4 KB).
   - Remove redundant bounding-box `<clipPath>` wrappers on `paypal`, `podengine`, `podlp`, `podnews`, `podstation`, `rephonic`, `siriusxm`, and `youtubemusic`, Cash App's hidden same-color flat squircle (`cashapp-flat.svg` 2.4 → 1.8 KB), and Podnews's same-color white rectangle over its white plate.
+  - Full 120-icon flat outline audit & optimization pass (−189.2 KB across all 720 static exports, −82.8 KB across flat, `dist/core/index.js` 871.4 → 823.4 KB):
+    - Remove dead/occluded paths on Buy Me a Coffee (`7.8 → 4.5 KB`, 12 invisible specks + occluded yellow fill + 4 dust subpaths + compacted cup), Ko-fi (`3.5 → 3.0 KB`, occluded duplicate white mug + alpha mask), and Podfriend (`2.5 → 2.4 KB`, 3 occluded duplicate eye `<use>`s); trim excess precision on Great Pods (`3.8 → 2.4 KB`), TuneIn (`5.2 → 4.0 KB`), and iHeartRadio (`4.2 → 3.1 KB`); reduce redundant multi-stop gradient ramps on Spreaker (`5.7 → 3.3 KB`), Fountain (`3.7 → 3.3 KB`), and Apple (`6.3 → 5.7 KB`).
+    - Compact seven heavy bitmap-traced `drawn` contours (and re-derive scene rims): Goodpods (`11.0 → 6.4 KB`), Playapod (`6.3 → 3.1 KB`), Claro Música (`4.6 → 2.8 KB`), Sonnet (`6.0 → 4.0 KB`, glass `10.5 → 9.0 KB`), Audiomack (`4.1 → 2.8 KB`, glass `14.6 → 9.5 KB`), Podcast App (`3.7 → 1.5 KB`, glass `11.2 → 5.7 KB`), and KKBOX (`3.7 → 2.2 KB`, glass `13.3 → 9.0 KB`), all within `< 0.8` 512 px Chrome flat RMSE and `<= +0.006` Liquid Glass central drift.
 
 ## 1.0.0
 
