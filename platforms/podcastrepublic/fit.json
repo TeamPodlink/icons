@@ -27,6 +27,11 @@
         ]
       },
       "rim": {
+        "compact": {
+          "tol": 0.008,
+          "bias": 0.0016,
+          "prec": 2
+        },
         "backdrop": "plate",
         "shade": {
           "kind": "linear",

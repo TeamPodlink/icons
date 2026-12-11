@@ -138,7 +138,7 @@ describe('icon variants', () => {
   }
 
   it('fitted fills fall back to the brand fill in flat', () => {
-    expect(getIconData('moonfm', 'flat')!.content).toContain('stop-color="rgb(236,236,236)"')
+    expect(getIconData('moonfm', 'flat')!.content).toContain('stop-color="#ececec"')
     expect(getIconData('tunein', 'flat')!.content).toContain('fill="#1B203E"')
     expect(getIconData('netflix', 'flat')!.content).toContain('fill="#0B0B0B"')
     expect(getIconData('patreon', 'flat')!.content).toContain('fill="#fff"')
@@ -219,13 +219,13 @@ describe('icon variants', () => {
       'apple-ios': sha('apple-ios'),
       'youtube-square': sha('youtube-square'),
     }).toEqual({
-      apple: '1de161173652a155',
-      overcast: '79df2c0422ded37d',
-      moonfm: '2ac335f2dfa01ca0',
-      youtube: 'c036ebdcbe4aa463',
+      apple: '3a1be5f93dd6c186',
+      overcast: '5ff2e436a0bc0096',
+      moonfm: 'b3f16d485fe9ab38',
+      youtube: '15da0343e9c6d6dd',
       spotify: '7071f23691786608',
-      'apple-ios': '0956f997d9ac65b8',
-      'youtube-square': '06bcec36f25d11c5',
+      'apple-ios': 'a962b801744d848f',
+      'youtube-square': '212124f9a872f3f2',
     })
   })
 

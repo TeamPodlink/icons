@@ -4,6 +4,7 @@ import {
   extractSvgContent,
   extractViewBox,
   minifySvg,
+  rewriteSvgIds,
 } from '../src/core/svg.js'
 import type { IconVariant } from '../src/core/types.js'
 import { sourceVariant } from './variants.js'
@@ -43,6 +44,11 @@ const EFFECT_VALUES = new Set([
 const SVG_MARKUP =
   /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<[A-Za-z](?:[^"'<>]|"[^"]*"|'[^']*')*>/g
 const ATTRIBUTE = /(\s([^\s=/>]+)\s*=\s*)(["'])(.*?)\3/gs
+const COLOR_ATTRIBUTES = new Set(['stop-color', 'fill', 'stroke', 'flood-color'])
+const GRADIENT_BODY =
+  /<(linearGradient|radialGradient)(?=[\s>])((?:[^"'<>]|"[^"]*"|'[^']*')*)(?<!\/)>([\s\S]*?)<\/\1\s*>/g
+const GRADIENT_HREF = /\s(?:xlink:)?href\s*=/
+const STOP_ELEMENT = /<stop(?=[\s/>])(?:[^"'<>]|"[^"]*"|'[^']*')*(?:\/>|(?<!\/)><\/stop\s*>)/g
 const NUMBER = /[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi
 const PATH_CMD_ARGS: Record<string, number> = {
   M: 2,
@@ -179,6 +185,21 @@ function compactPathData(d: string, decimals: number | undefined): string {
   return out.length < d.length ? out : d
 }
 
+function parseIntegerRgb(color: string): number[] | undefined {
+  const rgb = /^rgb\(\s*([+-]?\d+)\s*,\s*([+-]?\d+)\s*,\s*([+-]?\d+)\s*\)$/i.exec(color.trim())
+  if (!rgb) return undefined
+  const channels = rgb.slice(1).map(Number)
+  return channels.every((channel) => channel >= 0 && channel <= 255) ? channels : undefined
+}
+
+function compactColor(color: string): string {
+  const rgb = parseIntegerRgb(color)
+  if (!rgb) return color
+  const hex = rgb.map((channel) => channel.toString(16).padStart(2, '0'))
+  const short = hex.every(([a, b]) => a === b)
+  return `#${(short ? hex.map(([digit]) => digit) : hex).join('')}`
+}
+
 function compactArtworkMarkup(svg: string, round: boolean): string {
   return minifySvg(
     svg.replace(SVG_MARKUP, (tag) => {
@@ -187,17 +208,11 @@ function compactArtworkMarkup(svg: string, round: boolean): string {
       const isStop = /^<stop[\s/>]/.test(tag)
       return tag.replace(ATTRIBUTE, (attr, start, name, quote, value) => {
         if (isStop) {
-          // Normalize single-property `style="stop-color:..."` so stops deduplicate cleanly.
-          if (name === 'style' && !/\sstop-color\s*=/.test(tag)) {
-            const m = /^\s*stop-color\s*:\s*([^;]+?)\s*;?\s*$/.exec(value)
-            if (m)
-              return `${start.replace(/\bstyle\s*=\s*$/, 'stop-color=')}${quote}${m[1]}${quote}`
-            return attr
-          }
           // SVG defaults on <stop>: offset="0" and stop-opacity="1".
           if (name === 'offset' && /^(?:0(?:\.0*)?%?)$/.test(value.trim())) return ''
           if (name === 'stop-opacity' && /^1(?:\.0*)?$/.test(value.trim())) return ''
         }
+        if (COLOR_ATTRIBUTES.has(name)) return `${start}${quote}${compactColor(value)}${quote}`
         let decimals: number | undefined
         if (name === 'd') {
           const compacted = compactPathData(value, round ? 4 : undefined)
@@ -223,8 +238,21 @@ function escapeRe(s: string): string {
 }
 
 function getAttr(tag: string, name: string): string | undefined {
-  const m = new RegExp(`\\s${escapeRe(name)}\\s*=\\s*(["'])([^"']*)\\1`).exec(tag)
+  const m = new RegExp(`\\s${escapeRe(name)}\\s*=\\s*(["'])(.*?)\\1`, 's').exec(tag)
   return m?.[2]
+}
+
+// Keep styles visible to stop reduction, then normalize single-property styles for deduplication.
+function normalizeStopColorStyles(svg: string): string {
+  return svg.replace(SVG_MARKUP, (tag) => {
+    if (!/^<stop[\s/>]/.test(tag) || /\sstop-color\s*=/.test(tag)) return tag
+    return tag.replace(ATTRIBUTE, (attr, start, name, quote, value) => {
+      if (name !== 'style') return attr
+      const color = /^\s*stop-color\s*:\s*([^;]+?)\s*;?\s*$/.exec(value)?.[1]
+      if (!color) return attr
+      return `${start.replace(/\bstyle\s*=\s*$/, 'stop-color=')}${quote}${compactColor(color)}${quote}`
+    })
+  })
 }
 
 /**
@@ -234,115 +262,156 @@ function getAttr(tag: string, name: string): string | undefined {
  */
 function convertWhiteLuminanceMasks(svg: string): string {
   const maskRe = /<mask\b([^>]*)><rect\b([^>]*)\bfill="url\(#([^)]+)\)"([^>]*)\/><\/mask>/g
-  const replacements: { gradId: string; newGrad: string; oldMask: string; newMask: string }[] = []
+  const gradients = new Map<string, RegExpMatchArray>()
+  for (const match of svg.matchAll(GRADIENT_BODY)) {
+    const [, tag, attrs] = match
+    if (tag !== 'linearGradient' || GRADIENT_HREF.test(attrs)) continue
+    const id = getAttr(attrs, 'id')
+    if (id) gradients.set(id, match)
+  }
 
+  let out = svg
   for (const m of svg.matchAll(maskRe)) {
     const [oldMask, maskAttrs] = m
     const gradId = m[3]
     if (/mask-type/.test(maskAttrs)) continue
-    const refRe = new RegExp(`url\\(\\s*['"]?#${escapeRe(gradId)}['"]?\\s*\\)`, 'g')
-    const hrefRe = new RegExp(`\\b(?:xlink:)?href\\s*=\\s*["']#${escapeRe(gradId)}["']`)
+    const id = escapeRe(gradId)
+    const refRe = new RegExp(`url\\(\\s*(['"]|&quot;|&apos;)?#${id}\\1\\s*\\)`, 'g')
+    const hrefRe = new RegExp(`\\s(?:xlink:)?href\\s*=\\s*(['"])#${id}\\1`)
     if ((svg.match(refRe)?.length ?? 0) !== 1 || hrefRe.test(svg)) continue
-    const gradRe = new RegExp(
-      `<linearGradient\\b[^>]*\\bid="${escapeRe(gradId)}"[^>]*>([\\s\\S]*?)</linearGradient>`,
-    )
-    const gm = gradRe.exec(svg)
-    if (!gm || /\b(?:xlink:)?href=/.test(gm[0])) continue
-    const stops = [...gm[1].matchAll(/<stop\b([^>]*?)\/>/g)]
-    if (stops.length === 0) continue
-    const allWhite = stops.every(
-      (s) => !/\sstyle=/.test(s[1]) && /\sstop-color=["'](?:#fff|#ffffff|white)["']/i.test(s[1]),
-    )
-    if (!allWhite) continue
+    const gm = gradients.get(gradId)
+    if (!gm) continue
+    const [oldGrad, tag, attrs, body] = gm
+    const stops = body.match(STOP_ELEMENT) ?? []
+    if (stops.length === 0 || stops.join('') !== body) continue
+    const white = /\sstop-color\s*=\s*(["'])(?:#fff|#ffffff|white)\1/i
+    if (!stops.every((stop) => !/\sstyle\s*=/.test(stop) && white.test(stop))) continue
 
-    const newGrad = gm[0].replace(/\sstop-color=["'](?:#fff|#ffffff|white)["']/gi, '')
+    const newGrad = `<${tag}${attrs}>${stops.map((stop) => stop.replace(white, '')).join('')}</${tag}>`
     const newMask = /\sstyle="/.test(maskAttrs)
       ? oldMask.replace(/\sstyle="([^"]*)"/, ' style="$1;mask-type:alpha"')
       : oldMask.replace(/^<mask\b/, '<mask style="mask-type:alpha"')
-    if (newGrad.length + newMask.length < gm[0].length + oldMask.length) {
-      replacements.push({ gradId, newGrad, oldMask, newMask })
+    if (newGrad.length + newMask.length < oldGrad.length + oldMask.length) {
+      out = out.replace(oldGrad, () => newGrad).replace(oldMask, () => newMask)
     }
   }
 
-  let out = svg
-  for (const r of replacements) {
-    const gradRe = new RegExp(
-      `<linearGradient\\b[^>]*\\bid="${escapeRe(r.gradId)}"[^>]*>[\\s\\S]*?</linearGradient>`,
-    )
-    out = out.replace(gradRe, () => r.newGrad).replace(r.oldMask, () => r.newMask)
-  }
   return out
 }
 
-/**
- * Reduce mono-color opacity ramps on rounded glass artwork via exact DP
- * piecewise-linear subsetting within 1/255 alpha error (matching the
- * Apple/Overcast fade refit bar).
- */
-function reduceMonoOpacityStops(svg: string): string {
+function parseStopColor(value: string): number[] | undefined {
+  const color = value.trim().toLowerCase()
+  if (color === 'black') return [0, 0, 0]
+  if (color === 'white') return [255, 255, 255]
+  if (/^#[0-9a-f]{3}$/.test(color)) {
+    return Array.from(color.slice(1), (digit) => parseInt(digit + digit, 16))
+  }
+  if (/^#[0-9a-f]{6}$/.test(color)) {
+    return [1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16))
+  }
+  return parseIntegerRgb(color)
+}
+
+function parseStopNumber(value: string): number {
+  const number = value.trim()
+  if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?%?$/i.test(number)) return NaN
+  return number.endsWith('%') ? Number(number.slice(0, -1)) / 100 : Number(number)
+}
+
+interface GradientStop {
+  off: number
+  channels: number[]
+  raw: string
+}
+
+// A small continuous color error can change many adjacent 8-bit pixels together.
+// Bound the sampled RGB error of each candidate span at the icon's 512 px check size.
+function preservesGradientRgb(stops: GradientStop[], start: number, end: number): boolean {
+  const samples = 512
+  const left = stops[start]
+  const right = stops[end]
+  const firstSample = Math.ceil(left.off * samples - 0.5)
+  const endSample = Math.ceil(right.off * samples - 0.5)
+  const squaredErrorLimit = 0.25 ** 2 * (endSample - firstSample) * 3
+  let segment = start
+  let squaredError = 0
+
+  const sample = (from: GradientStop, to: GradientStop, offset: number, channel: number) => {
+    const t = (offset - from.off) / (to.off - from.off)
+    const value = from.channels[channel] + (to.channels[channel] - from.channels[channel]) * t
+    return Math.round(255 * value)
+  }
+
+  for (let i = firstSample; i < endSample; i++) {
+    const offset = (i + 0.5) / samples
+    while (stops[segment + 1].off <= offset) segment++
+    for (let channel = 0; channel < 3; channel++) {
+      const original = sample(stops[segment], stops[segment + 1], offset, channel)
+      squaredError += (original - sample(left, right, offset, channel)) ** 2
+    }
+    if (squaredError >= squaredErrorLimit) return false
+  }
+  return true
+}
+
+/** Reduce rounded glass gradients via piecewise-linear subsetting within 1/255 per channel. */
+function reduceGradientStops(svg: string): string {
   const EPS = 1 / 255
-  return svg.replace(
-    /(<(?:linear|radial)Gradient\b[^>]*>)([\s\S]*?)(<\/(?:linear|radial)Gradient>)/g,
-    (full, open: string, body: string, close: string) => {
-      if (/\b(?:xlink:)?href=/.test(open)) return full
-      const stopMatches = [...body.matchAll(/<stop\b([^>]*?)\/>/g)]
-      if (stopMatches.length < 4) return full
-      // Ensure body contains only <stop .../> elements.
-      if (stopMatches.map((m) => m[0]).join('') !== body) return full
+  return svg.replace(GRADIENT_BODY, (full, tag: string, attrs: string, body: string) => {
+    if (GRADIENT_HREF.test(attrs)) return full
+    const stops = body.match(STOP_ELEMENT) ?? []
+    if (stops.length < 4 || stops.join('') !== body) return full
 
-      const colors = new Set<string>()
-      const pts: { off: number; op: number; raw: string }[] = []
-      for (const sm of stopMatches) {
-        if (/\sstyle=/.test(sm[1])) return full
-        const col = (getAttr(sm[0], 'stop-color') ?? '#000').toLowerCase()
-        colors.add(col)
-        const offRaw = getAttr(sm[0], 'offset') ?? '0'
-        const rawOff = offRaw.endsWith('%') ? Number(offRaw.slice(0, -1)) / 100 : Number(offRaw)
-        const rawOp = Number(getAttr(sm[0], 'stop-opacity') ?? '1')
-        if (!Number.isFinite(rawOff) || !Number.isFinite(rawOp)) return full
-        const off = Math.min(1, Math.max(0, rawOff))
-        const op = Math.min(1, Math.max(0, rawOp))
-        pts.push({ off, op, raw: sm[0] })
-      }
-      if (colors.size !== 1) return full
-      for (let i = 1; i < pts.length; i++) if (pts[i].off < pts[i - 1].off) return full
+    const pts: GradientStop[] = []
+    for (const stop of stops) {
+      if (/\sstyle\s*=/.test(stop)) return full
+      const rgb = parseStopColor(getAttr(stop, 'stop-color') ?? '#000')
+      const rawOff = parseStopNumber(getAttr(stop, 'offset') ?? '0')
+      const rawOp = parseStopNumber(getAttr(stop, 'stop-opacity') ?? '1')
+      if (!rgb || !Number.isFinite(rawOff) || !Number.isFinite(rawOp)) return full
+      const off = Math.min(1, Math.max(0, rawOff))
+      const op = Math.min(1, Math.max(0, rawOp))
+      pts.push({ off, channels: [...rgb.map((channel) => channel / 255), op], raw: stop })
+    }
+    for (let i = 1; i < pts.length; i++) if (pts[i].off < pts[i - 1].off) return full
 
-      const n = pts.length
-      const best = new Array<number>(n).fill(Infinity)
-      const prev = new Array<number>(n).fill(-1)
-      best[0] = 1
-      for (let j = 1; j < n; j++) {
-        for (let i = 0; i < j; i++) {
-          const x0 = pts[i].off
-          const y0 = pts[i].op
-          const x1 = pts[j].off
-          const y1 = pts[j].op
-          let ok = true
-          for (let k = i + 1; k < j; k++) {
-            const t = x1 === x0 ? 0 : (pts[k].off - x0) / (x1 - x0)
-            if (Math.abs(y0 + (y1 - y0) * t - pts[k].op) > EPS) {
-              ok = false
-              break
-            }
-          }
-          if (ok && best[i] + 1 < best[j]) {
-            best[j] = best[i] + 1
-            prev[j] = i
+    const n = pts.length
+    const best = new Array<number>(n).fill(Infinity)
+    const prev = new Array<number>(n).fill(-1)
+    best[0] = 1
+    for (let j = 1; j < n; j++) {
+      for (let i = 0; i < j; i++) {
+        const x0 = pts[i].off
+        const y0 = pts[i].channels
+        const x1 = pts[j].off
+        const y1 = pts[j].channels
+        let ok = true
+        for (let k = i + 1; k < j; k++) {
+          const t = x1 === x0 ? 0 : (pts[k].off - x0) / (x1 - x0)
+          if (
+            pts[k].channels.some((value, c) => Math.abs(y0[c] + (y1[c] - y0[c]) * t - value) > EPS)
+          ) {
+            ok = false
+            break
           }
         }
+        if (ok && best[i] + 1 < best[j] && (i + 1 === j || preservesGradientRgb(pts, i, j))) {
+          best[j] = best[i] + 1
+          prev[j] = i
+        }
       }
-      if (best[n - 1] >= n) return full
-      const keep: string[] = []
-      for (let idx = n - 1; idx >= 0; idx = prev[idx]) keep.push(pts[idx].raw)
-      keep.reverse()
-      return `${open}${keep.join('')}${close}`
-    },
-  )
+    }
+    if (best[n - 1] >= n) return full
+    const keep: string[] = []
+    for (let idx = n - 1; idx >= 0; idx = prev[idx]) keep.push(pts[idx].raw)
+    keep.reverse()
+    return `<${tag}${attrs}>${keep.join('')}</${tag}>`
+  })
 }
 
 /**
- * Lossless in-icon deduplication for identical <filter> definitions, identical
- * gradient stop lists (via `href`), and repeated long `<path d="…"/>` strings
+ * Lossless in-icon deduplication for identical filter and gradient definitions,
+ * identical gradient stop lists (via `href`), and repeated long `<path d="…"/>` strings
  * (via `<defs>` + `<use>`). Runs before `compactSvgIds` so any synthetic IDs
  * receive compact local names.
  */
@@ -375,7 +444,25 @@ function deduplicateSvgResources(svg: string): string {
     )
   }
 
-  // 2. Deduplicate identical gradient stop lists via href="#owner".
+  // 2. Alias identical gradients before sharing stop lists between different gradients.
+  const gradOwners = new Map<string, string>()
+  const gradAliases = new Map<string, string>()
+  out = out.replace(GRADIENT_BODY, (full, tag: string, attrs: string, body: string) => {
+    const id = getAttr(attrs, 'id')
+    if (!id || GRADIENT_HREF.test(attrs) || !body.includes('<stop')) return full
+    const pairs = Array.from(attrs.matchAll(ATTRIBUTE), ([, , name, , value]) => [name, value])
+    const normalized = pairs.filter(([name]) => name !== 'id').sort()
+    const key = JSON.stringify([tag, normalized, body])
+    const owner = gradOwners.get(key)
+    if (owner) {
+      gradAliases.set(id, owner)
+      return ''
+    }
+    gradOwners.set(key, id)
+    return full
+  })
+  if (gradAliases.size > 0) out = rewriteSvgIds(out, (id) => gradAliases.get(id) ?? id)
+
   // SVG gradient href inherits omitted geometry/transform attributes from the
   // target (e.g. radialGradient fx/fy), so pick the candidate with the fewest
   // geometry attributes as owner and only link children that override every
@@ -399,21 +486,19 @@ function deduplicateSvgResources(svg: string): string {
     tag: string
     attrs: string
     id: string
-    key: string
     geom: Set<string>
   }
   const gradsByKey = new Map<string, GradOcc[]>()
-  for (const m of out.matchAll(/<(linearGradient|radialGradient)\b([^>]*)>([\s\S]*?)<\/\1>/g)) {
+  for (const m of out.matchAll(GRADIENT_BODY)) {
     const [full, tag, attrs, body] = m
-    if (body.length <= 40 || !body.includes('<stop') || /\b(?:xlink:)?href=/.test(attrs)) continue
-    const openTag = `<${tag}${attrs}>`
-    const id = getAttr(openTag, 'id')
+    if (body.length <= 40 || !body.includes('<stop') || GRADIENT_HREF.test(attrs)) continue
+    const id = getAttr(attrs, 'id')
     if (!id) continue
-    const units = getAttr(openTag, 'gradientUnits') ?? 'objectBoundingBox'
-    const spread = getAttr(openTag, 'spreadMethod') ?? 'pad'
-    const geom = new Set(GRAD_GEOM_ATTRS.filter((a) => getAttr(openTag, a) !== undefined))
+    const units = getAttr(attrs, 'gradientUnits') ?? 'objectBoundingBox'
+    const spread = getAttr(attrs, 'spreadMethod') ?? 'pad'
+    const geom = new Set(GRAD_GEOM_ATTRS.filter((a) => getAttr(attrs, a) !== undefined))
     const key = `${tag}\0${units}\0${spread}\0${body}`
-    const occ: GradOcc = { start: m.index!, end: m.index! + full.length, tag, attrs, id, key, geom }
+    const occ: GradOcc = { start: m.index!, end: m.index! + full.length, tag, attrs, id, geom }
     const list = gradsByKey.get(key)
     if (list) list.push(occ)
     else gradsByKey.set(key, [occ])
@@ -626,8 +711,9 @@ export function serializeArtwork(source: string, idPrefix: string, variant: Icon
     variant === 'glass' && viewBox === '0 0 32 32' && svg !== sourceVariant(source, 'flat')
   let compact = compactArtworkMarkup(svg, round)
   compact = stripInvisiblePaths(compact)
+  if (round) compact = reduceGradientStops(compact)
+  compact = normalizeStopColorStyles(compact)
   compact = convertWhiteLuminanceMasks(compact)
-  if (round) compact = reduceMonoOpacityStops(compact)
   compact = deduplicateSvgResources(compact)
   compact = compactSvgIds(compact, idPrefix)
   return {
