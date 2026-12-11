@@ -78,6 +78,7 @@ export function Header({
     <header className="sticky top-0 z-50 w-full bg-neutral-100 px-2 py-3 md:px-4 md:py-4 dark:bg-neutral-950">
       <nav className="flex w-full items-center justify-between lg:grid lg:grid-cols-[1fr_minmax(0,24rem)_1fr] lg:items-center lg:gap-4">
         <div className="flex h-7 min-w-0 items-center space-x-1.5">
+          <MobileMenu />
           {onToggleSidebar && (
             <button
               type="button"
@@ -106,16 +107,17 @@ export function Header({
         <div className="flex h-5 items-center justify-end space-x-2.5">
           <OutlineToggle />
           <ThemeToggle />
-          <MobileMenu />
-          <div className="hidden h-5 w-px bg-neutral-300 md:block dark:bg-neutral-800" />
+          <div className="h-5 w-px bg-neutral-300 dark:bg-neutral-800" />
           <a
             href={REPO_URL}
             target="_blank"
             rel="noreferrer"
-            className="hidden items-center space-x-1.5 rounded-md px-2 py-1.5 text-sm text-neutral-600 hover:bg-neutral-200 hover:text-black md:flex dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white"
+            aria-label="GitHub"
+            title="GitHub"
+            className="flex h-8 w-8 items-center justify-center rounded-md text-sm text-neutral-600 hover:bg-neutral-200 hover:text-black md:w-auto md:space-x-1.5 md:px-2 md:py-1.5 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white"
           >
             <GithubIcon size={18} strokeWidth={1.8} />
-            <span className="font-mono text-sm tracking-tight">GitHub</span>
+            <span className="hidden font-mono text-sm tracking-tight md:inline">GitHub</span>
           </a>
         </div>
       </nav>
