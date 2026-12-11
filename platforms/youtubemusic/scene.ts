@@ -13,7 +13,6 @@ export default {
     {
       kind: 'layer',
       id: 'redMark',
-      clip: { id: 'youtubemusic-unmasked__a', shape: { d: 'M5 5h22v22H5z' } },
       // The original glyph registration followed by the Default disc correction.
       transform: { translate: [-1.8174275, -1.8174275], scale: 1.113577 },
       shapes: [

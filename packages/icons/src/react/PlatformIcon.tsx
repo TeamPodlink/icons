@@ -52,8 +52,11 @@ export function PlatformIcon({
   const label = ariaLabel ?? `${platformInfo?.name ?? platform} icon`
   const needsClip = shape !== 'square'
   const shapeDef = shapes[shape]
+  const rimOutlineId = `${clipId}-rim-o`
   const rim =
-    variant === 'glass' && specular ? shapeDef.specularRim?.(size, `${clipId}-rim-`) : undefined
+    variant === 'glass' && specular
+      ? shapeDef.specularRim?.(size, `${clipId}-rim-`, rimOutlineId)
+      : undefined
 
   return (
     <svg
@@ -70,7 +73,7 @@ export function PlatformIcon({
       {needsClip && (
         <defs>
           <clipPath id={clipId}>
-            <path d={shapeDef.svgPath(size)} />
+            <path id={rim ? rimOutlineId : undefined} d={shapeDef.svgPath(size)} />
           </clipPath>
         </defs>
       )}

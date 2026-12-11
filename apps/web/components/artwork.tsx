@@ -12,6 +12,8 @@ import {
   type Platform,
 } from "@/lib/platforms";
 import type { IconVariant } from "@/lib/icon-variant";
+import { OutlineSvg } from "@/components/outline-svg";
+import { useOutlineMode } from "@/lib/outline-mode";
 import { useParallax } from "@/lib/use-parallax";
 import { cn } from "@/lib/cn";
 import { iconTransitionName } from "@/lib/view-transition";
@@ -66,6 +68,10 @@ export function FlatArtwork({
   variant?: IconVariant;
 }) {
   const parallax = useParallax<HTMLDivElement>();
+  const { outline } = useOutlineMode();
+  const showOutline = import.meta.env.DEV && outline;
+  const src = flatPath(platform.id, "superellipse", variant);
+  const alt = `${platform.name} icon`;
   return (
     <div className="w-full py-2">
       <div
@@ -73,19 +79,31 @@ export function FlatArtwork({
         style={{ viewTransitionName: iconTransitionName(platform.id) }}
         className="relative aspect-square w-full"
       >
-        <img
-          src={flatPath(platform.id, "superellipse", variant)}
-          alt={`${platform.name} icon`}
-          decoding="async"
-          width={512}
-          height={512}
-          className="h-full w-full select-none"
-        />
-        <div
-          ref={parallax.shineRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-[22.5%] opacity-0 transition-opacity duration-300"
-        />
+        {showOutline ? (
+          <OutlineSvg
+            src={src}
+            alt={alt}
+            className="h-full w-full select-none"
+            strokeWidth={1}
+            overflowVisible
+          />
+        ) : (
+          <>
+            <img
+              src={src}
+              alt={alt}
+              decoding="async"
+              width={512}
+              height={512}
+              className="h-full w-full select-none"
+            />
+            <div
+              ref={parallax.shineRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-[22.5%] opacity-0 transition-opacity duration-300"
+            />
+          </>
+        )}
       </div>
     </div>
   );

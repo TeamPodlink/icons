@@ -17,8 +17,7 @@
  *   `<value>` on this element, or removes `<attr>` when the value is empty
  *   (a translucency mask or a shadow filter on artwork).
  *
- * Both variants strip the markers. The glass variant is otherwise the source
- * byte for byte; the flat variant also drops the defs its removals left
+ * Both variants strip the markers and drop defs their removals left
  * unreferenced. Plain string surgery, no DOM: untouched markup keeps its
  * bytes, so an unmarked source gives two identical variants.
  *
@@ -206,7 +205,6 @@ function pruneOrphans(nodes: Node[], wasReferenced: Set<string>): Node[] {
 export function sourceVariant(svg: string, variant: SourceVariant): string {
   if (!/\sdata-(?:variant|flat-)/.test(svg)) return svg
   const nodes = transform(parse(svg), variant)
-  if (variant === 'glass') return serialize(nodes)
   return serialize(pruneOrphans(nodes, references(svg)))
 }
 

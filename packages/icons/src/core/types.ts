@@ -53,7 +53,8 @@ export interface ShapeDefinition {
    * The Liquid Glass canvas rim as SVG markup for a `size`-unit canvas: light
    * along the top and bottom edges, shade along the sides. Draw it last,
    * inside the shape's clip. Every id it defines starts with `idPrefix`.
-   * Absent on shapes without a rim (`square`).
+   * Pass `outlineId` to reuse an existing silhouette `<path>` instead of
+   * emitting another copy. Absent on shapes without a rim (`square`).
    */
-  specularRim?(size: number, idPrefix: string): string
+  specularRim?(size: number, idPrefix: string, outlineId?: string): string
 }

@@ -27,7 +27,15 @@ describe('icon shape parity', () => {
           // Use the same HTML serialization as React after checking the file's XML.
           const staticContainer = document.createElement('div')
           staticContainer.innerHTML = file
-          const staticArt = staticContainer.querySelector('g[mask]')!.firstElementChild!
+          const staticRoot = staticContainer.querySelector('svg')!
+          const staticArt =
+            shape === 'square'
+              ? staticRoot.firstElementChild?.tagName === 'svg'
+                ? staticRoot.firstElementChild
+                : staticRoot
+              : [...staticRoot.children].find(
+                  (el) => el.tagName === 'g' && el.hasAttribute('mask'),
+                )!.firstElementChild!
           const { container, unmount } = render(
             <PlatformIcon platform={id} shape={shape} variant={variant} />,
           )
@@ -43,10 +51,13 @@ describe('icon shape parity', () => {
             staticArt.getAttribute('viewBox') ?? doc.documentElement.getAttribute('viewBox'),
           )
           expect(reactArt.getAttribute('fill')).toBe(staticArt.getAttribute('fill'))
-          expect(doc.querySelector('mask > path')?.getAttribute('d')).toBe(
-            shapes[shape].svgPath(32),
-          )
-          if (shape !== 'square') {
+          const rootMask = [...doc.documentElement.children].find((el) => el.tagName === 'mask')
+          if (shape === 'square') {
+            expect(rootMask).toBeUndefined()
+          } else {
+            expect(rootMask?.querySelector('path')?.getAttribute('d')).toBe(
+              shapes[shape].svgPath(32),
+            )
             expect(container.querySelector('clipPath > path')?.getAttribute('d')).toBe(
               shapes[shape].svgPath(32),
             )
@@ -54,16 +65,19 @@ describe('icon shape parity', () => {
           // React draws the same rim, under its own ids.
           const expectedRim = document.createElement('div')
           const rimMarkup =
-            variant === 'glass' ? shapes[shape].specularRim?.(32, 'rim-') : undefined
+            variant === 'glass' ? shapes[shape].specularRim?.(32, 'rim-', 'rim-o') : undefined
           expectedRim.innerHTML = `<svg><g>${rimMarkup ?? ''}</g></svg>`
           const reactRim = (reactArt.nextElementSibling?.innerHTML ?? '').replace(
             /(id="|url\(#|href="#)[^")]*-rim-/g,
             '$1rim-',
           )
-          const staticRim = (staticArt.nextElementSibling?.innerHTML ?? '').replaceAll(
-            `${id}${suffix}_`,
-            'rim-',
-          )
+          const staticRim =
+            shape === 'square'
+              ? ''
+              : (staticArt.nextElementSibling?.innerHTML ?? '').replaceAll(
+                  `${id}${suffix}_`,
+                  'rim-',
+                )
           expect(staticRim).toBe(reactRim)
           expect(reactRim).toBe(expectedRim.querySelector('g')!.innerHTML)
           expect(reactRim !== '').toBe(variant === 'glass' && shape !== 'square')

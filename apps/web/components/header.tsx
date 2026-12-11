@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { Github, Menu, X } from "lucide-react";
 import { MaterialsIcon } from "@/components/materials-icon";
+import { OutlineToggle } from "@/components/outline-toggle";
 import { SiteNav } from "@/components/sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -54,6 +55,7 @@ export function Header() {
           <h2 className="text-xl font-medium tracking-tight">Podlink Icons</h2>
         </Link>
         <div className="flex h-5 items-center space-x-2.5">
+          {import.meta.env.DEV && <OutlineToggle />}
           <ThemeToggle />
           <MobileMenu />
           <div className="hidden h-5 w-px bg-neutral-300 md:block dark:bg-neutral-800" />

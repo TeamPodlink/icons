@@ -240,7 +240,7 @@ export function DetailShell({
           setHeroMenu({ x: e.clientX, y: e.clientY });
         }}
         data-detail-artwork=""
-        className="flex min-h-0 flex-1 flex-col items-center justify-center px-6"
+        className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden px-6"
       >
         <div style={{ width: SQUARE_HERO_WIDTH }}>{hero}</div>
       </div>

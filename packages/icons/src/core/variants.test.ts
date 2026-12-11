@@ -28,11 +28,26 @@ describe('sourceVariant', () => {
     '<g id="rim" data-variant="glass"><path d="M8 8h16v1H8z"/></g>' +
     '</svg>'
 
-  it('glass drops flat-only elements and every marker, nothing else', () => {
+  it('glass drops flat-only elements, markers, and defs they orphaned', () => {
+    const withUnmarkedFlatDef =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs>' +
+      '<linearGradient id="flat-only"><stop stop-color="#111"/></linearGradient>' +
+      '<linearGradient id="spare"/>' +
+      '</defs>' +
+      '<path fill="url(#flat-only)" data-variant="flat" d="M0 0h32v32H0z"/>' +
+      '<path fill="#fff" d="M8 8h16v16H8z"/>' +
+      '</svg>'
     expect(sourceVariant(svg, 'glass')).toBe(
       svg
         .replace(/<linearGradient id="plate-flat".*?<\/linearGradient>/, '')
         .replace(/\sdata-(?:variant|flat-[a-z-]+)="[^"]*"/g, ''),
+    )
+    expect(sourceVariant(withUnmarkedFlatDef, 'glass')).toBe(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs>' +
+        '<linearGradient id="spare"/>' +
+        '</defs>' +
+        '<path fill="#fff" d="M8 8h16v16H8z"/>' +
+        '</svg>',
     )
   })
 
@@ -64,10 +79,46 @@ it('preserves adjacent coordinates, packed arc flags, and references in flat art
     <use xlink:href='#sample' style='fill:url("#sample")'/>
   </svg>`
   expect(serializeArtwork(input, 'test_', 'flat').content).toBe(
-    `<path id='test_1' opacity=".12345" d="M0 .25L2 0z"/>` +
-      `<path d="M2 2A.50.50 0 012.5 2.5"/>` +
+    `<path id='test_1' opacity=".12345" d="M0 .25 2 0z"/>` +
+      `<path d="M2 2A.5.5 0 012.5 2.5"/>` +
       `<use xlink:href='#test_1' style='fill:url("#test_1")'/>`,
   )
+})
+
+it('deduplicates filters, gradient stops safely, white luminance masks, and repeated paths', () => {
+  const longD =
+    'M1 2C3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 1 3 5 7 9 11Z'
+  const input = `<svg viewBox="0 0 32 32"><defs>
+    <filter id="f1" x="0" y="0" width="32" height="32"><feGaussianBlur stdDeviation="1"/></filter>
+    <filter id="f2" x="0" y="0" width="32" height="32"><feGaussianBlur stdDeviation="1"/></filter>
+    <radialGradient id="gWithFocal" cx="10" cy="10" r="5" fx="12" fy="8" gradientUnits="userSpaceOnUse">
+      <stop offset="0" style="stop-color:#fff"/><stop offset="0.5" style="stop-color:#888"/><stop offset="1" style="stop-color:#000"/>
+    </radialGradient>
+    <radialGradient id="gNoFocal" cx="20" cy="20" r="5" gradientUnits="userSpaceOnUse">
+      <stop offset="0" style="stop-color:#fff"/><stop offset="0.5" style="stop-color:#888"/><stop offset="1" style="stop-color:#000"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.75"/><stop offset="1" stop-color="#fff" stop-opacity="0.5"/>
+    </linearGradient>
+    <mask id="m"><rect width="32" height="32" fill="url(#fade)"/></mask>
+  </defs>
+  <g mask="url(#m)" filter="url(#f1)"><path fill="url(#gWithFocal)" d="${longD}"/></g>
+  <g filter="url(#f2)"><path fill="url(#gNoFocal)" d="${longD}"/></g></svg>`
+
+  const out = serializeArtwork(input, 't_', 'flat').content
+  // Identical filters collapse to one.
+  expect(out.match(/<filter\b/g)).toHaveLength(1)
+  // Gradient without fx/fy owns the stops; the one with fx/fy inherits via href.
+  expect(out).toMatch(/<radialGradient id="t_\d+" cx="10"[^>]*fx="12"[^>]*href="#t_\d+"\/>/)
+  expect(out).toMatch(/<radialGradient id="t_\d+" cx="20"[^>]*><stop/)
+  // White luminance mask becomes alpha mask without repeated stop-color="#fff".
+  expect(out).toContain('<mask style="mask-type:alpha"')
+  expect(out.match(/<linearGradient\b[^>]*>[\s\S]*?<\/linearGradient>/)?.[0]).not.toContain(
+    'stop-color="#fff"',
+  )
+  // Long repeated path lives once in <defs> and is referenced twice via <use>.
+  expect(out.match(new RegExp(longD, 'g'))).toHaveLength(1)
+  expect(out.match(/<use href="#t_\d+"/g)).toHaveLength(2)
 })
 
 describe('icon variants', () => {
@@ -139,6 +190,19 @@ describe('icon variants', () => {
       for (const [, id] of svg.matchAll(/\s(?:xlink:)?href\s*=\s*["']#([^"']+)["']/g)) {
         expect(localIds.has(id), `${file}: unresolved href="#${id}"`).toBe(true)
       }
+      // Every resource def in a static download must be referenced.
+      const usedIds = new Set([
+        ...Array.from(
+          svg.matchAll(/url\(\s*(?:["']|&quot;|&apos;)?#([^)"'&\s]+)/g),
+          ([, id]) => id,
+        ),
+        ...Array.from(svg.matchAll(/\s(?:xlink:)?href\s*=\s*["']#([^"']+)["']/g), ([, id]) => id),
+      ])
+      for (const el of doc.querySelectorAll(
+        'linearGradient[id], radialGradient[id], filter[id], mask[id], clipPath[id], pattern[id], symbol[id]',
+      )) {
+        expect(usedIds.has(el.id), `${file}: unused def #${el.id}`).toBe(true)
+      }
     }
   })
 
@@ -155,13 +219,13 @@ describe('icon variants', () => {
       'apple-ios': sha('apple-ios'),
       'youtube-square': sha('youtube-square'),
     }).toEqual({
-      apple: 'dadc4dc4c4b08e2c',
-      overcast: 'eb2d4963686a1a01',
-      moonfm: '9d814fe5889fcdc6',
-      youtube: '41881ad9d1919e81',
-      spotify: '59ca5c43a8fe5aa9',
-      'apple-ios': '801d49a687590fe2',
-      'youtube-square': '1094340cf5213fd9',
+      apple: '5662232a5282f211',
+      overcast: '79df2c0422ded37d',
+      moonfm: '2ac335f2dfa01ca0',
+      youtube: 'c036ebdcbe4aa463',
+      spotify: '7071f23691786608',
+      'apple-ios': 'da97ef105aff6bee',
+      'youtube-square': '06bcec36f25d11c5',
     })
   })
 

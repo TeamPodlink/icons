@@ -11,10 +11,6 @@ export default {
       kind: 'layer',
       id: 'glyph',
       transform: { translate: [-4.8863, -4.8707], scale: 1.30471 },
-      clip: {
-        id: 'siriusxm-glyph-clip',
-        shape: { rect: [6.595, 6.595, 18.81, 18.81] },
-      },
       shapes: [
         {
           d: GLYPH,
