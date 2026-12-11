@@ -8,7 +8,7 @@ To add or change a platform, start with
 [CONTRIBUTING.md](../CONTRIBUTING.md). This file has three parts:
 
 1. **Scripts**: the table below.
-2. **[Scene sources](#scene-sources)**: how 85 flat icons are compiled
+2. **[Scene sources](#scene-sources)**: how 86 flat icons are compiled
    from `scene.ts`, `fit.json` and `derived.json`.
 3. **The ledger**: everything after that. It is a dated record of
    measurements, laws and per-platform decisions. Search it by platform id
@@ -43,7 +43,7 @@ request time.
 
 ## Scene sources
 
-85 platforms (pilot `apple`, `overcast`, `pocketcasts`, 78 migrated icons, and the new `brink`, `fediverse`, `tripod` and `wherever`) use split scene sources in place of hand-maintained `icon.svg`:
+86 platforms (pilot `apple`, `overcast`, `pocketcasts`, 78 migrated icons, and the new `brink`, `fediverse`, `himalaya`, `tripod` and `wherever`) use split scene sources in place of hand-maintained `icon.svg`:
 
 - `scene.ts` — human-authored plain data (erasable TypeScript, imported natively by Node): plate, artwork paths/rects/circles/ellipses (`rectElement` keeps a source's `<rect>`, which Chrome antialiases differently from the same rectangle as a path; `flatD`, `flatTransform`, or `cutouts` where glass and flat differ; `overlays` for shared-path multi-paint stacks), single or multi-step transforms, per-shape strokes (optional `lineCap`/`lineJoin`), clips/masks, layer stack with enabled effects (`shadow`, `fade`, `rim`, `translucentEdge`, optional `localEffects`), and optionally nested groups (`children`, `blur`, and per-facet artwork `filter`). An `artwork` item draws a vendored official SVG unmodified (ids prefixed; `dropFilters: 'blur'` strips its blur passes), as `subscribeonandroid` does with Google's Android robot heads in `official/`.
 - `fit.json` — tool-fitted parameters: paints (solid, linear, or radial gradients with optional `transform`, `stopsFrom`, `[offset, color]` / `[offset, color, opacity]` stops, and optional element `opacity`), drop (optional `dx`)/rim/chromatic shadows (drop and rim take `knockout`, which cuts the shadow out under the layer so a fade does not show it through), fade ramps (optional `bounds`), group blurs, artwork `filters` (`drop`, `inset`, `hardAlphaDrop`, `hardAlphaHighlight`), and rim options (`d`, `e`, `maxMiss`, `compact: { tol, bias, prec }`, paints, supplemental `insideShade`/`edgeLight` paints).
@@ -11425,3 +11425,13 @@ declared P3 colors. The glass SVG adds a fitted plate, fade, shadow, and
 rim. At 256 px, central RMSE drops from 7.69 to 1.83 against the Liquid
 Glass render and from 7.78 to 2.46 against the App Store. The 512 px
 lightmap recipe scores 2.46 at 1024 px. [Brink provenance](../docs/brink-icon.md).
+
+## Himalaya added (2026-12-10)
+
+Himalaya 2.44.0 ships a raster launcher icon. Cubic contours fitted to
+the catalog PNG bring flat SVG drift against the App Store from 30.60 for
+the registered website vector to 1.12 central RGB RMSE at 256 px. The
+assembled Default bundle uses specular glass, a `layer-color` shadow at
+0.5, and translucency 0.2. The fitted glass SVG scores 1.57 against the
+Liquid Glass render and 9.02 against the App Store. The 512 px lightmap
+recipe scores 2.26 at 1024 px. [Himalaya provenance](../docs/himalaya-icon.md).

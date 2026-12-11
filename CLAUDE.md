@@ -11,7 +11,7 @@ plus the directory website.
 - `pnpm dev` — website on :4173 (runs data/asset/api generation first)
 - `node pipeline/validate.mjs` — structural validation (any platform)
 - `node pipeline/scene/compile.ts [--only <id>] [--check]` — assemble
-  `icon.svg` from `scene.ts` + `fit.json` + `derived.json` (85 platforms);
+  `icon.svg` from `scene.ts` + `fit.json` + `derived.json` (86 platforms);
   CI runs `--check`
 - `node pipeline/build-assets.mjs` — render Default Liquid Glass rasters and record each bundle's
   `renderHash` (macOS + Icon Composer only). Add `--with-dark` for local Dark renders.

@@ -1,0 +1,29 @@
+{
+  "name": "Himalaya",
+  "active": true,
+  "categories": [
+    "podcasts"
+  ],
+  "url": "https://himalaya.com",
+  "aliases": [
+    "himalayafm"
+  ],
+  "flatSource": "drawn",
+  "added": "2026-12-10",
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "himalaya",
+        "title": "Himalaya",
+        "variant": null,
+        "file": "Himalaya.icon",
+        "source": "flat-svg-split",
+        "appStoreId": 1275493456,
+        "hasDark": true,
+        "renderHash": "fb6b40cb10e6",
+        "recipe": true,
+        "rmse": 2.26
+      }
+    ]
+  }
+}
