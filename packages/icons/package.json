@@ -1,6 +1,6 @@
 {
   "name": "@podlink/icons",
-  "version": "0.7.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "Podcast platform icons — framework-agnostic SVG strings + React components",
   "license": "MIT",
