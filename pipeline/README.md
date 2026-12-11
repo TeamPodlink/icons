@@ -64,6 +64,95 @@ python3 pipeline/apple-flat/material.py --abl "$work/abl" --work "$work"  # writ
 node pipeline/scene/compile.ts --only apple       # assembles platforms/apple/icon.svg
 ```
 
+## Xiaoyuzhou, Reddit flat split, and redundant clip/plate cleanup (2026-12-11)
+
+- **Xiaoyuzhou (`platforms/xiaoyuzhou`):** Reduced `paints.globe` (28 → 5 stops
+  at `y1=264.38`, `y2=763.62`), `frontOrbit.fade` (10 → 4 alpha stops),
+  `frontOrbit.rim.shadeRegions.globe` (5 → 4 stops), replaced the jagged
+  out-of-clip outer edge of `rearOrbit.refraction1` with a clean `r=9.7` arc and
+  compacted `refraction1..4` (`2,495 B → 568 B`), and derived `frontOrbit.rim`
+  with `compact: { tol: 0.06, bias: 0.012, prec: 2 }` (`globe.rim` at
+  `{ tol: 0.012, bias: 0.0024, prec: 2 }`). Combined with serializer stripping of
+  unpainted no-stroke `<path fill="none">` anchors (`serialize-svg.ts`, dropping
+  the `rearOrbit` anchor path and Queue's `plate: 'none'`):
+  - `xiaoyuzhou.svg`: `14,977 B → 8,793 B` (`-41.3%`)
+  - `xiaoyuzhou-flat.svg`: `2,737 B → 2,419 B` (`-11.6%`, lossless)
+  - `audit-facet-drift.mjs --only xiaoyuzhou`: central RMSE `4.39 → 4.38`, frame
+    `15.29 → 15.30`, `>40` pixels `0%`. `Xiaoyuzhou.icon` untouched.
+- **Reddit flat variant (`platforms/reddit`):** Split into a scene source using
+  Reddit's official `Reddit_Icon_2Color_FullBleed.svg` for `flat` while keeping
+  the existing 3D-shaded Snoo (`official/reddit-3d.svg`) for `glass`
+  (`reddit-flat.svg` `4,941 B → 1,378 B`, `-72.1%`; `reddit.svg` `6,076 B`).
+- **Redundant clips & same-color shapes:** Stripped eight leftover bounding-box
+  `<clipPath>` wrappers (`paypal`, `podengine`, `podlp`, `podnews`, `podstation`,
+  `rephonic`, `siriusxm`, `youtubemusic`), Cash App's hidden `#00e012` flat
+  squircle over its `#00e012` plate (`cashapp-flat.svg` `2,390 B → 1,754 B`),
+  and Podnews's `#fff` rectangle over its `#fff` plate. `@podlink/icons`
+  `dist/core/index.js` is now `851.0 KB` (`872,201 B`).
+
+## Tripod contour compaction (2026-12-11)
+
+Measured whether Tripod's three outer/inner arms could share one rotated path:
+in Tripod 2026.8's shipped layers, the arms are not exact 120° rotations (top-left
+arm area `16,364 px²` vs right `15,955 px²` and bottom-left `16,027 px²`, with
+up to 7 px tip-length difference at 1024 px). Strict 120° rotation scored
+31.32 central RMSE at 256 px (13.11 even with per-arm fitted rigid transforms).
+
+Instead, compacting the six independent arms in 32×32 space with `compactPath`
+(`tol: 0.012` / 0.38 px at 1024 px, `bias: 0.0024`, `prec: 2`) and re-deriving
+both specular rims shrinks the six arms from `8,500 B → 1,812 B` and the two
+rims from `7,396 B → 4,798 B`:
+
+- `tripod.svg`: `19,607 B → 10,418 B` (`-46.9%`; `-48.8%` from original `20,338 B`)
+- `tripod-flat.svg`: `9,252 B → 2,573 B` (`-72.2%`)
+- `audit-facet-drift.mjs --only tripod`: central RMSE `3.50 → 3.57`, frame
+  `11.05 → 11.06`, `>40` pixels `0%`. `Tripod.icon` untouched.
+
+## SVG export compaction pass (2026-12-11)
+
+Two-stage reduction across the static SVG generator, variant filter, canvas
+specular rim, and shared artwork serializer (`packages/icons`):
+
+1. **Wrapper, rim, and orphan cleanup (pixel-identical):**
+   - `packages/icons/scripts/variants.ts`: run `pruneOrphans()` on `glass` as
+     well as `flat`, removing definitions orphaned when `data-variant="flat"`
+     elements are dropped (8 radial gradients on `instagram`, 1 linear gradient
+     on `podcastaddict`, `-14.3 KB` across the three glass shapes).
+   - `packages/icons/src/core/shapes.ts` + `build-static.ts` + `PlatformIcon.tsx`:
+     omit SVG default `offset="0"` and `stop-opacity="1"` on canvas-rim stops,
+     share the four stroke rings via `<g id="…r">`, and accept an optional
+     `outlineId` so rounded downloads and `<PlatformIcon>` reuse the silhouette
+     `<path>` from `<mask>` / `<clipPath>` instead of emitting it twice
+     (`-448 B` per `-ios.svg` from the outline alone).
+   - `packages/icons/scripts/build-static.ts`: omit the no-op 32×32 `<mask>`
+     and wrapper `<g>` elements on `square` downloads (`-45.6 KB` across 240
+     files; aligns with `PlatformIcon`).
+2. **Serializer compaction, deduplication, and fade reduction (`serialize-svg.ts`):**
+   - Arc-aware SVG path tokenizer/serializer handles packed `A`/`a` flags,
+     omits redundant repeated command letters, and strips default `<stop>`
+     attributes (`offset="0"`, `stop-opacity="1"`) plus single-property
+     `style="stop-color:…"` while preserving full numeric precision on `flat`.
+   - Convert dedicated all-white luminance fade `<mask>`s to
+     `style="mask-type:alpha"`, dropping repeated `stop-color="#fff"` on
+     every stop (`-25.7 KB` across the three glass shapes, pixel-identical).
+   - Lossless in-icon deduplication for identical `<filter>` defs, identical
+     gradient stop lists via `href` (only linking children that override every
+     geometry/transform attribute present on the owner, preventing `fx`/`fy`
+     inheritance drift), and repeated long `<path d="…"/>` elements via
+     `<defs>` + `<use>` (`podcastparrot`, `airshow`, `antennapod`, `bluesky`,
+     `podcastguru`, `podbean`, `tunestr`, `castamatic`, `moonfm`, `netflix`,
+     `gpodder`).
+   - Exact DP piecewise-linear stop reduction (`≤ 1/255` alpha error) on
+     mono-color opacity ramps in rounded glass artwork only (`flat` untouched).
+
+Combined totals across all 720 static downloads: `3,837,866 B → 3,515,426 B`
+(`-322.4 KB` raw / `-8.4%`, `-31.3 KB` gzip), with 0 unused resource defs
+across all 720 files. `@podlink/icons` JS bundles ([core/index.js]) dropped
+from `939,518 B` → `895,125 B` (`-44.4 KB` raw, `-4.1 KB` gzip). Verified
+at 512 px in headless Chrome: all flat downloads pixel-identical
+(`maxDiff = 0`, `RMSE = 0.000000`), all 240 square downloads pixel-identical
+in librsvg, and maximum glass RMSE `0.196` on a 0–255 scale.
+
 ## Shipped SVG minification (2026-12-09)
 
 Package codegen and static downloads share an artwork serializer. It

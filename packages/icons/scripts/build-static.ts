@@ -42,9 +42,24 @@ function generateIcon(
   const prefix = `${name}_`
   const { content, viewBox, rootFill } = serializeArtwork(source, prefix, variant)
   const fill = rootFill ? ` fill="${rootFill}"` : ''
+  // The root 32×32 viewport already clips a square icon, and squares carry no rim.
+  if (shape === 'square') {
+    const body =
+      viewBox === '0 0 32 32'
+        ? content
+        : `<svg viewBox="${viewBox}" width="32" height="32"${fill}>${content}</svg>`
+    const svgFill = viewBox === '0 0 32 32' ? fill : ''
+    return minifySvg(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"${svgFill}>${body}</svg>`,
+    )
+  }
   // Numeric local IDs belong to the artwork. The mask and rim use letters.
-  const rimMarkup = variant === 'glass' ? shapes[shape].specularRim?.(32, prefix) : undefined
+  // Share the mask's silhouette path with the canvas rim so the outline isn't emitted twice.
+  const outlineId = `${prefix}o`
+  const rimMarkup =
+    variant === 'glass' ? shapes[shape].specularRim?.(32, prefix, outlineId) : undefined
   const rim = rimMarkup ? `<g>${rimMarkup}</g>` : ''
+  const maskPathId = rimMarkup ? ` id="${outlineId}"` : ''
   // At 32×32 the viewBox transform is the identity and the mask clips to
   // the same bounds. Keep a viewport for artwork with any other viewBox.
   const artwork =
@@ -54,7 +69,7 @@ function generateIcon(
 
   return minifySvg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
     <mask id="${prefix}m" width="32" height="32" x="0" y="0" maskUnits="userSpaceOnUse" style="mask-type:alpha">
-      <path d="${shapes[shape].svgPath(32)}"/>
+      <path${maskPathId} d="${shapes[shape].svgPath(32)}"/>
     </mask>
     <g mask="url(#${prefix}m)">${artwork}${rim}</g>
   </svg>`)

@@ -7,6 +7,8 @@ import {
 import { TransitionLink } from "@/components/transition-link";
 import { menuItemsFor } from "@/lib/asset-menus";
 import { CompareArtwork } from "@/components/artwork";
+import { OutlineSvg } from "@/components/outline-svg";
+import { useOutlineMode } from "@/lib/outline-mode";
 import {
   flatPath,
   lensesEnabled,
@@ -33,10 +35,24 @@ function formatKilobytes(bytes: number) {
 
 /** The grid artwork: the superellipse SVG in the grid's variant. */
 function FlatPreview({ card, variant }: { card: Card; variant: IconVariant }) {
+  const { outline } = useOutlineMode();
+  const src = flatPath(card.platform.id, "superellipse", variant);
+  const alt = `${card.platform.name} icon`;
+  if (import.meta.env.DEV && outline) {
+    return (
+      <OutlineSvg
+        src={src}
+        alt={alt}
+        className={previewCls}
+        strokeWidth={0.75}
+        lazy
+      />
+    );
+  }
   return (
     <img
-      src={flatPath(card.platform.id, "superellipse", variant)}
-      alt={`${card.platform.name} icon`}
+      src={src}
+      alt={alt}
       loading="lazy"
       decoding="async"
       width={96}

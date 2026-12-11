@@ -106,27 +106,29 @@ const RIM_BOTTOM: readonly RimStop[] = [
   [1, '#000', 0],
 ]
 
-function specularRim(outline: string, size: number, idPrefix: string): string {
+function specularRim(outline: string, size: number, idPrefix: string, outlineId?: string): string {
   const n = (value: number) => String(Number(value.toFixed(4))).replace(/^0\./, '.')
-  // Black is a stop's default colour, so only the white stops name theirs.
+  // Black is a stop's default colour, 0 its default offset, and 1 its default opacity.
   const gradient = (id: string, cy: number, stops: readonly RimStop[]) =>
     `<radialGradient id="${idPrefix}${id}" gradientUnits="userSpaceOnUse" cx="${n(size / 2)}" cy="${n(cy)}" r="${n(RIM_RADIUS * size)}">` +
     stops
       .map(
         ([offset, color, opacity]) =>
-          `<stop offset="${n(offset)}"${color === '#fff' ? ' stop-color="#fff"' : ''} stop-opacity="${n(opacity)}"/>`,
+          `<stop${offset > 0 ? ` offset="${n(offset)}"` : ''}${color === '#fff' ? ' stop-color="#fff"' : ''}${opacity < 1 ? ` stop-opacity="${n(opacity)}"` : ''}/>`,
       )
       .join('') +
     '</radialGradient>'
+  const pathRef = outlineId ?? `${idPrefix}o`
+  const pathDef = outlineId ? '' : `<path id="${pathRef}" d="${outline}"/>`
   const rings = RIM_RINGS.map(
     ([depth, opacity]) =>
-      `<use href="#${idPrefix}o" stroke-width="${n(2 * depth * size)}" stroke-opacity="${n(opacity)}"/>`,
+      `<use href="#${pathRef}" stroke-width="${n(2 * depth * size)}" stroke-opacity="${n(opacity)}"/>`,
   ).join('')
   return (
-    `<defs><path id="${idPrefix}o" d="${outline}"/>` +
+    `<defs>${pathDef}<g id="${idPrefix}r">${rings}</g>` +
     gradient('t', 0, RIM_TOP) +
     gradient('b', size, RIM_BOTTOM) +
-    `</defs><g fill="none"><g stroke="url(#${idPrefix}t)">${rings}</g><g stroke="url(#${idPrefix}b)">${rings}</g></g>`
+    `</defs><g fill="none"><use href="#${idPrefix}r" stroke="url(#${idPrefix}t)"/><use href="#${idPrefix}r" stroke="url(#${idPrefix}b)"/></g>`
   )
 }
 
@@ -139,8 +141,8 @@ const superellipse: ShapeDefinition = {
   clipPath(size: number) {
     return `<clipPath id="shape"><path d="${this.svgPath(size)}"/></clipPath>`
   },
-  specularRim(size: number, idPrefix: string) {
-    return specularRim(this.svgPath(size), size, idPrefix)
+  specularRim(size: number, idPrefix: string, outlineId?: string) {
+    return specularRim(this.svgPath(size), size, idPrefix, outlineId)
   },
 }
 
@@ -156,8 +158,8 @@ const ios: ShapeDefinition = {
   clipPath(size: number) {
     return `<clipPath id="shape"><path d="${this.svgPath(size)}"/></clipPath>`
   },
-  specularRim(size: number, idPrefix: string) {
-    return specularRim(this.svgPath(size), size, idPrefix)
+  specularRim(size: number, idPrefix: string, outlineId?: string) {
+    return specularRim(this.svgPath(size), size, idPrefix, outlineId)
   },
 }
 

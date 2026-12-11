@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Shrink shipped SVG downloads and `@podlink/icons` bundles across both `glass` and `flat` styles:
+  - Prune definitions orphaned when `glass` drops flat-only elements, share the silhouette `<path>` and ring group in `specularRim()` (with optional `outlineId` reuse), drop default stop attributes, and omit the redundant viewport `<mask>` on `square` static SVGs.
+  - Add arc-aware SVG path compaction, lossless deduplication for identical `<filter>`s, gradient stop lists (`href`), and long repeated `<path>`s (`<defs>` + `<use>`), convert dedicated white luminance fade masks to `mask-type:alpha`, and simplify glass mono-color opacity ramps within `1/255`.
+  - Compact Tripod's six traced arm contours and re-derive its specular rims (`tripod.svg` 19.6 → 10.4 KB, `tripod-flat.svg` 9.3 → 2.6 KB; central RMSE 3.50 → 3.57 against Liquid Glass).
+  - Compact Xiaoyuzhou's globe gradient, fade ramp, clipped refraction contours, and front-orbit rim bands, and strip unpainted no-stroke `<path fill="none">` anchors in the serializer (`xiaoyuzhou.svg` 15.0 → 8.8 KB, `xiaoyuzhou-flat.svg` 2.7 → 2.4 KB; central RMSE 4.39 → 4.38 against Liquid Glass).
+  - Use Reddit's official 2-color full-bleed mark (`Reddit_Icon_2Color_FullBleed.svg`) for the `flat` variant while keeping the 3D-shaded Snoo for `glass` (`reddit-flat.svg` 4.9 → 1.4 KB).
+  - Remove redundant bounding-box `<clipPath>` wrappers on `paypal`, `podengine`, `podlp`, `podnews`, `podstation`, `rephonic`, `siriusxm`, and `youtubemusic`, Cash App's hidden same-color flat squircle (`cashapp-flat.svg` 2.4 → 1.8 KB), and Podnews's same-color white rectangle over its white plate.
+
 ## 1.0.0
 
 ### Deprecated
