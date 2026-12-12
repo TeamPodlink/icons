@@ -1,11 +1,57 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { sourceVariant } from '../packages/icons/scripts/variants.ts'
 import { compile } from './scene/compiler.ts'
+
+test('reviewed strokes keep the artwork paint and fail on changed or duplicate source paths', () => {
+  const path = '<path style="fill:url(#ink);" d="M1 2h4v2H1Z"/>'
+  const key = createHash('sha256').update(path).digest('hex').slice(0, 16)
+  const item = {
+    kind: 'artwork', file: 'art.svg', idPrefix: 'art',
+    roundStrokes: { [key]: { d: 'M2 3h2', width: 2 } },
+  }
+  const render = (body) => compile(
+    { id: 'fixture', plate: '#fff', items: [item] }, {}, { key: '', deriverVersion: '' },
+    { 'art.svg': `<svg><defs><linearGradient id="ink"/></defs><g opacity=".5">${body}</g></svg>` },
+  )
+  const untouched = '<path fill="#000" d="M3 4h6v1Z"/>'
+  const svg = render(path + untouched)
+  assert.ok(svg.includes('<g opacity=".5"><path fill="none" stroke="url(#art-ink)" stroke-width="2" stroke-linecap="round" d="M2 3h2"/>' + untouched))
+  assert.throws(() => render(path.replace('h4', 'h5')), /stale stroke/)
+  assert.throws(() => render(path + path), /ambiguous stroke/)
+})
+
+test('a stroked backdrop shades the ring and leaves its center open', (t) => {
+  const root = mkdtempSync(join(realpathSync(tmpdir()), 'podlink-backdrop-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const dir = join(root, 'platforms', 'fixture')
+  mkdirSync(dir, { recursive: true })
+  cpSync(new URL('./scene', import.meta.url), join(root, 'pipeline', 'scene'), { recursive: true })
+  symlinkSync(new URL('./specular-flat', import.meta.url), join(root, 'pipeline', 'specular-flat'), 'dir')
+  symlinkSync(new URL('../node_modules', import.meta.url), join(root, 'node_modules'), 'dir')
+  const disc = (id, r) => ({
+    kind: 'layer', id, shapes: [{ circle: [16, 16, r], fill: '#fff' }],
+    effects: { rim: { backdropRegions: ['ring'] } },
+  })
+  const ring = {
+    kind: 'layer', id: 'back', transform: { scale: 2 },
+    shapes: [{ id: 'ring', circle: [8, 8, 4], fill: 'none', stroke: { paint: '#f00', width: 1 } }],
+  }
+  const scene = { id: 'fixture', items: [ring, disc('hole', 3), disc('edge', 8.6)] }
+  writeFileSync(join(dir, 'scene.ts'), 'export default ' + JSON.stringify(scene))
+  const result = spawnSync(process.execPath, [join(root, 'pipeline/scene/derive.ts'), '--only', 'fixture'], { encoding: 'utf8' })
+  assert.equal(result.status, 0, result.stderr)
+  const { hole, edge } = JSON.parse(readFileSync(join(dir, 'derived.json'), 'utf8')).rims
+  assert.ok(hole.shade.d)
+  assert.equal(hole.shadeRegions, undefined)
+  assert.ok(edge.shadeRegions.ring.d)
+  assert.equal(edge.shade, undefined)
+})
 
 test('scene check detects stale imported rear-orbit paths with a current SVG and rim key', (t) => {
   const root = mkdtempSync(join(realpathSync(tmpdir()), 'podlink-scene-'))

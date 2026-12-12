@@ -80,7 +80,7 @@
         ]
       },
       "rim": {
-        "compact": { "tol": 0.012, "bias": 0.0024, "prec": 2 },
+        "compact": { "tol": 0.065, "bias": 0.013, "prec": 2 },
         "shade": {
           "kind": "solid",
           "color": "#000",

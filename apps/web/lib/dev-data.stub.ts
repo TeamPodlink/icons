@@ -5,5 +5,8 @@
  */
 import type { LensFields } from "./platforms";
 
+export type AnchorCounts = { glass: number | null; flat: number | null };
+
 export const lensData: Record<string, LensFields> = {};
+export const anchorCounts: Record<string, AnchorCounts> = {};
 export const assetRevisions: Record<string, string> = {};

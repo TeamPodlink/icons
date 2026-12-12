@@ -1,10 +1,5 @@
 import type { Scene } from '../../pipeline/scene/types.ts'
 
-const HEADPHONE =
-  "M26.22 18.761A10.607 10.607 0 1 1 13.231 5.737A2.231 2.231 0 0 1 14.39 10.046A6.145 6.145 0 1 0 21.914 17.591A2.231 2.231 0 0 1 26.22 18.761Z"
-const WAVES =
-  "M21.637 13.574A7.076 7.076 0 0 0 18.374 10.258A0.966 0.966 0 0 0 17.519 11.99A5.145 5.145 0 0 1 19.892 14.401A0.966 0.966 0 0 0 21.637 13.574ZM24.883 13.103A10.29 10.29 0 0 0 18.834 6.999A0.965 0.965 0 0 0 18.155 8.806A8.359 8.359 0 0 1 23.07 13.765A0.965 0.965 0 0 0 24.883 13.103ZM28.093 12.615A13.493 13.493 0 0 0 19.378 3.838A0.966 0.966 0 0 0 18.783 5.677A11.561 11.561 0 0 1 26.251 13.196A0.966 0.966 0 0 0 28.093 12.615Z"
-
 export default {
   id: "playerfm",
   plate: {
@@ -26,14 +21,14 @@ export default {
       transform: { translate: [0.083, -0.0659], scale: 1.00013 },
       shapes: [
         {
-          d: HEADPHONE,
-          fillRule: 'evenodd',
-          fill: '#fff',
+          d: 'M24.067 18.176A8.376 8.376 0 1 1 13.811 7.891',
+          fill: 'none',
+          stroke: { paint: '#fff', width: 4.462, lineCap: 'round' },
         },
         {
-          d: WAVES,
-          fillRule: 'evenodd',
-          fill: '#fff',
+          d: 'M17.965 11.133A6.112 6.112 0 0 1 20.752 13.961M18.494 7.902A9.325 9.325 0 0 1 23.976 13.434M19.08 4.757A12.527 12.527 0 0 1 27.165 12.884',
+          fill: 'none',
+          stroke: { paint: '#fff', width: 1.931, lineCap: 'round' },
         },
       ],
       effects: { shadow: true, fade: true, rim: true, translucentEdge: true },

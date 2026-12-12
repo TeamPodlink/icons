@@ -106,7 +106,7 @@ export function IconCard({
   /** The grid's order, carried to the detail so ← / → step through it. */
   gridOrder?: GridOrder;
   /** The value currently used to rank this card; absent for other sort orders. */
-  score?: { value: number; label: string; unit: "rmse" | "bytes" } | null;
+  score?: { value: number; label: string; unit: "rmse" | "bytes" | "anchors" } | null;
   /** The grid's Liquid Glass / Flat choice; the detail opens on it. */
   variant?: IconVariant;
 }) {
@@ -139,11 +139,21 @@ export function IconCard({
   }, [card.key]);
 
   const isFileSize = score?.unit === "bytes";
-  const scoreText = score && (isFileSize ? formatKilobytes(score.value) : score.value.toFixed(2));
+  const isAnchors = score?.unit === "anchors";
+  const isNeutralChip = isFileSize || isAnchors;
+  const scoreText =
+    score &&
+    (isFileSize
+      ? formatKilobytes(score.value)
+      : isAnchors
+        ? `${score.value.toLocaleString("en-US")} ${score.value === 1 ? "pt" : "pts"}`
+        : score.value.toFixed(2));
   const scoreLabel = score
     ? isFileSize
       ? `${score.label}: ${score.value.toLocaleString("en-US")} bytes`
-      : `${score.label}: ${scoreText} RMSE`
+      : isAnchors
+        ? `${score.label}: ${score.value.toLocaleString("en-US")}`
+        : `${score.label}: ${scoreText} RMSE`
     : undefined;
 
   /** Right-click menu: "Open details", then exactly the detail hero's
@@ -179,11 +189,11 @@ export function IconCard({
         )}
         {score !== null && (
           <span
-            title={isFileSize ? scoreLabel : `${scoreLabel}. Lower means a closer match.`}
+            title={isNeutralChip ? scoreLabel : `${scoreLabel}. Lower means a closer match.`}
             aria-label={scoreLabel}
             className={cn(
               "relative z-10 rounded-full border px-2 py-0.5 font-mono text-[11px] tabular-nums",
-              isFileSize
+              isNeutralChip
                 ? "border-neutral-300 text-neutral-600 dark:border-neutral-800 dark:text-neutral-400"
                 : score.value <= 5
                   ? "border-emerald-300 text-emerald-600 dark:border-emerald-900 dark:text-emerald-500"

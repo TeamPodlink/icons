@@ -20,6 +20,12 @@ export default {
       file: 'official/reddit-3d.svg',
       idPrefix: 'aw3d',
       variant: 'glass',
+      // Antenna and eye highlights in the 3D artwork.
+      roundStrokes: {
+        'f91e1db0ec2de302': { d: 'M127.8 83.7A29.8 29.8 0 0 1 157.6 55.5', width: 9.2 },
+        '53cc3244a2f67547': { d: 'M85 148.6h6', width: 12.2 },
+        'a982145c3c1624d1': { d: 'M165.2 148.6h6', width: 12.2 },
+      },
       transform: { scale: 0.125 },
     },
   ],

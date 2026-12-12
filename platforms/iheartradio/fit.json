@@ -19,6 +19,17 @@
           0
         ]
       ]
+    },
+    "signals": {
+      "kind": "radial",
+      "units": "userSpaceOnUse",
+      "cx": 298.557,
+      "cy": 656.531,
+      "r": 573.929,
+      "stops": [
+        [0, "#4A0010"],
+        [1, "#C6002B"]
+      ]
     }
   },
   "layers": {

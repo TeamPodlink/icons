@@ -22,9 +22,7 @@ export default {
       id: 'mark',
       transform: { scale: 0.125 },
       shapes: [
-        { circle: [68, 189, 24], fill: '#fff' },
-        { d: INNER_ARC, fill: '#fff' },
-        { d: OUTER_ARC, fill: '#fff' },
+        { d: 'M44 189a24 24 0 1 1 48 0 24 24 0 1 1-48 0Z' + INNER_ARC + OUTER_ARC, fill: '#fff' },
       ],
       effects: { shadow: true, fade: true, rim: true },
     },

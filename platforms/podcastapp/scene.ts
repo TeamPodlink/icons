@@ -1,24 +1,28 @@
 import type { Scene } from '../../pipeline/scene/types.ts'
 
-const GLYPH =
-  "M15.6 6.828a5 5 0 01.884.009c2.327.16 4.376 2.113 4.651 4.429a5 5 0 01.053.875v4.281a5 5 0 01-.025.687c-.164 2.448-2.314 4.559-4.762 4.688a5 5 0 01-.885-.009c-2.328-.16-4.376-2.113-4.65-4.429a5 5 0 01-.053-.875v-4.281a5 5 0 01.024-.687c.164-2.449 2.315-4.56 4.763-4.688zm.072 1.372c-1.763.112-3.311 1.616-3.46 3.378a5 5 0 00-.024.75v4.031a5 5 0 00.024.688c.146 1.726 1.64 3.219 3.366 3.366a4 4 0 00.75.013c1.762-.112 3.312-1.618 3.46-3.379a6 6 0 00.025-.75v-4.031a5 5 0 00-.025-.688c-.147-1.726-1.64-3.22-3.366-3.366a3.6 3.6 0 00-.75-.012zm-.842 1.691a.98.98 0 01.956.375c.481.545.097 1.502-.616 1.593a.97.97 0 01-.955-.375c-.482-.546-.099-1.502.615-1.593zm-7.409 5a.69.69 0 01.829.687c.013 1.688.328 3.43 1.181 4.906a7.62 7.62 0 006.897 3.885c2.715-.139 5.297-1.828 6.464-4.291a8.8 8.8 0 00.806-2.594 14 14 0 00.162-2 .693.693 0 011.068-.448.78.78 0 01.294.761 12 12 0 01-.053 1 11 11 0 01-.686 3.062 9.07 9.07 0 01-7.992 5.884c-3.447.161-6.86-1.876-8.367-4.977a10 10 0 01-.907-2.688 12 12 0 01-.233-2.625.7.7 0 01.537-.562z"
+const CAPSULE = 'M11.498 11.995a4.502 4.502 0 0 1 9.004 0v4.635a4.502 4.502 0 0 1 -9.004 0Z'
+const CRADLE = 'M7.565 15.565C7.577 22.332 12.377 25.028 15.931 25.064S24.42 22.425 24.438 15.606'
 
 export default {
   id: "podcastapp",
-  note: "Half-coverage cubic fits to the iPhone 7.26.0 marketing PNG, 2026-12-09. Central RGB RMSE against the App Store: 25.21 → 2.55 (SVG), 25.00 → 1.93 (master).",
+  note: 'The capsule and cradle share a stroke in both styles.',
   plate: '#354FEE',
   items: [
     {
       kind: 'layer',
       id: 'glyph',
-      groupId: "podcastapp-glyph",
-      shapes: [
-        {
-          d: GLYPH,
-          fillRule: 'evenodd',
-          fill: { glass: '#fbfbfd', flat: '#fff' },
-        },
-      ],
+      shapes: (['glass', 'flat'] as const).flatMap((variant) => {
+        const paint = variant === 'glass' ? '#fbfbfd' : '#fff'
+        return [
+          { circle: [15, 10.875, 1] as const, variant, fill: paint },
+          {
+            d: CAPSULE + CRADLE,
+            variant,
+            fill: 'none',
+            stroke: { paint, width: 1.375, lineCap: 'round' as const },
+          },
+        ]
+      }),
       effects: { shadow: true, fade: true, rim: true },
     },
   ],

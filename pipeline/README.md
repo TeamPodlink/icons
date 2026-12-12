@@ -20,6 +20,7 @@ To add or change a platform, start with
 
 | Script | Platform | What it does |
 | --- | --- | --- |
+| `audit-strokes.py` | Python 3.9+ with fontTools, NumPy and SciPy | [Find possible strokes](#stroke-candidates-and-layered-borders-2026-12-11) in built flat or glass SVGs, including multiple outlines around one fill. Read-only. |
 | `review-store-materials.mjs` | macOS + Icon Composer 27 | Stages 36 material combinations per platform against refreshed store artwork. Does not adopt candidates automatically. See [October material review](liquid-glass-review-2026-10.md). |
 | `validate.mjs` | any (CI) | Structural checks: meta.json schema (`name`, `categories`, `added`; active platforms need `url` + `flatSource`; the `deprecated` shape), bundle slugs/dirs, icon.json parses, layer assets exist, size caps, recipe presence, and each bundle's `renderHash` against its current content (a bundle edited since its last render fails) |
 | `build-data.mjs` | any | Emits `apps/web/lib/platforms.gen.json` — the merged dataset the site renders (debug categories are computed in the site lib from these fields) |
@@ -11620,3 +11621,386 @@ assembled Default bundle uses specular glass, a `layer-color` shadow at
 0.5, and translucency 0.2. The fitted glass SVG scores 1.57 against the
 Liquid Glass render and 9.02 against the App Store. The 512 px lightmap
 recipe scores 2.26 at 1024 px. [Himalaya provenance](../docs/himalaya-icon.md).
+
+## Round-capped strokes in outlined glyphs (2026-12-11)
+
+At `aaa618cb`, a scan of all 120 flat square SVGs fitted straight segments,
+circular arcs and circles to sampled path contours. Seven candidate marks
+were rebuilt in isolation with the existing serializer and regenerated
+glass rims where applicable. The control build matched all 42 originals
+byte for byte. No source artwork changed.
+
+Sizes below are bytes per default superellipse export, with gzip at level 9.
+The last column compares each flat prototype to its current export in
+Chrome 159 at 512 px (RGB RMSE on a 0–255 scale, lower is closer).
+
+| Icon | Flat bytes | Flat gzip | Glass bytes | Glass gzip | Flat RMSE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Castbox | 1,562 → 1,239 | 691 → 643 | 7,208 → 6,890 | 1,898 → 1,865 | 0.05 |
+| Podbean | 2,448 → 1,934 | 872 → 694 | 5,388 → 5,182 | 1,877 → 1,804 | 0.99 |
+| Supercast | 3,382 → 824 | 1,289 → 495 | 11,749 → 9,355 | 3,202 → 2,226 | 1.22 |
+| Podhome | 2,223 → 649 | 832 → 428 | 3,631 → 2,407 | 1,145 → 769 | 1.51 |
+| Spotify | 2,880 → 965 | 1,490 → 557 | 4,164 → 2,249 | 1,766 → 803 | 0.96 |
+| Player FM | 1,262 → 994 | 637 → 540 | 6,946 → 6,709 | 2,303 → 2,261 | 1.30 |
+| Podkicker | 1,343 → 1,031 | 653 → 551 | 6,366 → 6,069 | 2,183 → 2,094 | 1.75 |
+
+Across the three shapes and both styles, these 42 files saved 42,253 bytes
+(24.0% of the sample, 1.39% of all 720 exports), 15,146 bytes with gzip
+and 13,187 with Brotli quality 11. Supercast, Spotify and Podhome accounted
+for 82% of the raw savings. Spotify's version paints black arcs over green
+and depends on its opaque black plate.
+
+- **Castbox.** Six `M…V…` segments share a 2.1099-unit round-capped stroke.
+  Keep the three inward-curving bridges as one filled path. At 512 px the
+  largest channel difference at the joins was 8. Replacing the bridges with
+  straight strokes raised it to 196.
+- **Podbean.** The two fitted arcs use widths 3.153 and 3.169. All nine glow
+  passes reuse the centerlines with 3.16 added to each old outline width.
+  A filled circle at (16, 22.127) with radius 3.84 and stroke width 2.4
+  preserves the 2.64 and 5.04 radii. Replacing just the foreground while
+  retaining the original glow outlines added 96 bytes in the flat SVG.
+
+Use the fits to flag candidates for review. Chrome comparisons at 16, 32,
+64, 128, 256, 512 and 1024 px showed edge differences even for near-circular
+caps. A single short capsule can also cost more to stroke (Parasocial
+flat grew by 24 bytes in a direct substitution).
+
+## More round-capped glyphs and flat cutouts (2026-12-11)
+
+Another five prototypes at `aaa618cb` used the same three shapes, two
+styles and seven Chrome raster sizes. The control build matched all 30
+current files. Sizes are bytes per default superellipse export. The last
+column gives flat RGB RMSE against the current SVG at 32 and 512 px on a
+0–255 scale. The other shapes are included in the totals below.
+
+| Icon | Flat | Flat gzip | Glass | Glass gzip | Flat RMSE, 32 / 512 px |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sonnet | 4,005 → 1,328 | 1,956 → 743 | 7,542 → 6,191 | 2,809 → 2,127 | 11.84 / 3.62 |
+| Tripod | 2,573 → 1,259 | 1,222 → 648 | 8,478 → 6,868 | 3,009 → 2,346 | 10.35 / 4.18 |
+| Podcast App | 1,494 → 705 | 790 → 424 | 5,724 → 5,237 | 2,125 → 1,850 | 6.25 / 1.49 |
+| Overcast | 3,557 → 2,522 | 1,520 → 1,047 | 12,452 → 11,113 | 4,190 → 3,577 | 3.69 / 1.18 |
+| iHeartRadio | 3,062 → 2,007 | 1,378 → 941 | 10,388 → 9,339 | 3,644 → 3,180 | 9.78 / 1.39 |
+
+The 30 files saved 38,074 bytes raw, 17,137 with gzip level 9 and 14,928
+with Brotli quality 11. These are research prototypes with measurable
+edge changes. No production artwork changed.
+
+- **Sonnet** uses three strokes on the full yellow disk. Sharing the
+  original outline instead gives a closer flat match (below).
+- **Tripod** uses six curved centerlines. The traces have flatter tips.
+  Round caps scored 4.18 at 512 px and square caps scored 8.23. Keep the
+  outlines if preserving those tips is important.
+- **Podcast App** uses a stroked capsule and cradle plus a dot. Painting
+  a blue center over a white capsule took 811 bytes versus 705 for the
+  open capsule.
+- **Overcast** uses two pairs of cubic curves with separate vertical
+  scales. Their 512 px error fell from 1.78 for circular arcs to 1.18.
+- **iHeartRadio** uses four black strokes in a luminance mask to reveal
+  the vignette. This experiment replaced the heart markup after scene
+  assembly and kept its original glass rim. The other four prototypes
+  regenerated their rims from scene geometry. Outline Mode excludes
+  anchors inside masks.
+
+### Painting over a flat shape
+
+A winding and containment scan of the 120 default flat exports flagged
+90 possible holes in 48 compound paths across 40 icons. This screen
+does not resolve every group, clip or overlap. In 17 examples with a
+solid local backdrop, moving the same contours into foreground paths
+of that color increased raw size in 16 cases. Combined sizes went from
+26,490 to 26,813 bytes raw and from 13,634 to 13,617 with gzip. The one
+raw reduction, PodEngine, included dropping redundant fill and clip rules.
+
+| Spotify flat experiment | Bytes | Gzip | 512 px RMSE |
+| --- | ---: | ---: | ---: |
+| Current compound path | 2,880 | 1,490 | 0 |
+| Same wave contours painted black | 2,911 | 1,494 | 0.09 |
+| Compact circular arc cutouts | 1,073 | 610 | 0.95 |
+| Three black centerline strokes | 965 | 557 | 0.96 |
+
+Most of Spotify's saving comes from simplifying the curves. Black strokes
+save an additional 108 bytes raw and 53 with gzip over the fitted cutouts.
+They depend on the black plate. On iHeartRadio, solid red waves cost 1,815
+bytes versus 2,007 with the mask. They miss the shading by up to 9 channel
+values at 512 px. Restoring the vignette in a second pass cost 2,089 bytes.
+
+Sonnet's flat disk has holes under its blue arcs. Filling the disk and
+drawing the original arcs once cost 2,528 bytes with 512 px RMSE 2.50.
+Defining the blue outline once and drawing it in white, then blue, cost
+2,617 bytes (1,324 gzip) at RMSE 0.60. This preserves the light edge
+more closely than the smaller stroke version. Test the color immediately
+behind the opening, especially when it differs from the plate, as on
+Twitch or YouTube Music.
+
+## Adopted stroke and cutout optimizations (2026-12-11)
+
+Compared with `aaa618cb`, 48 of 720 exports changed. The 33 flat files
+saved 35,063 bytes and the 15 glass files saved 21,501 bytes. Together
+these files went from 196,323 to 139,759 bytes (−28.8%). The whole
+collection went from 3,036,949 to 2,980,385 bytes (−1.86%). Compressing
+each file separately saved 21,993 bytes with gzip level 9 and 19,154
+with Brotli quality 11. The package's `dist/core/index.js` went from
+756,279 to 739,354 bytes.
+
+Sizes are raw bytes for the default superellipse. Flat error compares
+the old and new exports in Chrome at 512 px. Glass error is the central
+RGB RMSE from `node pipeline/audit-facet-drift.mjs --only <id>` against
+the same Liquid Glass master before and after the change. Lower is closer.
+
+| Icon | Flat bytes | Flat error | Glass bytes | Glass error |
+| --- | ---: | ---: | ---: | ---: |
+| Castbox | 1,562 → 1,239 | 0.05 | 7,208 → 6,890 | 1.139 → 1.138 |
+| Overcast | 3,557 → 2,522 | 1.18 | 12,452 → 11,113 | 2.652 → 2.629 |
+| Podhome | 2,223 → 649 | 1.51 | 3,631 → 2,407 | 1.124 → 1.078 |
+| Spotify | 2,880 → 953 | 0.75 | 4,164 → 2,237 | 1.123 → 0.980 |
+| Supercast | 3,382 → 854 | 1.24 | 11,749 → 9,390 | 1.847 → 1.822 |
+| iHeartRadio | 3,062 → 2,025 | 1.39 | unchanged | unchanged |
+| Player FM | 1,262 → 994 | 1.30 | unchanged | unchanged |
+| Podbean | 2,448 → 1,934 | 0.99 | unchanged | unchanged |
+| Podcast App | 1,494 → 705 | 1.49 | unchanged | unchanged |
+| Podkicker | 1,343 → 1,031 | 1.75 | unchanged | unchanged |
+| Sonnet | 4,005 → 2,628 | 0.60 | unchanged | unchanged |
+
+The centerlines come from the existing vector contours. Castbox keeps
+its three filled bridges. Overcast keeps both cap aspect ratios. Supercast
+uses the source bar centers and a shared width of 3.8. Spotify paints its
+three arcs in the solid plate color. Revisit those strokes if the plate
+changes. The original vector assets remain in the unchanged bundles.
+
+The other six marks keep their glass contours and rims. In flat, Podbean
+shares the arc geometry with the glow, and Sonnet paints the same outline
+in white and then blue. iHeartRadio uses an opaque version of the red
+plate and vignette for its signal strokes. The `signals` gradient is the
+`vignette` gradient in heart coordinates with black at 0.6281 opacity
+composited over `#C6002B`. Recalculate it if the plate, vignette or heart
+transform changes. Tripod retains its flattened tips in both styles.
+
+Raster comparisons covered all 48 changed files at 16, 32, 64, 128, 256,
+512 and 1024 px. The fits change edge coverage, especially at small sizes.
+The remaining 672 exports matched byte for byte.
+
+## Stroke candidates and layered borders (2026-12-11)
+
+Run the audit after generating the exports. It samples one square SVG per
+platform in the selected style to avoid counting the three canvas shapes
+and their rims. Tests use checked-in artwork and synthetic paths.
+
+```sh
+pnpm --filter @podlink/icons build:static
+python3 pipeline/audit-strokes.py
+python3 pipeline/audit-strokes.py --variant glass
+python3 pipeline/audit-strokes.py --only podchaser --json
+python3 -m unittest pipeline/test_audit_strokes.py
+```
+
+The scan found 30 candidates in 18 of 120 flat icons and 44 in 22 of
+120 glass icons. The sets overlap. The tool reports geometry in local
+path units. Path and contour indices start at zero, excluding paths in
+definitions, masks and other non-rendered containers. It does not expand
+`use` elements, simulate compositing, rewrite artwork or estimate savings.
+
+- For round-ended lines, circular arcs with round or flat ends, rings and
+  other closed bands, the peak sampled deviation must be within 2% of
+  the estimated width. Closed bands respect winding and fill rules.
+  A `closed` result still needs a centerline fit.
+- A `border-behind` is a larger silhouette immediately behind a smaller
+  one. A `stack` remeasures consecutive borders against the innermost
+  fill and lists the full SVG stroke widths in paint order. This caught
+  both Ko-fi and Podchaser in flat. Paint the strokes before the fill.
+- A `border-above` is a separate outline around an earlier fill. The
+  `intervening` count includes sibling elements such as `use`. Moving
+  the stroke onto the fill may let later details obscure it.
+- Border matches allow for mitered corners. The 95th percentile and peak
+  absolute deviations must be below 10% and 60% of the median edge gap,
+  respectively. Check the actual rendered result, particularly at joins.
+
+These trials used isolated builds. No artwork changes were adopted.
+Sizes are raw bytes for default superellipses. Flat error is Chrome RGB
+RMSE against the current SVG at 512 px. Glass error is central RGB RMSE
+against the same Liquid Glass master before and after each trial. Lower
+is closer. The flat comparisons also covered 16–1024 px in powers of two.
+
+| Trial | Flat bytes | Flat error | Glass bytes | Glass error |
+| --- | ---: | ---: | ---: | ---: |
+| Ko-fi, white rim | 2,996 → 2,458 | 0.85 | 4,234 → 3,696 | 1.314 → 1.335 |
+| Ko-fi, white rim and two-decimal coordinates | 2,996 → 2,125 | 1.38 | 4,234 → 3,363 | 1.314 → 1.376 |
+| Ko-fi, both strokes on the white mug | 2,996 → 2,129 | 4.79 | 4,234 → 3,352 | 1.314 → 5.060 |
+| Ko-fi, refitted mug and one-decimal coordinates | 2,996 → 1,720 | 3.59 | 4,234 → 2,943 | 1.314 → 3.394 |
+| Podfriend, outlines drawn last | 2,410 → 1,955 | 4.03 | 3,688 → 3,218 | 1.211 → 3.699 |
+| Instagram, closed frame and circular lens | 7,627 → 6,857 | 2.21 | 10,107 → 9,365 | 4.384 → 4.345 |
+| Pocket Casts, butt caps | 1,721 → 942 | 2.46 | 6,368 → 5,430 | 2.081 → 1.927 |
+| Pocket Casts, compact arcs with softened corners | 1,721 → 1,161 | 2.31 | 6,368 → 5,786 | 2.081 → 1.879 |
+
+Ko-fi's white mug has a charcoal (#202020) band and a white rim. To
+reproduce the three nested fills with one path, stroke it in white at
+64.5 units, then charcoal at 34.1, then fill white. The original charcoal
+band varies from about 16.53 to 17.56 units. The largest departure is
+on the lower-left curve. Fitting all three edges reduces the error but
+still changes the silhouette. The outer rim alone varies from 15.15 to
+15.22 units. Painting a 30.4-unit white stroke with round joins behind
+the charcoal path preserves the inner edge. Rounding alone to two
+decimals gave 2,522 flat bytes and 1.11 error.
+
+Podfriend's teeth and iris overlap the borders if strokes move to the
+fills (1,767 flat bytes, 9.61 error). Drawing the strokes last improves
+the fit but still shifts the edges. Keep the original outlines.
+
+Instagram's two bands are about 90.1 units wide. The frame trial
+averaged corresponding Bézier controls after reversing and aligning the
+inner contour. The flash remains a solid dot. Pocket Casts has 270°
+arcs with small fillets at the ends. Compact filled arcs preserve those
+corners for 219 more flat bytes than plain butt caps.
+
+## Adopted strokes below 5 RMSE (2026-12-11)
+
+For the four icons in the preceding study, select the smallest tested
+export below 5 RGB RMSE at 512 px against its previous SVG. Also check
+that the default glass SVG stays below 5 central RMSE against the Liquid
+Glass master with `node pipeline/audit-facet-drift.mjs --only <id>`.
+This supersedes the earlier preference for the closest fit on Ko-fi
+and Podfriend. The original artwork remains in the unchanged bundles.
+
+Default superellipse sizes in bytes and errors after the final refits:
+
+| Icon | Flat bytes | Flat RMSE at 512 px | Glass bytes | Glass RMSE at 512 px | Glass central RMSE vs master |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ko-fi | 2,996 → 1,119 | 3.82 | 4,234 → 2,357 | 3.82 | 3.25 |
+| Pocket Casts | 1,721 → 832 | 2.88 | 6,368 → 5,071 | 2.51 | 2.09 |
+| Podfriend | 2,410 → 1,405 | 4.30 | 3,688 → 2,693 | 4.30 | 3.57 |
+| Instagram | 7,627 → 6,276 | 2.65 | 10,107 → 8,784 | 2.28 | 4.39 |
+
+- Ko-fi reuses a fitted mug path. A white stroke 6.42 canvas units wide
+  sits behind a 3.39-unit charcoal stroke. Painting the white fill last
+  hides the inner half of each stroke. The rectangular edge mask is gone.
+- Podfriend reuses the eye and mouth paths after the iris and teeth.
+  The original details stay between the fills and black outlines.
+- Instagram uses two cubic segments per quadrant for the frame and a
+  circular lens with the same width. Both use the original glass gradient
+  or flat white. The flash is a filled circle.
+- Pocket Casts keeps the original ramp on both 270° arcs. The butt caps
+  drop the tiny corner fillets. The rim was regenerated from the strokes.
+
+All three shapes in both styles were compared in Chrome against their
+previous exports, composited over #888. Across the 24 files the maximum
+RMSE was 4.30 at 512 px. All samples at 64, 128, 256, 512 and 1024 px
+were below 5. At 16 and 32 px differences in edge coverage reached
+11.27 and 9.16 respectively. The cutoff applies to the 512 px comparison.
+
+The 24 exports went from 114,471 to 82,607 bytes (−27.8%). Savings were
+15,388 bytes in flat and 16,476 in glass. Compressing files separately
+saved 13,465 bytes at gzip level 9 and 12,220 bytes at Brotli quality 11.
+The other 696 exports matched byte for byte. The core JavaScript bundle
+went from 739,354 to 731,618 bytes.
+
+The follow-up scan found 22 flat and 36 glass candidates. None of the
+four updated icons still triggered the detector.
+
+## Collection-wide stroke sweep (2026-12-11)
+
+Run both styles after building the static exports. The first scan allows
+2% peak contour deviation relative to stroke width. The wider pass allows
+5% to catch less regular outlines. Layered borders have separate fit tests.
+
+```sh
+pnpm --filter @podlink/icons build:static
+python3 pipeline/audit-strokes.py --variant both
+python3 pipeline/audit-strokes.py --variant both --max-deviation 0.05 --json
+```
+
+Across 120 platforms the first pass found 58 potential matches on 19
+platforms. The wider pass found 71 on 22, adding podStation, Reddit and
+TrueFans. Each style counts separately. Both commands are read-only.
+The combined JSON includes a `variant` field for each match.
+
+Compare actual exported bytes after serialization. Test all three shapes
+in Chrome over #888, keeping smaller files below 5 RGB RMSE at 512 px
+against the immediately preceding SVG. Also check the default glass export
+against the central crop of its Liquid Glass master. The geometric search
+tolerance and the rendered error limit are independent.
+
+| Updated exports | Files | Before | After | Saved | Gzip saved | Brotli saved |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Flat | 51 | 82,695 | 52,299 | 30,396 | 12,500 | 11,601 |
+| Glass | 63 | 375,714 | 311,515 | 64,199 | 27,905 | 24,854 |
+| Both | 114 | 458,409 | 363,814 | 94,595 | 40,405 | 36,455 |
+
+All sizes are bytes. Compression was measured per file at gzip level 9
+and Brotli quality 11. The other 606 files were byte-identical. The core
+JavaScript bundle went from 731,618 to 702,976 bytes. The changed SVGs
+went from 10,257 to 7,560 outline anchors across all three shapes.
+
+The maximum RMSE was 4.73 at 512 px and 4.86 against the glass masters.
+Other sizes are diagnostic. The largest difference was Sonnet flat at
+16 px (18.54), where the new arcs omit a white underlay that affected
+antialiasing. At 1024 px the highest error was Podcast Index flat (5.84).
+
+- Sonnet uses three round-capped arcs and a disc. Audiomack and Playapod
+  combine a recovered stroke with shorter fits of the remaining contours.
+  The savings include simplification of the glass rims where applicable.
+- Podchaser uses a stroked ring in both styles. The rim generator expands
+  a stroked backdrop before transforming it, keeping the hole out of the
+  shade region. The ring and the white P retain separate glass effects.
+- Subscribe on Android and Reddit keep the vendored files intact. The
+  scene records reviewed strokes keyed by the first 16 hex digits of the
+  SHA-256 of each original path tag with LF line endings. Compilation
+  rejects missing or ambiguous matches and keeps the original groups.
+- The 2% scan still reports seven matches. Parasocial's pill stayed
+  smaller as a fill. RSS keeps the dot and two different-width arcs in
+  one path. YouTube Music retains the glass cutouts for the disc shadow.
+  The 5% scan reports nine matches, adding Podcast Index's asymmetric
+  wave in both styles. A stroke there and a circular ring for TrueFans
+  exceeded the error limit, so both use compact filled contours.
+
+## Nearly solid gradients and small-size rendering (2026-12-11)
+
+The serializer replaces an opaque two-stop linear gradient with its
+rounded sRGB midpoint when the endpoints differ by at most eight levels
+in every channel. Each stop is then at most four levels from the solid
+color. Run this after resource deduplication and before shortening IDs.
+Only direct fill and stroke references qualify. Keep gradients used in
+masks, gradient templates, CSS or fallback paints. Preserve radial
+gradients, non-sRGB stops and varying opacity.
+
+This saves 51,634 bytes across 48 exports for 11 platforms. Queue
+accounts for 42,302 bytes. Its sweep keeps a separate color per wedge.
+The largest gradient-only RMSE was 0.62 at 512 px and 0.80 or less at
+16, 24 and 32 px against the preceding exports.
+
+Four refinements add back 795 bytes across 15 exports. Three of those
+also changed in the gradient pass. Flat Sonnet paints the same arcs in
+white before blue to keep the disc out of the edge pixels. Flat Podchaser
+overlaps pink and white discs and restores the navy center and notch,
+while glass retains its stroked ring. Flat iCatcher splits the outer
+wave at its apex. Sharing that change with glass raised Chrome RMSE to
+5.16, so glass keeps its original waves. Listen Notes shifts the lens
+center by 0.01 and narrows the radio strokes from 1.4 to 1.38 in both
+styles. This brought Firefox's 512 px RMSE from 5.53 to 4.93.
+
+| Exports in this pass | Files | Before | After | Saved | Gzip saved | Brotli saved |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Flat | 27 | 127,420 | 103,402 | 24,018 | 3,047 | 2,284 |
+| Glass | 33 | 255,876 | 229,055 | 26,821 | 2,965 | 2,271 |
+| Both | 60 | 383,296 | 332,457 | 50,839 | 6,012 | 4,555 |
+
+Sizes are bytes, compressed per file at gzip level 9 or Brotli quality
+11. Of the 60 files, 48 shrank and 12 grew. The other 660 were unchanged.
+The core JavaScript bundle fell from 702,976 to 686,690 bytes. Outline
+anchors in the 60 files went from 7,614 to 7,635.
+
+For all 213 exports changed since `aaa618cb`, render the matching old
+and new SVGs at 16, 24, 32 and 512 px in Chrome, Firefox and macOS
+WKWebView. Use an sRGB canvas over #888, with explicit SVG dimensions
+and no resampling. The WebKit check used the system engine because
+Safari remote automation was disabled. All three shapes passed the
+512 px RGB RMSE limit of 5 in each engine. The largest change was 3.22
+against the preceding exports and 4.93 against the last merge. The
+largest difference between engines was 4.36 at 512 px. Separately, the
+37 changed default glass icons had central RMSE at most 4.75 against
+their Liquid Glass masters using the facet drift audit at 1024 → 256 px.
+
+Small sizes are diagnostic. For each default flat icon, pool the nine
+equally weighted squared RMSEs at 16, 24 and 32 px across the three
+engines, then take the square root. Against the last merge, Sonnet went
+from 14.68 to 9.44, Podchaser from 9.77 to 3.80, iCatcher from 8.07 to
+7.52 and Listen Notes from 8.41 to 8.40. Antialiasing can still differ
+visibly, particularly on Sonnet at 16 px.

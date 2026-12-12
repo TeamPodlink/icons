@@ -8,6 +8,62 @@ const linear = (stops: string, attrs = '') => `<linearGradient${attrs}>${stops}<
 const glass = (content: string) => svg(`${content}<rect opacity="0" data-variant="glass"/>`)
 const stopCount = (content: string) => content.match(/<stop\b/g)?.length ?? 0
 
+describe('nearly solid gradients', () => {
+  const stops = '<stop stop-color="#102030"/><stop offset="1" stop-color="#182837"/>'
+  const ramp = linear(stops, ' id="ramp"')
+  const rect = '<rect fill="url(#ramp)"/>'
+
+  it.each(['flat', 'glass'] as const)(
+    'replaces direct %s paints at the eight-level limit',
+    (variant) => {
+      const source = svg(`<defs>${ramp}</defs>${rect}<path stroke='url(#ramp)'/>`)
+      const { content } = serializeArtwork(source, 't_', variant)
+      expect(content).toBe(`<rect fill="#142434"/><path stroke='#142434'/>`)
+    },
+  )
+
+  it('compacts midpoint hex and only removes the matching definition', () => {
+    const nearWhite = linear(
+      '<stop stop-color="white"/><stop offset="1" stop-color="#fefefe"/>',
+      ' id="a"',
+    )
+    const source = svg(`<defs>${nearWhite}${ramp}</defs><rect fill="url(#a)"/>`)
+    const { content } = serializeArtwork(source, 't_', 'glass')
+    expect(content).toContain('<rect fill="#fff"/>')
+    expect(stopCount(content)).toBe(2)
+  })
+
+  it.each([
+    ramp.replace('#182837', '#192837'),
+    ramp.replace('offset="1"', 'offset="1" stop-opacity=".9"'),
+    ramp.replace('#102030', 'currentColor'),
+    ramp.replace('#102030', 'color(display-p3 .1 .2 .3)'),
+    ramp.replace('<stop ', '<stop id="start" '),
+    ramp.replace('<stop ', '<stop stop-color="#fff"/><stop '),
+    ramp.replace('id="ramp"', 'id="ramp" color-interpolation="linearRGB"'),
+    ramp.replace(/linearGradient/g, 'radialGradient'),
+  ])('retains unsupported stops or gradients in %s', (definition) => {
+    const source = svg(`<defs>${definition}</defs>${rect}`)
+    expect(serializeArtwork(source, 't_', 'flat').content).toContain('fill="url(#t_1)"')
+  })
+
+  it.each([
+    '<mask id="m"><rect fill="url(#ramp)"/></mask>',
+    '<linearGradient id="other" href="#ramp"/>',
+    '<linearGradient id="other" xlink:href="#ramp"/>',
+    '<path fill="url(#ramp) red"/>',
+    '<path style="stroke:url(#ramp)"/>',
+    `<path stroke="url('#ramp')"/>`,
+    '<style>stop { stop-opacity: .5 }</style>',
+    '<animate attributeName="fill" values="red;blue"/>',
+  ])('keeps the definition when also used with %s', (extra) => {
+    const source = svg(`<defs>${ramp}</defs>${rect}${extra}`)
+    const { content } = serializeArtwork(source, 't_', 'flat')
+    expect(stopCount(content)).toBe(2)
+    expect(content).toContain('fill="url(#t_1)"')
+  })
+})
+
 describe('gradient stop reduction', () => {
   const ramp =
     '<stop stop-opacity="0"/>' +

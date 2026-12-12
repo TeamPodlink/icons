@@ -2,13 +2,13 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import { createPortal } from "react-dom";
 import { useLocation, useSearchParams } from "react-router";
 import Fuse from "fuse.js";
-import { ArrowDownUp, ArrowUpDown, Check, FileDown, Ruler, Search, TrendingUp, X } from "lucide-react";
+import { ArrowDownUp, ArrowUpDown, Check, FileDown, Ruler, Search, Spline, TrendingUp, X } from "lucide-react";
 import { IconCard } from "@/components/icon-card";
 import { WarningBanner } from "@/components/warning-banner";
 import { PageCard } from "@/components/page-card";
 import { lensesEnabled, type Card, type CompareReference } from "@/lib/platforms";
 import { gridOrderOf } from "@/lib/grid-order";
-import { PUBLIC_SORTS, sortCards, svgSize, type Sort } from "@/lib/sort";
+import { anchorCount, PUBLIC_SORTS, sortCards, svgSize, type Sort } from "@/lib/sort";
 import { VariantToggle } from "@/components/segmented";
 import { parseIconVariant } from "@/lib/icon-variant";
 import { useHeaderCenterSlot } from "@/src/app";
@@ -67,7 +67,7 @@ function useScrollMemory(anchorRef: React.RefObject<HTMLElement | null>) {
   }, [key, anchorRef]);
 }
 
-/** The drift sorts' labels exist only where /dev does (lensesEnabled
+/** Dev-only sort labels exist only where /dev does (lensesEnabled
  *  folds to a constant, so a released build drops them). */
 const SORT_META: Partial<Record<Sort, { label: string; Icon: typeof ArrowUpDown }>> = {
   latest: { label: "Latest", Icon: ArrowUpDown },
@@ -75,13 +75,14 @@ const SORT_META: Partial<Record<Sort, { label: string; Icon: typeof ArrowUpDown 
   popular: { label: "Popular", Icon: TrendingUp },
   size: { label: "File size", Icon: FileDown },
   ...(lensesEnabled && {
+    anchors: { label: "Anchor points", Icon: Spline },
     drift: { label: "Visual difference", Icon: Ruler },
     artwork: { label: "Artwork difference", Icon: Ruler },
   }),
 };
 
 /** A card's ranking figure, shown as its chip. */
-export type Score = { value: number; label: string; unit: "rmse" | "bytes" };
+export type Score = { value: number; label: string; unit: "rmse" | "bytes" | "anchors" };
 
 /** Shows the CURRENT sort; tapping reveals the options with the current
  *  one checked. */
@@ -203,13 +204,17 @@ export function Directory({
       const value = svgSize(card, variant);
       return value === null ? null : { value, label: "SVG file size", unit: "bytes" };
     }
+    if (lensesEnabled && sort === "anchors") {
+      const value = anchorCount(card, variant);
+      return value === null ? null : { value, label: "Anchor points", unit: "anchors" };
+    }
     return query ? null : metric?.(card, sort) ?? null;
   };
 
   const shown = useMemo(() => {
     const list = query ? fuse.search(query).map((r) => r.item) : [...cards];
-    // Search results stay relevance-ordered, except under File size.
-    if (query && sort !== "size") return list;
+    // Search results stay relevance-ordered, except under File size or Anchor points.
+    if (query && sort !== "size" && !(lensesEnabled && sort === "anchors")) return list;
     return sortCards(list, sort, metric && ((card) => metric(card, sort)?.value ?? null), variant);
   }, [cards, fuse, query, sort, metric, variant]);
 

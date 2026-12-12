@@ -6,9 +6,11 @@
  * variant pipeline works unchanged. Zero CanvasKit / DOM / filesystem imports.
  */
 
+import { createHash } from 'node:crypto'
 import { glassGeometry } from './types.ts'
 import type {
   ArtworkFilterFit,
+  ArtworkNode,
   CircleGeometry,
   ClipSpec,
   DerivedData,
@@ -353,6 +355,21 @@ type ResolvedFill = {
   opacity?: number
 }
 
+/** Rewrite only reviewed, single-fill paths in place, preserving the surrounding paint order and filters. */
+function applyRoundStrokes(svg: string, fits: NonNullable<ArtworkNode['roundStrokes']>): string {
+  const pending = new Set(Object.keys(fits))
+  const simplePath = /<path (?:fill="([^"]+)"|style="fill:([^";]+);") d="[^"]+"\s*\/>/g
+  const result = svg.replace(simplePath, (tag, fill, styleFill) => {
+    const key = createHash('sha256').update(tag.replace(/\r\n/g, '\n')).digest('hex').slice(0, 16)
+    const fit = fits[key]
+    if (!fit) return tag
+    if (!pending.delete(key)) throw new Error(`artwork: ambiguous stroke source ${key}`)
+    return `<path fill="none" stroke="${fill ?? styleFill}" stroke-width="${fit.width}" stroke-linecap="round" d="${escapeAttr(fit.d)}"/>`
+  })
+  if (pending.size) throw new Error(`artwork: stale stroke sources ${[...pending].join(', ')}`)
+  return result
+}
+
 /** Inline a vendored SVG: strip the root element, prefix ids, optionally drop blur filters. */
 export function inlineArtwork(svg: string, prefix: string, dropFilters?: 'blur'): { rootAttrs: string; inner: string } {
   const root = /<svg\b([^>]*)>([\s\S]*)<\/svg>\s*$/.exec(svg.trim())
@@ -586,7 +603,8 @@ export function compile(
     } else if (item.kind === 'artwork') {
       const text = assets[item.file]
       if (text === undefined) throw new Error(`${scene.id}: artwork file "${item.file}" was not loaded`)
-      const { rootAttrs, inner } = inlineArtwork(text, item.idPrefix, item.dropFilters)
+      const artwork = item.roundStrokes ? applyRoundStrokes(text, item.roundStrokes) : text
+      const { rootAttrs, inner } = inlineArtwork(artwork, item.idPrefix, item.dropFilters)
       const variantAttr = item.variant && item.variant !== 'both' ? attr('data-variant', item.variant) : ''
       body.push(`<g${variantAttr}${attr('transform', formatTransform(item.transform))}${rootAttrs}>${inner}</g>`)
     } else {

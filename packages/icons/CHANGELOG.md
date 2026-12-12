@@ -5,6 +5,10 @@
 ### Changed
 
 - Shrink shipped SVG downloads and `@podlink/icons` bundles across both `glass` and `flat` styles:
+  - Replace nearly solid two-stop gradients with midpoint colors and refine small-size edges on Sonnet, Podchaser, iCatcher and Listen Notes. The 60 updated exports save 50.8 KB raw and 6.0 KB gzipped, including 42.3 KB raw on Queue.
+  - Reduce 114 more SVGs across 22 platforms by 94.6 KB raw and 40.4 KB gzipped. Sonnet, Audiomack and Playapod account for 36.1 KB of the raw savings. Podchaser's glass shading follows the painted ring. Edge coverage can differ at small sizes.
+  - Shrink Ko-fi, Podfriend, Pocket Casts and Instagram in both styles. Shared mug and face outlines, flat-ended arcs and closed strokes save 31.9 KB raw and 13.5 KB gzipped across 24 SVGs. Edges can differ at small sizes.
+  - Use round-capped strokes and shared contours for Castbox, Overcast, Podhome, Spotify and Supercast in both styles, plus iHeartRadio, Player FM, Podbean, Podcast App, Podkicker and Sonnet in flat. The 48 smaller SVGs save 56.6 KB raw and 22.0 KB gzipped across all three shapes.
   - Prune definitions orphaned when `glass` drops flat-only elements, share the silhouette `<path>` and ring group in `specularRim()` (with optional `outlineId` reuse), drop default stop attributes, and omit the redundant viewport `<mask>` on `square` static SVGs.
   - Add arc-aware SVG path compaction, lossless deduplication for identical `<filter>`s, gradient stop lists (`href`), and long repeated `<path>`s (`<defs>` + `<use>`), convert dedicated white luminance fade masks to `mask-type:alpha`, and simplify glass mono-color opacity ramps within `1/255`.
   - Compact Tripod's six traced arm contours and re-derive its specular rims (`tripod.svg` 19.6 → 10.4 KB, `tripod-flat.svg` 9.3 → 2.6 KB; central RMSE 3.50 → 3.57 against Liquid Glass).
