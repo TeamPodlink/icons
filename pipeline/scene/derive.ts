@@ -203,7 +203,7 @@ function partitionShadeRegions(
     const outPixels = bitmap(ck, outside, box)
     const partition = expected.map(
       (v: number, i: number) =>
-        v !== (inPixels[i] | outPixels[i]) ||
+        Number(v !== (inPixels[i] | outPixels[i])) ||
         (cover[i] ? outPixels[i] : inPixels[i]) ||
         (inPixels[i] && outPixels[i]),
     )
@@ -271,12 +271,8 @@ async function main() {
     const maxMiss = rimFit.maxMiss ?? 12
 
     const S = buildLayerSilhouette(ck, scene, item, fit, existing)
-    const { shade, light } = buildBands(ck, S, {
-      name: `${only}/${item.id}`,
-      d,
-      e,
-      maxMiss,
-    })
+    const options = { name: `${only}/${item.id}`, d, e, maxMiss }
+    const { shade, light } = buildBands(ck, S, options)
     const entry: DerivedRim = {}
     const source = `specular-flat/bands (generated, ${DERIVER_VERSION})`
     const regionIds = rimBackdropRegionIds(item)
@@ -284,6 +280,17 @@ async function main() {
     if (regionIds.length) {
       const regionPaths = regionIds.map((regionId) => {
         const ref = findSceneShape(scene, regionId)
+        if (ref.shape.stroke) {
+          // Expand the stroke in local coordinates. A hollow ring only shades
+          // the painted band, and a transformed stroke scales with its owner.
+          const layer: LayerNode = {
+            kind: 'layer',
+            id: regionId,
+            transform: ref.transform,
+            shapes: [ref.shape],
+          }
+          return { id: regionId, path: buildLayerSilhouette(ck, scene, layer, fit, existing) }
+        }
         const context = `${only}/${item.id}/backdrop:${regionId}`
         const raw = outlinePath(ck, resolveOutline(ref.shape, existing, context), context)
         const matrix = parseTransform(formatTransform(ref.transform))

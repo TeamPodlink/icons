@@ -46,6 +46,7 @@ apps/web/public/raster/
 apps/web/lib/platforms.gen.json
 apps/web/lib/asset-revisions.gen.json
 apps/web/lib/lenses.gen.json
+apps/web/lib/anchors.gen.json
 
 # Assets package payload (published to npm, not committed)
 packages/refraction/assets/

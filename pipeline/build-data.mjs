@@ -7,6 +7,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { join } from "node:path";
 import sharp from "sharp";
 import { readPlatforms, root } from "./lib.mjs";
+import { countOutlineAnchors } from "./outline-anchors.mjs";
 
 // Committed OP3 download-share snapshot (pipeline/fetch-popularity.mjs).
 const popularityPath = join(root, "apps/web/lib/op3-popularity.json");
@@ -159,6 +160,20 @@ const lenses = Object.fromEntries(
   )
 );
 
+const fileAnchors = (dir, file) => {
+  const full = join(dir, file);
+  return existsSync(full) ? countOutlineAnchors(readFileSync(full, "utf8")) : null;
+};
+const anchors = Object.fromEntries(
+  readPlatforms().map(({ id }) => [
+    id,
+    {
+      glass: fileAnchors(flatDir, `${id}.svg`),
+      flat: fileAnchors(flatDir, `${id}-flat.svg`),
+    },
+  ])
+);
+
 mkdirSync(join(root, "apps/web/lib"), { recursive: true });
 writeFileSync(
   join(root, "apps/web/lib/platforms.gen.json"),
@@ -167,6 +182,10 @@ writeFileSync(
 writeFileSync(
   join(root, "apps/web/lib/lenses.gen.json"),
   JSON.stringify(lenses, null, 2) + "\n"
+);
+writeFileSync(
+  join(root, "apps/web/lib/anchors.gen.json"),
+  JSON.stringify(anchors, null, 2) + "\n"
 );
 const glass = out.reduce((n, p) => n + p.bundles.length, 0);
 console.log(

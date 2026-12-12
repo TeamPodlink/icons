@@ -220,7 +220,7 @@ export type MaskedGroupNode = {
 )
 
 /**
- * A vendored official SVG drawn as-is (e.g. a brand's own shaded artwork),
+ * A vendored official SVG (e.g. a brand's own shaded artwork),
  * with its ids prefixed and its root attributes moved onto a wrapper group.
  */
 export type ArtworkNode = {
@@ -233,6 +233,8 @@ export type ArtworkNode = {
   transform?: TransformSpec
   /** 'blur' removes every feGaussianBlur, and any filter that then does nothing. */
   dropFilters?: 'blur'
+  /** Reviewed centerlines, keyed by the first 16 hex digits of SHA-256 of the source path tag. */
+  roundStrokes?: Readonly<Record<string, { d: string; width: number }>>
 }
 
 export type SceneItem = LayerNode | MaskedGroupNode | ArtworkNode

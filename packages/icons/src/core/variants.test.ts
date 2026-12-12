@@ -220,10 +220,10 @@ describe('icon variants', () => {
       'youtube-square': sha('youtube-square'),
     }).toEqual({
       apple: '3a1be5f93dd6c186',
-      overcast: '5ff2e436a0bc0096',
+      overcast: 'c019c6141b910bcc',
       moonfm: 'b3f16d485fe9ab38',
       youtube: '15da0343e9c6d6dd',
-      spotify: '7071f23691786608',
+      spotify: '7aa5def6bb5516a0',
       'apple-ios': 'a962b801744d848f',
       'youtube-square': '212124f9a872f3f2',
     })

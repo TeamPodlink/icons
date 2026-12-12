@@ -8,7 +8,6 @@ import type {
   LayerNode,
   MaskedGroupNode,
   Scene,
-  SceneItem,
   ShapeNode,
   TransformSpec,
 } from './types.ts'
@@ -59,7 +58,7 @@ export function findSceneShape(
   shapeId: string,
 ): { shape: ShapeNode; transform?: TransformSpec } {
   const matches: { shape: ShapeNode; transform?: TransformSpec }[] = []
-  function visit(item: SceneItem, parent?: TransformSpec): void {
+  function visit(item: LayerNode | MaskedGroupNode, parent?: TransformSpec): void {
     const transform =
       parent && item.transform ? [parent, item.transform].flat() : (parent ?? item.transform)
     const children = item.kind === 'layer' ? item.shapes : (item.children ?? item.shapes)
@@ -194,6 +193,8 @@ export function extractDeriveInputs(
       return {
         id: regionId,
         transform: ref.transform ?? null,
+        // Invalidate only partitions previously made from a stroke's centerline.
+        strokeCoverage: ref.shape.stroke ? 'painted' : undefined,
         shape: shapeGeometryInput(ref.shape, derived, `${scene.id}/layer:${item.id}/backdrop:${regionId}`),
         enabled: rimFit.shadeRegions?.[regionId] !== null,
       }
@@ -231,7 +232,7 @@ export function computeDerivedKey(
 }
 
 function collectSourceShapes(
-  item: SceneItem | MaskedGroupNode,
+  item: LayerNode | MaskedGroupNode,
   derived: PathInputs,
   id: string,
   parent?: TransformSpec,
@@ -261,7 +262,9 @@ function collectSourceShapes(
 export function computeDerivedPathKey(scene: Scene, derived: PathInputs, rimKey: string): string {
   if (!scene.derivedPathInputs?.length) return rimKey
   const sources = scene.derivedPathInputs.map((id) => {
-    const item = scene.items.find((entry) => 'id' in entry && entry.id === id)
+    const item = scene.items.find(
+      (entry): entry is LayerNode | MaskedGroupNode => entry.kind !== 'artwork' && entry.id === id,
+    )
     if (!item) throw new Error(`${scene.id}: unknown derived path source item "${id}"`)
     return {
       id,

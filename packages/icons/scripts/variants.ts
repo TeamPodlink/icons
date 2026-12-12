@@ -172,7 +172,7 @@ function pruneOrphans(nodes: Node[], wasReferenced: Set<string>): Node[] {
     const live = references(serialize(nodes))
     let removed = false
     const walk = (list: Node[], inDefs: boolean): Node[] =>
-      list.flatMap((n) => {
+      list.flatMap<Node>((n) => {
         if (typeof n === 'string') return [n]
         const id = attrs(n.open).get('id')
         if (

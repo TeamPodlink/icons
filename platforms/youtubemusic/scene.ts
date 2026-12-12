@@ -17,6 +17,7 @@ export default {
       transform: { translate: [-1.8174275, -1.8174275], scale: 1.113577 },
       shapes: [
         {
+          variant: 'glass',
           d: RED_MARK,
           cutouts: [
             {
@@ -30,6 +31,9 @@ export default {
           ],
           fill: '#FF0033',
         },
+        { variant: 'flat', circle: [16, 16, 11], fill: '#FF0033' },
+        { variant: 'flat', circle: [16, 16, 6.55], fill: 'none', stroke: { paint: '#fff', width: 0.603 } },
+        { variant: 'flat', d: PLAY, fill: '#fff' },
       ],
       effects: {
         fade: true,

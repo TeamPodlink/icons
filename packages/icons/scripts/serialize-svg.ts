@@ -194,7 +194,10 @@ function parseIntegerRgb(color: string): number[] | undefined {
 
 function compactColor(color: string): string {
   const rgb = parseIntegerRgb(color)
-  if (!rgb) return color
+  return rgb ? compactHex(rgb) : color
+}
+
+function compactHex(rgb: number[]): string {
   const hex = rgb.map((channel) => channel.toString(16).padStart(2, '0'))
   const short = hex.every(([a, b]) => a === b)
   return `#${(short ? hex.map(([digit]) => digit) : hex).join('')}`
@@ -316,6 +319,44 @@ function parseStopNumber(value: string): number {
   const number = value.trim()
   if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?%?$/i.test(number)) return NaN
   return number.endsWith('%') ? Number(number.slice(0, -1)) / 100 : Number(number)
+}
+
+/**
+ * Use the midpoint for simple opaque sRGB ramps. A span of eight levels
+ * bounds the change to four per channel, including at the endpoints.
+ * Queue's sweep still uses a different color for each wedge.
+ */
+function flattenSubtleGradients(svg: string): string {
+  if (!svg.includes('<linearGradient') || /<(?:style|animate\w*|set)\b/.test(svg)) return svg
+
+  // Only direct paint references can be replaced. Preserve masks, templates,
+  // CSS references, fallback paints and nonstandard URL spellings intact.
+  const paint = /(\s(?:fill|stroke)\s*=\s*)(["'])url\(#([^"'()\s]+)\)\2/g
+  const direct = new Set(Array.from(svg.matchAll(paint), (m) => m[3]))
+  const masks = svg.match(/<mask\b[^>]*(?<!\/)>[\s\S]*?<\/mask\s*>/g) ?? []
+  const otherUses = svg.replace(paint, '') + masks.join('')
+  const protectedIds = new Set(Array.from(otherUses.matchAll(/#([^\s'")&<>;]+)/g), (m) => m[1]))
+  const colors = new Map<string, string>()
+  const result = svg.replace(GRADIENT_BODY, (full, tag, attrs, body) => {
+    if (tag !== 'linearGradient' || GRADIENT_HREF.test(attrs)) return full
+    const id = getAttr(attrs, 'id')
+    if (!id || !direct.has(id) || protectedIds.has(id)) return full
+    if (/\s(?:style|class|color-interpolation|stop-opacity)\s*=/.test(full)) return full
+    const stops: string[] = body.match(STOP_ELEMENT) ?? []
+    if (stops.length !== 2 || stops.join('') !== body || /\sid\s*=/.test(body)) return full
+    const [a, b] = stops.map((stop) => parseStopColor(getAttr(stop, 'stop-color') ?? ''))
+    if (!a || !b || a.some((v, i) => Math.abs(v - b[i]) > 8)) return full
+    const mid = a.map((v, i) => Math.round((v + b[i]) / 2))
+    colors.set(id, compactHex(mid))
+    return ''
+  })
+  if (!colors.size) return svg
+  return result
+    .replace(paint, (attr, start, quote, id) => {
+      const color = colors.get(id)
+      return color ? `${start}${quote}${color}${quote}` : attr
+    })
+    .replace(/<defs><\/defs>/g, '')
 }
 
 interface GradientStop {
@@ -715,6 +756,7 @@ export function serializeArtwork(source: string, idPrefix: string, variant: Icon
   compact = normalizeStopColorStyles(compact)
   compact = convertWhiteLuminanceMasks(compact)
   compact = deduplicateSvgResources(compact)
+  compact = flattenSubtleGradients(compact)
   compact = compactSvgIds(compact, idPrefix)
   return {
     viewBox,
