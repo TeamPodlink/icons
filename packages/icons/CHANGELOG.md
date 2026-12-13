@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Draw Spotify’s green disc with a circle in Flat and Liquid Glass. Each of the six SVG downloads is 167 bytes smaller.
 - Shrink shipped SVG downloads and `@podlink/icons` bundles across both `glass` and `flat` styles:
   - Replace nearly solid two-stop gradients with midpoint colors and refine small-size edges on Sonnet, Podchaser, iCatcher and Listen Notes. The 60 updated exports save 50.8 KB raw and 6.0 KB gzipped, including 42.3 KB raw on Queue.
   - Reduce 114 more SVGs across 22 platforms by 94.6 KB raw and 40.4 KB gzipped. Sonnet, Audiomack and Playapod account for 36.1 KB of the raw savings. Podchaser's glass shading follows the painted ring. Edge coverage can differ at small sizes.
