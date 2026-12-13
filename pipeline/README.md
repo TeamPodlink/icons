@@ -18,6 +18,11 @@ To add or change a platform, start with
    [Records kept outside this ledger](#records-kept-outside-this-ledger)
    lists rounds that were written up in their own files.
 
+For SVG optimizations, compare each changed export with its previous
+version at **1024 × 1024 only**. Render both on the same #888 background
+and measure full-frame RGB RMSE on a 0–255 scale. Prefer the smallest
+visually faithful result below 5 RMSE.
+
 | Script | Platform | What it does |
 | --- | --- | --- |
 | `audit-strokes.py` | Python 3.9+ with fontTools, NumPy and SciPy | [Find possible strokes](#stroke-candidates-and-layered-borders-2026-12-11) in built flat or glass SVGs, including multiple outlines around one fill. Read-only. |
@@ -12004,3 +12009,12 @@ engines, then take the square root. Against the last merge, Sonnet went
 from 14.68 to 9.44, Podchaser from 9.77 to 3.80, iCatcher from 8.07 to
 7.52 and Listen Notes from 8.41 to 8.40. Antialiasing can still differ
 visibly, particularly on Sonnet at 16 px.
+
+## 2026-12-13 — Spotify disc
+
+Replaced the four cubic curves with a circle centered at (337.185, 337.189)
+with radius 336.588 in the original group. The three waves are unchanged.
+The six Flat and Liquid Glass SVGs saved 1,002 bytes (477 bytes compressed
+separately at gzip level 9). Against the preceding exports at 1024 × 1024,
+RGB RMSE was 1.605 in Chrome, 1.284 in Firefox and 0.213 in WebKit for
+each style and shape. Antialiasing at smaller sizes can vary by renderer.

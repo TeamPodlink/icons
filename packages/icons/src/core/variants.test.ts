@@ -223,7 +223,7 @@ describe('icon variants', () => {
       overcast: 'c019c6141b910bcc',
       moonfm: 'b3f16d485fe9ab38',
       youtube: '15da0343e9c6d6dd',
-      spotify: '7aa5def6bb5516a0',
+      spotify: 'b253d6d6e8d768b1',
       'apple-ios': 'a962b801744d848f',
       'youtube-square': '212124f9a872f3f2',
     })
