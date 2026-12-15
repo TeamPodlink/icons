@@ -28,14 +28,17 @@ describe('icon shape parity', () => {
           const staticContainer = document.createElement('div')
           staticContainer.innerHTML = file
           const staticRoot = staticContainer.querySelector('svg')!
-          const staticArt =
+          const canvas =
             shape === 'square'
-              ? staticRoot.firstElementChild?.tagName === 'svg'
-                ? staticRoot.firstElementChild
-                : staticRoot
+              ? staticRoot
               : [...staticRoot.children].find(
                   (el) => el.tagName === 'g' && el.hasAttribute('mask'),
-                )!.firstElementChild!
+                )!
+          const staticArt =
+            (shape !== 'square' && variant === 'glass') ||
+            canvas.firstElementChild?.tagName === 'svg'
+              ? canvas.firstElementChild!
+              : canvas
           const { container, unmount } = render(
             <PlatformIcon platform={id} shape={shape} variant={variant} />,
           )
@@ -72,7 +75,7 @@ describe('icon shape parity', () => {
             '$1rim-',
           )
           const staticRim =
-            shape === 'square'
+            shape === 'square' || variant === 'flat'
               ? ''
               : (staticArt.nextElementSibling?.innerHTML ?? '').replaceAll(
                   `${id}${suffix}_`,

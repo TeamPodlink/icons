@@ -1,10 +1,10 @@
 import { fitPaint, type Scene } from '../../pipeline/scene/types.ts'
 
 const PLATE = [0, 0, 32, 32] as const
-const washes = (prefix: 'glass' | 'flat', from: number) =>
-  Array.from({ length: 9 - from }, (_, i) => ({
+const washes = (prefix: 'glass' | 'flat', indices: number[]) =>
+  indices.map((i) => ({
     rect: PLATE,
-    fill: fitPaint(`${prefix}${from + i}`),
+    fill: fitPaint(`${prefix}${i}`),
     variant: prefix,
   }))
 
@@ -25,9 +25,15 @@ function outlines(variant: 'glass' | 'flat') {
 export default {
   id: 'instagram',
   note: 'Plate gradients fitted to the decanted artwork. The glyph sits in a 1000-unit space.',
-  plate: { glass: '#ff00c3', flat: fitPaint('flat0') },
+  // The first glass wash is composited over #ff00c3 in the plate stops.
+  plate: { glass: fitPaint('glass0'), flat: fitPaint('flat0') },
   items: [
-    { kind: 'layer', id: 'plateWash', shapes: [...washes('glass', 0), ...washes('flat', 1)] },
+    {
+      kind: 'layer',
+      id: 'plateWash',
+      // Glass wash 2 fell entirely outside the canvas.
+      shapes: [...washes('glass', [1, 3, 4, 5, 6, 7, 8]), ...washes('flat', [1, 2, 3, 4, 5, 6, 7, 8])],
+    },
     {
       kind: 'layer',
       id: 'glyph',

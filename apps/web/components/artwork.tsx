@@ -13,6 +13,7 @@ import {
   type Platform,
 } from "@/lib/platforms";
 import type { IconVariant } from "@/lib/icon-variant";
+import { ExplodedSvg } from "@/components/exploded-svg";
 import { OutlineSvg } from "@/components/outline-svg";
 import { useOutlineMode } from "@/lib/outline-mode";
 import { useParallax } from "@/lib/use-parallax";
@@ -124,14 +125,16 @@ export function FlatArtwork({
   variant = "glass",
   showAnchors = false,
   fillCanvas = false,
+  exploded = false,
 }: {
   platform: Platform;
   variant?: IconVariant;
   showAnchors?: boolean;
   fillCanvas?: boolean;
+  exploded?: boolean;
 }) {
   const { outline } = useOutlineMode();
-  const showOutline = outline;
+  const showOutline = outline && !exploded;
   const src = flatPath(platform.id, "superellipse", variant);
   const alt = `${platform.name} icon`;
 
@@ -158,7 +161,7 @@ export function FlatArtwork({
   }, [showOutline]);
 
   const isZoomed = !showOutline && fillCanvas && viewport.zoom > 1.001;
-  const parallax = useParallax<HTMLDivElement>(!showOutline && !isZoomed);
+  const parallax = useParallax<HTMLDivElement>(!showOutline && !exploded && !isZoomed);
 
   useLayoutEffect(() => {
     if (!fillCanvas || showOutline) return;
@@ -408,41 +411,53 @@ export function FlatArtwork({
           isZoomed && (dragging ? "cursor-grabbing" : "cursor-grab")
         )}
       >
-        <div
-          style={
-            isZoomed
-              ? {
-                  width: heroPx,
-                  height: heroPx,
-                  transform: `translate(${viewport.tx}px, ${viewport.ty}px) scale(${viewport.zoom})`,
-                  transformOrigin: "center",
-                }
-              : { width: heroPx, height: heroPx }
-          }
-          className="relative shrink-0"
-        >
+        {exploded ? (
+          <ExplodedSvg
+            key={src}
+            src={src}
+            alt={alt}
+            outline={outline}
+            box={box}
+            viewport={viewport}
+            resetZoom={resetZoom}
+          />
+        ) : (
           <div
-            ref={parallax.ref}
-            style={{ viewTransitionName: iconTransitionName(platform.id) }}
-            className="relative h-full w-full"
+            style={
+              isZoomed
+                ? {
+                    width: heroPx,
+                    height: heroPx,
+                    transform: `translate(${viewport.tx}px, ${viewport.ty}px) scale(${viewport.zoom})`,
+                    transformOrigin: "center",
+                  }
+                : { width: heroPx, height: heroPx }
+            }
+            className="relative shrink-0"
           >
-            <img
-              src={src}
-              alt={alt}
-              decoding="async"
-              draggable={false}
-              width={512}
-              height={512}
-              className="h-full w-full select-none"
-            />
             <div
-              ref={parallax.shineRef}
-              aria-hidden="true"
-              style={SUPERELLIPSE_SHINE_MASK}
-              className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300"
-            />
+              ref={parallax.ref}
+              style={{ viewTransitionName: iconTransitionName(platform.id) }}
+              className="relative h-full w-full"
+            >
+              <img
+                src={src}
+                alt={alt}
+                decoding="async"
+                draggable={false}
+                width={512}
+                height={512}
+                className="h-full w-full select-none"
+              />
+              <div
+                ref={parallax.shineRef}
+                aria-hidden="true"
+                style={SUPERELLIPSE_SHINE_MASK}
+                className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300"
+              />
+            </div>
           </div>
-        </div>
+        )}
 
         {isZoomed && (
           <span

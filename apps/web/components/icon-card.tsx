@@ -89,6 +89,9 @@ function MissingFlatPreview() {
   );
 }
 
+const chipClass =
+  "relative z-10 rounded-full border px-1 py-0.5 font-mono text-[11px] only:px-2 @min-[8rem]:px-2";
+
 export function IconCard({
   card,
   linkBase = "/icon",
@@ -176,15 +179,16 @@ export function IconCard({
         e.preventDefault();
         setMenu({ x: e.clientX, y: e.clientY });
       }}
-      className="group relative flex min-w-0 flex-col items-center justify-center rounded-md border border-neutral-200 px-3.5 py-3 hover:bg-neutral-100/80 dark:border-neutral-800 dark:hover:bg-neutral-800/20"
+      className="group relative flex min-w-0 flex-col items-center justify-center rounded-md border border-neutral-200 px-2 py-3 hover:bg-neutral-100/80 @lg:px-3.5 dark:border-neutral-800 dark:hover:bg-neutral-800/20"
     >
-      <div className="flex h-6 w-full items-center justify-end space-x-2 pb-0.5">
+      <div className="@container flex h-6 w-full items-center justify-end gap-1 whitespace-nowrap pb-0.5">
         {lensesEnabled && comparison !== null && comparison !== "glass" && card.bundle?.storeArt === "legacy" && (
           <span
             title="The store still serves this app's pre–Liquid Glass square icon, which has no canvas rim. The comparison leaves out the rim band."
-            className="relative z-10 mr-auto rounded-full border border-amber-300 px-2 py-0.5 font-mono text-[11px] text-amber-700 dark:border-amber-900 dark:text-amber-500"
+            className={cn(chipClass, "mr-auto border-amber-300 text-amber-700 dark:border-amber-900 dark:text-amber-500")}
           >
-            pre–Liquid Glass
+            <span className="@min-[12rem]:hidden">Legacy</span>
+            <span className="hidden @min-[12rem]:inline">pre–Liquid Glass</span>
           </span>
         )}
         {score !== null && (
@@ -192,7 +196,8 @@ export function IconCard({
             title={isNeutralChip ? scoreLabel : `${scoreLabel}. Lower means a closer match.`}
             aria-label={scoreLabel}
             className={cn(
-              "relative z-10 rounded-full border px-2 py-0.5 font-mono text-[11px] tabular-nums",
+              chipClass,
+              "tabular-nums",
               isNeutralChip
                 ? "border-neutral-300 text-neutral-600 dark:border-neutral-800 dark:text-neutral-400"
                 : score.value <= 5

@@ -17,13 +17,20 @@ import { NotFound } from "@/src/pages/not-found";
 
 const SIDEBAR_STORAGE_KEY = "sidebar-collapsed";
 
-const HeaderCenterContext = createContext<HTMLDivElement | null>(null);
+const HeaderSlots = createContext<{ center: HTMLDivElement | null; detail: HTMLDivElement | null }>({
+  center: null,
+  detail: null,
+});
 export function useHeaderCenterSlot() {
-  return useContext(HeaderCenterContext);
+  return useContext(HeaderSlots).center;
+}
+export function useHeaderDetailSlot() {
+  return useContext(HeaderSlots).detail;
 }
 
 export function App() {
   const [headerCenter, setHeaderCenter] = useState<HTMLDivElement | null>(null);
+  const [headerDetail, setHeaderDetail] = useState<HTMLDivElement | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(() => {
     try {
       return localStorage.getItem(SIDEBAR_STORAGE_KEY) !== "1";
@@ -44,12 +51,13 @@ export function App() {
   }, []);
 
   return (
-    <HeaderCenterContext.Provider value={headerCenter}>
+    <HeaderSlots.Provider value={{ center: headerCenter, detail: headerDetail }}>
       <Toaster position="bottom-right" />
       <Header
         sidebarOpen={sidebarOpen}
         onToggleSidebar={toggleSidebar}
         onCenterSlot={setHeaderCenter}
+        onDetailSlot={setHeaderDetail}
       />
       <Sidebar open={sidebarOpen} />
       <main
@@ -78,6 +86,6 @@ export function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-    </HeaderCenterContext.Provider>
+    </HeaderSlots.Provider>
   );
 }

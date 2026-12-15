@@ -142,7 +142,7 @@ describe('icon variants', () => {
     expect(getIconData('tunein', 'flat')!.content).toContain('fill="#1B203E"')
     expect(getIconData('netflix', 'flat')!.content).toContain('fill="#0B0B0B"')
     expect(getIconData('patreon', 'flat')!.content).toContain('fill="#fff"')
-    expect(getIconData('youtube', 'flat')!.content).toContain('fill="#FF0033"')
+    expect(getIconData('youtube', 'flat')!.content).toContain('fill="#F03"')
     for (const id of ['tunein', 'netflix', 'patreon', 'youtube']) {
       const glass = getIconData(id)!.content
       const gradient = glass.match(/<linearGradient id="([^"]+)"/)?.[1]
@@ -151,11 +151,187 @@ describe('icon variants', () => {
     }
   })
 
+  it.each(['glass', 'flat'] as const)(
+    'paints opaque %s backgrounds without a solid underlay',
+    (variant) => {
+      for (const id of ['iheartradio', 'instagram', 'spreaker']) {
+        const name = variant === 'flat' ? `${id}-flat` : id
+        const svg = new DOMParser().parseFromString(staticIcon(`${name}-square`), 'image/svg+xml')
+        const background = Array.from(svg.documentElement.children).find(
+          (el) => el.localName !== 'defs',
+        )
+        const fill = background?.getAttribute('fill')
+        const gradientId = fill?.match(/^url\(#(.+)\)$/)?.[1]
+        expect(gradientId, name).toBeDefined()
+        const gradient = svg.getElementById(gradientId!)
+        expect(gradient?.localName, name).toMatch(/^(linear|radial)Gradient$/)
+        expect(gradient?.querySelector('[stop-opacity]'), name).toBeNull()
+        if (name === 'iheartradio-flat') {
+          expect(svg.querySelectorAll('radialGradient')).toHaveLength(1)
+          expect(svg.querySelector('path[stroke]')?.getAttribute('stroke')).toBe(fill)
+        }
+      }
+    },
+  )
+
   it('a plain official icon is the same artwork in both variants', () => {
     expect(getIconData('spotify', 'flat')).toBe(getIconData('spotify'))
     expect(staticIcon('spotify-flat-square').replaceAll('spotify-flat-square', 'x')).toBe(
       staticIcon('spotify-square').replaceAll('spotify-square', 'x'),
     )
+  })
+
+  it.each(['square', 'flat-square'])('keeps the reviewed discs as circles in %s', (shape) => {
+    const parser = new DOMParser()
+    const artwork = (id: string) =>
+      parser.parseFromString(staticIcon(`${id}-${shape}`), 'image/svg+xml')
+    const radii = (id: string) =>
+      Array.from(artwork(id).querySelectorAll('circle'), (el) => Number(el.getAttribute('r')))
+    expect(radii('apple')).toEqual([372, 232])
+    expect(radii('globalplayer')).toEqual([3.829])
+    expect(radii('listnr')).toEqual([3.812])
+    expect(radii('overcast')).toEqual([384])
+    expect(radii('podimo')).toEqual([3.645])
+    expect(radii('xiaoyuzhou')).toContain(290.56)
+    expect(radii('wherever').filter((r) => r === 17.5)).toHaveLength(4)
+    expect(artwork('gpodder').querySelectorAll('circle[stroke]')).toHaveLength(6)
+    const disc = artwork('jiosaavn').querySelector('circle[fill="#1ECCB0"]')
+    expect(['cx', 'cy', 'r'].map((key) => disc?.getAttribute(key))).toEqual(['16', '16', '16'])
+  })
+
+  it('removes the two Moon FM backings but keeps the white edge behind Sonnet’s arcs', () => {
+    const moon = staticIcon('moonfm-flat-square')
+    expect(moon.match(/<path\b/g)).toHaveLength(3)
+    expect(moon).not.toContain('<use')
+    const sonnet = staticIcon('sonnet-flat-square')
+    expect(sonnet.match(/<use\b/g)).toHaveLength(2)
+    expect(sonnet).toMatch(/<use [^>]*stroke="#fff"[^>]*\/><use [^>]*stroke="#004a93"/)
+  })
+
+  it('shares the fitted Airshow artwork and applies the canopy strokes only once', () => {
+    expect(getIconData('airshow', 'flat')).toBe(getIconData('airshow'))
+    const square = staticIcon('airshow-flat-square')
+    expect(square.replaceAll('airshow-flat-square_', 'airshow-square_')).toBe(
+      staticIcon('airshow-square'),
+    )
+    const flat = new DOMParser().parseFromString(square, 'image/svg+xml')
+    expect(flat.querySelector('filter, image, defs path[stroke]')).toBeNull()
+    expect(flat.querySelectorAll('path')).toHaveLength(11)
+    expect(flat.querySelectorAll('linearGradient, radialGradient')).toHaveLength(14)
+    const paints = Array.from(
+      flat.querySelectorAll('svg > path, g[transform] > path, g[transform] > use'),
+    )
+    expect(paints).toHaveLength(13)
+    const paths = paints.map((el) => {
+      const ref = el.getAttribute('href')
+      return ref ? flat.getElementById(ref.slice(1))! : el
+    })
+    const geometry: string[] = []
+    paints.forEach((el, i) => {
+      if (paths[i] !== paths[i - 1]) geometry.push(paths[i].getAttribute('d')!)
+      if (el.localName === 'use') {
+        expect(el.hasAttribute('stroke')).toBe(paths[i] !== paths[i + 1])
+      }
+    })
+    // Plate and ten balloon shapes, including the inner wall, sockets and ropes, before shading.
+    expect(createHash('sha256').update(geometry.join('\n')).digest('hex').slice(0, 16)).toBe(
+      '06be3959a24f6a97',
+    )
+  })
+
+  it('keeps the Tunestr note highlights in glass and uses two solid fills over the flat plate', () => {
+    const parser = new DOMParser()
+    const flat = parser.parseFromString(staticIcon('tunestr-flat-square'), 'image/svg+xml')
+    const glass = parser.parseFromString(staticIcon('tunestr-square'), 'image/svg+xml')
+    const fills = Array.from(flat.querySelectorAll('path'), (path) => path.getAttribute('fill'))
+    expect(fills).toEqual([expect.stringMatching(/^url\(#/), '#8400FF', '#F50'])
+    expect(flat.querySelector('use, filter')).toBeNull()
+    expect(glass.querySelectorAll('use')).toHaveLength(2)
+  })
+
+  it('keeps three glow widths and omits the transparent Moon FM highlight', () => {
+    const parser = new DOMParser()
+    const podbean = parser.parseFromString(staticIcon('podbean-flat'), 'image/svg+xml')
+    const glow = podbean.querySelectorAll('g[stroke="#3E4631"] use')
+    expect(Array.from(glow, (el) => el.getAttribute('stroke-width'))).toEqual(['7', '5.6', '4.1'])
+    expect(new Set(Array.from(glow, (el) => el.getAttribute('href'))).size).toBe(1)
+    expect(staticIcon('moonfm')).not.toContain('fill-opacity="0"')
+  })
+
+  it('keeps all Queue wedges and shades Netflix with the original stem geometry', () => {
+    const parser = new DOMParser()
+    for (const suffix of ['', '-flat']) {
+      const queue = parser.parseFromString(staticIcon(`queue${suffix}`), 'image/svg+xml')
+      const wedges = queue.querySelectorAll('g[clip-path] path')
+      expect(wedges).toHaveLength(34)
+      for (const wedge of wedges) expect(wedge.getAttribute('d')).not.toMatch(/[aA]14 14/)
+      const netflix = parser.parseFromString(staticIcon(`netflix${suffix}`), 'image/svg+xml')
+      const stems = netflix.querySelector('use[fill="#B20710"]')
+      const shade = netflix.querySelector('use[fill^="url("]')
+      expect(shade?.getAttribute('href')).toBe(stems!.getAttribute('href'))
+      expect(netflix.querySelectorAll('mask')).toHaveLength(1)
+    }
+  })
+
+  it('places two copies of the painted Fediverse asterisk below the first', () => {
+    const svg = new DOMParser().parseFromString(
+      staticIcon('fediverse-flat-square'),
+      'image/svg+xml',
+    )
+    const mark = svg.querySelector('path[id]')!
+    const uses = Array.from(svg.querySelectorAll('use'))
+    expect(uses.map((el) => el.getAttribute('href'))).toEqual([`#${mark.id}`, `#${mark.id}`])
+    expect(uses.map((el) => Number(el.getAttribute('x')))).toEqual([-107, 107])
+    expect(uses.map((el) => Number(el.getAttribute('y')))).toEqual([185, 185])
+  })
+
+  it('keeps the Goodpods headband and earcups aligned with the compact flat outline', () => {
+    const svg = new DOMParser().parseFromString(staticIcon('goodpods-flat-square'), 'image/svg+xml')
+    const paths = Array.from(svg.querySelectorAll('path'))
+    expect(paths.map((p) => p.getAttribute('fill'))).toEqual(['#FCDB00', '#333', '#fff'])
+    expect(paths[1].parentElement).toBe(paths[2].parentElement)
+    expect(paths[1].parentElement?.getAttribute('transform')).toBe('scale(.0526316)')
+    expect(paths[2].getAttribute('d')!.match(/[Mm]/g)).toHaveLength(3)
+    expect(svg.querySelector('[display="none"], [stroke]')).toBeNull()
+    expect(staticIcon('goodpods-flat').length).toBeLessThanOrEqual(3082)
+  })
+
+  it('rotates one Podcast Guru petal through all eight paints and keeps the mic outline', () => {
+    const svg = new DOMParser().parseFromString(
+      staticIcon('podcastguru-flat-square'),
+      'image/svg+xml',
+    )
+    const uses = Array.from(svg.querySelectorAll('use'))
+    expect(uses).toHaveLength(8)
+    expect(new Set(uses.map((el) => el.getAttribute('href'))).size).toBe(1)
+    expect(new Set(uses.map((el) => el.getAttribute('transform'))).size).toBe(8)
+    expect(new Set(uses.map((el) => el.getAttribute('fill'))).size).toBe(8)
+    expect(svg.querySelectorAll('g[fill-opacity=".8"] use')).toHaveLength(4)
+    const mic = svg.querySelector('path[fill^="url("]')!
+    expect(mic.previousElementSibling?.getAttribute('fill')).toBe('#000')
+    expect(mic.nextElementSibling?.getAttribute('fill-rule')).toBe('evenodd')
+  })
+
+  it.each([
+    ['rss', 3],
+    ['tunein', 8],
+  ] as const)('keeps the flat %s mark in one compound path above its plate', (id, count) => {
+    const svg = new DOMParser().parseFromString(staticIcon(`${id}-flat-square`), 'image/svg+xml')
+    const paths = svg.querySelectorAll('path')
+    expect(paths).toHaveLength(2)
+    expect(paths[1].getAttribute('d')!.match(/[Mm]/g)).toHaveLength(count)
+  })
+
+  it('draws both flat Zvuk bands with one stroke inside a filled frame', () => {
+    const svg = new DOMParser().parseFromString(staticIcon('zvuk-flat-square'), 'image/svg+xml')
+    const paths = svg.querySelectorAll('path')
+    expect(paths).toHaveLength(3)
+    const [, frame, bands] = paths
+    expect(frame.getAttribute('d')!.match(/[Mm]/g)).toHaveLength(2)
+    expect(bands.getAttribute('fill')).toBe('none')
+    expect(bands.getAttribute('stroke')).toBe(frame.getAttribute('fill'))
+    expect(bands.getAttribute('stroke-width')).toBe('196')
+    expect(bands.getAttribute('d')!.match(/[MmAa]/g)).toEqual(['M', 'a', 'M', 'a'])
   })
 
   it('static flat files never draw the canvas rim', () => {
@@ -211,20 +387,34 @@ describe('icon variants', () => {
     const sha = (name: string) =>
       createHash('sha256').update(staticIcon(name)).digest('hex').slice(0, 16)
     expect({
+      airshow: sha('airshow'),
       apple: sha('apple'),
       overcast: sha('overcast'),
       moonfm: sha('moonfm'),
       youtube: sha('youtube'),
       spotify: sha('spotify'),
+      fediverse: sha('fediverse'),
+      goodpods: sha('goodpods'),
+      podcastguru: sha('podcastguru'),
+      rss: sha('rss'),
+      tunein: sha('tunein'),
+      zvuk: sha('zvuk'),
       'apple-ios': sha('apple-ios'),
       'youtube-square': sha('youtube-square'),
     }).toEqual({
-      apple: '3a1be5f93dd6c186',
-      overcast: 'c019c6141b910bcc',
-      moonfm: 'b3f16d485fe9ab38',
+      airshow: 'aab232f4277b343c',
+      apple: '30cf5598163b357b',
+      overcast: '5f62fadb6377070d',
+      moonfm: '5f88416d1dad395a',
       youtube: '15da0343e9c6d6dd',
       spotify: 'b253d6d6e8d768b1',
-      'apple-ios': 'a962b801744d848f',
+      fediverse: 'b8699222b6c9aa78',
+      goodpods: 'cb87d31a58eeef42',
+      podcastguru: '0a01542f88330d51',
+      rss: 'ce53847de10a930f',
+      tunein: 'e88120deccfd4700',
+      zvuk: '1280f5be6b781d3e',
+      'apple-ios': '94ed1a0fd17c1a5a',
       'youtube-square': '212124f9a872f3f2',
     })
   })
@@ -237,6 +427,7 @@ describe('icon variants', () => {
           .replace(/<linearGradient[^>]*data-variant="flat"[\s\S]*?<\/linearGradient>/g, '')
           .replace(/<mask[^>]*data-variant="flat"[\s\S]*?<\/mask>/g, '')
           .replace(/<g[^>]*data-variant="flat"><g[^>]*>[\s\S]*?<\/g><\/g>/g, '')
+          .replace(/<g data-variant="flat"><path [^>]*\/><\/g>/g, '')
           .replace(/\sdata-(?:variant|flat-[a-z-]+)="[^"]*"/g, ''),
       )
     }

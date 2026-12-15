@@ -29,7 +29,7 @@ q of every point in it lies in the inner disk.
 
 Run this file to write the contours into platforms/apple/derived.json
 (paths refraction.band / .plate / .inner / .outerLight / .innerLight), read
-off the ring and person paths in platforms/apple/scene.ts; material.py then
+off the circles and person path in platforms/apple/scene.ts. material.py then
 paints them (fit.json). With --abl it also checks the law against ictool:
 
     python3 pipeline/apple-flat/refract.py [--abl <dir from ablate.mjs>]
@@ -155,15 +155,6 @@ class Outline:
         return np.where(inside, best, -best).reshape(shape), normal.reshape(shape + (2,))
 
 
-def circle(d):
-    """(cx, cy, r) of a circle drawn as a path"""
-    o = Outline(d, 0.5)
-    x0, y0, x1, y1 = o.box
-    if abs((x1 - x0) - (y1 - y0)) > 0.5:
-        raise SystemExit("a ring is no longer a circle")
-    return (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0 + y1 - y0) / 4
-
-
 # ---- contours to cubics --------------------------------------------------------
 def loops(x, y, field, least=4.0):
     out = []
@@ -221,12 +212,12 @@ def path_d(polys):
 
 # ---- the refraction ------------------------------------------------------------
 class Refraction:
-    def __init__(self, person_d, outer_d, inner_d, law=(A0, R0, PW)):
+    def __init__(self, person_d, outer, inner, law=(A0, R0, PW)):
         head_d, body_d = subpaths(person_d)
         self.body_d = body_d
         self.law = law
         self.body, self.head = Outline(body_d), Outline(head_d)
-        self.rings = {"outer": circle(outer_d), "inner": circle(inner_d)}
+        self.rings = {"outer": outer, "inner": inner}
         x0, y0, x1, y1 = self.body.box
         pad = int(OVER) + 3
         self.x = np.arange(int(np.floor(x0)) - pad, int(np.ceil(x1)) + pad + STEP / 2, STEP)
@@ -352,16 +343,17 @@ PATH_IDS = {"band": "refraction.band", "plate": "refraction.plate", "inner": "re
             "outer-light": "refraction.outerLight", "inner-light": "refraction.innerLight"}
 
 
-def layer_paths(scene):
-    """{1, 2, 3: the layer's path data, px of 1024} from scene.ts"""
+def layer_geometry(scene):
+    """Outer circle, inner circle and person path in the scene's 1024-unit space."""
     out = {}
     for n, lid in LAYER_IDS.items():
         layer = next(i for i in scene["items"] if i["kind"] == "layer" and i["id"] == lid)
-        if layer.get("transform") != {"scale": 0.03125} or len(layer["shapes"]) != 1 or "d" not in layer["shapes"][0]:
-            raise SystemExit(f"scene.ts: layer {lid} is no longer one path in 1024 units")
+        key = "d" if n == 3 else "circle"
+        if layer.get("transform") != {"scale": 0.03125} or len(layer["shapes"]) != 1 or key not in layer["shapes"][0]:
+            raise SystemExit(f"scene.ts: expected a single {key} in 1024 units for {lid}")
         if not layer.get("effects", {}).get("rim"):
             raise SystemExit(f"scene.ts: layer {lid} has no rim, so the derived key no longer covers it")
-        out[n] = layer["shapes"][0]["d"]
+        out[n] = layer["shapes"][0][key]
     return out
 
 
@@ -387,7 +379,7 @@ def write_paths(inputs, out):
     derived, key = inputs["derived"], inputs["key"]
     if derived.get("key") != key:
         print(f"warn: derived.json key is stale: run `node pipeline/scene/derive.ts --only {ID}` too")
-    d = layer_paths(inputs["scene"])
+    d = layer_geometry(inputs["scene"])
     paths = Refraction(d[3], d[1], d[2]).paths()
     store = derived.setdefault("paths", {})
     for name, pid in PATH_IDS.items():

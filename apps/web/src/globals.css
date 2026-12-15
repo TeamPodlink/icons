@@ -52,6 +52,24 @@
   }
 }
 
+/* Spread the drawing in paint order from a single assembled silhouette. */
+@media (prefers-reduced-motion: no-preference) {
+  .exploded-plane {
+    animation: separate-planes 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .exploded-labels {
+    animation: reveal-labels 160ms ease-out 140ms backwards;
+  }
+}
+
+@keyframes separate-planes {
+  from { transform: translateY(0) scaleY(1) rotate(0deg); }
+}
+
+@keyframes reveal-labels {
+  from { opacity: 0; }
+}
+
 /* Scroll fade mask for the page card (svgl-style). */
 
 /* Docs typography, mirroring svgl's markdown.css: the classic

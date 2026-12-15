@@ -5,7 +5,16 @@
 ### Changed
 
 - Draw Spotify’s green disc with a circle in Flat and Liquid Glass. Each of the six SVG downloads is 167 bytes smaller.
+- Replace circular paths and equal-radius ellipses in Apple Podcasts, Global Player, gPodder, JioSaavn, LiSTNR, Overcast, Podimo, Wherever.Audio and Xiaoyuzhou. The 51 changed SVGs save 6,831 bytes (2,684 gzipped).
+- Share Airshow’s ten balloon paths and fitted gradients across Flat and Liquid Glass. The default Flat SVG is 6,832 bytes and the default Glass SVG is 7,988 bytes, including its canvas rim.
 - Shrink shipped SVG downloads and `@podlink/icons` bundles across both `glass` and `flat` styles:
+  - Draw Zvuk’s two inner bands with one stroke and simplify its filled frame in flat. The three downloads save 2,424 bytes (1,063 gzip). The glass artwork is unchanged.
+  - Compact Goodpods’ hand-drawn headphones in flat. The three downloads save 9,885 bytes (4,600 gzip). Keeping the original glass geometry adds a separate flat drawing to the core ESM bundle (+2,816 bytes, +1,261 gzip).
+  - Use Tunestr’s solid purple record and orange note over the navy background in flat. Removing the highlights and shadow saves 12,208 bytes (2,939 gzip) across the three flat SVGs. Glass is unchanged.
+  - Save 16,805 bytes (4,833 gzip) across the 12 flat Fediverse, Podcast Guru, TuneIn and RSS downloads. Fediverse and Podcast Guru reuse shapes. TuneIn has sharper letter corners, and RSS keeps its two original band widths. Glass downloads are unchanged.
+  - Save another 6,119 bytes (1,411 gzip) across 18 SVGs. Simplify Queue’s clipped wedges and Netflix’s shadow in both styles, remove a transparent Moon FM glass highlight, and reduce Podbean’s flat glow from nine strokes to three. Netflix and Podbean shading can differ slightly.
+  - Reduce 342 flat SVGs by 101,403 bytes (29,477 gzip) across all three shapes. Flat icons use fewer layers, shorter paths and selected solid fills. Edges and subtle shading may differ. Glass artwork is unchanged. The core ESM bundle shrinks by 15,184 bytes raw and 8,038 gzip, and grows by 11,929 with Brotli.
+  - Remove redundant background layers from iHeartRadio and Spreaker in both styles and Instagram in glass. Flat iHeartRadio also shares one radial gradient between its background and signal strokes. The 15 exports save 4,854 bytes raw and 878 bytes gzipped. Rounded edges on Spreaker can look slightly different at small sizes in WebKit.
   - Replace nearly solid two-stop gradients with midpoint colors and refine small-size edges on Sonnet, Podchaser, iCatcher and Listen Notes. The 60 updated exports save 50.8 KB raw and 6.0 KB gzipped, including 42.3 KB raw on Queue.
   - Reduce 114 more SVGs across 22 platforms by 94.6 KB raw and 40.4 KB gzipped. Sonnet, Audiomack and Playapod account for 36.1 KB of the raw savings. Podchaser's glass shading follows the painted ring. Edge coverage can differ at small sizes.
   - Shrink Ko-fi, Podfriend, Pocket Casts and Instagram in both styles. Shared mug and face outlines, flat-ended arcs and closed strokes save 31.9 KB raw and 13.5 KB gzipped across 24 SVGs. Edges can differ at small sizes.

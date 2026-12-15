@@ -1,10 +1,6 @@
 import { fitPaint, verticalGradient, type Scene } from '../../pipeline/scene/types.ts'
 
 // Artwork paths in Apple Podcasts' 1024-unit coordinate space (scaled by 1/32).
-const RING_OUTER =
-  'M884 474c0 205.121-166.879 372-372 372S140 679.121 140 474s166.879-372 372-372S884 268.879 884 474z'
-const RING_INNER =
-  'M744 466c0 127.925-104.075 232-232 232S280 593.925 280 466s104.075-232 232-232S744 338.075 744 466z'
 const PERSON_HEAD =
   'M422 458c0-49.7056 40.2944-90 90-90s90 40.2944 90 90s-40.2944 90-90 90S422 507.706 422 458z'
 const PERSON_BODY =
@@ -31,7 +27,7 @@ export default {
       transform: CANVAS_1024,
       shapes: [
         {
-          d: RING_OUTER,
+          circle: [512, 474, 372],
           fill: {
             glass: fitPaint('ring1', 'apple-ring1'),
             flat: verticalGradient(
@@ -54,18 +50,10 @@ export default {
       transform: CANVAS_1024,
       shapes: [
         {
-          d: RING_INNER,
+          circle: [512, 466, 232],
           fill: {
             glass: fitPaint('ring2', 'apple-ring2'),
-            flat: verticalGradient(
-              105,
-              919,
-              [
-                [0, 'rgb(236,147,255)'],
-                [1, 'rgb(212,137,255)'],
-              ],
-              'apple-ring2-flat',
-            ),
+            flat: '#e28fff',
           },
         },
       ],
@@ -93,9 +81,9 @@ export default {
         },
       },
       shapes: [
-        { rect: [410, 566, 204, 362], fill: fitPaint('refractionOuter', 'apple-refraction-outer') },
-        { derived: 'refraction.plate', fill: fitPaint('refractionPlate', 'apple-refraction-plate') },
-        { derived: 'refraction.inner', fill: fitPaint('refractionInner', 'apple-refraction-inner') },
+        { rect: [410, 566, 204, 362], fill: { glass: fitPaint('refractionOuter', 'apple-refraction-outer'), flat: '#954ac0' } },
+        { derived: 'refraction.plate', fill: { glass: fitPaint('refractionPlate', 'apple-refraction-plate'), flat: '#782e9e' } },
+        { derived: 'refraction.inner', fill: { glass: fitPaint('refractionInner', 'apple-refraction-inner'), flat: '#c272ed' } },
         { derived: 'refraction.outerLight', fill: fitPaint('refractionOuterLight'), variant: 'glass' },
         { derived: 'refraction.innerLight', fill: fitPaint('refractionInnerLight'), variant: 'glass' },
       ],

@@ -9,21 +9,20 @@ const GLASS_HEART =
   'M101.164 110.36C100.24 112.01 98.53 112.94 96.76 112.94C95.92 112.94 95.08 112.73 94.3 112.297C79.58 104.05 69.66 87.86 69.59375 71.95L69.59375 71.8C69.65625 56.68 77.99 42.93 91.395 35.879C93.855 34.582 96.9 35.53125 98.203 37.99C99.5 40.46 98.55 43.5 96.086 44.8C85.98 50.11 79.703 60.48 79.68 71.875C79.71 84.27 87.56 96.96875 99.223 103.504C101.65625 104.86 102.52 107.93 101.164 110.36ZM68.734 129.07C67.74 130.19 66.35 130.76 64.96 130.76C63.77 130.76 62.58 130.34375 61.617 129.5C39.9 110.24 28.883 90.15 28.883 69.766L28.883 69.52C28.883 52.01 39.574 32.09 53.742 23.2C56.098 21.72 59.21 22.434 60.69 24.793C62.17 27.15 61.46 30.26 59.102 31.74C47.8 38.82 38.961 55.42 38.961 69.52L38.961 69.766C38.961 87.14 48.832 104.699 68.301 121.949C70.39 123.8 70.58 126.98 68.734 129.07Z' +
   OUTLINE
 
+// Use canvas coordinates for the four signal strokes so they sample the
+// same gradient as the background through the white heart.
+const PLATE = fitPaint('plate', 'iheartradio-plate')
 const SIGNALS =
-  'M213.12 27.47C225.64 35.31 235.27 53.08 235.62 68.64S229.28 103.84 204.58 125.73' +
-  'M175.8 40.33C188.88 47.23 195.7 60.81 194.83 74.09S185.43 100.83 172.78 107.9' +
-  'M93.75 40.33C80.48 47.33 73.75 61.11 74.73 74.37S84.28 100.92 96.77 107.9' +
-  'M56.43 27.47C43.9 35.32 34.28 53.09 33.93 68.62S40.24 103.81 64.96 125.73'
+  'M23.66 9.02c1.23 .77 2.16 2.5 2.2 4.02s-.62 3.43-3.03 5.57' +
+  'M20.02 10.28c1.28 .67 1.94 1.99 1.86 3.29s-.92 2.61-2.15 3.3' +
+  'M12.02 10.28c-1.3 .68-1.96 2.02-1.86 3.32s.93 2.59 2.15 3.27' +
+  'M8.37 9.02c-1.22 .77-2.16 2.5-2.19 4.02s.62 3.43 3.03 5.57'
 
 export default {
   id: 'iheartradio',
-  note: 'One glass layer (the white heart) over the red plate and the store-fitted vignette, which stays a non-glass layer under it in the bundle.',
-  plate: '#C6002B',
+  note: 'The SVG combines the solid red background and black vignette from the bundle into one opaque radial gradient.',
+  plate: PLATE,
   items: [
-    {
-      kind: 'group',
-      shapes: [{ d: 'M0 0h32v32H0z', fill: fitPaint('vignette', 'iheartradio-vignette') }],
-    },
     {
       kind: 'layer',
       id: 'glyph',
@@ -31,15 +30,20 @@ export default {
       shapes: [
         { d: GLASS_HEART, variant: 'glass', fill: '#fff' },
         { d: DOT + OUTLINE, variant: 'flat', fill: '#fff' },
+      ],
+      effects: { translucentEdge: true, shadow: true, fade: true, rim: true },
+    },
+    {
+      kind: 'layer',
+      id: 'signals',
+      shapes: [
         {
           d: SIGNALS,
           variant: 'flat',
           fill: 'none',
-          // The existing vignette composited over red in the heart's coordinates.
-          stroke: { paint: fitPaint('signals'), width: 10.075, lineCap: 'round' },
+          stroke: { paint: PLATE, width: 0.983, lineCap: 'round' },
         },
       ],
-      effects: { translucentEdge: true, shadow: true, fade: true, rim: true },
     },
   ],
 } satisfies Scene

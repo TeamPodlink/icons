@@ -1,19 +1,30 @@
-# airshow flat facet
+# Airshow balloon
 
-`platforms/airshow/icon.svg` is traced from the bundle's own layer
-(`Airshow.icon/Assets/balloon.png`) by the shared tracer:
+Flat, Liquid Glass and Icon Composer share the ten balloon paths in
+`platforms/airshow/scene.ts` and the gradients in `platforms/airshow/fit.json`.
+After editing either file, regenerate both SVG sources from the repo root.
 
 ```sh
-python3 pipeline/trace-flat/trace.py airshow
+node pipeline/scene/compile.ts --only airshow
+node pipeline/airshow-flat/balloon.ts
 ```
 
-`trace.json` is its whole configuration: the layer, the bundle's
-`icon.json` (placement), the plate, and the two parameters that differ
-from the tracer's defaults (`g0` and `feature_halfwidth`, both so the
-thin mauve rim along the balloon's silhouette stays shading and does
-not become a region of its own). The method, the scores and what was
-tried are in `pipeline/README.md`, "The two traced flats retraced from
-their layers (2026-12-07)".
+The scene compiler writes `platforms/airshow/icon.svg` with the purple
+background. The second command writes `Airshow.icon/Assets/balloon.svg`
+on a transparent 1024-unit canvas so Icon Composer can supply its own
+light and dark backgrounds.
 
-The primitive generator `gen.mjs` was removed with this retrace (last
-in the tree at `db82dab`).
+On macOS with Icon Composer or Xcode installed, refresh the native
+renders and measure the engine recipe.
+
+```sh
+node pipeline/build-assets.mjs --only airshow --with-dark
+node pipeline/build-recipes.mjs --only airshow --rebake --lm-res 512
+```
+
+Review the result before running `node pipeline/build-recipes.mjs --only
+airshow --adopt <maxRmse>` with the accepted threshold. The recipe score
+compares against Icon Composer. For the separate Blender reference and
+SVG measurements, see the Airshow entries in `pipeline/README.md`.
+
+`trace.json` records the earlier PNG trace and is unused by this build.

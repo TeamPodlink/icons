@@ -11,10 +11,10 @@ export default {
     // Fold the source's nonuniform transform into the gradient axis.
     flat: {
       kind: 'linear',
-      x1: 0.9196266622,
-      y1: -0.0000010557,
-      x2: 36.4212976694,
-      y2: 11.1444496334,
+      x1: 0.92,
+      y1: 0,
+      x2: 36.42,
+      y2: 11.14,
       stops: [[0, '#752b70'], [1, '#441c60']],
     },
   },
@@ -23,13 +23,10 @@ export default {
       kind: 'layer',
       id: 'mark',
       transform: { translate: [-277.9203072, -168.2346496], scale: 1.28 },
-      shapes: [
-        {
-          d: MARK,
-          fill: { glass: '#fff', flat: { kind: 'solid', color: '#fff', opacity: 0.866667 } },
-        },
-      ],
+      shapes: [{ d: MARK, fill: '#fff', variant: 'glass' }],
       effects: { shadow: true, fade: true, rim: true, translucentEdge: true },
     },
+    // Flat can instance one asterisk. Keep the original contour for the fitted glass rim.
+    { kind: 'artwork', file: 'mark.svg', idPrefix: 'fediverse', variant: 'flat' },
   ],
 } satisfies Scene

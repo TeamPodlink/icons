@@ -20,10 +20,10 @@
         "source": "flat-svg-split",
         "appStoreId": 1584582270,
         "hasDark": true,
-        "renderHash": "94506bd9607d",
-        "notes": "Intentional App Store deviation. The measured balloon and basket contours use fewer shading gradients over the native purple Default and gray Dark plates.",
+        "renderHash": "4d461033d22c",
+        "notes": "The balloon uses the same Blender projection and fitted gradients as the SVG downloads. Icon Composer supplies the purple Default and gray Dark plates.",
         "recipe": true,
-        "rmse": 1.98
+        "rmse": 1.79
       }
     ]
   }

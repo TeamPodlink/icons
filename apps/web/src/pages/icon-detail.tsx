@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import {
   Link,
   Navigate,
@@ -11,10 +12,12 @@ import {
   ContextMenu,
   type ContextMenuItem,
 } from "@/components/context-menu";
+import { ExplodedToggle } from "@/components/outline-toggle";
+import { useHeaderDetailSlot } from "@/src/app";
 import { FlatArtwork } from "@/components/artwork";
 import { PageCard } from "@/components/page-card";
 import { copyItemsFor, downloadItemsFor, menuItemsFor } from "@/lib/asset-menus";
-import { parseIconVariant } from "@/lib/icon-variant";
+import { parseIconVariant, type IconVariant } from "@/lib/icon-variant";
 import { VariantToggle } from "@/components/segmented";
 import { resolvePlatform, type Platform } from "@/lib/platforms";
 import { useTitle } from "@/lib/use-title";
@@ -122,7 +125,8 @@ export function DetailShell({
   children: (platform: Platform, setParam: (key: string, value: string | null) => void) => {
     center?: ReactNode;
     actions?: ReactNode;
-    hero: ReactNode;
+    hero?: ReactNode;
+    vector?: IconVariant;
     menu?: ContextMenuItem[];
     fullCanvas?: boolean;
   };
@@ -131,6 +135,8 @@ export function DetailShell({
   const location = useLocation();
   const navigate = useTransitionNavigate();
   const [params, setParams] = useSearchParams();
+  const detailSlot = useHeaderDetailSlot();
+  const [exploded, setExploded] = useState(false);
   const [heroMenu, setHeroMenu] = useState<{ x: number; y: number } | null>(null);
   const platform = resolvePlatform(id);
   useTitle(platform ? `${platform.name} · Podcast Icon Studio` : "Not found · Podcast Icon Studio");
@@ -183,7 +189,20 @@ export function DetailShell({
     else next.set(key, value);
     setParams(next, { replace: true, preventScrollReset: true });
   };
-  const { center, actions, hero, menu, fullCanvas } = children(p, setParam);
+  const { center, actions, hero, vector, menu, fullCanvas: defaultCanvas } = children(p, setParam);
+  const fullCanvas = defaultCanvas || (!!vector && exploded);
+  const artwork = vector ? (
+    <div style={cardTransitionStyle(p.id)} className={fullCanvas ? "h-full w-full" : undefined}>
+      <FlatArtwork
+        key={`${p.id}-${exploded}`}
+        platform={p}
+        variant={vector}
+        showAnchors={defaultCanvas}
+        fillCanvas={fullCanvas}
+        exploded={exploded}
+      />
+    </div>
+  ) : hero;
 
   // The back affordance: pop when there's in-app history to return to
   // (replaying any recorded morph); on a direct load go to `home`
@@ -201,6 +220,10 @@ export function DetailShell({
 
   return (
     <PageCard viewportClassName="flex flex-col">
+      {vector && detailSlot && createPortal(
+        <ExplodedToggle active={exploded} onToggle={() => setExploded((on) => !on)} />,
+        detailSlot
+      )}
       {/* Narrow screens put the center control on a row of its own. */}
       <div className="sticky top-0 z-40 grid min-h-12 shrink-0 grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1.5 border-b sm:grid-cols-[1fr_auto_1fr] border-neutral-200 bg-white/80 px-4 py-1.5 backdrop-blur-sm dark:border-neutral-800 dark:bg-neutral-900/40">
         <div className="flex min-w-0 items-center space-x-1.5">
@@ -247,9 +270,9 @@ export function DetailShell({
         )}
       >
         {fullCanvas ? (
-          <div className="absolute inset-0">{hero}</div>
+          <div className="absolute inset-0">{artwork}</div>
         ) : (
-          <div style={{ width: SQUARE_HERO_WIDTH }}>{hero}</div>
+          <div style={{ width: SQUARE_HERO_WIDTH }}>{artwork}</div>
         )}
       </div>
 
@@ -291,17 +314,7 @@ export function IconDetailPage() {
         ),
         menu: menuItemsFor(p, [variant]),
         fullCanvas: p.hasFlat,
-        hero: p.hasFlat && (
-          <div style={cardTransitionStyle(p.id)} className="h-full w-full">
-            <FlatArtwork
-              key={p.id}
-              platform={p}
-              variant={variant}
-              showAnchors
-              fillCanvas
-            />
-          </div>
-        ),
+        vector: p.hasFlat ? variant : undefined,
       })}
     </DetailShell>
   );

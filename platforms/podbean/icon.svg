@@ -9,15 +9,9 @@
   </defs>
   <g transform="translate(.1716 .1655) scale(.98949)" fill="none" stroke-linecap="round">
     <g stroke="#3E4631">
-      <use href="#podbean-glow-mark" stroke-width="7.66" opacity=".015"/>
-      <use href="#podbean-glow-mark" stroke-width="7.16" opacity=".0325"/>
-      <use href="#podbean-glow-mark" stroke-width="6.66" opacity=".0377"/>
-      <use href="#podbean-glow-mark" stroke-width="6.16" opacity=".0527"/>
-      <use href="#podbean-glow-mark" stroke-width="5.66" opacity=".0706"/>
-      <use href="#podbean-glow-mark" stroke-width="5.16" opacity=".0681"/>
-      <use href="#podbean-glow-mark" stroke-width="4.66" opacity=".0957"/>
-      <use href="#podbean-glow-mark" stroke-width="4.16" opacity=".1235"/>
-      <use href="#podbean-glow-mark" stroke-width="3.66" opacity=".1201"/>
+      <use href="#podbean-glow-mark" stroke-width="7" opacity=".08"/>
+      <use href="#podbean-glow-mark" stroke-width="5.6" opacity=".18"/>
+      <use href="#podbean-glow-mark" stroke-width="4.1" opacity=".3"/>
     </g>
     <use href="#podbean-glow-outer" stroke-width="3.153" stroke="#77A637"/>
     <use href="#podbean-glow-inner" stroke-width="3.169" stroke="#81B43A"/>

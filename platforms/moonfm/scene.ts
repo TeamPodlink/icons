@@ -22,13 +22,14 @@ export default {
   },
   items: [
     {
-      // White copies of both triangles under the mark; the pink one shrunk 0.4% about the centre.
+      // Only the glass rim needs the white backing behind the two triangles.
       kind: 'layer',
       id: 'underlay',
       shapes: [
-        { d: BLUE, fill: '#fff' },
+        { d: BLUE, fill: '#fff', variant: 'glass' },
         {
           d: PINK,
+          variant: 'glass',
           transform: [{ translate: [16.03125, 15.96875] }, { scale: 0.996 }, { translate: [-16, -16] }],
           fill: '#fff',
         },

@@ -1,6 +1,6 @@
 import type { Scene } from '../../pipeline/scene/types.ts'
 
-const DISC = 'M0,16c0,8.8,7.2,16,16,16c8.8,0,16-7.2,16-16c0-8.8-7.2-16-16-16C7.2,0,0,7.2,0,16z'
+const DISC = { circle: [16, 16, 16], fill: '#1ECCB0' } as const
 const PETAL_1 =
   'M13.8,25.1c-0.6-1-1.4-1.9-2.4-2.5s-2-1.1-3.2-1.4H8.2c-0.1,0-0.2,0-0.3,0.1c-0.1,0.1-0.1,0.2-0.1,0.3c0,0.1,0,0.2,0.1,0.2c1.3,1.9,3.3,3.3,5.5,3.9h0.1c0.1,0,0.1,0,0.2,0c0,0,0.1,0,0.1-0.1c0,0,0.1-0.1,0.1-0.1c0,0,0-0.1,0-0.2C13.9,25.2,13.9,25.1,13.8,25.1L13.8,25.1z'
 const PETAL_2 =
@@ -31,7 +31,7 @@ export default {
       variant: 'flat',
       transform: BASE_FIT,
       shapes: [
-        { d: DISC, fill: '#1ECCB0' },
+        DISC,
         { d: PETAL_1, fill: '#fff' },
         { d: PETAL_2, fill: '#fff' },
         { d: PETAL_3, fill: '#fff' },
@@ -42,8 +42,7 @@ export default {
       variant: 'glass',
       shapes: [
         {
-          d: DISC,
-          fill: '#1ECCB0',
+          ...DISC,
           transform: [{ translate: [-0.0416, -0.0416] }, { scale: 1.0026 }, ...BASE_FIT],
         },
         {

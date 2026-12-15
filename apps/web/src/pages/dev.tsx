@@ -6,7 +6,7 @@
 import { useCallback } from "react";
 import { Diff, Smartphone, Store, VectorSquare } from "lucide-react";
 import { useParams, useSearchParams } from "react-router";
-import { CompareArtwork, FlatArtwork, GlassArtwork } from "@/components/artwork";
+import { CompareArtwork, GlassArtwork } from "@/components/artwork";
 import { Directory, type Score } from "@/components/directory";
 import { menuItemsFor } from "@/lib/asset-menus";
 import {
@@ -146,12 +146,9 @@ export function DevIconDetailPage() {
               />
             ) : undefined,
           menu: menuItemsFor(p, ["glass", "flat"]),
+          vector: view === "vector" ? "glass" : undefined,
           hero:
-            view === "vector" ? (
-              <div style={cardTransitionStyle(p.id)}>
-                <FlatArtwork platform={p} />
-              </div>
-            ) : view === "glass" && b ? (
+            view === "glass" && b ? (
               <div style={cardTransitionStyle(p.id)}>
                 <GlassArtwork bundle={b} transitionKey={p.id} />
               </div>

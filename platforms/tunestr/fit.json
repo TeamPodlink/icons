@@ -165,20 +165,5 @@
         [1, "#000", 0]
       ]
     }
-  },
-  "filters": {
-    "tunestr-unmasked__b": {
-      "kind": "hardAlphaDrop",
-      "bounds": [-0.667, 0.629, 32, 32.038],
-      "offset": [-0.667, 0.667],
-      "opacity": 0.75,
-      "sigma": 2
-    },
-    "tunestr-unmasked__c": {
-      "kind": "hardAlphaHighlight",
-      "bounds": [5.387, 10.781, 21.512, 15.658],
-      "offset": [-0.015, 0.075],
-      "opacity": 0.5
-    }
   }
 }

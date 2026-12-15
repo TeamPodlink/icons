@@ -117,7 +117,7 @@ class Stack:
         self.scene, self.fit, self.derived, self.cache = inputs["scene"], inputs["fit"], inputs["derived"], cache
         self.layer = {n: next(i for i, it in enumerate(self.scene["items"]) if it["kind"] == "layer" and it["id"] == LID[n])
                       for n in LAYERS}
-        self.d = refract.layer_paths(self.scene)
+        self.geometry = refract.layer_geometry(self.scene)
 
     def svg(self, upto=3, stage="full", fit=None):
         """The icon up to layer `upto`; that layer drawn as its shadow only
@@ -138,7 +138,12 @@ class Stack:
         return render(self.svg(upto, stage, fit), self.cache)
 
     def silhouette(self, n):
-        return white_on_black(f'<path fill="#fff" fill-rule="evenodd" transform="scale(.03125)" d="{self.d[n]}"/>', self.cache)
+        if n == 3:
+            shape = f'<path fill-rule="evenodd" d="{self.geometry[n]}"/>'
+        else:
+            cx, cy, r = self.geometry[n]
+            shape = f'<circle cx="{cx}" cy="{cy}" r="{r}"/>'
+        return white_on_black(f'<g fill="#fff" transform="scale(.03125)">{shape}</g>', self.cache)
 
     def band(self, n, which):
         d = self.derived["rims"][LID[n]][which]["d"]
@@ -258,7 +263,7 @@ def refraction(st):
     in the outer disk's paint, the bowl in the plate's and the bent inner
     disk in its own. Each paint is the icon's own backdrop, sampled where
     the law looks, as a gradient (in 1024 units, like the group)."""
-    r = refract.Refraction(st.d[3], st.d[1], st.d[2])
+    r = refract.Refraction(st.geometry[3], st.geometry[1], st.geometry[2])
     group = next(i for i in st.scene["items"] if i["kind"] == "group" and i.get("id") == f"{ID}-refraction")
     x, y, w, h = group["shapes"][0]["rect"]
     x0, y0, x1, y1 = r.body.box

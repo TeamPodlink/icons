@@ -193,12 +193,10 @@ function serializeGradient(
       return `<stop${oAttr}${cAttr}${opAttr}/>`
     })
     .join('')
-  return (
-    `<linearGradient id="${escapeAttr(id)}"${vAttr}` +
-    ` x1="${fmtNum(grad.x1)}" y1="${fmtNum(grad.y1)}"` +
-    ` x2="${fmtNum(grad.x2)}" y2="${fmtNum(grad.y2)}"${uAttr}>` +
-    `${stops}</linearGradient>`
-  )
+  const coords = (['x1', 'y1', 'x2', 'y2'] as const)
+    .map((name) => grad[name] === undefined ? '' : attr(name, fmtNum(grad[name])))
+    .join('')
+  return `<linearGradient id="${escapeAttr(id)}"${vAttr}${coords}${uAttr}>${stops}</linearGradient>`
 }
 
 function serializeFadeDefs(idPrefix: string, fade: FadeFit): string {
@@ -519,20 +517,22 @@ export function compile(
     const fillAttrs = resolveVariantFillAttrs(shape.fill, bucket, baseId, context)
     const variantAttr =
       shape.variant && shape.variant !== 'both' ? attr('data-variant', shape.variant) : ''
-    let extra = attr('transform', formatTransform(shape.transform))
+    let transform = attr('transform', formatTransform(shape.transform))
     if (shape.flatTransform !== undefined) {
-      extra += attr('data-flat-transform', formatTransform(shape.flatTransform ?? undefined) ?? '')
+      transform += attr('data-flat-transform', formatTransform(shape.flatTransform ?? undefined) ?? '')
     }
+    let stroke = ''
     if (shape.stroke) {
       const p = resolvePaintSource(shape.stroke.paint, fit, `${context} (stroke)`)
       const r = resolveSinglePaint(p, bucket, `${baseId}-stroke`, 'both')
-      extra +=
+      stroke =
         attr('stroke', r.fill) +
         attr('stroke-opacity', r.opacity !== undefined ? fmtNum(r.opacity) : undefined) +
         attr('stroke-width', fmtNum(shape.stroke.width)) +
         attr('stroke-linecap', shape.stroke.lineCap) +
         attr('stroke-linejoin', shape.stroke.lineJoin)
     }
+    let extra = transform + stroke
     const geom = resolveOutline(glassGeometry(shape), derived, context)
     if ('circle' in geom) {
       return `<circle${fillAttrs}${circleAttrs(geom)}${extra}${variantAttr}/>`
@@ -551,15 +551,14 @@ export function compile(
       if (
         ('d' in shape && shape.cutouts?.length) ||
         shape.flatD !== undefined ||
-        shape.flatTransform !== undefined ||
-        shape.stroke
+        shape.flatTransform !== undefined
       ) {
-        throw new Error(`${context}: overlays cannot combine with cutouts, flatD, flatTransform or stroke`)
+        throw new Error(`${context}: overlays cannot combine with cutouts, flatD or flatTransform`)
       }
       const geomId = `${baseId}-geometry`
-      registerDef(bucket, geomId, `<path id="${escapeAttr(geomId)}"${ruleAttr}${attr('d', geom.d)}${extra}/>`)
+      registerDef(bucket, geomId, `<path id="${escapeAttr(geomId)}"${ruleAttr}${attr('d', geom.d)}${transform}/>`)
       const href = ` href="#${escapeAttr(geomId)}"`
-      const uses = shape.overlays.map((src, i) => {
+      const uses = shape.overlays.map((src, i, paints) => {
         const r = resolveSinglePaint(
           resolvePaintSource(src, fit, `${context} (overlay ${i + 1})`),
           bucket,
@@ -567,7 +566,9 @@ export function compile(
           'both',
         )
         const opacity = attr('fill-opacity', r.opacity !== undefined ? fmtNum(r.opacity) : undefined)
-        return `<use${href}${attr('fill', r.fill)}${opacity}${variantAttr}/>`
+        // Stroke the finished shape once. A stroke on the shared path would repeat on every fill.
+        const edge = i === paints.length - 1 ? stroke : ''
+        return `<use${href}${attr('fill', r.fill)}${opacity}${edge}${variantAttr}/>`
       })
       return `<use${href}${fillAttrs}${variantAttr}/>${uses.join('')}`
     }

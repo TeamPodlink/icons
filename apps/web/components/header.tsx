@@ -49,7 +49,7 @@ function MobileMenu() {
         aria-expanded={open}
         aria-controls="mobile-nav"
         onClick={() => setOpen((v) => !v)}
-        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-200 hover:text-black md:hidden dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white"
+        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-200 hover:text-black md:hidden dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white"
       >
         {open ? <X size={18} strokeWidth={1.8} /> : <Menu size={18} strokeWidth={1.8} />}
       </button>
@@ -69,10 +69,12 @@ export function Header({
   sidebarOpen = true,
   onToggleSidebar,
   onCenterSlot,
+  onDetailSlot,
 }: {
   sidebarOpen?: boolean;
   onToggleSidebar?: () => void;
   onCenterSlot?: (el: HTMLDivElement | null) => void;
+  onDetailSlot?: (el: HTMLDivElement | null) => void;
 }) {
   return (
     <header className="sticky top-0 z-50 w-full bg-neutral-100 px-2 py-3 md:px-4 md:py-4 dark:bg-neutral-950">
@@ -104,7 +106,8 @@ export function Header({
           ref={onCenterSlot}
           className="hidden h-7 w-full items-center justify-center lg:flex"
         />
-        <div className="flex h-5 items-center justify-end space-x-2.5">
+        <div className="flex h-5 shrink-0 items-center justify-end gap-x-2.5 max-sm:has-[>div:not(:empty)]:gap-x-1">
+          <div ref={onDetailSlot} className="empty:hidden" />
           <OutlineToggle />
           <ThemeToggle />
           <div className="h-5 w-px bg-neutral-300 dark:bg-neutral-800" />
