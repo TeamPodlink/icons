@@ -27,8 +27,8 @@ const __DEV__ = (globalThis as any).process?.env?.NODE_ENV !== 'production'
 
 /**
  * Icon artwork for a platform id or alias. `variant` defaults to `glass`;
- * `flat` returns the artwork without the Liquid Glass approximation effects
- * (identical to `glass` for icons that carry none).
+ * `flat` returns the artwork without Liquid Glass effects. Both variants
+ * share an entry when their serialized artwork is identical.
  */
 export function getIconData(
   platformId: string,

@@ -32,10 +32,11 @@ type GradientPaintFields = {
 
 export type LinearGradientPaint = GradientPaintFields & {
   kind: 'linear'
-  x1: number
-  y1: number
+  /** SVG defaults x1, y1 and y2 to zero. Keep x2 explicit since its default is 100%. */
+  x1?: number
+  y1?: number
   x2: number
-  y2: number
+  y2?: number
   stops: readonly GradientStop[]
 }
 

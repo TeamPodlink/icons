@@ -35,12 +35,13 @@ const ICONS_DIR = join(ROOT, 'static/icons')
 
 function generateIcon(
   source: string,
+  platform: string,
   name: string,
   shape: IconShape,
   variant: IconVariant,
 ): string {
   const prefix = `${name}_`
-  const { content, viewBox, rootFill } = serializeArtwork(source, prefix, variant)
+  const { content, viewBox, rootFill } = serializeArtwork(source, prefix, variant, platform)
   const fill = rootFill ? ` fill="${rootFill}"` : ''
   // The root 32×32 viewport already clips a square icon, and squares carry no rim.
   if (shape === 'square') {
@@ -60,18 +61,24 @@ function generateIcon(
     variant === 'glass' ? shapes[shape].specularRim?.(32, prefix, outlineId) : undefined
   const rim = rimMarkup ? `<g>${rimMarkup}</g>` : ''
   const maskPathId = rimMarkup ? ` id="${outlineId}"` : ''
-  // At 32×32 the viewBox transform is the identity and the mask clips to
-  // the same bounds. Keep a viewport for artwork with any other viewBox.
+  // The default mask region already extends past the whole viewport.
+  // Keep the original bounds in the glass downloads.
+  const maskBounds = variant === 'glass' ? ' width="32" height="32" x="0" y="0"' : ''
+  // The masked group can carry the source fill when it contains only the
+  // artwork. A glass rim must stay outside the source fill's scope.
+  const direct = variant === 'flat' && viewBox === '0 0 32 32'
   const artwork =
-    viewBox === '0 0 32 32'
-      ? `<g${fill}>${content}</g>`
-      : `<svg viewBox="${viewBox}" width="32" height="32"${fill}>${content}</svg>`
+    viewBox !== '0 0 32 32'
+      ? `<svg viewBox="${viewBox}" width="32" height="32"${fill}>${content}</svg>`
+      : direct
+        ? content
+        : `<g${fill}>${content}</g>`
 
   return minifySvg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-    <mask id="${prefix}m" width="32" height="32" x="0" y="0" maskUnits="userSpaceOnUse" style="mask-type:alpha">
+    <mask id="${prefix}m"${maskBounds} maskUnits="userSpaceOnUse" style="mask-type:alpha">
       <path${maskPathId} d="${shapes[shape].svgPath(32)}"/>
     </mask>
-    <g mask="url(#${prefix}m)">${artwork}${rim}</g>
+    <g mask="url(#${prefix}m)"${direct ? fill : ''}>${artwork}${rim}</g>
   </svg>`)
 }
 
@@ -112,7 +119,7 @@ function main() {
             .filter(Boolean)
             .join('-')
           const filename = `${stem}.svg`
-          writeFileSync(join(ICONS_DIR, filename), generateIcon(source, stem, shape, variant))
+          writeFileSync(join(ICONS_DIR, filename), generateIcon(source, name, stem, shape, variant))
           writtenIcons.add(filename)
         }
       }

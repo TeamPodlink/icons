@@ -25,7 +25,7 @@ visually faithful result below 5 RMSE.
 
 | Script | Platform | What it does |
 | --- | --- | --- |
-| `audit-strokes.py` | Python 3.9+ with fontTools, NumPy and SciPy | [Find possible strokes](#stroke-candidates-and-layered-borders-2026-12-11) in built flat or glass SVGs, including multiple outlines around one fill. Read-only. |
+| `audit-strokes.py` | Python 3.9+ with fontTools, NumPy and SciPy | [Find possible strokes](#stroke-candidates-and-layered-borders-2026-12-11) or [standalone circular paths](#2026-12-12--jiosaavn-and-circle-candidates) in built Flat or Glass SVGs. Read-only. |
 | `review-store-materials.mjs` | macOS + Icon Composer 27 | Stages 36 material combinations per platform against refreshed store artwork. Does not adopt candidates automatically. See [October material review](liquid-glass-review-2026-10.md). |
 | `validate.mjs` | any (CI) | Structural checks: meta.json schema (`name`, `categories`, `added`; active platforms need `url` + `flatSource`; the `deprecated` shape), bundle slugs/dirs, icon.json parses, layer assets exist, size caps, recipe presence, and each bundle's `renderHash` against its current content (a bundle edited since its last render fails) |
 | `build-data.mjs` | any | Emits `apps/web/lib/platforms.gen.json` — the merged dataset the site renders (debug categories are computed in the site lib from these fields) |
@@ -12009,6 +12009,362 @@ engines, then take the square root. Against the last merge, Sonnet went
 from 14.68 to 9.44, Podchaser from 9.77 to 3.80, iCatcher from 8.07 to
 7.52 and Listen Notes from 8.41 to 8.40. Antialiasing can still differ
 visibly, particularly on Sonnet at 16 px.
+
+## Solid backgrounds beneath gradients (2026-12-11)
+
+Checked all 720 exported SVGs for a gradient painted over a solid fill.
+Resolve groups, transforms and `<use>` references in paint order. Compare
+matching geometry and check canvas coverage with `isPointInFill` on a
+5 × 5 grid including the corners just inside the viewport. This catches
+different path spellings and oversized backgrounds. Review masks, filters,
+opacity and intervening paint before combining a pair. The scan found
+15 matching files before the changes and none afterward.
+
+- **iHeartRadio** uses the same radial gradient for the background and
+  flat signal strokes. Compositing black at 0.6281 opacity over `#C6002B`
+  gives the inner stop `#4A0010`. Move the four signal centerlines into
+  the 32-unit canvas so their stroke samples the same coordinates. The
+  Icon Composer bundle keeps its separate vignette.
+- **Instagram glass** combines the first linear gradient with `#ff00c3`
+  at each stop. The old second radial wash had a center at x = 51.2
+  and a maximum radius of 6.541. Its visible area lay entirely outside
+  the 32-unit canvas, so it was removed. Instagram flat is unchanged.
+- **Spreaker** had an opaque linear gradient covering the white base.
+  Map the gradient and the independent orange glow from the oversized
+  448-unit artwork to the visible square. Keep the glow separate.
+
+The 15 SVGs went from 89,805 to 84,951 bytes, removing 18 paint operations
+across all shapes. Per-file compression saved 878 bytes at gzip level 9
+and 722 bytes at Brotli quality 11. The other 705 files were byte-identical.
+
+Compared with the preceding exports over #888 at 512 px, maximum RGB
+RMSE was 1.00 in Chrome, 0.99 in Firefox and 1.68 in macOS WKWebView.
+Central RMSE against the Liquid Glass masters was 2.17 for iHeartRadio,
+4.36 for Instagram and 2.82 for Spreaker. Diagnostic renders covered
+16, 24, 32, 64, 128, 256 and 1024 px too. At 16 px the changed edge
+coverage on flat Spreaker measured 7.48 against the previous WebKit
+render. WebKit's difference from Chrome fell from 8.22 to 3.37 there.
+
+## Flat SVG layer and path review (2026-12-11)
+
+Reviewed 120 default flat drawings in Exploded and Outline views. Tested
+each of 625 paint operations by removing it alone. A low whole-icon error
+can hide a missing detail. For example, removing Sonnet's white backing
+scores 2.26 in Chrome at 512 px and 13.51 at 16 px. Keep it, along with
+Podbean's glow and the colors of Queue's individual wedges.
+
+The flat drawings now have 593 paint operations, 6,143 unique outline
+anchors (previously 6,183) and 475 gradient stops (previously 534).
+The largest individual reductions across all three shapes are Podcast
+Guru (8,605 bytes), Airshow (6,689) and Wherever.Audio (5,267).
+
+- Use flat-specific paints for selected small gradients in Airshow, Apple
+  Podcasts, Pandora and Podcast Parrot. Fit the solid color to the visible
+  pixels after compositing. The source retains the glass gradients.
+- Share Podcast Guru's flower outline across both black passes and the
+  shading. Move Wherever.Audio's halo onto the plate and share earcup
+  transforms. Omit Moon FM's white backings, PodLP's duplicate background
+  circle and Spreaker's inner star highlight from flat.
+- Combine reviewed adjacent paths with matching attributes. Tripod goes
+  from seven layers to two and SoundCarrot from 24 to 13. Preserve each
+  subpath's starting position. Equal paint alone does not establish that
+  merging is safe, especially for overlapping paths and even-odd fills.
+- Drop unused group IDs, neutral wrappers and redundant gradient attributes.
+  Carry inherited fill on the outer masked group. Rounded flat downloads
+  use the default mask region, retaining user-space coordinates. Omitting
+  explicit mask bounds saved 8,400 bytes with identical pixels at every
+  tested size. The square downloads still have no canvas mask.
+
+The build applies the reviewed path rewrites in
+`packages/icons/scripts/flat-profiles.ts` only when the normalized flat
+source matches its recorded SHA-256 prefix. Decimal precision is local to
+the artwork's coordinate system. The serializer keeps the shortest of
+the original path and the packed original, relative and absolute forms.
+It leaves mask and clip geometry alone. When a drawing changes, remove
+its profile or repeat the render comparison before updating the hash
+from `flatSourceHash(sourceVariant(source, 'flat'))`. The profile test
+flags stale entries. Keep Spotify's plain official artwork shared.
+
+Measured against the exports immediately before this pass. Compress
+each file separately with gzip level 9 or Brotli quality 11.
+
+| Output | Before | After | Saved |
+| --- | ---: | ---: | ---: |
+| Flat superellipse | 261,192 | 226,206 | 34,986 |
+| Flat iOS | 309,412 | 273,886 | 35,526 |
+| Flat square | 235,381 | 204,490 | 30,891 |
+| Flat total | 805,985 | 704,582 | 101,403 |
+| Flat gzip | 338,630 | 309,153 | 29,477 |
+| Flat Brotli | 299,373 | 274,534 | 24,839 |
+| Core ESM | 685,080 | 669,896 | 15,184 |
+| Core ESM gzip | 202,859 | 194,821 | 8,038 |
+| Core ESM Brotli | 136,451 | 148,380 | −11,929 |
+
+342 downloads shrank and 18 stayed byte-identical. No gzip file grew.
+The square NPR and iOS Reddit downloads grew by two and three bytes
+respectively under Brotli. Codegen compares serialized variants and
+shares repeated long path strings between them. More icons now need
+distinct flat entries, which increases Brotli size for the core bundle.
+All 360 glass downloads and all 120 glass library entries are unchanged.
+
+For every changed export, compare RGB over #888 at native resolution
+in Chrome, Firefox and macOS WKWebView. The extra sizes exposed 18
+drawings above 1 RMSE in the initial four-size selection. Retain more
+precision or skip the path rewrite for these. The final maximum across
+all three shapes and all three engines stays below 1 at each size.
+150 changed downloads matched all tested pixels.
+
+| Size (px) | 16 | 24 | 32 | 64 | 128 | 256 | 512 | 1024 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Maximum RGB RMSE | 0.959 | 0.813 | 0.869 | 0.831 | 0.891 | 0.950 | 0.979 | 0.994 |
+
+## 2026-12-11 — Exploded View follow-up
+
+Compared with the preceding flat pass, 18 of 720 SVGs shrank by 6,119 bytes
+(1,411 gzip at level 9). The other 702 were byte-identical. Tested the three
+download shapes over #888 in Chrome, Firefox and macOS WKWebView at 16, 24,
+32, 64, 128, 256, 512 and 1024 px.
+
+| Artwork | Styles | Bytes saved | Gzip saved | Maximum RGB RMSE |
+| --- | --- | ---: | ---: | ---: |
+| Queue | Both | 2,040 | 322 | 0 |
+| Moon FM | Glass | 1,164 | 429 | 0 |
+| Netflix | Both | 1,646 | 534 | 0.233 |
+| Podbean | Flat | 1,269 | 126 | 0.985 |
+
+Queue keeps all 34 wedges. Straight outer edges remain outside the clip.
+Moon FM omits the zero-opacity underlay highlight and retains the imported
+shade contour. Netflix reuses the stems with the rotated shadow gradient
+in stem coordinates. That second placement adds 17 standalone outline
+anchors per style. Central RMSE against the glass masters went from 1.140
+to 1.135 for Netflix and stayed at 3.587 for Moon FM and 3.426 for Queue.
+Podbean uses three glow passes at widths 7, 5.6 and 4.1. A single pass
+reached 2.351 RMSE. Sonnet and Podcast Guru keep their repeated paints
+because they change edge coverage.
+
+Exploded View counts 587 flat and 1,206 glass paints. In 8 flat and 36 glass
+stacks, the default view composites sibling paints that share a filter,
+mask or opacity. Split groups exposes the input paints with the original
+layer numbers and geometric clips. The outer silhouette still clips each
+plane separately. Reassembling planes can therefore differ at the outer
+edge. In the 512 px Chrome check, flat Queue went from 5.52 to 0.04 RMSE
+and glass Moon FM from 10.56 to 0.53. These are inspection diagnostics,
+separate from the download comparisons above.
+
+## Flat symbols and wordmarks (2026-12-12)
+
+Measured the default flat SVGs against the preceding exports. Across the
+three shapes the 12 files shrank from 36,489 to 19,684 bytes, or 13,644 to
+8,811 bytes with each file gzipped separately at level 9. The other 708
+downloads, including every glass export, were byte-identical.
+
+| Icon | Before (B) | After (B) | Peak RGB RMSE |
+| --- | ---: | ---: | ---: |
+| Fediverse | 1,512 | 877 | 4.255 |
+| Podcast Guru | 7,089 | 3,655 | 4.901 |
+| TuneIn | 2,349 | 803 | 1.791 |
+| RSS | 931 | 915 | 0.051 |
+
+- Fediverse draws the top asterisk once and places two translated copies
+  below it. Outline View still shows all 30 vertices at each placement.
+- Podcast Guru rotates one petal into eight positions. The last four
+  retain their individual 80% fills. Two black shapes back the flower.
+  The microphone keeps an offset silhouette, gradient face and black
+  outline with cutouts. Painting a light stroke over solid black changed
+  edge coverage too much at small sizes. Exploded View now has 15 paints,
+  down from 18.
+- TuneIn keeps the navy plate and one teal even-odd path. With the original
+  letter contours, splitting the teal frame, navy rectangle, TUNE and IN
+  into separate elements took 2,364 bytes. Reusing the N in that version
+  brought it to 2,238. The compact path uses straight letter corners, two
+  elliptical arcs for the U and a shared N in the scene source.
+- RSS has 34- and 35-unit bands in the 256-unit source. A circle and two
+  strokes took 959 bytes. Sharing a width of 34.5 took 924 bytes but
+  exceeded 6 RMSE. Starting the filled arcs at the left and moving the
+  scale onto the mark kept both widths.
+
+Compare RGB over #888 in Chrome, Firefox and macOS WKWebView at 16, 24,
+32, 64, 128, 256, 512 and 1024 px for all three shapes. For the default
+shape also check every integer size from 16 through 128 px and 144, 152,
+180, 192, 200, 384 and 768 px. Podcast Guru's peak occurred at 43 px in
+Chrome. All reviewed comparisons stayed below 5.
+
+## 2026-12-12 — Goodpods flat headphones
+
+Keep the iPhone drawing's uneven headband, earcups and six sound marks.
+The older badge adds a charcoal stroke that thickens the mark. Even without
+that stroke, the aligned badge reached 7.04 RGB RMSE at 16 px in Firefox.
+
+For flat, convert the original arcs to cubics, round both foreground paths
+on a 608 × 608 grid and scale them back together by 1/19. Straighten
+near-linear segments, combine collinear lines and drop the retraced segment
+that encloses no area. Glass keeps the original paths.
+
+The default SVG shrank from 6,341 to 3,046 bytes. Across all three shapes
+the total fell from 19,200 to 9,315 bytes (9,042 to 4,442 gzipped separately
+at level 9). The other 717 downloads were byte-identical. The core ESM
+bundle now stores separate flat artwork, adding 2,816 bytes (1,261 gzip).
+
+Compared with the previous flat downloads over #888 in Chrome, Firefox and
+macOS WKWebView at every integer size from 16 through 128 px, plus 144, 152,
+180, 192, 200, 256, 384, 512, 768 and 1024 px, the peak RGB RMSE across all
+three shapes was 4.358 in Firefox at 1024 px.
+
+## 2026-12-12 — Zvuk flat centerlines
+
+Fitting the two edges of each inner band gave widths of 37.77 and 37.83
+in the Android vector's 432-unit space. Both become 2.8 on the 32-unit
+canvas. Use one stroke with two circular arcs and extend the butt ends
+into the frame. Stroking the frame too changed small-size edge coverage
+in Chrome and Firefox beyond the 5 RMSE target. Keep it filled, with
+circular corners on the outer contour and four cubics on the inner one.
+Glass retains the original Android path and derived rim.
+
+Using the same 123 sizes, three shapes and three renderers as Goodpods,
+peak RGB RMSE against the previous flat exports was 4.913 at 19 px in
+Chrome. The default SVG shrank from 1,608 to 800 bytes. All three flat
+files together fell from 5,009 to 2,585 bytes (2,496 to 1,433 gzipped
+separately at level 9). The other 717 downloads were byte-identical.
+
+## 2026-12-12 — Airshow flat balloon
+
+The flat drawing in `platforms/airshow/scene.ts` follows the orthographic
+logo camera in `Airshow.blend` (SHA-256 prefix `2911d20686c2c529`). Project
+the mesh vertices into the camera's 314 × 423 frame, center it on a
+512-unit square, and scale its height to 404 units. The canopy curves
+follow the visible panel boundaries. The two rear yellow panels peek
+over the shoulders. Two elliptical arcs form the inner wall of the lip
+behind the basket opening. Paint the three stays above the basket and
+beneath the collar. The side stays meet the sockets at (211, 390) and
+(301, 390), and the rear stay ends at (256, 369) on the far rim.
+
+The ten balloon paths and the plate keep their original geometry and
+paint order. The 39 gradients in `fit.json` supply the base colors,
+translucent shading and edge lighting. Linear and elliptical radial
+gradients were fitted to the visible areas of the render with L-BFGS-B.
+The compiler reuses paths for the overlays and strokes only the final
+fill of each balloon path. Exploded View shows 29 paint layers. The
+build needs neither Blender nor the reference image.
+
+To reproduce the comparison, place the Blender logo render
+(`svg/reference.png`, SHA-256 prefix `09f48f368f2f5cad`) at (2.528, 2.528)
+with width and height 26.944 in the default icon's 32-unit viewBox.
+Keep the mask and vertical plate gradient from `#0c0715` to `#261444`.
+Render both SVGs at 1024 × 1024 with librsvg 2.63.4 and compute RMSE over
+all RGB channels on the 0–255 scale. The solid drawing scored 27.14,
+the earlier detailed SVG scored 5.59 and the fitted export scores 3.27.
+
+The flat downloads are 27,163 bytes for the default shape, 27,757 for
+square and 28,002 for iOS. The other 717 downloads, including every
+glass shape, stayed byte-identical.
+
+## 2026-12-12 — Shared Airshow balloon for Flat and Liquid Glass
+
+The selected fit from 275 trials uses 14 gradients with 61 stops and
+13 paint layers, including the plate. It preserves the ten balloon paths
+above. Only the sides and gold panels need a second fill. The square
+exports are identical after normalizing IDs. Rounded Glass exports add
+the standard canvas rim. The package stores the artwork once.
+
+| SVG | Default | iOS | Square | Default gzip level 9 |
+| --- | ---: | ---: | ---: | ---: |
+| Flat | 6,832 B | 7,351 B | 6,866 B | 1,633 B |
+| Liquid Glass | 7,988 B | 8,555 B | 6,696 B | 1,821 B |
+
+Both default exports score 4.893 RGB RMSE against the 1024 px Blender
+reference above, with the same rim applied to the Glass reference.
+The Flat export scores 4.958 in Chrome, 4.945 in Firefox and 4.995 in
+WebKit. The other 714 SVG downloads stayed byte-identical.
+
+`pipeline/airshow-flat/balloon.ts` generates the Icon Composer layer
+from the same scene, leaving its two native backgrounds intact.
+The 512 px recipe scores 1.79 against the native render, down from 1.98.
+In the separate central-crop audit, Flat and the native light render
+score 2.72 against each other (previously 2.00). Both moved closer to
+the App Store raster, from 6.57 to 5.79 for Flat and 6.82 to 6.46 for
+the native render.
+
+## 2026-12-12 — JioSaavn and circle candidates
+
+The JioSaavn Flat scene uses a circle at (16, 16) with radius 16 in
+the existing transform. Its radius on the canvas is 10.28125, matching
+the two halo circles. The petals, filters and Liquid Glass artwork stayed
+unchanged. Each Flat export saves 60 bytes, or 107 bytes in total when
+gzipped separately at level 9. The default is 2,286 bytes. Peak RGB RMSE
+was 4.009 at 29 px in Chrome. All 717 other exports were byte-identical.
+
+```sh
+pnpm --filter @podlink/icons build:static
+python3 pipeline/audit-strokes.py --circles --variant both
+python3 pipeline/audit-strokes.py --circles --only gpodder --json
+```
+
+The read-only circle scan checks one square export per style. It fits the
+center of the local bounding box and the mean of its two radii. The default
+`--max-deviation` allows up to 2% of that radius. It skips compound paths,
+open or dashed strokes and repeated laps. A match still needs a render check.
+
+After the JioSaavn change the scan found 27 paths in 240 SVGs. A separate
+check of the source before Flat path joining found two more discs in
+LiSTNR and Global Player. A check for equal ellipse radii found four in
+Wherever.Audio Glass. The following are trials only. Savings are raw bytes
+across all three shapes per style. Peak RGB RMSE compares each trial with
+its preceding SVG on #888 in Chrome, Firefox and WebKit at every size from
+16 through 128 px plus 144, 152, 180, 192, 200, 256, 384, 512, 768 and 1024 px.
+
+| Platform | Flat bytes saved | Glass bytes saved | Peak RMSE |
+| --- | ---: | ---: | ---: |
+| gPodder | 849 | 849 | 2.64 |
+| LiSTNR | 375 | 486 | 3.76 |
+| Xiaoyuzhou | 402 | 450 | 4.05 |
+| Apple Podcasts | 336 | 456 | 2.32 |
+| Global Player | 159 | 537 | 2.31 |
+| Overcast | 216 | 303 | 1.65 |
+| JioSaavn | Already applied | 180 | 4.46 |
+| Podimo | 78 | 78 | 2.41 |
+| Wherever.Audio | — | 144 | 0.31 |
+
+Those trials save 5,898 bytes (2,181 gzipped separately). Spotify's disc
+deviates from a circle by only 0.03% of its radius but replacing it in
+either style reached 7.22 RMSE at 19 px in Chrome, above the limit of 5.
+
+## 2026-12-12 — Adopted circles and Spotify edge rendering
+
+Applied the nine passing candidates above. The 21 Flat exports save
+2,469 bytes and the 27 Liquid Glass exports save 4,182 bytes, in addition
+to the earlier JioSaavn Flat change. These 48 files save 2,564 bytes when
+compressed separately with Node zlib at gzip level 9. The other 672 files
+were byte-identical. The highest RMSE across the same sizes, engines and
+shapes was 4.464 for JioSaavn Glass at 19 px in Chrome.
+
+Regenerating the specular rims from the new geometry changed the final
+size of several Glass exports. Apple’s refraction calculation now reads
+the native circles directly. Their centers and radii match the previous
+calculation exactly, and both inputs produced identical raw refraction
+paths. Retain the compact versions in `derived.json`. Xiaoyuzhou’s globe
+now matches the existing refraction clip at (16, 16) with radius 9.08.
+Its rear orbit, clip and imported refraction contours stayed unchanged.
+
+The separate native comparison uses the central crop of a 256 px image.
+All nine stayed below 5 against the local native masters. The largest
+increase was gPodder, from 1.30 to 1.75. The dev snapshot now includes
+the current results for these nine. Several previous Store scores differed
+from a fresh run on the original exports. Comparing old and new SVGs
+against the same local Store images gave a maximum increase of 0.03.
+
+Spotify stayed unchanged. At 19 px the four-cubic disc deviates from the
+fitted circle by at most 0.0024 px radially. The first point lies 2.28°
+clockwise from the top. In Chrome, replacing it with a standard four-cubic
+approximation starting at that same angle scored 0.23. Starting at the
+top scored 5.41. A native circle scored 7.22 with or without the black
+waves. All differences were within 0.75 px of the disc boundary. Rendering
+at 2432 px and averaging each 128 × 128 block into one pixel reduced the
+circle score to 0.085. Direct small-size rasterization dominates this error.
+
+A separate trial used integer coordinates and smooth cubic commands to
+keep the four segments in their original orientation. It saved 133 bytes
+per export and peaked at 3.321 across the six exports, three engines and
+123 sizes. Only the trial uses this path.
 
 ## 2026-12-13 — Spotify disc
 

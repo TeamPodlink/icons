@@ -3,12 +3,12 @@ import { fitPaint, type Scene } from '../../pipeline/scene/types.ts'
 const MARK =
   'M24.783 21.755A3.688 3.688 0 0 1 21.25 26.5H16A10.5 10.5 0 1 1 25.684 20.059A5.219 5.219 0 0 0 21.25 17.594H18.688A3.125 3.125 0 1 0 16 19.125H21.25A3.688 3.688 0 0 1 24.783 21.755Z'
 const DARK_SEAM =
-  'M16 16V18.359H21.25A4.453 4.453 0 0 1 25.703 22.812V26.092A14.0 14.0 0 0 1 24.886 26.818Z'
+  'M16 16V18.359H21.25A4.453 4.453 0 0 1 25.703 22.812V26.092L24.886 26.818Z'
 const LIGHT_SEAM =
-  'M16 16L29.787 18.431A14.0 14.0 0 0 1 25.703 26.092V22.812A4.453 4.453 0 0 0 21.25 18.359H16Z'
+  'M16 16 29.787 18.431 25.703 26.092V22.812A4.453 4.453 0 0 0 21.25 18.359H16Z'
 
-// The overlapping wedges extend beyond the mark and are clipped to it.
-const SWEEP_ARCS = [
+// The outer edges of these overlapping wedges stay outside the mark’s clip.
+const SWEEP_WEDGES = [
   [24.999, 26.725, 22.873, 28.197],
   [23, 28.124, 20.65, 29.205],
   [20.788, 29.156, 18.287, 29.812],
@@ -58,8 +58,8 @@ export default {
       clip: { id: 'mark', shape: { d: MARK } },
       shapes: [
         { d: DARK_SEAM, fill: fitPaint('seamDark') },
-        ...SWEEP_ARCS.map(([x1, y1, x2, y2], i) => ({
-          d: `M16 16L${x1} ${y1}A14 14 0 0 1 ${x2} ${y2}Z`,
+        ...SWEEP_WEDGES.map(([x1, y1, x2, y2], i) => ({
+          d: `M16 16 ${x1} ${y1} ${x2} ${y2}Z`,
           fill: fitPaint(`sweep${i}`),
         })),
         { d: LIGHT_SEAM, fill: fitPaint('seamLight') },

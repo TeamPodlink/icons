@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { EyeDashed } from "lucide-react";
+import { EyeDashed, Layers2, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useOutlineMode } from "@/lib/outline-mode";
 
@@ -21,20 +21,38 @@ export function OutlineToggle() {
   }, [toggle]);
 
   return (
+    <ViewToggle label="Outline mode" shortcut="Ctrl+Y" icon={EyeDashed} active={outline} onToggle={toggle} />
+  );
+}
+
+type ToggleProps = { active: boolean; onToggle: () => void };
+
+export function ExplodedToggle(props: ToggleProps) {
+  return <ViewToggle label="Exploded view" icon={Layers2} {...props} />;
+}
+
+function ViewToggle({
+  label,
+  shortcut,
+  icon: Icon,
+  active,
+  onToggle,
+}: ToggleProps & { label: string; shortcut?: string; icon: LucideIcon }) {
+  return (
     <button
       type="button"
-      aria-label="Toggle outline mode"
-      aria-pressed={outline}
-      title="Outline mode (Ctrl+Y)"
-      onClick={toggle}
+      aria-label={`Toggle ${label.toLowerCase()}`}
+      aria-pressed={active}
+      title={shortcut ? `${label} (${shortcut})` : label}
+      onClick={onToggle}
       className={cn(
         "relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors",
-        outline
+        active
           ? "bg-neutral-200 text-black dark:bg-neutral-800 dark:text-white"
           : "text-neutral-600 hover:bg-neutral-200 hover:text-black dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white"
       )}
     >
-      <EyeDashed size={18} strokeWidth={1.8} />
+      <Icon size={18} strokeWidth={1.8} />
     </button>
   );
 }

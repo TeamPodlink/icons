@@ -1,22 +1,17 @@
 import { fitPaint, type Scene } from '../../pipeline/scene/types.ts'
 
-// Both layers are the bundle's own vectors (Spreaker.icon/Assets), measured
-// 2026-09-19 against the iOS icon (Spreaker 7.59.1); see pipeline/README.md,
-// "spreaker: the iOS icon measured into the Android layers".
-const RECT = 'M0,0h448v448h-448z'
+// The opaque ramp covers the canvas. Map it and the orange glow from the
+// bundle's oversized 448-unit background into the visible square.
 
 export default {
   id: 'spreaker',
   note: 'The plate ramp and orange glow stay a non-glass layer under the glass star (a radial glow cannot be an Icon Composer fill). The bundle darkens the star ramp\'s lower half so 0.3 translucency keeps it orange; the flat keeps the measured ramp.',
-  plate: '#fff',
+  plate: fitPaint('plate-ramp'),
   items: [
     {
-      kind: 'group',
-      transform: [{ scale: 0.03125 }, { scale: 16.616633 }, { translate: [-23.75, -23.1875], scale: 0.24107143 }],
-      shapes: [
-        { d: RECT, fill: fitPaint('plate-ramp') },
-        { d: RECT, fill: fitPaint('plate-glow') },
-      ],
+      kind: 'layer',
+      id: 'glow',
+      shapes: [{ d: 'M0 0h32v32H0z', fill: fitPaint('plate-glow') }],
     },
     {
       kind: 'layer',
@@ -38,6 +33,7 @@ export default {
         {
           d: 'M216.23,10.86L232.21,143.82L232.51,146.29L234.8,147.25L359.37,199.43L232.11,251.68L229.58,252.72L229.47,255.45L223.57,397.09L127.32,289.02L125.48,286.96L122.85,287.79L15.23,321.82L127.25,202.39L130.19,199.24L127.02,196.33L14.64,93.04L131.53,114L134.04,114.45L135.63,112.45L216.23,10.86Z',
           fill: 'none',
+          variant: 'glass',
           stroke: { paint: fitPaint('star-glow'), width: 8.53333 },
         },
       ],

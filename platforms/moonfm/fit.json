@@ -58,11 +58,7 @@
           ],
           "opacity": 0.52
         },
-        "light": {
-          "kind": "solid",
-          "color": "#fff",
-          "opacity": 0
-        }
+        "light": null
       }
     },
     "mark": {

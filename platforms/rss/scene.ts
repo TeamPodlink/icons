@@ -3,6 +3,7 @@ import type { Scene } from '../../pipeline/scene/types.ts'
 // The RSS feed mark in its 256-unit drawing space (scaled by 1/8): dot, inner arc, outer arc.
 const INNER_ARC = "M160 213h-34a82 82 0 0 0 -82 -82v-34a116 116 0 0 1 116 116z"
 const OUTER_ARC = "M184 213A140 140 0 0 0 44 73 V 38a175 175 0 0 1 175 175z"
+const DOT = 'M44 189a24 24 0 1 1 48 0 24 24 0 1 1-48 0'
 
 export default {
   id: 'rss',
@@ -22,9 +23,21 @@ export default {
       id: 'mark',
       transform: { scale: 0.125 },
       shapes: [
-        { d: 'M44 189a24 24 0 1 1 48 0 24 24 0 1 1-48 0Z' + INNER_ARC + OUTER_ARC, fill: '#fff' },
+        { d: DOT + 'Z' + INNER_ARC + OUTER_ARC, fill: '#fff', variant: 'glass' },
       ],
       effects: { shadow: true, fade: true, rim: true },
+    },
+    {
+      kind: 'group',
+      variant: 'flat',
+      // The bands are 34 and 35 units wide. Starting at the left edge keeps
+      // both radii exact and costs less than two independent stroke widths.
+      shapes: [{
+        d: DOT + 'M44 97v34a82 82 0 0 1 82 82h34A116 116 0 0 0 44 97' +
+          'M44 38v35a140 140 0 0 1 140 140h35A175 175 0 0 0 44 38',
+        transform: { scale: 0.125 },
+        fill: '#fff',
+      }],
     },
   ],
 } satisfies Scene

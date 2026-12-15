@@ -24,6 +24,29 @@ def circle(r, x=0):
 
 
 class StrokeAuditTests(unittest.TestCase):
+    def test_circle_scan_is_opt_in_and_preserves_local_bounds(self):
+        disc = "M0 16c0 8.8 7.2 16 16 16s16-7.2 16-16S24.8 0 16 0 0 7.2 0 16Z"
+        svg = f'<svg><g transform="scale(.64)"><path d="{disc}"/></g></svg>'
+        self.assertEqual(list(audit(svg)), [])
+        (fit,) = audit(svg, circles=True)
+        self.assertEqual((fit["kind"], fit["center"], fit["radius"]), ("circle", [16, 16], 16))
+        self.assertLess(fit["deviation"], 0.02)
+        self.assertEqual(list(audit(svg, circles=True, tolerance=0.001)), [])
+
+    def test_circle_scan_skips_holes_incomplete_arcs_and_repeated_laps(self):
+        lap = "A10 10 0 1 0 -10 0A10 10 0 1 0 10 0"
+        for d in [circle(10) + circle(8), "M10 0A10 10 0 0 1 -10 0Z",
+                  "M10 0" + lap * 2 + "Z", "M1 1H-1V-1H1Z", "M0 0Z"]:
+            with self.subTest(d=d):
+                self.assertEqual(list(audit(f'<svg><path d="{d}"/></svg>', circles=True)), [])
+
+    def test_circle_scan_includes_solid_closed_strokes(self):
+        svg = f'<svg fill="none" stroke="red"><path d="{circle(5)}"/></svg>'
+        (fit,) = audit(svg, circles=True)
+        self.assertAlmostEqual(fit["radius"], 5, places=3)
+        for other in [svg.replace("Z", ""), svg.replace("<svg ", '<svg stroke-dasharray="1 1" ')]:
+            self.assertEqual(list(audit(other, circles=True)), [])
+
     def test_instagram_keeps_flash_separate(self):
         frame, lens = glyph("instagram/Instagram.icon/Assets/Glyph.svg")
         self.assertEqual((frame["kind"], frame["contours"]), ("closed", [0, 1]))

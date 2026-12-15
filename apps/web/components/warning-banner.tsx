@@ -18,23 +18,22 @@ export function WarningBanner() {
   };
 
   return (
-    <div className="flex w-full flex-col items-center justify-between space-y-2 border-b border-neutral-200 bg-white px-4 py-4 text-sm md:flex-row md:space-x-2 md:space-y-0 md:py-2 dark:border-neutral-800 dark:bg-neutral-900">
-      <div className="flex flex-col items-center gap-2 md:flex-row">
+    <div className="flex flex-col items-end justify-between gap-2 border-b border-neutral-200 bg-white p-3 @xs:flex-row @xs:items-center @xs:py-2 @sm:text-sm @md:gap-3 @md:px-4 dark:border-neutral-800 dark:bg-neutral-900">
+      <div className="flex min-w-0 items-start gap-2 @xs:items-center">
         <TriangleAlert
           size={18}
           strokeWidth={2}
-          className="shrink-0 animate-pulse text-yellow-600 dark:text-yellow-500"
+          className="mt-0.5 shrink-0 animate-pulse text-yellow-600 @xs:mt-0 dark:text-yellow-500"
         />
-        <p>
-          Each icon includes a link to its respective product. Permission must
-          be obtained before using a logo. For removal requests,{" "}
+        <p className="text-balance">
+          Each icon links to its product. Get permission before using a logo.{" "}
           <a
             href="https://github.com/TeamPodlink/icons/issues/new"
             target="_blank"
             rel="noreferrer"
             className="underline decoration-neutral-500 underline-offset-4"
           >
-            please open an issue on GitHub
+            Request removal on GitHub
           </a>
           .
         </p>
@@ -42,7 +41,7 @@ export function WarningBanner() {
       <button
         type="button"
         onClick={accept}
-        className="flex shrink-0 cursor-pointer items-center space-x-1.5 rounded-md bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-neutral-700 dark:bg-white dark:text-black dark:hover:bg-neutral-300"
+        className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-neutral-700 @sm:text-xs pointer-coarse:min-h-12 dark:bg-white dark:text-black dark:hover:bg-neutral-300"
       >
         <Check size={14} strokeWidth={2} />
         <span>Accept</span>

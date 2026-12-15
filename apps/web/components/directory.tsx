@@ -115,7 +115,7 @@ function SortMenu({ sort, sorts, onChange }: { sort: Sort; sorts: readonly Sort[
         className="flex cursor-pointer items-center space-x-1.5 rounded-md px-2 py-1.5 text-sm text-neutral-600 hover:bg-neutral-200 hover:text-black dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white"
       >
         <Icon size={16} strokeWidth={1.8} />
-        <span>{label}</span>
+        <span className="whitespace-nowrap">{label}</span>
       </button>
       {open && (
         <div
@@ -263,15 +263,15 @@ export function Directory({
   return (
     <>
       {inHeader ? createPortal(searchField(true), headerSlot) : searchField(false)}
-      <PageCard withSearch>
+      <PageCard withSearch viewportClassName="@container">
         <div
           ref={toolbarRef}
-          className="sticky top-0 z-40 grid min-h-12 grid-cols-[1fr_auto] items-center gap-y-2 border-b border-neutral-200 bg-white/80 px-4 py-1.5 backdrop-blur-sm sm:grid-cols-[1fr_auto_1fr] dark:border-neutral-800 dark:bg-neutral-900/40"
+          className="sticky top-0 z-40 grid min-h-12 grid-cols-[1fr_auto] items-center gap-2 border-b border-neutral-200 bg-white/80 px-4 py-1.5 backdrop-blur-sm @md:grid-cols-[1fr_auto_1fr] dark:border-neutral-800 dark:bg-neutral-900/40"
         >
           <p className="font-mono text-sm text-neutral-600 dark:text-neutral-400">
             {`${shown.length} ${shown.length === 1 ? "result" : "results"}`}
           </p>
-          <div className="order-3 col-span-2 flex items-center justify-center gap-2 sm:order-none sm:col-span-1">
+          <div className="order-3 col-span-2 flex items-center justify-center gap-2 @md:order-none @md:col-span-1">
             {toolbar ?? <VariantToggle value={variant} onChange={setVariant} />}
           </div>
           <div className="flex items-center justify-end">
@@ -279,7 +279,7 @@ export function Directory({
           </div>
         </div>
         <WarningBanner />
-        <div className="container mx-auto my-6 px-6 lg:px-4">
+        <div className="p-3 @lg:p-4">
           {shown.length === 0 ? (
             <div className="flex flex-col items-center justify-center space-y-2 py-24 text-center">
               <p className="text-lg font-medium">Icon not found</p>
@@ -288,7 +288,7 @@ export function Directory({
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,8.25rem),1fr))] gap-3 @lg:grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] @2xl:gap-4">
               {shown.map((card) => (
                 <IconCard key={card.key} card={card} linkBase={linkBase} comparison={comparison}
                   gridOrder={gridOrder} score={score(card)} variant={variant} />

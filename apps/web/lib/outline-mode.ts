@@ -143,10 +143,7 @@ function parsePositiveSvgLength(raw: string | null): string | null {
   return raw.trim();
 }
 
-function effectiveStrokeInfo(
-  el: Element,
-  fallback?: Element
-): {
+function effectiveStrokeInfo(el: Element): {
   width: string;
   linecap: string | null;
   linejoin: string | null;
@@ -155,7 +152,7 @@ function effectiveStrokeInfo(
   if (el.closest("defs, mask, clipPath, [data-outline-masks], [data-outline-clips]")) {
     return null;
   }
-  const getAttr = (name: string) => inheritedAttr(el, name) ?? (fallback ? inheritedAttr(fallback, name) : null);
+  const getAttr = (name: string) => inheritedAttr(el, name);
   const stroke = getAttr("stroke")?.trim().toLowerCase();
   if (!stroke || stroke === "none" || stroke === "transparent") return null;
 
@@ -167,19 +164,12 @@ function effectiveStrokeInfo(
       if (Number.isFinite(n)) opacity *= n;
     }
   }
-  if (fallback) {
-    const fop = fallback.getAttribute("opacity");
-    if (fop !== null) {
-      const n = Number(fop);
-      if (Number.isFinite(n)) opacity *= n;
-    }
-  }
   const strokeOp = getAttr("stroke-opacity");
   if (strokeOp !== null) {
     const n = Number(strokeOp);
     if (Number.isFinite(n)) opacity *= n;
   }
-  if (opacity < 0.1) return null;
+  if (opacity <= 0) return null;
 
   const rawWidth = getAttr("stroke-width") ?? "1";
   const width = parsePositiveSvgLength(rawWidth);
@@ -320,49 +310,9 @@ export function toOutlineSvgTemplate(rawSvg: string): string {
     }
   }
 
-  // 5b. Preserve stroked paths (Figma Outline Mode style): insert a translucent
-  //     ghost clone behind each visibly stroked shape or <use> instance using its
-  //     original stroke-width/cap/join, while the original becomes the 1px centerline.
-  const defsById = new Map<string, Element>();
-  for (const el of Array.from(svg.querySelectorAll("[id]"))) {
-    const id = el.getAttribute("id");
-    if (id) defsById.set(id, el);
-  }
+  styleOutlineGeometry(svg);
 
-  for (const el of Array.from(svg.querySelectorAll("*"))) {
-    if (!el.parentElement) continue;
-    if (SHAPE_TAGS.has(el.localName)) {
-      const info = effectiveStrokeInfo(el);
-      if (!info) continue;
-      const ghost = el.cloneNode(false) as Element;
-      styleGhostStroke(ghost, info);
-      el.parentElement.insertBefore(ghost, el);
-    } else if (el.localName === "use") {
-      const href = getHref(el);
-      const target = href?.startsWith("#") ? defsById.get(href.slice(1)) : undefined;
-      if (!target || !SHAPE_TAGS.has(target.localName)) continue;
-      const info = effectiveStrokeInfo(el, target);
-      if (!info) continue;
-      const ghost = target.cloneNode(false) as Element;
-      styleGhostStroke(ghost, info);
-      const useTf = el.getAttribute("transform");
-      const ux = Number(el.getAttribute("x") ?? "0");
-      const uy = Number(el.getAttribute("y") ?? "0");
-      const targetTf = target.getAttribute("transform");
-      const parts = [
-        useTf,
-        Number.isFinite(ux) && Number.isFinite(uy) && (ux !== 0 || uy !== 0)
-          ? `translate(${ux} ${uy})`
-          : null,
-        targetTf,
-      ].filter(Boolean);
-      if (parts.length > 0) ghost.setAttribute("transform", parts.join(" "));
-      else ghost.removeAttribute("transform");
-      el.parentElement.insertBefore(ghost, el);
-    }
-  }
-
-  // 6. Normalize every element to wireframe styling and scope remaining IDs.
+  // 6. Scope remaining IDs for use by multiple inline instances.
   const idMap = new Map<string, string>();
   for (const el of Array.from(svg.querySelectorAll("[id]"))) {
     const oldId = el.getAttribute("id");
@@ -373,9 +323,6 @@ export function toOutlineSvgTemplate(rawSvg: string): string {
   }
 
   for (const el of Array.from(svg.querySelectorAll("*"))) {
-    if (el.hasAttribute("data-outline-stroke")) continue;
-    for (const attr of STRIP_ATTRS) el.removeAttribute(attr);
-
     for (const hrefAttr of ["href", "xlink:href"]) {
       const val = el.getAttribute(hrefAttr);
       if (val?.startsWith("#")) {
@@ -383,6 +330,65 @@ export function toOutlineSvgTemplate(rawSvg: string): string {
         if (mapped) el.setAttribute(hrefAttr, `#${mapped}`);
       }
     }
+  }
+
+  svg.setAttribute("width", "100%");
+  svg.setAttribute("height", "100%");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("aria-hidden", "true");
+
+  return new XMLSerializer().serializeToString(svg);
+}
+
+/** Apply wireframe styling without changing the layer order or IDs. */
+export function styleOutlineGeometry(svg: Element) {
+  // A <use> can stroke an entire group at a different width per instance.
+  // Expand only stroked geometry, before the hairline pass overrides widths
+  // in the shared definitions. The instance wrapper preserves inheritance.
+  const defsById = new Map<string, Element>();
+  for (const el of Array.from(svg.querySelectorAll("[id]"))) {
+    const id = el.getAttribute("id");
+    if (id) defsById.set(id, el);
+  }
+  for (const use of Array.from(svg.querySelectorAll("use"))) {
+    if (use.closest("defs, mask, clipPath")) continue;
+    const href = getHref(use);
+    const target = href?.startsWith("#") ? defsById.get(href.slice(1)) : undefined;
+    if (!target || (!inheritedAttr(use, "stroke") && !target.hasAttribute("stroke"))) continue;
+    if (target.localName === "g") {
+      // Leave references to composite resources (e.g. the canvas rim) intact.
+      if (target.querySelector("use, defs, mask, clipPath")) continue;
+    } else if (!SHAPE_TAGS.has(target.localName)) continue;
+
+    const instance = svg.ownerDocument.createElementNS(svg.namespaceURI, "g");
+    for (const { name, value } of Array.from(use.attributes)) {
+      if (!["href", "xlink:href", "x", "y"].includes(name)) instance.setAttribute(name, value);
+    }
+    const x = Number(use.getAttribute("x") ?? 0);
+    const y = Number(use.getAttribute("y") ?? 0);
+    if (Number.isFinite(x) && Number.isFinite(y) && (x || y)) {
+      const transform = use.getAttribute("transform") ?? "";
+      instance.setAttribute("transform", `${transform} translate(${x} ${y})`.trim());
+    }
+    const geometry = target.cloneNode(true) as Element;
+    geometry.removeAttribute("id");
+    for (const child of Array.from(geometry.querySelectorAll("[id]"))) child.removeAttribute("id");
+    instance.appendChild(geometry);
+    use.replaceWith(instance);
+  }
+
+  for (const el of Array.from(svg.querySelectorAll("*"))) {
+    if (!el.parentElement || !SHAPE_TAGS.has(el.localName)) continue;
+    const info = effectiveStrokeInfo(el);
+    if (!info) continue;
+    const ghost = el.cloneNode(false) as Element;
+    styleGhostStroke(ghost, info);
+    el.parentElement.insertBefore(ghost, el);
+  }
+
+  for (const el of Array.from(svg.querySelectorAll("*"))) {
+    if (el.hasAttribute("data-outline-stroke")) continue;
+    for (const attr of STRIP_ATTRS) el.removeAttribute(attr);
 
     if (SHAPE_TAGS.has(el.localName)) {
       el.setAttribute("fill", "none");
@@ -396,35 +402,39 @@ export function toOutlineSvgTemplate(rawSvg: string): string {
       el.removeAttribute("stroke");
     }
   }
-
-  svg.setAttribute("width", "100%");
-  svg.setAttribute("height", "100%");
-  svg.setAttribute("fill", "none");
-  svg.setAttribute("aria-hidden", "true");
-
-  return new XMLSerializer().serializeToString(svg);
 }
 
-const cache = new Map<string, Promise<string>>();
+// Both inspection views use the exact SVG offered by Copy and Download.
+const sources = new Map<string, Promise<string>>();
+const outlines = new WeakMap<Promise<string>, Promise<string>>();
 
-export function fetchOutlineSvgTemplate(src: string): Promise<string> {
+export function fetchArtworkSvg(src: string): Promise<string> {
   const rev = assetRevisions[src];
   const url = rev ? `${src}?v=${rev}` : src;
-  let pending = cache.get(url);
+  let pending = sources.get(url);
   if (!pending) {
     pending = fetch(url)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.text();
       })
-      .then((text) => toOutlineSvgTemplate(text))
       .catch((err) => {
-        cache.delete(url);
+        sources.delete(url);
         throw err;
       });
-    cache.set(url, pending);
+    sources.set(url, pending);
   }
   return pending;
+}
+
+export function fetchOutlineSvgTemplate(src: string): Promise<string> {
+  const source = fetchArtworkSvg(src);
+  let template = outlines.get(source);
+  if (!template) {
+    template = source.then(toOutlineSvgTemplate);
+    outlines.set(source, template);
+  }
+  return template;
 }
 
 export function instantiateOutlineSvg(template: string, instancePrefix: string): string {
@@ -701,9 +711,10 @@ export interface OutlineAnchorData {
  * Extract all unique on-curve anchor vertices from an Outline Mode SVG template
  * in root viewBox coordinates, resolving nested transforms and `<use>` clones.
  */
-export function extractOutlineAnchors(templateSvg: string): OutlineAnchorData {
-  const doc = new DOMParser().parseFromString(templateSvg, "image/svg+xml");
-  const svg = doc.documentElement;
+export function extractOutlineAnchors(templateSvg: string | Element, layer?: Element): OutlineAnchorData {
+  const svg = typeof templateSvg === "string"
+    ? new DOMParser().parseFromString(templateSvg, "image/svg+xml").documentElement
+    : templateSvg;
   if (!svg || svg.localName !== "svg") {
     return { viewBox: [0, 0, 32, 32], points: [] };
   }
@@ -761,7 +772,7 @@ export function extractOutlineAnchors(templateSvg: string): OutlineAnchorData {
     }
   };
 
-  for (const child of Array.from(svg.children)) {
+  for (const child of Array.from((layer ?? svg).children)) {
     visit(child, IDENTITY, new Set());
   }
 

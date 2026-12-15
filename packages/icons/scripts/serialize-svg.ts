@@ -8,6 +8,7 @@ import {
 } from '../src/core/svg.js'
 import type { IconVariant } from '../src/core/types.js'
 import { sourceVariant } from './variants.js'
+import { compactFlatArtwork } from './flat-svg.js'
 
 const COORDINATES = new Set([
   'x',
@@ -744,10 +745,15 @@ function stripInvisiblePaths(svg: string): string {
   return out
 }
 
-export function serializeArtwork(source: string, idPrefix: string, variant: IconVariant) {
+export function serializeArtwork(
+  source: string,
+  idPrefix: string,
+  variant: IconVariant,
+  platform?: string,
+) {
   const svg = sourceVariant(source, variant)
   const viewBox = extractViewBox(svg)
-  // Keep full precision for flat artwork and its shared glass fallback.
+  // Only dedicated glass artwork gets the general glass rounding pass.
   const round =
     variant === 'glass' && viewBox === '0 0 32 32' && svg !== sourceVariant(source, 'flat')
   let compact = compactArtworkMarkup(svg, round)
@@ -757,6 +763,9 @@ export function serializeArtwork(source: string, idPrefix: string, variant: Icon
   compact = convertWhiteLuminanceMasks(compact)
   compact = deduplicateSvgResources(compact)
   compact = flattenSubtleGradients(compact)
+  if (variant === 'flat' && platform) {
+    compact = compactFlatArtwork(compact, svg, platform, (d) => compactPathData(d, undefined))
+  }
   compact = compactSvgIds(compact, idPrefix)
   return {
     viewBox,

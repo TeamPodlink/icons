@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <g transform="scale(.05)" fill="#fff" fill-opacity=".867">
+    <path id="asterisk" d="M305 97.8v12l5 81-67-45-11-6-15 26 11 6 73 36-73 36-11 6 15 26 11-6 67-45-5 81v12h30v-12l-5-81 67 45 11 6 15-26-11-6-73-36 73-36 11-6-15-26-11 6-67 45 5-81v-12z"/>
+    <use href="#asterisk" x="-107" y="185"/>
+    <use href="#asterisk" x="107" y="185"/>
+  </g>
+</svg>

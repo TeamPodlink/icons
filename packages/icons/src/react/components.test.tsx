@@ -72,7 +72,7 @@ describe('PlatformIcon', () => {
       const flat = render(<PlatformIcon platform="youtube" shape={shape} variant="flat" specular />)
       expect(flat.container.innerHTML).not.toContain('-rim-')
       expect(flat.container.innerHTML).not.toMatch(/-specular-|<filter/)
-      expect(flat.container.innerHTML).toContain('#FF0033')
+      expect(flat.container.innerHTML).toContain('#F03')
     }
     const glass = render(<PlatformIcon platform="youtube" variant="glass" />)
     expect(glass.container.innerHTML).toContain('-rim-')

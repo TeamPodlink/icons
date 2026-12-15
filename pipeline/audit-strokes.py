@@ -1,7 +1,8 @@
-"""Find potential strokes in filled outlines. Read-only, in local SVG units.
+"""Find potential strokes in filled outlines or standalone circular paths.
 
-Run after pnpm --filter @podlink/icons build:static. Requires fontTools,
-NumPy and SciPy. Check the rendered artwork before adopting any fit.
+Read-only, in local SVG units. Run after pnpm --filter @podlink/icons
+build:static. Requires fontTools, NumPy and SciPy. Check the rendered
+artwork before adopting any fit.
 """
 
 import argparse
@@ -17,7 +18,7 @@ from scipy.optimize import least_squares
 from scipy.spatial import cKDTree
 
 ICONS = Path(__file__).resolve().parents[1] / "packages/icons/static/icons"
-TOLERANCE = 0.02  # maximum sampled deviation as a fraction of stroke width
+TOLERANCE = 0.02  # maximum sampled deviation relative to stroke width or circle radius
 
 
 class Contours:
@@ -107,6 +108,38 @@ def number(x):
 
 def point(z):
     return [number(z.real), number(z.imag)]
+
+
+def circle_fit(loops, tolerance):
+    """Fit one disc or stroked circle without splitting compound paths or holes."""
+    if len(loops) != 1:
+        return None
+    points, lines = loops[0]
+    # Preserve the source bounds for four-quadrant Béziers such as JioSaavn's.
+    x, y = points.real, points.imag
+    center = complex(x.min() + x.max(), y.min() + y.max()) / 2
+    radius = (np.ptp(x) + np.ptp(y)) / 4
+    if radius <= 0:
+        return None
+    # Endpoints alone would accept a square. Check the interior of straight
+    # edges too, including the implicit closing edge of a filled path.
+    deviation = np.max(abs(abs(points - center) - radius))
+    for start, end in lines:
+        t = ((center - start) / (end - start)).real
+        if 0 < t < 1:
+            deviation = max(deviation, radius - abs(start + t * (end - start) - center))
+    if deviation > tolerance * radius:
+        return None
+    # Reject retraced arcs and repeated laps, including cancelling windings.
+    angles = np.unwrap(np.angle(points - center))
+    if not math.isclose(abs(angles[-1] - angles[0]), math.tau):
+        return None
+    if np.sum(abs(np.diff(angles))) > 1.01 * math.tau:
+        return None
+    return dict(
+        kind="circle", contours=[0], center=point(center),
+        radius=number(radius), deviation=number(deviation),
+    )
 
 
 def closed_stroke(outer, inner, tolerance):
@@ -357,7 +390,7 @@ def border_stacks(siblings, matches):
             behind[start]["stack"] = {"fillPath": base, "fill": fill, "strokes": strokes}
 
 
-def audit(svg, *, tolerance=TOLERANCE):
+def audit(svg, *, tolerance=TOLERANCE, circles=False):
     siblings = {}
 
     def visit(node, inherited, parent=None, order=0):
@@ -374,20 +407,28 @@ def audit(svg, *, tolerance=TOLERANCE):
         if name == "path" and style.get("visibility") != "hidden":
             yield node, style, parent, order
         if len(node):
-            inherited_keys = ("fill", "fill-opacity", "fill-rule", "stroke", "visibility")
+            inherited_keys = ("fill", "fill-opacity", "fill-rule", "stroke", "stroke-dasharray", "visibility")
             child_style = {key: style[key] for key in inherited_keys if key in style}
             for position, child in enumerate(node):
                 yield from visit(child, child_style, node, position)
 
     for index, (node, style, parent, order) in enumerate(visit(ET.fromstring(svg), {})):
-        if (
-            style.get("fill") == "none"
-            or style.get("fill-opacity") == "0"
-            or style.get("stroke", "none") != "none"
-        ):
+        filled = style.get("fill") != "none" and style.get("fill-opacity") != "0"
+        stroked = style.get("stroke", "none") != "none"
+        d = node.get("d", "")
+        if circles and stroked:
+            # Changing a path's start point moves dashes. Closing a gap
+            # also changes the caps of an open stroke.
+            if style.get("stroke-dasharray", "none") != "none" or not d.rstrip().endswith(("Z", "z")):
+                continue
+        elif not filled or stroked:
             continue
         pen = Contours()
-        parse_path(node.get("d", ""), pen)
+        parse_path(d, pen)
+        if circles:
+            if match := circle_fit(pen.loops, tolerance):
+                yield dict(path=index, **match)
+            continue
         rule = style.get("fill-rule", "nonzero")
         for result in candidates(pen.loops, rule, tolerance):
             yield dict(path=index, **result)
@@ -410,9 +451,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--only", help="platform ID")
     parser.add_argument("--variant", choices=["flat", "glass", "both"], default="flat")
+    parser.add_argument("--circles", action="store_true", help="look for single paths replaceable by a circle")
     parser.add_argument(
         "--max-deviation", type=float, default=TOLERANCE,
-        help="maximum contour fit error as a fraction of stroke width (default 0.02, excludes layered borders)",
+        help="maximum error relative to stroke width or --circles radius (default 0.02, excludes layered borders)",
     )
     parser.add_argument("--json", action="store_true", help="include fitted geometry")
     args = parser.parse_args()
@@ -431,7 +473,7 @@ def main():
         source = {"icon": icon}
         if args.variant == "both":
             source["variant"] = variant
-        for row in audit(path.read_text(), tolerance=args.max_deviation):
+        for row in audit(path.read_text(), tolerance=args.max_deviation, circles=args.circles):
             rows.append({**source, **row})
     if not count:
         parser.error(
@@ -441,12 +483,19 @@ def main():
         print(json.dumps(rows, indent=2))
         return
     for row in rows:
+        label = row["icon"] + (" " + row["variant"] if "variant" in row else "")
+        if row["kind"] == "circle":
+            x, y = row["center"]
+            print(
+                f"{label:20} path {row['path']:<3} circle ({x:g}, {y:g}) "
+                f"radius {row['radius']:g} peak {row['deviation'] / row['radius']:.2%}"
+            )
+            continue
         location = (
             f"fill {row['fillPath']} (+{row['intervening']})"
             if "fillPath" in row
             else "contours " + ",".join(map(str, row["contours"]))
         )
-        label = row["icon"] + (" " + row["variant"] if "variant" in row else "")
         print(
             f"{label:20} path {row['path']:<3} {location:17} {row['kind']:14} "
             f"width {row['width']:<10g} peak {row['deviation'] / row['width']:.2%}"

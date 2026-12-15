@@ -2,11 +2,11 @@
   "paints": {
     "plate-ramp": {
       "kind": "linear",
-      "x1": 224,
-      "y1": 96.185,
-      "x2": 224,
-      "y2": 351.565,
-      "units": "userSpaceOnUse",
+      "x1": 0,
+      "y1": 0,
+      "x2": 0,
+      "y2": 0.999,
+      "units": "objectBoundingBox",
       "stops": [
         [
           0.563,
@@ -44,10 +44,10 @@
     },
     "plate-glow": {
       "kind": "radial",
-      "cx": 224,
-      "cy": 224,
-      "r": 99.855,
-      "units": "userSpaceOnUse",
+      "cx": 0.490872,
+      "cy": 0.5,
+      "r": 0.390625,
+      "units": "objectBoundingBox",
       "opacity": 0.2,
       "stops": [
         [
