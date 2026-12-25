@@ -30,6 +30,7 @@ since; see the [CHANGELOG](../packages/icons/CHANGELOG.md).
 | [wherever-icon.md](wherever-icon.md) | 1.0.0 | wherever |
 | [brink-icon.md](brink-icon.md) | 1.0.0 | brink |
 | [himalaya-icon.md](himalaya-icon.md) | 1.0.0 | himalaya |
+| [wavecast-icon.md](wavecast-icon.md) | Unreleased | wavecast |
 
 The October 2026 consumer-service additions are recorded in
 [pipeline/platform-additions-2026-10/](../pipeline/platform-additions-2026-10/README.md).

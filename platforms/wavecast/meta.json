@@ -1,0 +1,22 @@
+{
+  "name": "WaveCast",
+  "active": true,
+  "categories": [
+    "podcasts"
+  ],
+  "url": "https://wavecast.fm",
+  "flatSource": "drawn",
+  "added": "2026-12-24",
+  "liquidGlass": {
+    "bundles": [
+      {
+        "slug": "wavecast",
+        "title": "WaveCast",
+        "variant": null,
+        "file": "WaveCast.icon",
+        "hasDark": true,
+        "renderHash": "c025f3ef2dbd"
+      }
+    ]
+  }
+}

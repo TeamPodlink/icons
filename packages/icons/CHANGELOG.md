@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Add WaveCast (`wavecast`), with a flat icon and Liquid Glass bundle redrawn from the developer's artwork.
+
 ### Changed
 
 - Draw Spotify’s green disc with a circle in Flat and Liquid Glass. Each of the six SVG downloads is 167 bytes smaller.
