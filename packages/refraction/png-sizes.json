@@ -1,7 +1,7 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bytes": {
-    "airshow.png": 649116,
+    "airshow.png": 649882,
     "amazonmusic.png": 207985,
     "anghami.png": 417041,
     "antennapod.png": 706624,
@@ -112,6 +112,7 @@
     "tunestr.png": 1168797,
     "twitch.png": 249461,
     "venmo.png": 321177,
+    "wavecast.png": 494249,
     "wavlake.png": 352877,
     "whatsapp.png": 492773,
     "wherever.png": 575275,
