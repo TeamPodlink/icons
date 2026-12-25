@@ -4,7 +4,7 @@
 
 ### Added
 
-- Add WaveCast (`wavecast`), with its flat icon and its Liquid Glass bundle from the developer.
+- Add WaveCast (`wavecast`), with a flat icon and Liquid Glass bundle redrawn from the developer's artwork.
 
 ### Changed
 
