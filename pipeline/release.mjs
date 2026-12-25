@@ -14,6 +14,7 @@
 //
 // If a run fails, fix the cause and run it again. A version that is bumped
 // but has no GitHub release is resumed, and no step repeats published work.
+// With nothing to release, it checks that the last one reached npm.
 // `--dry-run` checks logins and prints the plan, without changing anything.
 
 import { execFileSync } from "node:child_process";
@@ -56,6 +57,24 @@ if (!ok("gh", "auth", "status")) fail("GitHub is signed out; run: gh auth login"
 const releases = JSON.parse(out("gh", "release", "list", "--repo", REPO, "--limit", "100", "--json", "tagName"));
 const released = (version) => releases.some((r) => r.tagName === `v${version}`);
 
+/** Wait for the workflows a version tag started, and report the first failure. */
+async function finish(version) {
+  step("Waiting for npm and the site");
+  const sha = out("git", "ls-remote", "origin", `refs/tags/v${version}^{}`).split("\t")[0];
+  for (const workflow of ["release.yml", "deploy.yml"]) {
+    let id = "";
+    for (let i = 0; i < 24 && !id; i++) {
+      if (i) await new Promise((r) => setTimeout(r, 5000));
+      id = out("gh", "run", "list", "--repo", REPO, "--workflow", workflow, "--commit", sha, "--limit", "1", "--json", "databaseId", "--jq", ".[0].databaseId // empty");
+    }
+    if (!id) fail(`${workflow} did not start for ${sha}; check https://github.com/${REPO}/actions`);
+    if (!ok("gh", "run", "watch", id, "--repo", REPO, "--exit-status", "--interval", "10"))
+      fail(`${workflow} failed. After fixing it, run: gh run rerun ${id} --failed`);
+    console.log(`${workflow} passed`);
+  }
+  console.log(`\nReleased ${version}: https://github.com/${REPO}/releases/tag/v${version}`);
+}
+
 // ---------------------------------------------------------------- preflight
 step("Checking the checkout and logins");
 if (out("git", "branch", "--show-current") !== "main") fail("switch to main first");
@@ -64,6 +83,11 @@ if (out("git", "rev-list", "HEAD..origin/main")) fail("main is behind origin/mai
 
 const current = versionOf(PACKAGES[0]);
 const resuming = !released(current);
+if (!resuming && !positionals.length && !changelogSection(read(CHANGELOG), "Unreleased")) {
+  console.log(`Nothing to release: the CHANGELOG has no Unreleased notes since ${current}.`);
+  if (!ok("npm", "view", `@podlink/icons@${current}`, "version", "--prefer-online")) await finish(current);
+  process.exit(0);
+}
 let version = current;
 try {
   if (!resuming) version = nextVersion(current, read(CHANGELOG), positionals[0]);
@@ -72,8 +96,20 @@ try {
 }
 if (resuming && positionals[0] && positionals[0] !== current)
   fail(`${current} is bumped but not released. Finish it with: pnpm release`);
+// A failed run leaves its own edits behind; anything else is not for the release commit.
+const OWNED = [CHANGELOG, ...PACKAGES, "docs/README.md", "packages/refraction/png-sizes.json"];
+const changes = out("git", "status", "--porcelain", "--no-renames", "-z")
+  .split("\0")
+  .filter(Boolean)
+  .map((line) => line.trimStart().replace(/^\S+ +/, ""))
+  .filter((path) => !resuming || !(OWNED.includes(path) || /^platforms\/[^/]+\/meta\.json$/.test(path)));
+if (changes.length) fail(`commit or stash your changes first: ${changes.join(", ")}`);
+const tag = `v${version}`;
+const remoteTag = out("git", "ls-remote", "origin", `refs/tags/${tag}`, `refs/tags/${tag}^{}`)
+  .split("\n").at(-1).split("\t")[0];
+if (remoteTag && remoteTag !== out("git", "rev-parse", "HEAD"))
+  fail(`${tag} is already pushed at ${remoteTag.slice(0, 8)}, but main has moved on. Finish it with: gh release create ${tag} --verify-tag --title ${version}`);
 if (!resuming) {
-  if (out("git", "status", "--porcelain")) fail("commit or stash your changes first");
   if (out("git", "rev-list", "origin/main..HEAD")) fail("push main first, so CI can check it");
   if (released(version)) fail(`v${version} already exists`);
 }
@@ -120,8 +156,8 @@ if (out("git", "status", "--porcelain")) {
 run("git", "push", "origin", "main");
 
 step("Tagging, which publishes to npm");
-const tag = `v${version}`;
-if (!ok("git", "rev-parse", "--verify", `refs/tags/${tag}`)) run("git", "tag", "-a", tag, "-m", version);
+// An unpushed tag from a failed run may point at an older commit.
+if (!remoteTag) run("git", "tag", "--annotate", "--force", tag, "-m", version);
 const notes = join(work, "notes.md");
 writeFileSync(
   notes,
@@ -132,17 +168,4 @@ writeFileSync(
 run("git", "push", "origin", tag);
 run("gh", "release", "create", tag, zip, "--repo", REPO, "--verify-tag", "--title", version, "--latest", "--notes-file", notes);
 
-step("Waiting for npm and the site");
-const sha = out("git", "rev-parse", `${tag}^{commit}`);
-for (const workflow of ["release.yml", "deploy.yml"]) {
-  let id = "";
-  for (let i = 0; i < 24 && !id; i++) {
-    id = out("gh", "run", "list", "--repo", REPO, "--workflow", workflow, "--commit", sha, "--limit", "1", "--json", "databaseId", "--jq", ".[0].databaseId // empty");
-    if (!id) await new Promise((r) => setTimeout(r, 5000));
-  }
-  if (!id) fail(`${workflow} did not start for ${sha}; check https://github.com/TeamPodlink/icons/actions`);
-  if (!ok("gh", "run", "watch", id, "--repo", REPO, "--exit-status", "--interval", "10"))
-    fail(`${workflow} failed. After fixing it, run: gh run rerun ${id} --failed`);
-  console.log(`${workflow} passed`);
-}
-console.log(`\nReleased ${version}: https://github.com/TeamPodlink/icons/releases/tag/${tag}`);
+await finish(version);

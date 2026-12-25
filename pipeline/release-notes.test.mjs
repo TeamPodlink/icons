@@ -29,4 +29,5 @@ test("starting a release renames the section once", () => {
   assert.equal(changelogSection(once, "1.2.0"), "### Added\n\n- B.");
   assert.equal(changelogSection(once, "Unreleased"), null);
   assert.equal(startRelease(once, "1.2.0"), once);
+  assert.equal(startRelease("## Unreleased  \n\n- B.\n", "1.2.0"), "## 1.2.0\n\n- B.\n");
 });

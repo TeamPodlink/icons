@@ -29,4 +29,4 @@ export function nextVersion(current, changelog, request) {
 
 /** Rename `## Unreleased` to the version. No change once it is renamed. */
 export const startRelease = (changelog, version) =>
-  changelog.replace(/^## Unreleased$/m, `## ${version}`);
+  changelog.replace(/^## Unreleased[ \t]*$/m, `## ${version}`);
