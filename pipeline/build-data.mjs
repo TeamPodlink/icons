@@ -54,11 +54,20 @@ const assetBase = process.env.VITE_ASSET_BASE;
 const localGlassDir = !assetBase && existsSync(stagedGlassDir) ? stagedGlassDir : publicGlassDir;
 // CI has no local renders. Match the snapshot to the immutable release the site serves.
 const releaseSizes = JSON.parse(readFileSync(join(root, "packages/refraction/png-sizes.json"), "utf8"));
-const pngBytes = (file) => {
-  if (!assetBase || assetBase === "/library") return fileBytes(localGlassDir, file);
-  return assetBase === `https://icon-assets.podlink.com/${releaseSizes.version}`
-    ? releaseSizes.bytes[file] ?? null
-    : null;
+const servesRelease = Boolean(assetBase) && assetBase !== "/library";
+if (servesRelease && assetBase !== `https://icon-assets.podlink.com/${releaseSizes.version}`)
+  throw new Error(
+    `The site would load rasters from ${assetBase}, but the last published release is ${releaseSizes.version}. Run pnpm release.`
+  );
+const pngBytes = (file) =>
+  servesRelease ? releaseSizes.bytes[file] ?? null : fileBytes(localGlassDir, file);
+// main deploys on every push, so it can hold a bundle no release has rendered
+// yet. Leave it out: the site offers only its SVGs until the next release.
+const unreleased = [];
+const isServed = ({ slug }) => {
+  if (!servesRelease || releaseSizes.bytes[`${slug}.png`]) return true;
+  unreleased.push(slug);
+  return false;
 };
 
 // Which of a platform's facets carry raster (pixel) assets rather than
@@ -103,7 +112,7 @@ const out = readPlatforms().map(({ id, dir, meta }) => ({
   },
   flatSource: meta.flatSource ?? null,
   rasterFacets: rasterFacets(dir, meta),
-  bundles: (meta.liquidGlass?.bundles ?? []).map((b) => ({
+  bundles: (meta.liquidGlass?.bundles ?? []).filter(isServed).map((b) => ({
     slug: b.slug,
     title: b.title,
     variant: b.variant ?? null,
@@ -191,3 +200,4 @@ const glass = out.reduce((n, p) => n + p.bundles.length, 0);
 console.log(
   `platforms.gen.json: ${out.length} platforms, ${glass} liquid glass bundles`
 );
+if (unreleased.length) console.log(`SVG only until the next release: ${unreleased.join(", ")}`);

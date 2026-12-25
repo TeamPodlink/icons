@@ -31,7 +31,8 @@ visually faithful result below 5 RMSE.
 | `build-data.mjs` | any | Emits `apps/web/lib/platforms.gen.json` — the merged dataset the site renders (debug categories are computed in the site lib from these fields) |
 | `sync-web-assets.mjs` | any | Copies Liquid Glass rasters and flat SVGs into `apps/web/public/`. Emits content revisions so Compare reloads changed inputs. Skips the raster copy when `VITE_ASSET_BASE` is set (production builds serve rasters from R2). Compare uses lossless PNG masters. |
 | `scene/compile.ts` | any (CI: `--check`) | Assembles `icon.svg` for scene-source platforms; see [Scene sources](#scene-sources) |
-| `upload-assets.mjs` | maintainer (R2 credentials) | Uploads Default assets and `manifest.json` to R2 under the immutable `<version>/` prefix and refreshes the PNG size snapshot. `--resume` adds missing files. `--force-verify` compares checksums. Use `--zip <out>` for a release archive and `--dry-run` to preview without credentials. Env: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` |
+| `release.mjs` | **maintainer Mac** (`gh`, `cf` and Wrangler logins) | `pnpm release`: bumps, renders, checks, publishes the rasters, pushes `main`, tags (npm publishes from `release.yml`) and creates the GitHub release. Rerun to resume. `--dry-run` checks logins and prints the version. Version rules are in `release-notes.mjs` |
+| `upload-assets.mjs` | maintainer (`cf` and Wrangler logins) | Publishes Default assets and `manifest.json` to R2 under the immutable `<version>/` prefix and refreshes the PNG size snapshot. Uploads only missing files, retries failures, and refuses if a published file differs. `--force-verify` only compares. Use `--zip <out>` for a release archive and `--dry-run` to work offline |
 | `build-assets.mjs` | **macOS + Icon Composer** | Renders Default macOS squircles via ictool as 32–512 px AVIF and WebP and 1024 px PNG files in `packages/refraction/assets`. Records `renderHash` in platform metadata. Use `--only <slug>` to render one bundle and `--with-dark` to render Dark locally. |
 | `build-svg-icons.mjs` | **macOS + Icon Composer + Chrome** | Builds `.icon` bundles from platforms' flat `icon.svg` (glassless platforms only), then attempts the dark-variant SPLIT on each by default. Emits review sheets for visual QA. See the header comment for modes, flags, and the split rules (Apple's automatic dark derivation, monochrome-only whitening, knockout detection) |
 | `build-recipes.mjs` | **macOS + Icon Composer** | Runs the two-phase procedural-recipe pipeline (`packages/engine/tools`) over all-SVG bundles and reports RMSE vs ictool; `--adopt <maxRmse>` copies winners into `packages/engine/recipes`, sets recipe/rmse in meta.json, and regenerates `recipeSlugs`. Set `PYTHON` to a venv with numpy+Pillow |
@@ -407,10 +408,9 @@ the grid (cards only load the 128/256 AVIF through plain `<img>`):
    masters. `0.3.0` first shipped without its 251 PNGs and the detail view
    404'd until they were added (2026-12-06). `upload-assets.mjs` now
    re-lists and checksum-compares the prefix after every upload and fails
-   if anything is missing or differs; `--resume` uploads only the missing
-   files and refuses if a published object differs from its local file,
-   so it never overwrites. `--force-verify` runs the same check, report
-   only.
+   if anything is missing or differs. It uploads only the missing files
+   and refuses if a published object differs from its local file, so it
+   never overwrites. `--force-verify` runs the same check, report only.
 2. **The bucket has a CORS rule.** Copy, Download and Compare `fetch()` the
    rasters (or draw them on a `crossOrigin` canvas) from
    `icons.podlink.com`, which is a different origin. Without

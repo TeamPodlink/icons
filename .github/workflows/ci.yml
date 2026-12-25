@@ -20,6 +20,7 @@ jobs:
       # and happens on a maintainer machine at release time.
       - run: node pipeline/validate.mjs
       - run: node pipeline/scene/compile.ts --check
+      - run: node --test pipeline/release-notes.test.mjs
       - run: pnpm --filter @podlink/icons build
       - run: pnpm --filter @podlink/icons test
       - run: pnpm --filter web build

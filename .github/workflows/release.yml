@@ -1,0 +1,41 @@
+name: Release
+
+# Publishes @podlink/icons to npm when `pnpm release` pushes a version tag.
+# npm trusts this file by name (trusted publishing), so there is no token
+# to store and no one-time password. Renaming it breaks publishing until
+# the package's trusted publisher is updated to match.
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      # Trusted publishing needs npm 11.5.1 or later, which Node 24 includes.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - name: Check the tag matches the package
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./packages/icons/package.json').version")"
+      - run: node pipeline/validate.mjs
+      - run: pnpm --filter @podlink/icons build
+      - run: pnpm --filter @podlink/icons test
+      - name: Publish
+        working-directory: packages/icons
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if npm view "@podlink/icons@$version" version 2>/dev/null | grep -q .; then
+            echo "$version is already on npm"
+          else
+            npm publish --access public
+          fi

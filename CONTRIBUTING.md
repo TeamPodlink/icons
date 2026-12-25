@@ -209,16 +209,31 @@ the result in [pipeline/README.md](pipeline/README.md).
 ### Release
 
 ```sh
-node pipeline/build-assets.mjs         # render changed bundles (Default)
-pnpm validate
-pnpm --filter @podlink/icons build && pnpm --filter @podlink/icons test
-pnpm --filter web build
-# bump packages/refraction/package.json for new renders, then:
-pnpm release:assets                    # upload to R2 under the new immutable prefix
-# publish @podlink/icons, then deploy the site so asset URLs pin the new version
+pnpm release            # or: pnpm release major|minor|patch|<x.y.z>
 ```
 
-Release prefixes are immutable. Never upload over an existing version.
+Run it from a clean, up-to-date `main`. It picks the version from
+`## Unreleased` in the CHANGELOG: `### Breaking` is a major release,
+`### Added` a minor one, anything else a patch. Then it:
+
+1. bumps the versions, renders every bundle and runs the checks
+2. publishes the rasters to R2 and verifies every file
+3. pushes `main`, which deploys the site
+4. pushes the tag, which publishes to npm from
+   [release.yml](.github/workflows/release.yml), and creates the GitHub release
+
+If it stops, fix the cause and run it again. It resumes the same version
+and never overwrites published files. `--dry-run` checks the logins and
+prints the version.
+
+There are no keys or one-time passwords. It uses the logins that `gh`,
+`cf` and Wrangler keep on the Mac, and names the one to renew if it has
+expired. npm trusts the workflow file itself (trusted publishing). To set
+that up again:
+`npm trust github @podlink/icons --file release.yml --repo TeamPodlink/icons --allow-publish`.
+
+An icon merged between releases offers only SVGs on the site. Its PNG,
+AVIF and WebP downloads appear with the next release.
 
 ## Where things are written down
 

@@ -8,8 +8,8 @@ This package is **private render staging**, not an npm delivery: the
 `version` field names the release, `pipeline/build-assets.mjs` renders
 into `assets/` (gitignored), and `pipeline/upload-assets.mjs` publishes
 the files to Cloudflare R2 under the immutable prefix
-`https://icon-assets.podlink.com/<version>/`. Bump the version here for
-every new render — release prefixes are never overwritten.
+`https://icon-assets.podlink.com/<version>/`. `pnpm release` bumps the
+version and runs both; release prefixes are never overwritten.
 
 Per bundle slug (see `manifest.json` for the full list):
 

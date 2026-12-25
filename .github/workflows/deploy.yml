@@ -7,8 +7,8 @@ name: Deploy
 #   OP3_TOKEN               optional OP3 API token for the popularity
 #                           snapshot (unset -> OP3's public preview token)
 # The build points Liquid Glass images at the immutable R2 release prefix
-# for the version in packages/refraction/package.json (uploaded with
-# pnpm release:assets).
+# for the version in packages/refraction/package.json (published by
+# pnpm release). A bundle merged since then offers SVGs only.
 
 on:
   push:

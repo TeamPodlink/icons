@@ -15,6 +15,11 @@ plus the directory website.
   CI runs `--check`
 - `node pipeline/build-assets.mjs` — render Default Liquid Glass rasters and record each bundle's
   `renderHash` (macOS + Icon Composer only). Add `--with-dark` for local Dark renders.
+- `pnpm release [major|minor|patch|<x.y.z>] [--dry-run]` — the whole release:
+  render, checks, R2, site deploy, tag, npm (by GitHub Actions), GitHub release.
+  Rerun it to resume. A request to release covers every step, so don't stop
+  for confirmation, API keys or a one-time password. Never bump versions,
+  upload or publish by hand. See CONTRIBUTING.md, "Release".
 - `node pipeline/vectorize-quiver.mjs --only <slug>` — QuiverAI Image-to-SVG
   trace of a platform's raster (key: QUIVERAI_API_KEY in .env); `--adopt`
   writes `icon.svg`. See the icon-to-flat-svg skill.
@@ -114,4 +119,4 @@ shipped artwork), `icon-to-flat-svg` (build icon.svg), `glass-to-lut`
 - Install flat icons with `npm i @podlink/icons`. Download Liquid Glass
   icons from the directory website. Asset URLs pin the immutable R2 release
   prefix `https://icon-assets.podlink.com/<version>` (version =
-  packages/refraction/package.json; upload with `pnpm release:assets`).
+  packages/refraction/package.json; published by `pnpm release`).
